@@ -824,6 +824,24 @@ pub trait Host {
         None
     }
 
+    /// Members of a vanilla tag as the server knows it (ids, `minecraft:` optional).
+    /// `None` (the default) means the host can't say, and Carve uses its built-in
+    /// tag tables.
+    fn live_tag(
+        &mut self,
+        _kind: crate::w4_skbee_raytrace_world::TagKind,
+        _tag: &str,
+    ) -> Option<Vec<String>> {
+        None
+    }
+
+    /// The server's score of a holder in an objective. Carve asks only for
+    /// scores it never set itself. `None` (the default): the host can't read
+    /// scores, or the holder has none.
+    fn score(&mut self, _holder: &str, _objective: &str) -> Option<i32> {
+        None
+    }
+
     /// Velocity of an entity or player (`uuid` of either).
     fn entity_velocity(&mut self, _e: &EntityRef) -> Option<(f64, f64, f64)> {
         None

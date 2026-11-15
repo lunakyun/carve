@@ -472,6 +472,17 @@ pub fn apply(op: Op, vals: &[Value], host: &mut dyn Host) -> Result<Value, Strin
             let Some(name) = text_of(first) else {
                 return Ok(Value::None);
             };
+            if let Some(live) = host_tag(host, kind, &name) {
+                return Ok(Value::List(
+                    live.into_iter()
+                        .map(|id| Value::Item {
+                            id,
+                            count: 1,
+                            meta: None,
+                        })
+                        .collect(),
+                ));
+            }
             let Some(names) = tag_members(kind, &name) else {
                 host.log(
                     crate::host::LogLevel::Warn,
@@ -546,6 +557,25 @@ fn lookup(table: &'static [(&'static str, &'static str)], tag: &str) -> Option<&
         .map(|i| table[i].1)
 }
 
+/// Members of a tag from the server, without the `minecraft:` prefix. `None`
+/// when the host has no tag data or doesn't know the tag. `Any` tries items
+/// first, then blocks.
+fn host_tag(host: &mut dyn Host, kind: TagKind, raw: &str) -> Option<Vec<String>> {
+    if kind == TagKind::Any {
+        return host_tag(host, TagKind::Item, raw).or_else(|| host_tag(host, TagKind::Block, raw));
+    }
+    let members = host.live_tag(kind, &normalize_tag(raw))?;
+    if members.is_empty() {
+        return None;
+    }
+    Some(
+        members
+            .into_iter()
+            .map(|m| m.trim_start_matches("minecraft:").to_string())
+            .collect(),
+    )
+}
+
 /// Space separated member names of a tag. `Any` tries items first, then blocks.
 pub fn tag_members(kind: TagKind, raw: &str) -> Option<&'static str> {
     let tag = normalize_tag(raw);
@@ -589,6 +619,13 @@ fn subject_id(v: &Value, host: &mut dyn Host) -> Option<(String, Option<bool>)> 
 /// or the subject is not a block or item.
 pub fn is_tagged(subject: &Value, tag: &str, host: &mut dyn Host) -> Option<bool> {
     let (id, kind) = subject_id(subject, host)?;
+    let live = match kind {
+        Some(true) => host_tag(host, TagKind::Block, tag).or_else(|| host_tag(host, TagKind::Item, tag)),
+        _ => host_tag(host, TagKind::Any, tag),
+    };
+    if let Some(members) = live {
+        return Some(members.contains(&id));
+    }
     let members = match kind {
         Some(true) => tag_members(TagKind::Block, tag).or_else(|| tag_members(TagKind::Item, tag)),
         _ => tag_members(TagKind::Any, tag),

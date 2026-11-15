@@ -1201,9 +1201,11 @@ impl Engine {
                 valid_name("objective", &obj)?;
                 let n = self.num(value, ex, host)?;
                 let key = k_score(&obj, &who);
+                // Carve's own copy wins: the command that sets the server's
+                // score runs only after the script, so the server lags behind.
                 let old = match self.vars.get_ref(&key) {
                     Some(Value::Num(o)) => *o,
-                    _ => 0.0,
+                    _ => host.score(&who, &obj).map_or(0.0, f64::from),
                 };
                 let new = match op {
                     ScoreOp::Set => n,
@@ -1476,10 +1478,14 @@ impl Engine {
             SbExpr::Score { holder, objective } => {
                 let who = self.sb_holder(holder, ex, host)?;
                 let obj = self.sb_text(objective, ex, host)?;
-                self.vars
-                    .get_ref(&k_score(&obj, &who))
-                    .cloned()
-                    .unwrap_or(Value::None)
+                // A score Carve never set (from `/scoreboard` or another
+                // plugin) comes from the server, when the host can read it.
+                match self.vars.get_ref(&k_score(&obj, &who)) {
+                    Some(v) => v.clone(),
+                    None => host
+                        .score(&who, &obj)
+                        .map_or(Value::None, |n| Value::Num(f64::from(n))),
+                }
             }
             SbExpr::TeamOf(who) => {
                 let who = self.sb_holder(who, ex, host)?;

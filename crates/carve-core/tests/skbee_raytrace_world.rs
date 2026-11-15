@@ -20,9 +20,24 @@ struct Mock {
     block: Option<String>,
     /// When set, blocks at or below this y are stone, the rest air.
     floor_y: Option<i32>,
+    /// Block tags the "server" knows, by full tag id.
+    server_block_tags: Vec<(String, Vec<String>)>,
 }
 
 impl Host for Mock {
+    fn live_tag(
+        &mut self,
+        kind: carve_core::w4_skbee_raytrace_world::TagKind,
+        tag: &str,
+    ) -> Option<Vec<String>> {
+        if kind != carve_core::w4_skbee_raytrace_world::TagKind::Block {
+            return None;
+        }
+        self.server_block_tags
+            .iter()
+            .find(|(t, _)| t == tag)
+            .map(|(_, m)| m.clone())
+    }
     fn send_message(&mut self, _to: &Recipient, text: &str) {
         self.sent.push(text.to_string());
     }
@@ -568,4 +583,27 @@ fn block_walk_finds_the_floor() {
             .block
             .is_none()
     );
+}
+
+#[test]
+fn server_tags_win_over_the_built_in_list() {
+    let mut h = Mock {
+        server_block_tags: vec![("minecraft:my_tag".into(), vec!["minecraft:stone".into()])],
+        ..Mock::default()
+    };
+    let out = run_with(
+        &mut h,
+        "set {_l::*} to minecraft block tag \"my_tag\"
+send \"%size of {_l::*}%\"
+if stone is tagged with minecraft tag \"my_tag\":
+    send \"tagged\"",
+    );
+    assert_eq!(out, vec!["1", "tagged"]);
+    // Tags the server doesn't report still come from the built-in list.
+    let out = run_with(
+        &mut h,
+        "if oak log is tagged with minecraft tag \"logs\":
+    send \"log\"",
+    );
+    assert_eq!(out, vec!["log"]);
 }

@@ -13,6 +13,8 @@ the server with the normal `/scoreboard` and `/team` commands.
 What this means for you:
 
 - Reads (`score of`, `team of`, `members of team`) come from Carve's copy.
+  With the v0.2 build (`carve_v0_2.wasm`), a score Carve never set (made by
+  hand with `/scoreboard` or by another plugin) is read from the server.
 - The copy is saved with your variables, so it survives a restart.
 - Things made outside Carve (by hand with `/team add`, or by another plugin)
   are not in the copy. Carve does not know about them. Scores you set on an

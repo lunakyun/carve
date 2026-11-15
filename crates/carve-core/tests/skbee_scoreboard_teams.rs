@@ -9,6 +9,8 @@ struct Mock {
     calls: Vec<String>,
     online: HashMap<String, String>,
     logs: Vec<(LogLevel, String)>,
+    /// Scores the "server" has, by (holder, objective).
+    server_scores: HashMap<(String, String), i32>,
 }
 
 impl Mock {
@@ -71,6 +73,11 @@ impl Host for Mock {
     }
     fn board_clear(&mut self, p: &PlayerRef) {
         self.calls.push(format!("board-clear {}", p.name));
+    }
+    fn score(&mut self, holder: &str, objective: &str) -> Option<i32> {
+        self.server_scores
+            .get(&(holder.to_string(), objective.to_string()))
+            .copied()
     }
 }
 
@@ -566,4 +573,23 @@ reset team of player
 send \"%team of player%\"",
     );
     assert_eq!(&out[2..], ["cmd team leave Steve", "send Steve <none>"]);
+}
+
+#[test]
+fn server_score_is_read_when_carve_never_set_it() {
+    let mut h = Mock::with_steve();
+    h.server_scores.insert(("Steve".into(), "ext".into()), 7);
+    let src = "on join:
+    send \"%score of player in \"\"ext\"\"%\"
+    add 1 to score of player in \"ext\"
+    send \"%score of player in \"\"ext\"\"%\"
+";
+    let out = run_with(src, &mut h);
+    assert!(out.contains(&"send Steve 7".to_string()), "{out:?}");
+    assert!(
+        out.contains(&"cmd scoreboard players set Steve ext 8".to_string()),
+        "{out:?}"
+    );
+    // After Carve set it, its own copy wins (the server applies the command later).
+    assert!(out.contains(&"send Steve 8".to_string()), "{out:?}");
 }
