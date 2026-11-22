@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 169 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 170 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -181,6 +181,24 @@ set {_half} to (5 + 3) / 2
 ```
 
 Since **0.1.0** · Guide: [expressions](../syntax/expressions.md)
+
+## Balance {#balance}
+
+```carve
+%player%'s balance
+balance of %player%
+%player%'s money
+money of %player%
+```
+
+A player's balance in Carve's built-in economy: a number, 0 for a player without one. Kept by UUID, so offline players have one too.
+
+```carve
+if player's balance is greater than 100:
+    send "You can buy this."
+```
+
+Since **unreleased** · Guide: [economy](../syntax/economy.md)
 
 ## Banner pattern item {#statelist_banner_item}
 

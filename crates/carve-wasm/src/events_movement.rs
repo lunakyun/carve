@@ -2,11 +2,12 @@
 //! `on teleport` and `on world change`. Each game event becomes an
 //! `EventKind::Mv(..)` with its values in `EventCtx::ev`.
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::marker::PhantomData;
 use std::sync::Mutex;
 
 use carve_core::events_movement::{self as mv, MvEvent};
+use carve_core::persist::Seen;
 use carve_core::{EventCtx, EventKind};
 use pumpkin_plugin_api::Context;
 use pumpkin_plugin_api::Server;
@@ -18,15 +19,15 @@ use pumpkin_plugin_api::logging::{LogLevel as ApiLevel, log};
 
 use super::{TickHost, player_ref, with_state, world_name};
 
-/// Players that have joined before, as uuids (table `seen_players` of the store).
-static SEEN: Mutex<Option<HashSet<String>>> = Mutex::new(None);
+/// Players that have joined before, by uuid (table `seen_players` of the store).
+static SEEN: Mutex<Option<HashMap<String, Seen>>> = Mutex::new(None);
 /// Players whose first join is in this server run: they have not played before.
 static FRESH: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 /// The players the store knows, read once at load.
-pub(crate) fn init_seen(uuids: Vec<String>) {
+pub(crate) fn init_seen(rows: Vec<Seen>) {
     if let Ok(mut g) = SEEN.lock() {
-        *g = Some(uuids.into_iter().collect());
+        *g = Some(rows.into_iter().map(|r| (r.uuid.clone(), r)).collect());
     }
 }
 
@@ -44,7 +45,7 @@ pub(crate) fn played_before(uuid: &str) -> Option<bool> {
         return Some(false);
     }
     let g = SEEN.lock().ok()?;
-    Some(g.as_ref()?.contains(uuid))
+    Some(g.as_ref()?.contains_key(uuid))
 }
 
 trait MvAccess: FromIntoEvent {
@@ -162,23 +163,29 @@ impl EventHandler<PlayerJoinEvent> for OnFirstJoin {
         with_state(&server, None, |st, host| {
             let first = {
                 let Ok(mut g) = SEEN.lock() else { return };
-                let seen = g.get_or_insert_with(HashSet::new);
-                let first = seen.insert(who.uuid.clone());
+                let seen = g.get_or_insert_with(HashMap::new);
+                let first = !seen.contains_key(&who.uuid);
                 if let Ok(mut fresh) = FRESH.lock() {
                     fresh.retain(|u| *u != who.uuid);
                     if first {
                         fresh.push(who.uuid.clone());
                     }
                 }
-                if first {
-                    // Written with the next transaction (the next tick).
-                    let now_ms = std::time::SystemTime::now()
+                let row = seen.entry(who.uuid.clone()).or_insert_with(|| Seen {
+                    uuid: who.uuid.clone(),
+                    first_ms: std::time::SystemTime::now()
                         .duration_since(std::time::UNIX_EPOCH)
-                        .map_or(0, |d| d.as_millis() as u64);
-                    crate::store::with(|s| s.queue_seen(&who.uuid, now_ms));
+                        .map_or(0, |d| d.as_millis() as u64),
+                    name: None,
+                });
+                // A first join or a new name: written with the next transaction (the next tick).
+                if row.name.as_deref() != Some(who.name.as_str()) {
+                    row.name = Some(who.name.clone());
+                    crate::store::with(|s| s.queue_seen(row));
                 }
                 first
             };
+            st.engine.remember_player(who.clone());
             let kind = EventKind::Mv(MvEvent::FirstJoin);
             if first && st.engine.table().has_event(kind) {
                 let mut th = TickHost {

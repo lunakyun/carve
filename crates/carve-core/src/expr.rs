@@ -314,6 +314,8 @@ pub enum Prop {
     TabName,
     Ping,
     Ip,
+    /// The built-in economy's balance (`economy`); works for offline players.
+    Balance,
 }
 
 impl Prop {
@@ -331,6 +333,7 @@ impl Prop {
             "nickname" => Prop::DisplayName,
             "ping" => Prop::Ping,
             "ip" => Prop::Ip,
+            "balance" | "money" => Prop::Balance,
             "x" => Prop::X,
             "y" => Prop::Y,
             "z" => Prop::Z,
@@ -356,7 +359,8 @@ impl Prop {
             | Prop::X
             | Prop::Y
             | Prop::Z
-            | Prop::Ping => Ty::Number,
+            | Prop::Ping
+            | Prop::Balance => Ty::Number,
         }
     }
 
@@ -2608,7 +2612,7 @@ impl P<'_> {
                         self.prop_of(prop)
                     }
                     "location" | "position" | "world" | "uuid" | "tool" | "health" | "gamemode" | "x"
-                    | "y" | "z" | "held" | "level" | "xp" | "exp" | "experience"
+                    | "y" | "z" | "held" | "level" | "xp" | "exp" | "experience" | "balance" | "money"
                         if matches!(self.peek(), Some(t) if t.is_lit("of") || t.is_lit("item")) =>
                     {
                         let prop = Prop::from_word(&lw).ok_or("unknown property")?;

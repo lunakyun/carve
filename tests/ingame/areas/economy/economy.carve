@@ -1,0 +1,27 @@
+# Checks for economy.js: the built-in economy and the saved list of
+# players that ever joined.
+
+command /eco_start:
+    trigger:
+        set player's balance to 100
+        send "eco:start %player's balance%" to player
+
+command /eco_pay <offline player> <number>:
+    trigger:
+        if player's balance is less than arg-2:
+            send "eco:poor" to player
+            stop
+        remove arg-2 from player's balance
+        add arg-2 to arg-1's balance
+        send "eco:paid me=%player's balance% them=%balance of arg-1%" to player
+
+command /eco_bal <offline player>:
+    trigger:
+        send "eco:bal %arg-1%=%arg-1's money%" to player
+
+command /eco_all:
+    trigger:
+        set {_t} to ""
+        loop all offline players:
+            set {_t} to "%{_t}% %loop-offline player%=%loop-offline player's balance%"
+        send "eco:all%{_t}%" to player

@@ -18,6 +18,7 @@ pub mod conditions_values;
 pub mod data;
 pub mod docs_meta;
 pub mod drops_border_leashes;
+pub mod economy;
 pub mod effects_entity_commands;
 pub mod effects_player_actions;
 pub mod effects_player_state;

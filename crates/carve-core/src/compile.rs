@@ -369,6 +369,8 @@ pub enum Effect {
     },
     Heal(Expr),
     Hf(Box<crate::health_food::HfEffect>),
+    /// Balance changes (`economy`).
+    Economy(Box<crate::economy::EcoEffect>),
     /// NBT and item component changes.
     Nbt(Box<crate::skbee_nbt::NbtEffect>),
     PlayerVisibility(Box<crate::effects_player_visibility::VisibilityEffect>),
@@ -574,6 +576,8 @@ pub enum EffKind {
     Broadcast,
     Heal,
     Hf(crate::health_food::HfOp),
+    /// `set/add/remove ... player's balance` (`economy`).
+    Economy(crate::economy::EcoOp),
     PlayerVisibility(crate::effects_player_visibility::VisibilityOp),
     PlayerActions(crate::effects_player_actions::ActionOp),
     TextDirections(crate::expr_text_directions::TextEffOp),
@@ -806,6 +810,11 @@ fn registry() -> &'static Registry {
                     .filter_map(|(s, k)| Pattern::new(s, *k).ok()),
             )
             .chain(
+                crate::economy::EFFECT_PATTERNS
+                    .iter()
+                    .filter_map(|(s, k)| Pattern::new(s, *k).ok()),
+            )
+            .chain(
                 crate::effects_player_visibility::EFFECT_PATTERNS
                     .iter()
                     .filter_map(|(s, k)| Pattern::new(s, *k).ok()),
@@ -892,6 +901,7 @@ pub fn check_registry() -> Result<(), String> {
         .chain(crate::sounds::SOUND_PATTERNS)
         .chain(TEXT_EFFECT_PATTERNS)
         .chain(crate::health_food::EFFECT_PATTERNS)
+        .chain(crate::economy::EFFECT_PATTERNS)
         .chain(crate::effects_player_visibility::EFFECT_PATTERNS)
         .chain(crate::effects_player_actions::EFFECT_PATTERNS)
         .chain(crate::expr_text_directions::EFFECT_PATTERNS)
@@ -2230,6 +2240,7 @@ impl Cx<'_> {
             .chain(crate::skript_compat::EFFECT_PATTERNS)
             .chain(TEXT_EFFECT_PATTERNS)
             .chain(crate::health_food::EFFECT_PATTERNS)
+        .chain(crate::economy::EFFECT_PATTERNS)
             .chain(crate::effects_player_visibility::EFFECT_PATTERNS)
             .chain(crate::effects_player_actions::EFFECT_PATTERNS)
             .chain(crate::expr_text_directions::EFFECT_PATTERNS)
@@ -2523,6 +2534,7 @@ fn build_effect(kind: EffKind, mut c: Vec<Option<Capture>>) -> Option<Effect> {
         },
         EffKind::Broadcast => Effect::Broadcast(take_expr(c, 0)?),
         EffKind::Hf(op) => return crate::health_food::build(op, c),
+        EffKind::Economy(op) => return crate::economy::build(op, c),
         EffKind::PlayerVisibility(op) => return crate::effects_player_visibility::build(op, c),
         EffKind::PlayerActions(op) => return crate::effects_player_actions::build(op, c),
         EffKind::TextDirections(k) => return crate::expr_text_directions::build(k, c),

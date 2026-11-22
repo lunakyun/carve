@@ -2,8 +2,8 @@
 //! in the plugin's data folder.
 //!
 //! Everything the plugin keeps between runs goes through here: variables,
-//! bounds, the players that have joined before, and a generic keyed table for
-//! features to come. Callers queue changes (cheap, in memory) and the plugin
+//! bounds, balances, the players that have joined before (uuid, first join
+//! and last name), and a generic keyed table for features to come. Callers queue changes (cheap, in memory) and the plugin
 //! writes them in one transaction per tick or flush. redb commits are
 //! crash-safe: after a crash the file holds the last committed state.
 //!
@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Mutex;
 
-use carve_core::persist::{Changes, Legacy, read_legacy};
+use carve_core::persist::{Changes, Legacy, Seen, read_legacy};
 use carve_core::vars::Entry;
 use redb::{Database, ReadableDatabase, ReadableTable, TableDefinition};
 
@@ -25,7 +25,10 @@ pub const LEGACY_FILES: [&str; 3] = ["variables.json", "bounds.json", "first_joi
 
 const VARIABLES: TableDefinition<&str, &[u8]> = TableDefinition::new("variables");
 const BOUNDS: TableDefinition<&str, &[u8]> = TableDefinition::new("bounds");
+/// Uuid to `<first join ms> <last name>` (see [`Seen`]).
 const SEEN: TableDefinition<&str, &[u8]> = TableDefinition::new("seen_players");
+/// Uuid to the balance as number text.
+const BALANCES: TableDefinition<&str, &[u8]> = TableDefinition::new("balances");
 /// Keys are `namespace/key`.
 const KV: TableDefinition<&str, &[u8]> = TableDefinition::new("kv");
 
@@ -37,16 +40,17 @@ struct Pending {
     vars: Rows,
     bounds: Rows,
     seen: Rows,
+    balances: Rows,
     kv: Rows,
 }
 
 impl Pending {
     fn is_empty(&self) -> bool {
-        self.vars.is_empty() && self.bounds.is_empty() && self.seen.is_empty() && self.kv.is_empty()
+        self.len() == 0
     }
 
     fn len(&self) -> usize {
-        self.vars.len() + self.bounds.len() + self.seen.len() + self.kv.len()
+        self.vars.len() + self.bounds.len() + self.seen.len() + self.balances.len() + self.kv.len()
     }
 }
 
@@ -55,7 +59,8 @@ impl Pending {
 pub struct Loaded {
     pub vars: Vec<Entry>,
     pub bounds: Vec<Entry>,
-    pub seen: Vec<String>,
+    pub seen: Vec<Seen>,
+    pub balances: Vec<Entry>,
 }
 
 pub struct Store {
@@ -69,7 +74,7 @@ impl Store {
         let db = Database::create(path).map_err(|e| format!("can't open {}: {e}", path.display()))?;
         // Make every table exist, so reads never fail on a fresh file.
         let tx = db.begin_write().map_err(|e| e.to_string())?;
-        for def in [VARIABLES, BOUNDS, SEEN, KV] {
+        for def in [VARIABLES, BOUNDS, SEEN, BALANCES, KV] {
             tx.open_table(def).map_err(|e| e.to_string())?;
         }
         tx.commit().map_err(|e| e.to_string())?;
@@ -95,26 +100,30 @@ impl Store {
         Ok(Loaded {
             vars: self.read_table(VARIABLES)?,
             bounds: self.read_table(BOUNDS)?,
-            seen: self.read_table(SEEN)?.into_iter().map(|(k, _)| k).collect(),
+            seen: self
+                .read_table(SEEN)?
+                .into_iter()
+                .map(|(k, v)| Seen::from_row(k, &v))
+                .collect(),
+            balances: self.read_table(BALANCES)?,
         })
     }
 
-    /// No variables, bounds or players saved (the generic table does not count).
+    /// No variables, bounds, players or balances saved (the generic table does not count).
     pub fn is_empty(&self) -> Result<bool, String> {
         let l = self.load()?;
-        Ok(l.vars.is_empty() && l.bounds.is_empty() && l.seen.is_empty())
+        Ok(l.vars.is_empty() && l.bounds.is_empty() && l.seen.is_empty() && l.balances.is_empty())
     }
 
     pub fn queue(&mut self, c: Changes) {
         self.pending.vars.extend(c.vars);
         self.pending.bounds.extend(c.bounds);
+        self.pending.balances.extend(c.balances);
     }
 
-    /// A player joined for the first time (`first_seen_ms`: wall clock).
-    pub fn queue_seen(&mut self, uuid: &str, first_seen_ms: u64) {
-        self.pending
-            .seen
-            .insert(uuid.to_string(), Some(first_seen_ms.to_string().into_bytes()));
+    /// A player joined: the first time, or with another name than last time.
+    pub fn queue_seen(&mut self, s: &Seen) {
+        self.pending.seen.insert(s.uuid.clone(), Some(s.value()));
     }
 
     /// Write (`Some`) or delete (`None`) a row of the generic table, for features that need to keep something.
@@ -153,6 +162,7 @@ impl Store {
             (VARIABLES, &self.pending.vars),
             (BOUNDS, &self.pending.bounds),
             (SEEN, &self.pending.seen),
+            (BALANCES, &self.pending.balances),
             (KV, &self.pending.kv),
         ] {
             if rows.is_empty() {
@@ -222,6 +232,7 @@ pub fn import_legacy(store: &mut Store, dir: &Path, now_ms: u64) -> Result<Impor
         report.broken.push(((*file).to_string(), why.clone()));
     }
     store.queue(Changes {
+        balances: Vec::new(),
         vars: legacy
             .vars
             .iter()
@@ -234,7 +245,11 @@ pub fn import_legacy(store: &mut Store, dir: &Path, now_ms: u64) -> Result<Impor
             .collect(),
     });
     for uuid in &legacy.seen {
-        store.queue_seen(uuid, now_ms);
+        store.queue_seen(&Seen {
+            uuid: uuid.clone(),
+            first_ms: now_ms,
+            name: None,
+        });
     }
     store.flush()?;
     for f in present {
@@ -274,6 +289,45 @@ mod tests {
     use super::*;
     use carve_core::Variables;
 
+    fn seen(uuid: &str, first_ms: u64, name: Option<&str>) -> Seen {
+        Seen {
+            uuid: uuid.into(),
+            first_ms,
+            name: name.map(str::to_string),
+        }
+    }
+
+    fn uuids(rows: &[Seen]) -> Vec<String> {
+        rows.iter().map(|r| r.uuid.clone()).collect()
+    }
+
+    #[test]
+    fn balances_and_player_names_survive_a_reopen() {
+        let dir = temp_dir("econ");
+        let path = dir.join(FILE);
+        {
+            let mut s = Store::open(&path).unwrap();
+            s.queue(Changes {
+                balances: vec![("uuid-1".into(), Some(b"12.5".to_vec()))],
+                ..Changes::default()
+            });
+            s.queue_seen(&seen("uuid-1", 7, Some("Void")));
+            assert_eq!(s.flush().unwrap(), 2);
+            assert!(!s.is_empty().unwrap(), "balances count as data");
+        }
+        let mut s = Store::open(&path).unwrap();
+        let l = s.load().unwrap();
+        assert_eq!(l.balances, vec![("uuid-1".to_string(), b"12.5".to_vec())]);
+        assert_eq!(l.seen, vec![seen("uuid-1", 7, Some("Void"))]);
+        s.queue(Changes {
+            balances: vec![("uuid-1".into(), None)],
+            ..Changes::default()
+        });
+        s.flush().unwrap();
+        assert!(s.load().unwrap().balances.is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     fn temp_dir(name: &str) -> std::path::PathBuf {
         let d = std::env::temp_dir().join(format!("carve-store-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
@@ -294,8 +348,9 @@ mod tests {
                     ("b".into(), Some(b"2".to_vec())),
                 ],
                 bounds: vec![("spawn".into(), Some(b"{}".to_vec()))],
+                balances: vec![],
             });
-            s.queue_seen("uuid-1", 5);
+            s.queue_seen(&seen("uuid-1", 5, None));
             assert!(s.has_pending());
             assert_eq!(s.flush().unwrap(), 4);
             assert!(!s.has_pending());
@@ -305,7 +360,7 @@ mod tests {
         let l = s.load().unwrap();
         assert_eq!(l.vars.len(), 2);
         assert_eq!(l.bounds.len(), 1);
-        assert_eq!(l.seen, vec!["uuid-1".to_string()]);
+        assert_eq!(uuids(&l.seen), vec!["uuid-1".to_string()]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -319,15 +374,18 @@ mod tests {
                 ("gone".into(), Some(b"x".to_vec())),
             ],
             bounds: vec![],
+            balances: vec![],
         });
         s.queue(Changes {
             vars: vec![("k".into(), Some(b"new".to_vec()))],
             bounds: vec![],
+            balances: vec![],
         });
         s.flush().unwrap();
         s.queue(Changes {
             vars: vec![("gone".into(), None), ("never-there".into(), None)],
             bounds: vec![],
+            balances: vec![],
         });
         s.flush().unwrap();
         let l = s.load().unwrap();
@@ -389,7 +447,7 @@ mod tests {
         let (bounds, bad) = carve_core::skbee_bound::Bounds::from_entries(l.bounds);
         assert!(bad.is_empty());
         assert_eq!(bounds.len(), 1);
-        assert_eq!(l.seen, vec!["uuid-a".to_string(), "uuid-b".to_string()]);
+        assert_eq!(uuids(&l.seen), vec!["uuid-a".to_string(), "uuid-b".to_string()]);
 
         // A second run finds nothing to import.
         let r = import_legacy(&mut s, &dir, 2000).unwrap();
@@ -402,12 +460,12 @@ mod tests {
         let dir = temp_dir("leave");
         std::fs::write(dir.join("first_join.txt"), "uuid-old\n").unwrap();
         let mut s = Store::open(&dir.join(FILE)).unwrap();
-        s.queue_seen("uuid-new", 1);
+        s.queue_seen(&seen("uuid-new", 1, None));
         s.flush().unwrap();
         let r = import_legacy(&mut s, &dir, 1).unwrap();
         assert!(r.lines[0].contains("already has data"));
         assert!(dir.join("first_join.txt").exists());
-        assert_eq!(s.load().unwrap().seen, vec!["uuid-new".to_string()]);
+        assert_eq!(uuids(&s.load().unwrap().seen), vec!["uuid-new".to_string()]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -422,7 +480,7 @@ mod tests {
         assert_eq!(r.broken[0].0, "variables.json");
         assert!(dir.join("variables.json.broken").exists());
         assert!(dir.join("first_join.txt.old").exists());
-        assert_eq!(s.load().unwrap().seen, vec!["uuid-a".to_string()]);
+        assert_eq!(uuids(&s.load().unwrap().seen), vec!["uuid-a".to_string()]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

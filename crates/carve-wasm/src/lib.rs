@@ -3315,17 +3315,26 @@ fn fire_load(server: &Server) {
     });
 }
 
+/// What `carve.redb` held at load.
+#[derive(Default)]
+struct Saved {
+    vars: Variables,
+    bounds: carve_core::skbee_bound::Bounds,
+    balances: carve_core::economy::Balances,
+    /// Everyone who joined before, with the name of their last join.
+    players: Vec<PlayerRef>,
+}
+
 /// Open `carve.redb`, move the old files in on the first start, and read the saved state.
 /// A store that can't be opened is reported and the run goes on without saving.
-fn load_saved(data_dir: &str) -> (Variables, carve_core::skbee_bound::Bounds) {
+fn load_saved(data_dir: &str) -> Saved {
     let dir = std::path::Path::new(data_dir);
-    let mut vars = Variables::default();
-    let mut bounds = carve_core::skbee_bound::Bounds::default();
+    let mut out = Saved::default();
     let mut seen = Vec::new();
     match store::Store::open(&dir.join(store::FILE)) {
         Err(e) => plog(
             ApiLevel::Error,
-            &format!("{e}; variables, bounds and first joins will not be saved in this run"),
+            &format!("{e}; variables, bounds, balances and first joins will not be saved in this run"),
         ),
         Ok(mut s) => {
             let now_ms = std::time::SystemTime::now()
@@ -3359,7 +3368,7 @@ fn load_saved(data_dir: &str) -> (Variables, carve_core::skbee_bound::Bounds) {
                             &format!("{} saved variables could not be read and were skipped", bad.len()),
                         );
                     }
-                    vars = v;
+                    out.vars = v;
                     let (b, bad) = carve_core::skbee_bound::Bounds::from_entries(l.bounds);
                     if !bad.is_empty() {
                         plog(
@@ -3367,7 +3376,25 @@ fn load_saved(data_dir: &str) -> (Variables, carve_core::skbee_bound::Bounds) {
                             &format!("{} saved bounds could not be read and were skipped", bad.len()),
                         );
                     }
-                    bounds = b;
+                    out.bounds = b;
+                    let (b, bad) = carve_core::economy::Balances::from_entries(l.balances);
+                    if !bad.is_empty() {
+                        plog(
+                            ApiLevel::Warn,
+                            &format!("{} saved balances could not be read and were skipped", bad.len()),
+                        );
+                    }
+                    out.balances = b;
+                    out.players = l
+                        .seen
+                        .iter()
+                        .filter_map(|r| {
+                            Some(PlayerRef {
+                                uuid: r.uuid.clone(),
+                                name: r.name.clone()?,
+                            })
+                        })
+                        .collect();
                     seen = l.seen;
                 }
                 Err(e) => plog(ApiLevel::Error, &format!("could not read {}: {e}", store::FILE)),
@@ -3376,7 +3403,7 @@ fn load_saved(data_dir: &str) -> (Variables, carve_core::skbee_bound::Bounds) {
         }
     }
     events_movement::init_seen(seen);
-    (vars, bounds)
+    out
 }
 
 struct Carve;
@@ -3407,9 +3434,11 @@ impl Plugin for Carve {
         if let Err(e) = std::fs::create_dir_all(&scripts) {
             plog(ApiLevel::Error, &format!("can't create {scripts}: {e}"));
         }
-        let (vars, bounds) = load_saved(&data_dir);
-        let mut engine = Engine::new(vars);
-        engine.bounds = bounds;
+        let saved = load_saved(&data_dir);
+        let mut engine = Engine::new(saved.vars);
+        engine.bounds = saved.bounds;
+        engine.balances = saved.balances;
+        engine.remember_players(saved.players);
         let files = read_scripts(&scripts).unwrap_or_else(|e| {
             plog(ApiLevel::Error, &e);
             Vec::new()

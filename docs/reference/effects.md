@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 190 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 191 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -255,6 +255,27 @@ clear {_gui}
 ```
 
 Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+
+## Change balance {#balance_change}
+
+```carve
+set %player%'s (balance|money) to %number%
+set (balance|money) of %player% to %number%
+add %number% to %player%'s (balance|money)
+add %number% to (balance|money) of %player%
+(remove|subtract) %number% from %player%'s (balance|money)
+(remove|subtract) %number% from (balance|money) of %player%
+(reset|delete|clear) %player%'s (balance|money)
+(reset|delete|clear) (balance|money) of %player%
+```
+
+Changes a player's balance in Carve's built-in economy. Works for offline players. A balance never goes below 0 and is saved in `carve.redb`.
+
+```carve
+add 50 to player's balance
+```
+
+Since **unreleased** · Guide: [economy](../syntax/economy.md)
 
 ## Change barter drops {#mobitem_barter_drops}
 

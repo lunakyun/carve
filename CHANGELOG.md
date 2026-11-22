@@ -7,6 +7,33 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+
+- A built-in economy (page: `syntax/economy`), so Vault-style money scripts run
+  without another plugin: `player's balance`, `balance of player`,
+  `player's money`, `set`/`add`/`remove`/`subtract`/`reset` on them, and
+  comparisons like `player's balance is greater than 100`. Balances are kept by
+  UUID in the new `balances` table of `carve.redb`, so offline players
+  (`<offline player>` arguments, `loop-offline player`) have one too. They are
+  saved with the variables (5 seconds after a change, and on reload and stop).
+  A balance stays between 0 and 10^15; at most 100,000 players have one.
+
+### Changed
+
+- `loop all offline players` covers everyone who joined since Carve was
+  installed, not only the players seen since the scripts loaded. Carve now
+  saves each player's last name with their UUID in `carve.redb` on every join
+  and reads the list back at load. An `<offline player>` name that joined
+  before gets that player's saved UUID.
+
+### Known limits
+
+- Players who joined only while Carve 0.3.3 or older ran have no saved name
+  yet: they are in `loop all offline players` again after their next join.
+  Players who never joined while Carve was installed are not in it (the plugin
+  API has no list of past players). The loop knows at most 10,000 players.
+- Other plugins can't read or change Carve balances (there is no Vault API on Pumpkin).
+
 ## [0.3.3] - 2026-11-16
 
 ### Added

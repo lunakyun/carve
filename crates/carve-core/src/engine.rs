@@ -39,6 +39,8 @@ pub const SPAWN_COST: usize = 200;
 /// Error text for "already reported, just stop".
 const SILENT: &str = "(reported)";
 pub const SAVE_DEBOUNCE_MS: u64 = 5_000;
+/// Most players `loop all offline players` and `<offline player>` names know.
+pub const MAX_KNOWN_PLAYERS: usize = 10_000;
 
 /// What an event offers to the scripts that handle it.
 #[derive(Debug, Clone)]
@@ -541,7 +543,8 @@ pub struct Engine {
     pub max_instructions: usize,
     /// `variables:` defaults still to apply (after a load or reload).
     pending_defaults: bool,
-    /// Players seen joining since the scripts loaded (for `loop all offline players`).
+    /// Players that ever joined, as saved by the plugin plus the joins since
+    /// (for `loop all offline players` and `<offline player>` names).
     known_players: Vec<PlayerRef>,
     /// Message of the last error that an outer `catch runtime errors` will take.
     caught_stash: String,
@@ -569,6 +572,8 @@ pub struct Engine {
     pub timings: Option<BTreeMap<String, Timing>>,
     /// SkBee-style bounds (see `skbee_bound`).
     pub bounds: crate::skbee_bound::Bounds,
+    /// The built-in economy (`economy`), saved with the variables.
+    pub balances: crate::economy::Balances,
     /// Sidebar boards by player uuid (not saved).
     pub(crate) boards: crate::skbee_scoreboard_teams::Boards,
     /// Event values changed by the run in progress (`events_world_vehicles`).
@@ -689,6 +694,7 @@ impl Engine {
             unsupported: Vec::new(),
             timings: None,
             bounds: crate::skbee_bound::Bounds::default(),
+            balances: crate::economy::Balances::default(),
             boards: Default::default(),
             ext_out: Vec::new(),
             numbers: Default::default(),
@@ -808,6 +814,23 @@ impl Engine {
         self.unsupported = list;
     }
 
+    /// Add a player to the ones that joined before, or update their name.
+    /// At most [`MAX_KNOWN_PLAYERS`] are kept.
+    pub fn remember_player(&mut self, p: PlayerRef) {
+        if let Some(k) = self.known_players.iter_mut().find(|k| k.uuid == p.uuid) {
+            k.name = p.name;
+        } else if self.known_players.len() < MAX_KNOWN_PLAYERS {
+            self.known_players.push(p);
+        }
+    }
+
+    /// The players saved from earlier runs, read at load.
+    pub fn remember_players(&mut self, players: impl IntoIterator<Item = PlayerRef>) {
+        for p in players {
+            self.remember_player(p);
+        }
+    }
+
     pub fn pending_waits(&self) -> usize {
         self.waits.len()
     }
@@ -817,10 +840,8 @@ impl Engine {
     pub fn fire(&mut self, kind: EventKind, ctx: EventCtx, host: &mut dyn Host) -> FireOutcome {
         if kind == EventKind::Join
             && let Some(p) = &ctx.player
-            && !self.known_players.iter().any(|k| k.uuid == p.uuid)
-            && self.known_players.len() < 10_000
         {
-            self.known_players.push(p.clone());
+            self.remember_player(p.clone());
         }
         if self.pending_defaults || (kind == EventKind::Join && !self.table.var_defaults.is_empty()) {
             self.defaults_for(kind, &ctx, host);
@@ -1328,6 +1349,13 @@ impl Engine {
                 .and_then(|p| host.vital(&p, crate::health_food::Vital::of_prop(prop)?))
                 .map(Value::Num)
                 .unwrap_or(Value::None),
+            Prop::Balance => match v {
+                Value::Player(p) => Value::Num(self.balances.get(&p.uuid)),
+                Value::Text(_) => online(v, &mut ex.seen, host)
+                    .map(|p| Value::Num(self.balances.get(&p.uuid)))
+                    .unwrap_or(Value::None),
+                _ => Value::None,
+            },
             Prop::Level | Prop::Xp | Prop::LevelProgress => {
                 let field = match prop {
                     Prop::Level => crate::xp_level::XpField::Level,
@@ -2904,6 +2932,22 @@ impl Engine {
                 }
             },
             Effect::NumbersMetadata(w) => self.run_number_effect(w, ex, host)?,
+            Effect::Economy(e) => {
+                let n = match &e.amount {
+                    Some(a) => self.num(a, ex, host)?,
+                    None => 0.0,
+                };
+                let v = self.eval(&e.player, ex, host)?;
+                let uuid = match &v {
+                    Value::Player(p) => Some(p.uuid.clone()),
+                    Value::Text(_) => online(&v, &mut ex.seen, host).map(|p| p.uuid),
+                    _ => None,
+                };
+                if let Some(uuid) = uuid {
+                    let now = host.now();
+                    self.balances.apply(e.op, &uuid, n, now)?;
+                }
+            }
             Effect::Xp(op, a, b) => {
                 let (pe, ne) = if op.num_first { (b, a) } else { (a, b) };
                 let n = self.num(ne, ex, host)?;
@@ -3080,7 +3124,7 @@ impl Engine {
         self.dirty_since.take().map(|_| self.vars.to_json())
     }
 
-    /// What the store has to write: variables (and bounds) that changed at
+    /// What the store has to write: variables (bounds, balances) that changed at
     /// least `SAVE_DEBOUNCE_MS` before `now_ms` (any clock that fits `Host::now`).
     pub fn persist_due(&mut self, now_ms: u64) -> Option<crate::persist::Changes> {
         let vars = match self.dirty_since {
@@ -3091,7 +3135,12 @@ impl Engine {
             _ => Vec::new(),
         };
         let bounds = self.bounds.changes_due(now_ms).unwrap_or_default();
-        let c = crate::persist::Changes { vars, bounds };
+        let balances = self.balances.changes_due(now_ms).unwrap_or_default();
+        let c = crate::persist::Changes {
+            vars,
+            bounds,
+            balances,
+        };
         (!c.is_empty()).then_some(c)
     }
 
@@ -3101,6 +3150,7 @@ impl Engine {
         let c = crate::persist::Changes {
             vars: self.vars.take_changes(),
             bounds: self.bounds.take_changes(),
+            balances: self.balances.take_changes(),
         };
         (!c.is_empty()).then_some(c)
     }

@@ -86,8 +86,9 @@ were at the last write.
 
 `carve.redb` is a binary database (made with [redb](https://www.redb.org)),
 not something to edit by hand. Stop the server and copy the file to back it
-up. Besides variables it holds the bounds and the players that have joined
-before (for `on first join`).
+up. Besides variables it holds the bounds, the [balances](./syntax/economy),
+and the players that have joined before with their last name (for
+`on first join` and `loop all offline players`).
 
 ### Files from older versions
 

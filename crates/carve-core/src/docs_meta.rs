@@ -141,6 +141,11 @@ pub fn registries() -> Vec<Registry> {
             strs(crate::health_food::EFFECT_PATTERNS),
         ),
         reg(
+            "economy::EFFECT_PATTERNS",
+            E,
+            strs(crate::economy::EFFECT_PATTERNS),
+        ),
+        reg(
             "op_kick_ban::CONDITION_PATTERNS",
             C,
             strs(crate::op_kick_ban::CONDITION_PATTERNS),
@@ -1965,6 +1970,25 @@ pub const DOCS: &[Doc] = &[
         &["send action bar %text% to %player%"],
         "Shows text just above the hotbar.",
         "send action bar \"&7Coins: %{coins::%uuid of player%}%\" to player",
+    ),
+    doc(
+        Ef,
+        "balance_change",
+        "Change balance",
+        NEXT,
+        "syntax/economy",
+        &[
+            "set %player%'s (balance|money) to %number%",
+            "set (balance|money) of %player% to %number%",
+            "add %number% to %player%'s (balance|money)",
+            "add %number% to (balance|money) of %player%",
+            "(remove|subtract) %number% from %player%'s (balance|money)",
+            "(remove|subtract) %number% from (balance|money) of %player%",
+            "(reset|delete|clear) %player%'s (balance|money)",
+            "(reset|delete|clear) (balance|money) of %player%",
+        ],
+        "Changes a player's balance in Carve's built-in economy. Works for offline players. A balance never goes below 0 and is saved in `carve.redb`.",
+        "add 50 to player's balance",
     ),
     doc(
         Ef,
@@ -4880,6 +4904,22 @@ pub const DOCS: &[Doc] = &[
         &["distance between %location% and %location%"],
         "The distance between two locations or players.",
         "set {_d} to distance between player and location(0, 64, 0)",
+    ),
+    doc(
+        Ex,
+        "balance",
+        "Balance",
+        NEXT,
+        "syntax/economy",
+        &[
+            "%player%'s balance",
+            "balance of %player%",
+            "%player%'s money",
+            "money of %player%",
+        ],
+        "A player's balance in Carve's built-in economy: a number, 0 for a player without one. Kept by UUID, so offline players have one too.",
+        "if player's balance is greater than 100:
+    send \"You can buy this.\"",
     ),
     doc(
         Ex,

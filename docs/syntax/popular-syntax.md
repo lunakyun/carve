@@ -95,13 +95,17 @@ loop-block / loop-item / loop-location / loop-world / loop-offlineplayer
 loop-player        # also works in "loop all players within 25 meters of x"
 ```
 
-- `loop all offline players` goes through the players the server told Carve
-  about: everyone who joined since the scripts loaded, plus anyone online. The
-  plugin API cannot list players who never joined since then. Each loop value
-  has a name and a UUID.
-- Offline players you type as an argument get the offline-mode UUID of their
-  name when Carve does not know them, so keys like `{x::%uuid of arg-1%}` stay
-  the same between runs (but are not the same as the account's online UUID).
+- `loop all offline players` goes through everyone who joined since Carve was
+  installed, plus anyone online. Carve saves each player's UUID and last name
+  in `carve.redb` when they join and reads the list back at load. Each loop
+  value has a name and a UUID. Players who joined only while Carve 0.3.3 or
+  older ran come back into the list on their next join, and players who never
+  joined while Carve was installed are not in it (the plugin API cannot list
+  them). At most 10,000 players are known.
+- An offline player you type as an argument gets the saved UUID when that name
+  joined before. Other names get the offline-mode UUID of the name, so keys
+  like `{x::%uuid of arg-1%}` stay the same between runs (but are not the same
+  as the account's online UUID).
 
 ## Menus and items
 

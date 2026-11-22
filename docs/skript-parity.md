@@ -10,7 +10,7 @@ Addons (SkBee, skript-reflect, ...) are not included.
 Pumpkin's plugin API (WIT v0.1) already has most of what the ⬜ items need: blocks, entities, sounds,
 particles, scoreboards, boss bars, inventories and GUIs, potion effects, weather, world borders and about
 260 event types. Some of those events are defined in the API but not fired by Pumpkin yet, so each new
-event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, Vault) or on Pumpkin bugs.
+event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, Vault) or on Pumpkin bugs. Money is the exception: Carve has its own economy.
 
 ## Summary
 
@@ -19,12 +19,12 @@ event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, Va
 | Events | 186 | 128 | 34 | 5 | 19 |
 | Effects | 154 | 83 | 21 | 0 | 50 |
 | Conditions | 170 | 109 | 29 | 0 | 32 |
-| Expressions | 547 | 305 | 85 | 1 | 156 |
+| Expressions | 547 | 306 | 86 | 1 | 154 |
 | Sections | 11 | 10 | 1 | 0 | 0 |
 | Structures | 8 | 8 | 0 | 0 | 0 |
 | Functions | 45 | 44 | 1 | 0 | 0 |
-| Types | 126 | 91 | 20 | 0 | 15 |
-| **All** | **1247** | **778** | **191** | **6** | **272** |
+| Types | 126 | 92 | 20 | 0 | 14 |
+| **All** | **1247** | **780** | **192** | **6** | **269** |
 
 Counting 🟡 as half, Carve covers about **70%** of core Skript by entry count.
 Leaving out the ⛔ entries that Pumpkin does not allow, it covers about **90%** of what can be done on Pumpkin.
@@ -65,8 +65,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 
 ### Blocked (⛔)
 
-- **Regions, money, groups, prefixes:** these come from Bukkit plugins (WorldGuard, Vault). Carve could
-  add its own versions later.
+- **Regions, groups, prefixes:** these come from Bukkit plugins (WorldGuard, Vault). Carve could
+  add its own versions later. Money is built in (see [economy](./syntax/economy)).
 - **Script command tab completion:** Pumpkin 0.2.2 crashes when it asks a plugin for completions.
 - **New commands after load:** Pumpkin's API only registers commands at load, so new ones need a restart.
 
@@ -923,7 +923,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Minimum Integer Value — `minimum integer value`
 - ✅ Minimum Long Value — `minimum long value`
 - ✅ Minimum/Maximum Enchantment Level — vanilla values per enchantment
-- ⛔ Money — needs an economy plugin
+- ✅ Money — `player's balance`, `balance of player`, `player's money`; set, add, remove/subtract, reset; Carve's own economy saved by UUID, works for offline players (see syntax/economy)
 - ✅ Moon Phase — `moon phase of <world|location|player>`, gives text like `full moon`
 - ⛔ Moved blocks — not blocked by the API, only not built yet: block-piston-extend-event-data and retract have block-pos and direction (event.wit:1318-1329) and Pumpkin fires them (piston.rs:139). The moved set is not in the event, but Carve can compute it: walk from the piston along direction up to 12 blocks using block-state.piston-behavior (world.wit:290) and is-air, stopping at the first non-pushable block
 - 🟡 Name — `name of player`, `name of <entity>`, set name of an entity (not done yet: Items are already supported (expr.rs:2281))
@@ -941,7 +941,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Number Of — `number of {list::*}` (also `size of`, `amount of`)
 - ✅ Number of Characters — `number of uppercase letters in <text>` (also lowercase, digits, spaces)
 - ✅ Numbers — `numbers from 1 to 5`, `integers from 1 to 5`; works in `loop`, `set {x::*} to`; at most a million
-- ⛔ Offline players — not blocked by the API, only not built yet: No lookup of past players in the API. server.wit does add or remove ops and whitelist and ban entries for offline players by name and uuid (server.wit:32-111)
+- 🟡 Offline players — `loop all offline players` covers everyone who joined since Carve was installed: Carve saves each player's UUID and last name in `carve.redb` on join. Players who joined only before Carve was installed, or only while it ran 0.3.3 or older, show up after their next join (the plugin API has no list of past players); at most 10,000
 - ✅ On-Screen Kick Message — in `on kick`; changing it has no effect on Pumpkin
 - ✅ Online Player Count ⭐ — `online players count`, `amount of players`, `player count`
 - 🟡 Opened Inventory — `current inventory` of a player, for menus opened by Carve (not done yet: Vanilla containers are reachable: track the block a player right-clicked (player-interact-event) and use the container block-entity get-inventory, kept until inventory-close-event (event.wit:225))
@@ -1295,13 +1295,13 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Loot Table — only the loot generate event carries one; the API cannot build tables
 - ✅ Metadata Holder — an abstract type with no value of its own; a function parameter of this type accepts any value (in-game: a function with this parameter type is called)
 - 🟡 Minecraft Tag — `minecraft tag "logs"`; built-in vanilla tag list
-- ⛔ Money — needs an economy plugin (Vault)
+- ✅ Money — a balance is a plain number; Carve's own economy (see syntax/economy)
 - ✅ Moon Phase — a named value: plain words or `"text" parsed as moon phase`; compares with text; usable as a function parameter type
 - ✅ Nameable — an abstract type with no value of its own; a function parameter of this type accepts any value (in-game: a function with this parameter type is called)
 - ⛔ Node — Carve has no config file or node reading
 - ✅ Number
 - ✅ Object
-- 🟡 Offline Player — stored players keep their UUID; no offline lookups
+- 🟡 Offline Player — stored players keep their UUID; a name that joined before gets its saved UUID, other names the offline-mode UUID
 - ✅ Particle — a named value: plain words or `"text" parsed as particle`; compares with text; usable as a function parameter type
 - ✅ Pig Variant — a named value: plain words or `"text" parsed as pig variant`; compares with text; usable as a function parameter type
 - ✅ Player — by UUID handle

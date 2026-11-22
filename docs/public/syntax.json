@@ -2541,6 +2541,26 @@
     },
     {
       "category": "effect",
+      "description": "Changes a player's balance in Carve's built-in economy. Works for offline players. A balance never goes below 0 and is saved in `carve.redb`.",
+      "example": "add 50 to player's balance",
+      "id": "balance_change",
+      "name": "Change balance",
+      "page": "syntax/economy",
+      "patterns": [
+        "set %player%'s (balance|money) to %number%",
+        "set (balance|money) of %player% to %number%",
+        "add %number% to %player%'s (balance|money)",
+        "add %number% to (balance|money) of %player%",
+        "(remove|subtract) %number% from %player%'s (balance|money)",
+        "(remove|subtract) %number% from (balance|money) of %player%",
+        "(reset|delete|clear) %player%'s (balance|money)",
+        "(reset|delete|clear) (balance|money) of %player%"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "effect",
       "description": "In `on piglin barter`: change the drops list the script sees. Pumpkin 0.2.2 copies only `cancelled` back from the event, so the piglin still throws its own drops; cancel the event to stop them.",
       "example": "on piglin barter:\n    set barter drops to 3 diamonds",
       "id": "mobitem_barter_drops",
@@ -7758,6 +7778,22 @@
     },
     {
       "category": "expression",
+      "description": "A player's balance in Carve's built-in economy: a number, 0 for a player without one. Kept by UUID, so offline players have one too.",
+      "example": "if player's balance is greater than 100:\n    send \"You can buy this.\"",
+      "id": "balance",
+      "name": "Balance",
+      "page": "syntax/economy",
+      "patterns": [
+        "%player%'s balance",
+        "balance of %player%",
+        "%player%'s money",
+        "money of %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The loom item for a banner pattern type such as `creeper`, `flower`, `globe`, `mojang`, `piglin`, `skull`, `flow`, `guster`, `field_masoned` or `bordure_indented`. Gives none for patterns that have no item.",
       "example": "give 1 of banner pattern item of \"creeper\" to player",
       "id": "statelist_banner_item",
@@ -10419,5 +10455,5 @@
       "source": "hand"
     }
   ],
-  "version": "0.3.2"
+  "version": "0.3.3"
 }

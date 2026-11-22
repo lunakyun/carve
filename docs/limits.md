@@ -91,7 +91,8 @@ Carve itself. For the full feature-by-feature status, see the
   UUID (Skript uses the UUID by default). A player who changes their name
   starts over. Use `%uuid of player%` in the name if you want Skript's
   behavior.
-- Carve keeps variables, bounds and first joins in one file, `carve.redb`. Old
+- Carve keeps variables, bounds, balances and the players that joined (UUID,
+  first join, last name) in one file, `carve.redb`. Old
   `variables.json`, `bounds.json` and `first_join.txt` files are imported once and renamed to
   `.old` (a broken one is renamed to `.broken` and skipped).
 
@@ -125,6 +126,8 @@ running. Nothing here changes a script that stays within normal use.
 | Commands queued by one run (`execute console command`, `make player execute command`) | 256. |
 | Commands that start scripts that queue commands again | 6 levels deep. `make player execute command "/same"` stops at the sixth. |
 | Events started by a script's own effects in one run | 64 are run, and the events they start nest at most 4 levels deep. |
+| Balances (`economy`) | 0 to 10^15. At most 100,000 players have a balance other than 0; a new one past that stops the run. |
+| Players known to `loop all offline players` and `<offline player>` names | 10,000. All are saved; the loop sees the first 10,000 read at load. |
 | Function calls inside each other | 64 levels (recursion too). |
 | Runs waiting at once | 5,000 per script file and 20,000 in all. A run that would wait past that stops. |
 | Length of one `wait` | One year. A longer wait is shortened. |
