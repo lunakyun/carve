@@ -25,6 +25,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   saved with the variables (5 seconds after a change, and on reload and stop).
   A balance stays between 0 and 10^15; at most 100,000 players have one.
 
+### Fixed
+
+- `log "x"` wrote nothing on a real server. It now goes to the server log, and
+  `log "x" to file "y"` to `plugins/data/carve/logs/y`.
+
 ### Changed
 
 - `loop all offline players` covers everyone who joined since Carve was

@@ -73,7 +73,7 @@ Checks per area (2026-11-15):
 | player | 25575 | 162 | 2 |
 | language | 25576 | 218 | 0 |
 | freeze | 25660 | 81 | 0 |
-| first-run | 25700 | 12 | 0 |
+| first-run | 25700 | 13 | 0 |
 | case-chest | 25640 | 21 | 1 |
 | api-store | 25650 | 62 | 0 |
 | popular | 25680 | 26 | 0 |

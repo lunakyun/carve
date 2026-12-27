@@ -1810,6 +1810,22 @@ impl WasmHost<'_> {
         };
         plog(l, msg);
     }
+
+    /// `log "x"` goes to the server log, `log "x" to file "y"` to the data folder:
+    /// the plugin can't write anywhere else.
+    fn log_to_file(&mut self, file: &str, text: &str) {
+        if file == carve_core::effects_player_actions::DEFAULT_LOG_FILE {
+            plog(ApiLevel::Info, text);
+            return;
+        }
+        let ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_millis());
+        let line = format!("[{ms}] {text}");
+        if let Err(e) = drops_border_leashes::append_log(file, &line) {
+            self.fail(&format!("could not write the log file {file}: {e}"));
+        }
+    }
 }
 
 impl WasmHost<'_> {
@@ -1881,6 +1897,7 @@ impl Host for TickHost<'_, '_> {
     }
     delegate! {
         send_message(to: &Recipient, msg: &str);
+        log_to_file(file: &str, text: &str);
         broadcast(msg: &str);
         send_title(p: &PlayerRef, title: &str, subtitle: Option<&str>);
         send_action_bar(p: &PlayerRef, msg: &str);

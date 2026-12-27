@@ -66,6 +66,19 @@ pub(super) fn set_data_dir(dir: &str) {
     }
 }
 
+/// Append a line to `logs/<file>` in the plugin's data folder.
+pub(super) fn append_log(file: &str, line: &str) -> std::io::Result<()> {
+    use std::io::Write;
+    let dir = DATA_DIR.lock().map(|d| d.clone()).unwrap_or_default();
+    let logs = format!("{dir}/logs");
+    std::fs::create_dir_all(&logs)?;
+    let mut f = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(format!("{logs}/{file}"))?;
+    writeln!(f, "{line}")
+}
+
 pub(super) fn read_data_file(path: &str) -> Option<Vec<u8>> {
     let dir = DATA_DIR.lock().ok()?.clone();
     if dir.is_empty() || path.contains("..") {

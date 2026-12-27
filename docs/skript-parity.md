@@ -334,7 +334,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Load Server Icon — a PNG from Carve's data folder; `set the server icon to the last loaded server icon` in `on server list ping`
 - ✅ Load World — `create world "x" [with environment nether]`, `load world "x"`, `unload world "x"`
 - ✅ Locally Suppress Warning — accepted; Carve prints none of those warnings, so there is nothing to silence
-- ✅ Log — `log "x" [to file "name"]` appends to `logs/<name>`
+- ✅ Log — `log "x"` writes to the server log, `log "x" to file "name"` appends to `plugins/data/carve/logs/<name>`
 - ✅ Look At — `make player look at <location>` (players)
 - ✅ Idle Time — `idle time of <player>` (a time span; counted by the plugin from movement, clicks, placing, breaking and chat)
 - ✅ Offhand Tool — `player's offhand tool`, `offhand tool of player`
