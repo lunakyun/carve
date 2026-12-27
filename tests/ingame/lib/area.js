@@ -15,7 +15,8 @@ function area (name, { port } = {}) {
   let finished = false
   const t = {
     name,
-    port,
+    // CARVE_PORT_OFFSET keeps two checkouts apart when both run the areas.
+    port: port && port + Number(process.env.CARVE_PORT_OFFSET || 0),
     // Each area has its own server folder (gitignored through /.test/).
     dir: path.join(ROOT, '.test', 'areas', name),
     results,

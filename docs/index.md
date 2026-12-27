@@ -21,17 +21,18 @@ lastUpdated: false
 <ClientOnly><TryCarve /><template #fallback><div class="carve-wait"></div></template></ClientOnly>
 </div>
 
-## New in 0.3
+## New in 0.4
 
-- Homes, tpa, shops and chat games from 15 public Skript scripts load with almost no syntax errors. [What works](/syntax/popular-syntax)
-- Scripts that loop forever or grow too big get stopped, with the script and line named. [Limits](/limits#limits-that-keep-the-server-safe)
-- Titles, sounds, XP and teams no longer leave `[Server: ...]` lines in chat.
+- Runs on Pumpkin 0.3.1 (Minecraft 26.4.1). It no longer loads on Pumpkin 0.2.2. [Getting started](/getting-started)
+- Money is built in: `add 50 to player's balance`, saved for offline players too. [Economy](/syntax/economy)
+- New installs start with example scripts, turned off until you want them.
+- Scripts can end in `.sk` as well as `.carve`.
 
 [Full changelog](/changelog)
 
 ## What it is
 
-Carve is a plugin for [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin), the Minecraft server written in Rust. Scripts are plain `.carve` files in Skript-style syntax. Edit one, run `/carve reload`, and it's live. Only new commands need a restart.
+Carve is a plugin for [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin), the Minecraft server written in Rust. Scripts are plain `.carve` or `.sk` files in Skript-style syntax. Edit one, run `/carve reload`, and it's live. Only new commands need a restart.
 
 It works on [hosted servers](./getting-started#hosted-servers) too, and the code is on [GitHub](https://github.com/lunakyun/carve). Coming from Skript? See [what's covered](./skript-parity).
 

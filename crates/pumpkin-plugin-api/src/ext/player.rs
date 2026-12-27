@@ -2,8 +2,8 @@
 
 use crate::wit::pumpkin::plugin::item_stack::ItemStack;
 use crate::wit::pumpkin::plugin::player::{
-    BanIpOptions, BanPlayerOptions, BedrockDisconnectReason, BedrockKickOptions, JavaKickOptions,
-    Player, SocketTeardownPolicy,
+    BanIpOptions, BanPlayerOptions, BedrockDisconnectReason, BedrockKickOptions, JavaKickOptions, Player,
+    SocketTeardownPolicy,
 };
 use crate::wit::pumpkin::plugin::text::TextComponent;
 
@@ -18,9 +18,7 @@ pub trait PlayerEnderChestExt {
 
 impl PlayerEnderChestExt for Player {
     fn get_all_ender_chest_items(&self) -> Vec<Option<ItemStack>> {
-        (0..27)
-            .map(|slot| self.get_ender_chest_item(slot))
-            .collect()
+        (0..27).map(|slot| self.get_ender_chest_item(slot)).collect()
     }
 
     fn set_all_ender_chest_items(&self, items: impl IntoIterator<Item = Option<ItemStack>>) {

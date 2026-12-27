@@ -232,9 +232,8 @@ fn limits_hold() {
 
 #[test]
 fn a_runtime_error_stops_the_trigger() {
-    let mut e = engine(
-        "command /n:\n    trigger:\n        set player's balance to 1 / 0\n        send \"after\"\n",
-    );
+    let mut e =
+        engine("command /n:\n    trigger:\n        set player's balance to 1 / 0\n        send \"after\"\n");
     let mut h = Mock::default();
     cmd(&mut e, "n", "", &mut h);
     let out = h.take();
@@ -309,5 +308,8 @@ fn known_players_are_capped() {
     let mut h = Mock::default();
     cmd(&mut e, "c", "", &mut h);
     // u1 (Steve, online) is among the known ones.
-    assert_eq!(h.take(), [format!("send Steve {}", carve_core::engine::MAX_KNOWN_PLAYERS)]);
+    assert_eq!(
+        h.take(),
+        [format!("send Steve {}", carve_core::engine::MAX_KNOWN_PLAYERS)]
+    );
 }

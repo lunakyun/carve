@@ -358,7 +358,12 @@ fn tab_completion() {
 
 #[test]
 fn sk_files_work_like_carve_files() {
-    let mut t = T::new(&[("-old.sk", A), ("shop.carve", A), ("-shop.sk", A), ("notes.txt", "x")]);
+    let mut t = T::new(&[
+        ("-old.sk", A),
+        ("shop.carve", A),
+        ("-shop.sk", A),
+        ("notes.txt", "x"),
+    ]);
     let out = t.run("enable old");
     assert!(out.contains("Successfully"), "{out}");
     assert!(t.store.files.contains_key("old.sk"), "{:?}", t.store.files.keys());
@@ -382,7 +387,13 @@ fn starter_examples_are_off_and_can_be_enabled() {
     let files: Vec<(String, String)> = carve_core::example_scripts::starter_files().collect();
     let on_disk = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples"))
         .unwrap()
-        .filter(|e| e.as_ref().unwrap().file_name().to_string_lossy().ends_with(".carve"))
+        .filter(|e| {
+            e.as_ref()
+                .unwrap()
+                .file_name()
+                .to_string_lossy()
+                .ends_with(".carve")
+        })
         .count();
     assert_eq!(files.len(), on_disk, "add new examples to example_scripts.rs");
     let refs: Vec<(&str, &str)> = files.iter().map(|(n, s)| (n.as_str(), s.as_str())).collect();

@@ -13,9 +13,9 @@ use carve_core::{EventCtx, EventKind};
 use pumpkin_plugin_api::Context;
 use pumpkin_plugin_api::Server;
 use pumpkin_plugin_api::events::{
-    EventData, EventHandler, EventPriority, FromIntoEvent, PlayerChangedWorldEvent, PlayerCommandPreprocessEvent,
-    PlayerJoinEvent, PlayerMoveEvent, PlayerSwapHandsEvent, PlayerTeleportEvent,
-    TeleportCause, TeleportDetails,
+    EventData, EventHandler, EventPriority, FromIntoEvent, PlayerChangedWorldEvent,
+    PlayerCommandPreprocessEvent, PlayerJoinEvent, PlayerMoveEvent, PlayerSwapHandsEvent,
+    PlayerTeleportEvent, TeleportCause, TeleportDetails,
 };
 use pumpkin_plugin_api::logging::{LogLevel as ApiLevel, log};
 
@@ -168,7 +168,9 @@ impl<E: MvAccess> EventHandler<E> for OnMv<E> {
             if !st.engine.table().has_event(kind) {
                 return false;
             }
-            let Some(mut ctx) = E::ctx(&data) else { return false };
+            let Some(mut ctx) = E::ctx(&data) else {
+                return false;
+            };
             if let Some(t) = &teleport {
                 ctx.ev.push(Value::Text(cause_name(t.cause).into()));
             }

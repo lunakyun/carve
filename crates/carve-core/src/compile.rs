@@ -2240,7 +2240,7 @@ impl Cx<'_> {
             .chain(crate::skript_compat::EFFECT_PATTERNS)
             .chain(TEXT_EFFECT_PATTERNS)
             .chain(crate::health_food::EFFECT_PATTERNS)
-        .chain(crate::economy::EFFECT_PATTERNS)
+            .chain(crate::economy::EFFECT_PATTERNS)
             .chain(crate::effects_player_visibility::EFFECT_PATTERNS)
             .chain(crate::effects_player_actions::EFFECT_PATTERNS)
             .chain(crate::expr_text_directions::EFFECT_PATTERNS)

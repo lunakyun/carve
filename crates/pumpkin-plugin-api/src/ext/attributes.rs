@@ -37,11 +37,7 @@ use crate::wit::pumpkin::plugin::item_stack::ItemAttributeModifier;
 impl ItemAttributeModifier {
     /// Creates a new item attribute modifier for a specific equipment slot.
     #[must_use]
-    pub const fn new(
-        attribute: Attribute,
-        modifier: AttributeModifier,
-        slot: AttributeModifierSlot,
-    ) -> Self {
+    pub const fn new(attribute: Attribute, modifier: AttributeModifier, slot: AttributeModifierSlot) -> Self {
         Self {
             attribute,
             modifier,

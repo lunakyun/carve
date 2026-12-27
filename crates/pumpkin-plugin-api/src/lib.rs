@@ -21,11 +21,9 @@ use std::sync::{Arc, OnceLock};
 
 pub use registry::LocalBoxFuture;
 
-
 pub mod block;
-pub mod enchantment;
-pub mod recipe;
 pub mod datapack;
+pub mod enchantment;
 mod ext;
 pub mod forms;
 pub mod inventory;
@@ -34,6 +32,7 @@ mod keys;
 pub mod logging;
 pub mod mobs;
 pub mod permissions;
+pub mod recipe;
 pub mod team;
 
 pub mod ai;
@@ -252,17 +251,15 @@ pub mod command {
 }
 
 pub use wit::pumpkin::plugin::{
-    advancement as advancement_wit, bedrock_packets, block_entity, boss_bar,
-    command as command_wit, common,
+    advancement as advancement_wit, bedrock_packets, block_entity, boss_bar, command as command_wit, common,
     context::{self, MarketplaceMetadata},
-    damage_types as damage_types_wit, data_components, datapack as datapack_wit,
-    display as display_wit, enchantments as enchantments_wit, entity,
-    entity_statuses as entity_statuses_wit,
+    damage_types as damage_types_wit, data_components, datapack as datapack_wit, display as display_wit,
+    enchantments as enchantments_wit, entity, entity_statuses as entity_statuses_wit,
     entity_types::EntityType,
-    event as events_wit, game_events as game_events_wit, gui, i18n, inventory as inventory_wit,
-    ipc, item_stack, java_dialogs, java_packets, particles, permission, player,
-    potions as potions_wit, recipe as recipe_wit, scoreboard, screens as screens_wit, server,
-    statistics as statistics_wit, uuid, world,
+    event as events_wit, game_events as game_events_wit, gui, i18n, inventory as inventory_wit, ipc,
+    item_stack, java_dialogs, java_packets, particles, permission, player, potions as potions_wit,
+    recipe as recipe_wit, scoreboard, screens as screens_wit, server, statistics as statistics_wit, uuid,
+    world,
 };
 
 // Convenience re-exports of commonly-used plugin types so plugin authors can
@@ -272,16 +269,12 @@ pub use damage_types_wit::DamageType;
 pub use datapack::{DatapackInfo, DatapackManager, EnablePosition};
 pub use display::{
     BillboardMode, BlockDisplayEntity, DisplayEntity, DisplayEntityExt, DisplayTransformation,
-    EntityDisplayExt, InteractionEntity, ItemDisplayEntity, ItemDisplayMode, Quaternionf,
-    TextAlignment, TextDisplayEntity, TextDisplayEntityExt, TransformationBuilder, Vector3f,
+    EntityDisplayExt, InteractionEntity, ItemDisplayEntity, ItemDisplayMode, Quaternionf, TextAlignment,
+    TextDisplayEntity, TextDisplayEntityExt, TransformationBuilder, Vector3f,
 };
 pub use enchantment::{
-    AttributeModifierSlot, CustomEnchantment, CustomEnchantmentValue, Enchantment,
-    EnchantmentBuilder, EnchantmentError, EnchantmentManager, RegistrableEnchantment,
-};
-pub use recipe::{
-    CookingRecipeBuilder, Ingredient, RecipeCategory, RecipeError, RecipeManager,
-    RegistrableRecipe, ShapedRecipeBuilder, ShapelessRecipeBuilder,
+    AttributeModifierSlot, CustomEnchantment, CustomEnchantmentValue, Enchantment, EnchantmentBuilder,
+    EnchantmentError, EnchantmentManager, RegistrableEnchantment,
 };
 pub use entity_statuses_wit::EntityStatus;
 pub use events::{EventAccessError, EventHandler, EventRecord, EventRef};
@@ -293,11 +286,15 @@ pub use inventory::{Inventory, PlayerInventory};
 pub use item::{IntoItemKey, ItemStackExt};
 pub use mobs::{
     Ageable, AgeableData, Cat, CatData, Creeper, CreeperData, DyeColor, Enderman, EndermanData,
-    EntityCastExt, Fox, FoxData, IronGolem, IronGolemData, MobCast, MobData, Sheep, SheepData,
-    Shulker, ShulkerData, Slime, SlimeData, Villager, VillagerData, VillagerProfession, Wolf,
-    WolfData, Zombie, ZombieData,
+    EntityCastExt, Fox, FoxData, IronGolem, IronGolemData, MobCast, MobData, Sheep, SheepData, Shulker,
+    ShulkerData, Slime, SlimeData, Villager, VillagerData, VillagerProfession, Wolf, WolfData, Zombie,
+    ZombieData,
 };
 pub use potions_wit::PotionType;
+pub use recipe::{
+    CookingRecipeBuilder, Ingredient, RecipeCategory, RecipeError, RecipeManager, RegistrableRecipe,
+    ShapedRecipeBuilder, ShapelessRecipeBuilder,
+};
 pub use screens_wit::Screen;
 pub use statistics_wit::{CustomStatistic, StatisticCategory};
 pub use team::{PlayerTeamExt, ScoreboardTeamExt, Team, TeamSettingsBuilder};
@@ -325,8 +322,8 @@ pub mod advancement {
 pub mod java_dialog {
     pub use crate::wit::pumpkin::plugin::java_dialogs::{
         Action, ActionButton, AfterAction, CustomClickAction, Dialog, DialogBody, DialogInput,
-        DialogInputBool, DialogInputNumberRange, DialogInputSingleOption, DialogInputText,
-        DialogType, Link, LinkLabel, LinkType,
+        DialogInputBool, DialogInputNumberRange, DialogInputSingleOption, DialogInputText, DialogType, Link,
+        LinkLabel, LinkType,
     };
 }
 
@@ -404,11 +401,7 @@ pub trait Plugin: Send + Sync + 'static {
     /// # Errors
     ///
     /// The error string reaches the sender as the inner `Err` of its `send_ipc_message` call
-    async fn handle_ipc_message(
-        &self,
-        sender: PluginId,
-        message: IpcMessage,
-    ) -> Result<IpcMessage, String> {
+    async fn handle_ipc_message(&self, sender: PluginId, message: IpcMessage) -> Result<IpcMessage, String> {
         Err("this plugin cannot receive messages".to_string())
     }
 }
@@ -466,23 +459,18 @@ fn plugin() -> Arc<dyn ErasedPlugin> {
 /// means the logic is compiled once and the expansion stays easy to read
 #[doc(hidden)]
 pub mod runtime {
-    use super::{
-        Arc, Context, IpcMessage, PLUGIN, Plugin, PluginId, PluginMetadata, Result, plugin,
-    };
+    use super::{Arc, Context, IpcMessage, PLUGIN, Plugin, PluginId, PluginMetadata, Result, plugin};
     use crate::{
         Event, Server, ai, commands, events,
         host::{
-            command::{
-                CommandError, CommandSender, CommandSuggestions, ConsumedArgs, SuggestionRequest,
-            },
+            command::{CommandError, CommandSender, CommandSuggestions, ConsumedArgs, SuggestionRequest},
             world::{ChunkBuffer, Entity, GenerationPhase},
         },
         scheduler, worldgen,
     };
 
     pub use crate::gametest::{
-        invoke_async_test, invoke_block_predicate, invoke_entity_predicate, invoke_test,
-        invoke_void,
+        invoke_async_test, invoke_block_predicate, invoke_entity_predicate, invoke_test, invoke_void,
     };
 
     pub fn init_plugin<P: Plugin>() {
@@ -546,10 +534,7 @@ pub mod runtime {
         crate::deferred::drain().await;
     }
 
-    pub async fn handle_ipc_message(
-        sender: PluginId,
-        message: IpcMessage,
-    ) -> Result<IpcMessage, String> {
+    pub async fn handle_ipc_message(sender: PluginId, message: IpcMessage) -> Result<IpcMessage, String> {
         let result = plugin().handle_ipc_message(sender, message).await;
         crate::deferred::drain().await;
         result
@@ -559,11 +544,7 @@ pub mod runtime {
         ai::can_start(goal_id, server, entity).await
     }
 
-    pub async fn handle_ai_goal_should_continue(
-        goal_id: u32,
-        server: Server,
-        entity: Entity,
-    ) -> bool {
+    pub async fn handle_ai_goal_should_continue(goal_id: u32, server: Server, entity: Entity) -> bool {
         ai::should_continue(goal_id, server, entity).await
     }
 
@@ -579,11 +560,7 @@ pub mod runtime {
         ai::stop(goal_id, server, entity).await;
     }
 
-    pub async fn handle_generate_phase(
-        generator_id: u32,
-        phase: GenerationPhase,
-        chunk: ChunkBuffer,
-    ) {
+    pub async fn handle_generate_phase(generator_id: u32, phase: GenerationPhase, chunk: ChunkBuffer) {
         worldgen::dispatch(generator_id, phase, chunk).await;
     }
 }
@@ -603,12 +580,7 @@ pub mod native_wit_rt {
     // SAFETY: Same as `Send`; the host resolver is required to be safe to invoke concurrently.
     unsafe impl Sync for SendPtr {}
 
-    pub unsafe fn cabi_realloc(
-        old_ptr: *mut u8,
-        old_len: usize,
-        align: usize,
-        new_len: usize,
-    ) -> *mut u8 {
+    pub unsafe fn cabi_realloc(old_ptr: *mut u8, old_len: usize, align: usize, new_len: usize) -> *mut u8 {
         // SAFETY: forwards the host's allocation request unchanged to wit-bindgen's allocator.
         unsafe { wit_bindgen::rt::cabi_realloc(old_ptr, old_len, align, new_len) }
     }
@@ -622,13 +594,7 @@ pub mod native_wit_rt {
         unsafe {
             wit_bindgen::rt::register_import_resolver(move |module, name| {
                 let ctx = &ctx;
-                let ptr = resolver(
-                    ctx.0,
-                    module.as_ptr(),
-                    module.len(),
-                    name.as_ptr(),
-                    name.len(),
-                );
+                let ptr = resolver(ctx.0, module.as_ptr(), module.len(), name.as_ptr(), name.len());
                 NonNull::new(ptr)
             });
         }
@@ -697,8 +663,7 @@ macro_rules! register_plugin {
                     server: $crate::host::server::Server,
                     request: $crate::host::command::SuggestionRequest,
                 ) -> $crate::host::command::CommandSuggestions {
-                    $crate::runtime::handle_command_suggestion(handler_id, sender, server, request)
-                        .await
+                    $crate::runtime::handle_command_suggestion(handler_id, sender, server, request).await
                 }
 
                 async fn handle_task(handler_id: u32, server: $crate::host::server::Server) {
@@ -708,8 +673,7 @@ macro_rules! register_plugin {
                 async fn handle_ipc_message(
                     sender: $crate::host::ipc::PluginId,
                     message: $crate::host::ipc::IpcMessage,
-                ) -> ::core::result::Result<$crate::host::ipc::IpcMessage, ::std::string::String>
-                {
+                ) -> ::core::result::Result<$crate::host::ipc::IpcMessage, ::std::string::String> {
                     $crate::runtime::handle_ipc_message(sender, message).await
                 }
 
@@ -763,23 +727,17 @@ macro_rules! register_plugin {
             }
 
             impl $crate::wit::exports::pumpkin::plugin::metadata::Guest for PumpkinPluginComponent {
-                fn get_metadata() -> $crate::wit::exports::pumpkin::plugin::metadata::PluginMetadata
-                {
+                fn get_metadata() -> $crate::wit::exports::pumpkin::plugin::metadata::PluginMetadata {
                     $crate::runtime::metadata()
                 }
             }
 
-            impl $crate::wit::exports::pumpkin::plugin::gametest_callbacks::Guest
-                for PumpkinPluginComponent
-            {
+            impl $crate::wit::exports::pumpkin::plugin::gametest_callbacks::Guest for PumpkinPluginComponent {
                 fn invoke_void(callback: $crate::gametest::VoidCallbackId) {
                     $crate::runtime::invoke_void(&callback);
                 }
 
-                fn invoke_test(
-                    callback: $crate::gametest::TestCallbackId,
-                    test: $crate::gametest::Test,
-                ) {
+                fn invoke_test(callback: $crate::gametest::TestCallbackId, test: $crate::gametest::Test) {
                     $crate::runtime::invoke_test(&callback, test);
                 }
 
@@ -805,7 +763,7 @@ macro_rules! register_plugin {
                 }
             }
 
-    $crate::wit::export!(PumpkinPluginComponent with_types_in $crate::wit);
+            $crate::wit::export!(PumpkinPluginComponent with_types_in $crate::wit);
 
             #[cfg(not(target_family = "wasm"))]
             #[unsafe(export_name = "__pumpkin_native_wit_cabi_realloc")]
@@ -813,7 +771,7 @@ macro_rules! register_plugin {
                 old_ptr: *mut u8,
                 old_len: usize,
                 align: usize,
-                new_len: usize,
+        new_len: usize,
             ) -> *mut u8 {
                 unsafe { $crate::native_wit_rt::cabi_realloc(old_ptr, old_len, align, new_len) }
             }
@@ -821,13 +779,7 @@ macro_rules! register_plugin {
             #[cfg(not(target_family = "wasm"))]
             #[unsafe(export_name = "__pumpkin_native_wit_set_import_resolver")]
             pub unsafe extern "C" fn __pumpkin_native_wit_set_import_resolver(
-                resolver: unsafe extern "C" fn(
-                    *mut (),
-                    *const u8,
-                    usize,
-                    *const u8,
-                    usize,
-                ) -> *mut (),
+                resolver: unsafe extern "C" fn(*mut (), *const u8, usize, *const u8, usize) -> *mut (),
                 ctx: *mut (),
             ) {
                 unsafe { $crate::native_wit_rt::set_import_resolver(resolver, ctx) };

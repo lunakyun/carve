@@ -78,8 +78,8 @@
 use std::collections::HashMap;
 
 pub use crate::wit::pumpkin::plugin::recipe::{
-    CookingRecipe, CookingType, Ingredient as WitIngredient, RecipeCategory, RecipeManager,
-    ShapedRecipe, ShapelessRecipe,
+    CookingRecipe, CookingType, Ingredient as WitIngredient, RecipeCategory, RecipeManager, ShapedRecipe,
+    ShapelessRecipe,
 };
 use crate::{Context, ItemStack, Server};
 
@@ -258,10 +258,7 @@ impl std::fmt::Display for RecipeError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::EmptyId => write!(f, "recipe identifier cannot be empty"),
-            Self::EmptyPattern => write!(
-                f,
-                "shaped recipe pattern must contain at least one ingredient"
-            ),
+            Self::EmptyPattern => write!(f, "shaped recipe pattern must contain at least one ingredient"),
             Self::PatternTooLarge { width, height } => {
                 write!(
                     f,
@@ -280,10 +277,7 @@ impl std::fmt::Display for RecipeError {
             ),
             Self::NoIngredients => write!(f, "shapeless recipe requires at least one ingredient"),
             Self::TooManyIngredients(count) => {
-                write!(
-                    f,
-                    "shapeless recipe has too many ingredients ({count}, max 9)"
-                )
+                write!(f, "shapeless recipe has too many ingredients ({count}, max 9)")
             }
         }
     }
@@ -326,10 +320,7 @@ impl ShapedRecipeBuilder {
         I: IntoIterator<Item = S>,
         S: AsRef<str>,
     {
-        self.pattern = pattern
-            .into_iter()
-            .map(|s| s.as_ref().to_string())
-            .collect();
+        self.pattern = pattern.into_iter().map(|s| s.as_ref().to_string()).collect();
         self
     }
 
@@ -409,11 +400,7 @@ impl ShapedRecipeBuilder {
                 }
             }
         }
-        if self
-            .pattern
-            .iter()
-            .all(|row| row.trim_matches(' ').is_empty())
-        {
+        if self.pattern.iter().all(|row| row.trim_matches(' ').is_empty()) {
             return Err(RecipeError::EmptyPattern);
         }
         Ok(())
@@ -585,8 +572,7 @@ impl ShapelessRecipeBuilder {
     /// Returns [`RecipeError`] if validation fails.
     pub fn build(self) -> Result<(String, ShapelessRecipe), RecipeError> {
         self.validate()?;
-        let ingredients: Vec<WitIngredient> =
-            self.ingredients.into_iter().map(Into::into).collect();
+        let ingredients: Vec<WitIngredient> = self.ingredients.into_iter().map(Into::into).collect();
 
         let recipe = ShapelessRecipe {
             ingredients,
@@ -666,11 +652,7 @@ impl CookingRecipeBuilder {
     ///
     /// Default cooking time is 200 ticks (10 seconds).
     #[must_use]
-    pub fn smelting(
-        id: impl Into<String>,
-        ingredient: impl Into<Ingredient>,
-        output: ItemStack,
-    ) -> Self {
+    pub fn smelting(id: impl Into<String>, ingredient: impl Into<Ingredient>, output: ItemStack) -> Self {
         Self::new(id, CookingType::Smelting, ingredient, output)
     }
 
@@ -678,11 +660,7 @@ impl CookingRecipeBuilder {
     ///
     /// Default cooking time is 100 ticks (5 seconds).
     #[must_use]
-    pub fn blasting(
-        id: impl Into<String>,
-        ingredient: impl Into<Ingredient>,
-        output: ItemStack,
-    ) -> Self {
+    pub fn blasting(id: impl Into<String>, ingredient: impl Into<Ingredient>, output: ItemStack) -> Self {
         Self::new(id, CookingType::Blasting, ingredient, output)
     }
 
@@ -690,11 +668,7 @@ impl CookingRecipeBuilder {
     ///
     /// Default cooking time is 100 ticks (5 seconds).
     #[must_use]
-    pub fn smoking(
-        id: impl Into<String>,
-        ingredient: impl Into<Ingredient>,
-        output: ItemStack,
-    ) -> Self {
+    pub fn smoking(id: impl Into<String>, ingredient: impl Into<Ingredient>, output: ItemStack) -> Self {
         Self::new(id, CookingType::Smoking, ingredient, output)
     }
 
@@ -702,11 +676,7 @@ impl CookingRecipeBuilder {
     ///
     /// Default cooking time is 600 ticks (30 seconds).
     #[must_use]
-    pub fn campfire(
-        id: impl Into<String>,
-        ingredient: impl Into<Ingredient>,
-        output: ItemStack,
-    ) -> Self {
+    pub fn campfire(id: impl Into<String>, ingredient: impl Into<Ingredient>, output: ItemStack) -> Self {
         Self::new(id, CookingType::Campfire, ingredient, output)
     }
 
@@ -868,10 +838,7 @@ impl Context {
     ///
     /// # Errors
     /// Returns [`RecipeError`] if validation fails.
-    pub fn register_shaped_recipe(
-        &self,
-        builder: ShapedRecipeBuilder,
-    ) -> Result<(), RecipeError> {
+    pub fn register_shaped_recipe(&self, builder: ShapedRecipeBuilder) -> Result<(), RecipeError> {
         self.register_recipe(builder)
     }
 
@@ -879,10 +846,7 @@ impl Context {
     ///
     /// # Errors
     /// Returns [`RecipeError`] if validation fails.
-    pub fn register_shapeless_recipe(
-        &self,
-        builder: ShapelessRecipeBuilder,
-    ) -> Result<(), RecipeError> {
+    pub fn register_shapeless_recipe(&self, builder: ShapelessRecipeBuilder) -> Result<(), RecipeError> {
         self.register_recipe(builder)
     }
 
@@ -890,10 +854,7 @@ impl Context {
     ///
     /// # Errors
     /// Returns [`RecipeError`] if validation fails.
-    pub fn register_cooking_recipe(
-        &self,
-        builder: CookingRecipeBuilder,
-    ) -> Result<(), RecipeError> {
+    pub fn register_cooking_recipe(&self, builder: CookingRecipeBuilder) -> Result<(), RecipeError> {
         self.register_recipe(builder)
     }
 }
@@ -913,10 +874,7 @@ impl Server {
     ///
     /// # Errors
     /// Returns [`RecipeError`] if validation fails.
-    pub fn register_shaped_recipe(
-        &self,
-        builder: ShapedRecipeBuilder,
-    ) -> Result<(), RecipeError> {
+    pub fn register_shaped_recipe(&self, builder: ShapedRecipeBuilder) -> Result<(), RecipeError> {
         self.register_recipe(builder)
     }
 
@@ -924,10 +882,7 @@ impl Server {
     ///
     /// # Errors
     /// Returns [`RecipeError`] if validation fails.
-    pub fn register_shapeless_recipe(
-        &self,
-        builder: ShapelessRecipeBuilder,
-    ) -> Result<(), RecipeError> {
+    pub fn register_shapeless_recipe(&self, builder: ShapelessRecipeBuilder) -> Result<(), RecipeError> {
         self.register_recipe(builder)
     }
 
@@ -935,10 +890,7 @@ impl Server {
     ///
     /// # Errors
     /// Returns [`RecipeError`] if validation fails.
-    pub fn register_cooking_recipe(
-        &self,
-        builder: CookingRecipeBuilder,
-    ) -> Result<(), RecipeError> {
+    pub fn register_cooking_recipe(&self, builder: CookingRecipeBuilder) -> Result<(), RecipeError> {
         self.register_recipe(builder)
     }
 }
@@ -968,10 +920,7 @@ impl RecipeManager {
     ///
     /// # Errors
     /// Returns [`RecipeError`] if validation fails.
-    pub fn register_shaped_recipe(
-        &self,
-        builder: ShapedRecipeBuilder,
-    ) -> Result<(), RecipeError> {
+    pub fn register_shaped_recipe(&self, builder: ShapedRecipeBuilder) -> Result<(), RecipeError> {
         self.register(builder)
     }
 
@@ -979,10 +928,7 @@ impl RecipeManager {
     ///
     /// # Errors
     /// Returns [`RecipeError`] if validation fails.
-    pub fn register_shapeless_recipe(
-        &self,
-        builder: ShapelessRecipeBuilder,
-    ) -> Result<(), RecipeError> {
+    pub fn register_shapeless_recipe(&self, builder: ShapelessRecipeBuilder) -> Result<(), RecipeError> {
         self.register(builder)
     }
 
@@ -990,10 +936,7 @@ impl RecipeManager {
     ///
     /// # Errors
     /// Returns [`RecipeError`] if validation fails.
-    pub fn register_cooking_recipe(
-        &self,
-        builder: CookingRecipeBuilder,
-    ) -> Result<(), RecipeError> {
+    pub fn register_cooking_recipe(&self, builder: CookingRecipeBuilder) -> Result<(), RecipeError> {
         self.register(builder)
     }
 }

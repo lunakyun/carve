@@ -10,8 +10,8 @@
 use std::sync::Arc;
 
 pub use crate::host::gametest::{
-    AsyncTestCallbackId, BlockPermutation, BlockPredicateCallbackId, EntityPredicateCallbackId,
-    Test, TestCallbackId, VoidCallbackId,
+    AsyncTestCallbackId, BlockPermutation, BlockPredicateCallbackId, EntityPredicateCallbackId, Test,
+    TestCallbackId, VoidCallbackId,
 };
 use crate::{
     host::world::Entity,
@@ -125,10 +125,7 @@ pub async fn invoke_async_test(callback: &AsyncTestCallbackId, test: Test) {
 }
 
 #[doc(hidden)]
-pub fn invoke_block_predicate(
-    callback: &BlockPredicateCallbackId,
-    permutation: BlockPermutation,
-) -> bool {
+pub fn invoke_block_predicate(callback: &BlockPredicateCallbackId, permutation: BlockPermutation) -> bool {
     BLOCK_PREDICATES
         .get(callback.id)
         .is_some_and(|predicate| predicate(permutation))

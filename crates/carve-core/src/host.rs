@@ -834,11 +834,7 @@ pub trait Host {
     /// Members of a vanilla tag as the server knows it (ids, `minecraft:` optional).
     /// `None` (the default) means the host can't say, and Carve uses its built-in
     /// tag tables.
-    fn live_tag(
-        &mut self,
-        _kind: crate::skbee_raytrace_world::TagKind,
-        _tag: &str,
-    ) -> Option<Vec<String>> {
+    fn live_tag(&mut self, _kind: crate::skbee_raytrace_world::TagKind, _tag: &str) -> Option<Vec<String>> {
         None
     }
 

@@ -50,6 +50,7 @@ use pumpkin_plugin_api::command::{
 };
 use pumpkin_plugin_api::commands::CommandHandler;
 use pumpkin_plugin_api::common::{BlockPos as WitPos, EntityPose, GameMode, Hand, RgbColor};
+use pumpkin_plugin_api::deferred::defer;
 use pumpkin_plugin_api::events::{
     BlockBreakEvent, BlockPlaceEvent, EntityDamageByEntityEvent, EntityDamageEvent, EventData, EventHandler,
     EventPriority, FromIntoEvent, InteractAction, InventoryClickEvent, InventoryCloseEvent, PlayerChatEvent,
@@ -60,7 +61,6 @@ use pumpkin_plugin_api::events::{PlayerAdvancementDoneEvent, PlayerRecipeDiscove
 use pumpkin_plugin_api::logging::{LogLevel as ApiLevel, log};
 use pumpkin_plugin_api::permission::{Permission, PermissionDefault, PermissionLevel};
 use pumpkin_plugin_api::player::JavaResourcePack;
-use pumpkin_plugin_api::deferred::defer;
 use pumpkin_plugin_api::scheduler::schedule_repeating_task;
 use pumpkin_plugin_api::text::TextComponent;
 use pumpkin_plugin_api::wit::pumpkin::plugin::status_effect::StatusEffectInstance;
@@ -589,7 +589,9 @@ impl WasmHost<'_> {
     fn kill(&mut self, p: &PlayerRef) {
         if let Some(pl) = self.own_player(p) {
             let alive = pl.get_health() > 0.0;
-            defer(move || async move { pl.kill().await; });
+            defer(move || async move {
+                pl.kill().await;
+            });
             // Pumpkin fires the death event while this script holds the state.
             if alive {
                 self.late
@@ -601,7 +603,9 @@ impl WasmHost<'_> {
     fn teleport(&mut self, p: &PlayerRef, x: f64, y: f64, z: f64) {
         if let Some(pl) = self.own_player(p) {
             let world = pl.get_world();
-            defer(move || async move { pl.teleport((x, y, z), None, None, world).await; });
+            defer(move || async move {
+                pl.teleport((x, y, z), None, None, world).await;
+            });
         }
     }
 
@@ -666,13 +670,17 @@ impl WasmHost<'_> {
         }
         if let Some(pl) = self.own_player(p) {
             let w = target.unwrap_or_else(|| pl.get_world());
-            defer(move || async move { pl.teleport((x, y, z), None, None, w).await; });
+            defer(move || async move {
+                pl.teleport((x, y, z), None, None, w).await;
+            });
         }
     }
 
     fn clear_held_item(&mut self, p: &PlayerRef) {
         if let Some(pl) = self.own_player(p) {
-            defer(move || async move { pl.set_item_in_hand(Hand::Right, None).await; });
+            defer(move || async move {
+                pl.set_item_in_hand(Hand::Right, None).await;
+            });
         }
     }
 
@@ -730,7 +738,9 @@ impl WasmHost<'_> {
             Some(b) => stack.set_component(data_component(c), &b),
             None => stack.remove_component(data_component(c)),
         }
-        defer(move || async move { pl.set_item_in_hand(Hand::Right, Some(stack)).await; });
+        defer(move || async move {
+            pl.set_item_in_hand(Hand::Right, Some(stack)).await;
+        });
         true
     }
 
@@ -794,7 +804,9 @@ impl WasmHost<'_> {
             _ => GameMode::Survival,
         };
         if let Some(pl) = self.own_player(p) {
-            defer(move || async move { pl.set_gamemode(m).await; });
+            defer(move || async move {
+                pl.set_gamemode(m).await;
+            });
         }
     }
 
@@ -879,9 +891,15 @@ impl WasmHost<'_> {
         use carve_core::xp_level::XpField;
         if let Some(pl) = self.own_player(p) {
             match field {
-                XpField::Level => defer(move || async move { pl.set_experience_level(value as i32).await; }),
-                XpField::Points => defer(move || async move { pl.set_experience_points(value as i32).await; }),
-                XpField::Progress => defer(move || async move { pl.set_experience_progress(value as f32).await; }),
+                XpField::Level => defer(move || async move {
+                    pl.set_experience_level(value as i32).await;
+                }),
+                XpField::Points => defer(move || async move {
+                    pl.set_experience_points(value as i32).await;
+                }),
+                XpField::Progress => defer(move || async move {
+                    pl.set_experience_progress(value as f32).await;
+                }),
             }
         }
     }
@@ -889,7 +907,9 @@ impl WasmHost<'_> {
     fn strike_lightning(&mut self, at: &FxPos, effect_only: bool) {
         if let Some(w) = self.fx_world(at) {
             let pos = (at.x, at.y, at.z);
-            defer(move || async move { w.strike_lightning(pos, effect_only).await; });
+            defer(move || async move {
+                w.strike_lightning(pos, effect_only).await;
+            });
             let mut ctx = carve_core::EventCtx::console();
             ctx.ev = vec![Value::Location {
                 x: at.x,
@@ -907,7 +927,10 @@ impl WasmHost<'_> {
     fn explode(&mut self, at: &FxPos, power: f64, fire: bool) {
         if let Some(w) = self.fx_world(at) {
             let pos = (at.x, at.y, at.z);
-            defer(move || async move { w.create_explosion(pos, power as f32, fire, ExplosionInteraction::Tnt).await; });
+            defer(move || async move {
+                w.create_explosion(pos, power as f32, fire, ExplosionInteraction::Tnt)
+                    .await;
+            });
             // Same values as Pumpkin's block explode event: yield 1 / power, no entity.
             let yield_rate = if power > 0.0 { 1.0 / power } else { 1.0 };
             let ev = carve_core::events_game::Ev::Explode;
@@ -1311,7 +1334,9 @@ impl WasmHost<'_> {
                 Vital::Food => {
                     let level = value.round() as u8;
                     if let Some(pl) = self.own_player(p) {
-                        defer(move || async move { pl.set_food_level(level).await; });
+                        defer(move || async move {
+                            pl.set_food_level(level).await;
+                        });
                     }
                 }
                 Vital::Saturation => pl.set_saturation(value as f32),
@@ -1354,7 +1379,9 @@ impl WasmHost<'_> {
         if let Some(pl) = self.own_player(p) {
             let world = pl.get_world();
             let at = pl.get_position();
-            defer(move || async move { pl.teleport(at, Some(yaw), Some(pitch), world).await; });
+            defer(move || async move {
+                pl.teleport(at, Some(yaw), Some(pitch), world).await;
+            });
         }
     }
 
@@ -1372,7 +1399,9 @@ impl WasmHost<'_> {
 
     fn damage(&mut self, p: &PlayerRef, amount: f64) {
         if let Some(pl) = self.own_player(p) {
-            defer(move || async move { pl.damage(amount as f32, DamageType::Generic).await; });
+            defer(move || async move {
+                pl.damage(amount as f32, DamageType::Generic).await;
+            });
         }
     }
 
@@ -1570,13 +1599,17 @@ impl WasmHost<'_> {
     fn transfer(&mut self, p: &PlayerRef, host: &str, port: u16) {
         if let Some(pl) = self.own_player(p) {
             let host = host.to_string();
-            defer(move || async move { pl.transfer(host, port).await; });
+            defer(move || async move {
+                pl.transfer(host, port).await;
+            });
         }
     }
 
     fn respawn(&mut self, p: &PlayerRef) {
         if let Some(pl) = self.own_player(p) {
-            defer(move || async move { pl.respawn().await; });
+            defer(move || async move {
+                pl.respawn().await;
+            });
         }
     }
 
@@ -1625,7 +1658,9 @@ impl WasmHost<'_> {
 
     fn eject_passengers(&mut self, p: &PlayerRef) {
         if let Some(pl) = self.own_player(p) {
-            defer(move || async move { pl.as_entity().eject_passengers().await; });
+            defer(move || async move {
+                pl.as_entity().eject_passengers().await;
+            });
         }
     }
 
@@ -2620,12 +2655,10 @@ impl EventAccess for PlayerRespawnEvent {
 /// at the lines that use it.
 fn unsupported() -> Vec<(carve_core::support::Feature, String)> {
     use carve_core::support::Feature;
-    vec![
-        (
-            Feature::PlayerFlag(PlayerFlag::Blocking),
-            "the plugin API has no shield-blocking state, so it is always false".into(),
-        ),
-    ]
+    vec![(
+        Feature::PlayerFlag(PlayerFlag::Blocking),
+        "the plugin API has no shield-blocking state, so it is always false".into(),
+    )]
 }
 
 /// Left and right clicks: runs `on click` and `on right/left click`.
@@ -3273,7 +3306,12 @@ struct ScriptCommand {
 }
 
 impl CommandHandler for ScriptCommand {
-    async fn handle(&self, sender: CommandSender, server: Server, args: ConsumedArgs) -> Result<i32, CommandError> {
+    async fn handle(
+        &self,
+        sender: CommandSender,
+        server: Server,
+        args: ConsumedArgs,
+    ) -> Result<i32, CommandError> {
         let raw = if self.with_args {
             raw_args(&args)
         } else {
@@ -3351,7 +3389,12 @@ struct AdminCommand {
 }
 
 impl CommandHandler for AdminCommand {
-    async fn handle(&self, sender: CommandSender, server: Server, args: ConsumedArgs) -> Result<i32, CommandError> {
+    async fn handle(
+        &self,
+        sender: CommandSender,
+        server: Server,
+        args: ConsumedArgs,
+    ) -> Result<i32, CommandError> {
         let raw = if self.with_args {
             format!("{} {}", self.sub, admin_args(&args))
         } else {

@@ -8,9 +8,9 @@
 //! the queue with [`drain`] after its synchronous part is done.
 
 use std::cell::RefCell;
-use std::sync::Mutex;
 use std::collections::VecDeque;
 use std::future::Future;
+use std::sync::Mutex;
 
 use crate::registry::LocalBoxFuture;
 

@@ -2,8 +2,7 @@
 
 use crate::host::{
     display::{
-        BlockDisplayEntity, DisplayEntity, InteractionEntity, ItemDisplayEntity, TextDisplayEntity,
-        Vector3f,
+        BlockDisplayEntity, DisplayEntity, InteractionEntity, ItemDisplayEntity, TextDisplayEntity, Vector3f,
     },
     text::TextComponent,
     world::Entity,

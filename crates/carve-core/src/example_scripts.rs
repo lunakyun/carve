@@ -29,7 +29,9 @@ pub fn starter_files() -> impl Iterator<Item = (String, String)> {
         let src = src.replace("\r\n", "\n");
         (
             format!("-{name}.carve"),
-            format!("# Example, turned off by the - in the file name. Turn it on: /carve enable {name}\n{src}"),
+            format!(
+                "# Example, turned off by the - in the file name. Turn it on: /carve enable {name}\n{src}"
+            ),
         )
     })
 }

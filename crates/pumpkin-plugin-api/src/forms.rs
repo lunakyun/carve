@@ -1,7 +1,6 @@
 use crate::text::TextComponent;
 use crate::wit::pumpkin::plugin::forms::{
-    CustomForm, CustomFormElement, Form, FormImage, ImageType, ModalForm, SimpleForm,
-    SimpleFormButton,
+    CustomForm, CustomFormElement, Form, FormImage, ImageType, ModalForm, SimpleForm, SimpleFormButton,
 };
 
 /// Builder for creating a Bedrock simple form.
@@ -122,35 +121,20 @@ impl CustomFormBuilder {
         step: f32,
         default: f32,
     ) -> Self {
-        self.elements.push(CustomFormElement::Slider((
-            text.into(),
-            min,
-            max,
-            step,
-            default,
-        )));
+        self.elements
+            .push(CustomFormElement::Slider((text.into(), min, max, step, default)));
         self
     }
 
     /// Adds a step slider element to the form.
-    pub fn step_slider(
-        mut self,
-        text: impl Into<TextComponent>,
-        steps: Vec<String>,
-        default: u32,
-    ) -> Self {
+    pub fn step_slider(mut self, text: impl Into<TextComponent>, steps: Vec<String>, default: u32) -> Self {
         self.elements
             .push(CustomFormElement::StepSlider((text.into(), steps, default)));
         self
     }
 
     /// Adds a dropdown selector element to the form.
-    pub fn dropdown(
-        mut self,
-        text: impl Into<TextComponent>,
-        options: Vec<String>,
-        default: u32,
-    ) -> Self {
+    pub fn dropdown(mut self, text: impl Into<TextComponent>, options: Vec<String>, default: u32) -> Self {
         self.elements
             .push(CustomFormElement::Dropdown((text.into(), options, default)));
         self
