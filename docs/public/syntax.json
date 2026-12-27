@@ -562,6 +562,19 @@
     },
     {
       "category": "event",
+      "description": "A player clicks a button of a dialog. Has `dialog button`, `dialog click id` and `dialog answer`. Cancel it to stop the button's own code.",
+      "example": "on dialog click:\n    send \"%dialog button%\" to player",
+      "id": "dialog_click",
+      "name": "Dialog click",
+      "page": "syntax/dialogs",
+      "patterns": [
+        "on dialog click"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "A dispenser or dropper shoots out an item. Can be cancelled.",
       "example": "",
       "id": "dispense",
@@ -2752,6 +2765,20 @@
     },
     {
       "category": "effect",
+      "description": "Closes the dialog the player has open. Its buttons no longer count.",
+      "example": "close dialog of player",
+      "id": "close_dialog",
+      "name": "Close a dialog",
+      "page": "syntax/dialogs",
+      "patterns": [
+        "close dialog of %player%",
+        "close %player%'s dialog"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Closes the window the player has open.",
       "example": "close player's inventory",
       "id": "close_inventory",
@@ -3819,6 +3846,27 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "effect",
+      "description": "Shows a window with texts, items, inputs and buttons to a Java Edition player. The code under a button runs when it is clicked.",
+      "example": "command /ask:\n    trigger:\n        open dialog titled \"Name\" to player:\n            add text input \"name\" labelled \"Your name\"\n            add button \"Ok\":\n                send \"%dialog answer \"name\"%\"",
+      "id": "open_dialog",
+      "name": "Open a dialog",
+      "page": "syntax/dialogs",
+      "patterns": [
+        "(open|show) [a] [new] dialog (titled|named|with title) %text% [with %number% columns] [that can't be closed with escape] to %player%:",
+        "add text %text%",
+        "add item %item% [with description %text%]",
+        "add text input %text% (labelled|labeled) %text% [with default %text%] [with max length %number%]",
+        "add number input %text% (labelled|labeled) %text% from %number% to %number% [with step %number%] [with default %number%]",
+        "add checkbox %text% (labelled|labeled) %text% [checked]",
+        "add choice %text% (labelled|labeled) %text% from %texts%",
+        "add button %text% [with tooltip %text%][:]",
+        "add link button %text% to %text% [with tooltip %text%]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "effect",
@@ -8230,6 +8278,22 @@
       "page": "syntax/expressions",
       "patterns": [
         "%object% ? %object%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "In a button's code and in `on dialog click`: the value of an input (text, number, boolean or the chosen option's text), the button's text, and the click id. `answer \"key\"` alone only works there.",
+      "example": "on dialog click:\n    if dialog answer \"gift\" is true:\n        send \"%dialog button%\" to player",
+      "id": "dialog_values",
+      "name": "Dialog answer, button and click id",
+      "page": "syntax/dialogs",
+      "patterns": [
+        "dialog answer %text%",
+        "answer %text%",
+        "dialog button",
+        "dialog click id"
       ],
       "since": "unreleased",
       "source": "hand"

@@ -73,6 +73,7 @@ use pumpkin_plugin_api::{
 
 mod combat;
 mod custom_stats;
+mod dialogs;
 mod direct;
 mod displays;
 mod ent_host;
@@ -1942,6 +1943,7 @@ impl Host for TickHost<'_, '_> {
         teleport(p: &PlayerRef, x: f64, y: f64, z: f64);
         execute_command(command: &str);
         execute_command_as(p: &PlayerRef, command: &str);
+        clear_dialog(p: &PlayerRef);
         send_console(msg: &str);
         resolve_player(uuid: &str) -> Option<String>;
         find_player(name: &str) -> Option<PlayerRef>;
@@ -2215,6 +2217,10 @@ impl Host for TickHost<'_, '_> {
 
     fn is_banned(&mut self, name: &str) -> bool {
         self.inner.is_banned(name)
+    }
+
+    fn show_dialog(&mut self, p: &PlayerRef, nbt: &[u8]) -> Result<(), String> {
+        self.inner.show_dialog_impl(p, nbt)
     }
 
     fn property_get(&mut self, q: carve_core::entity_block_properties::Get<'_>) -> Option<Value> {
@@ -3817,6 +3823,12 @@ impl Plugin for Carve {
                 || carve_core::expr_player_state::idle_used(),
         );
         for r in [
+            context.register_event_handler::<pumpkin_plugin_api::events::DialogClickActionEvent, _>(
+                dialogs::OnDialogClick,
+                EventPriority::Normal,
+                true,
+            ),
+            context.register_event_handler::<PlayerLeaveEvent, _>(dialogs::OnLeave, EventPriority::Lowest, false),
             context.register_event_handler::<PlayerInteractEvent, _>(OnInteract, EventPriority::Normal, true),
             context.register_event_handler::<InventoryCloseEvent, _>(OnInvClose, EventPriority::Normal, true),
             context.register_event_handler::<EntityDamageEvent, _>(

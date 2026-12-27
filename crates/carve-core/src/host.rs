@@ -30,6 +30,17 @@ pub trait Host {
     /// Find an online player by name.
     fn find_player(&mut self, name: &str) -> Option<PlayerRef>;
     fn has_permission(&mut self, player: &PlayerRef, node: &str) -> bool;
+    /// Show a dialog, given as network NBT (see `dialogs`). `Err` says why
+    /// this player can't see it; nothing was sent then.
+    ///
+    /// The plugin writes the packet itself because Pumpkin 0.3.1 can't
+    /// serialize the dialog of the API's `show-dialog`. Switch to `show-dialog`
+    /// once it can.
+    fn show_dialog(&mut self, _player: &PlayerRef, _nbt: &[u8]) -> Result<(), String> {
+        Err("this server can't show dialogs".into())
+    }
+    /// Close the player's dialog.
+    fn clear_dialog(&mut self, _player: &PlayerRef) {}
     /// The script line the next effect comes from. Called before every effect
     /// except `set`, so a host can name the line if the effect goes wrong later.
     fn effect_at(&mut self, _file: &std::sync::Arc<str>, _line: usize) {}

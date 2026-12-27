@@ -91,6 +91,8 @@ pub struct VarRef {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expr {
+    /// `dialog answer "key"` and friends.
+    Dialog(Box<crate::dialogs::DialogExpr>),
     Num(f64),
     Bool(bool),
     Text(Vec<Part>),
@@ -421,6 +423,8 @@ pub struct Env {
     pub has_inv: bool,
     /// `on bound enter` / `on bound exit`: `event-bound` exists.
     pub has_bound: bool,
+    /// Inside a dialog click: `answer "key"` exists.
+    pub dialog: bool,
     /// `event-...` values of the current trigger (see `events_blocks_players`).
     pub ev_fields: &'static [(&'static str, Ty)],
     /// Set inside the extra events of `events_game`.
@@ -517,6 +521,10 @@ impl Expr {
             Expr::ClickedBlock => Ty::Item,
             Expr::EventVal(v) => v.ty(),
             Expr::Inv(i) => i.ty(),
+            Expr::Dialog(d) => match **d {
+                crate::dialogs::DialogExpr::Answer(_) => Ty::Object,
+                _ => Ty::Text,
+            },
             Expr::ExtVal(i) => env.ev_fields.get(usize::from(*i)).map_or(Ty::Object, |f| f.1),
             Expr::LoopValue(d) => match env.loops.get(*d) {
                 Some(LoopKind::Times) => Ty::Number,
@@ -1850,6 +1858,32 @@ impl P<'_> {
         Ok(Expr::Bound(Box::new(b)))
     }
 
+    /// After `dialog` or `answer` (see `dialogs::is_expr_start`).
+    fn dialog_expr(&mut self, word: &str) -> Result<Expr, String> {
+        use crate::dialogs::DialogExpr;
+        let mut what = "answer";
+        if word == "dialog" {
+            if self.peek().is_some_and(|t| t.is_lit("button")) {
+                what = "button";
+            } else if self.peek().is_some_and(|t| t.is_lit("click")) {
+                what = "click";
+            }
+            self.pos += 1;
+        }
+        let e = match what {
+            "button" => DialogExpr::Button,
+            "click" => {
+                if !self.peek().is_some_and(|t| t.is_lit("id")) {
+                    return Err("use 'dialog click id'".into());
+                }
+                self.pos += 1;
+                DialogExpr::ClickId
+            }
+            _ => DialogExpr::Answer(self.primary()?),
+        };
+        Ok(Expr::Dialog(Box::new(e)))
+    }
+
     pub(crate) fn primary_base(&mut self) -> Result<Expr, String> {
         let Some(tok) = self.peek().cloned() else {
             return Err("missing expression".into());
@@ -2182,6 +2216,15 @@ impl P<'_> {
                     "event-text" if self.env.has_message && !self.env.in_function => Ok(Expr::Message),
                     "attacker" | "damager" if self.env.has_attacker && !self.env.in_function => {
                         Ok(Expr::Attacker)
+                    }
+                    w @ ("dialog" | "answer")
+                        if crate::dialogs::is_expr_start(
+                            w,
+                            self.toks.get(self.pos..).unwrap_or_default(),
+                            self.env,
+                        ) =>
+                    {
+                        self.dialog_expr(w)
                     }
                     "slot" if self.slot_head() => self.slot_expr(),
                     "clicked" | "click" | "event-slot" | "event-item"

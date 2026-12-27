@@ -27,6 +27,9 @@ function soundRef (r) {
 
 // Each decoder gets a Reader positioned after the packet id and returns plain data.
 const DECODE = {
+  // `0` = the dialog follows as network NBT (not a registry id). `body` is every byte after the id.
+  show_dialog: (r) => { const body = r.b.subarray(r.o); const marker = r.varint(); return { marker, dialog: r.nbt(), left: r.left, body } },
+  clear_dialog: () => ({}),
   login: (r) => ({ entityId: r.i32() }),
   system_chat: (r) => { const c = r.component(); return { ...c, overlay: r.bool() } },
   set_action_bar_text: (r) => r.component(),
@@ -338,6 +341,14 @@ class TestBot extends Bot {
     this._send(SB[name], Buffer.concat(parts.map((p) => Buffer.isBuffer(p) ? p : Buffer.from(p))))
   }
 
+  // Click a dialog button: `values` is what the client puts in the payload
+  // ({ key: string | boolean | { float: n } }), or a Buffer sent as the payload as it is.
+  customClick (id, values) {
+    const payload = Buffer.isBuffer(values) ? values : values ? clickPayload(values) : Buffer.from([0])
+    const name = Buffer.from(id, 'utf8')
+    this.send('custom_click_action', varint(name.length), name, varint(payload.length), payload)
+  }
+
   // Left-click an entity.
   attack (entityId) { this.send('attack', varint(entityId)); this.send('punch') }
   // Right-click an entity (hand 0 = main).
@@ -399,6 +410,19 @@ const i16 = (n) => { const b = Buffer.alloc(2); b.writeInt16BE(n); return b }
 function blockPos (x, y, z) {
   const v = ((BigInt(x) & 0x3ffffffn) << 38n) | ((BigInt(z) & 0x3ffffffn) << 12n) | (BigInt(y) & 0xfffn)
   const b = Buffer.alloc(8); b.writeBigUInt64BE(v); return b
+}
+
+// Network NBT of an input answer compound, as the vanilla client writes it.
+function clickPayload (values) {
+  const text = (s) => { const b = Buffer.from(s, 'utf8'); return Buffer.concat([i16(b.length), b]) }
+  const parts = [Buffer.from([10])]
+  for (const [key, v] of Object.entries(values)) {
+    if (typeof v === 'string') parts.push(Buffer.from([8]), text(key), text(v))
+    else if (typeof v === 'boolean') parts.push(Buffer.from([1]), text(key), Buffer.from([v ? 1 : 0]))
+    else parts.push(Buffer.from([5]), text(key), f32(v.float))
+  }
+  parts.push(Buffer.from([0]))
+  return Buffer.concat(parts)
 }
 
 // Connect and resolve once the bot has spawned.

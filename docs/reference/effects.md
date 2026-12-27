@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 191 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 193 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -481,6 +481,21 @@ clear {homes::%uuid of player%::*}
 ```
 
 Since **unreleased** · Guide: [popular-syntax](../syntax/popular-syntax.md)
+
+## Close a dialog {#close_dialog}
+
+```carve
+close dialog of %player%
+close %player%'s dialog
+```
+
+Closes the dialog the player has open. Its buttons no longer count.
+
+```carve
+close dialog of player
+```
+
+Since **unreleased** · Guide: [dialogs](../syntax/dialogs.md)
 
 ## Close inventory {#close_inventory}
 
@@ -1556,6 +1571,33 @@ op player
 ```
 
 Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+
+## Open a dialog {#open_dialog}
+
+```carve
+(open|show) [a] [new] dialog (titled|named|with title) %text% [with %number% columns] [that can't be closed with escape] to %player%:
+add text %text%
+add item %item% [with description %text%]
+add text input %text% (labelled|labeled) %text% [with default %text%] [with max length %number%]
+add number input %text% (labelled|labeled) %text% from %number% to %number% [with step %number%] [with default %number%]
+add checkbox %text% (labelled|labeled) %text% [checked]
+add choice %text% (labelled|labeled) %text% from %texts%
+add button %text% [with tooltip %text%][:]
+add link button %text% to %text% [with tooltip %text%]
+```
+
+Shows a window with texts, items, inputs and buttons to a Java Edition player. The code under a button runs when it is clicked.
+
+```carve
+command /ask:
+    trigger:
+        open dialog titled "Name" to player:
+            add text input "name" labelled "Your name"
+            add button "Ok":
+                send "%dialog answer "name"%"
+```
+
+Since **unreleased** · Guide: [dialogs](../syntax/dialogs.md)
 
 ## Open book {#open_book}
 

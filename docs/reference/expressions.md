@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 171 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 172 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -697,6 +697,25 @@ send "Coins: %{coins::%uuid of player%} ? 0%" to player
 ```
 
 Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+
+## Dialog answer, button and click id {#dialog_values}
+
+```carve
+dialog answer %text%
+answer %text%
+dialog button
+dialog click id
+```
+
+In a button's code and in `on dialog click`: the value of an input (text, number, boolean or the chosen option's text), the button's text, and the click id. `answer "key"` alone only works there.
+
+```carve
+on dialog click:
+    if dialog answer "gift" is true:
+        send "%dialog button%" to player
+```
+
+Since **unreleased** · Guide: [dialogs](../syntax/dialogs.md)
 
 ## Display and tab list name {#display_name}
 
