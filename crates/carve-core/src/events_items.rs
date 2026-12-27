@@ -201,6 +201,7 @@ pub fn filter_ok(k: EventKind, what: &str) -> bool {
         "mode" => k == EventKind::GamemodeChange,
         "prefix" => k == EventKind::WorldVehicles(crate::events_world_vehicles::ExtEvent::PlaceholderRequest),
         "command" => k == EventKind::Mv(crate::events_movement::MvEvent::Command),
+        "tabcmd" => k == EventKind::Mv(crate::events_movement::MvEvent::TabComplete),
         "stepon" => k == EventKind::WorldVehicles(crate::events_world_vehicles::ExtEvent::StepOn),
         _ => false,
     }

@@ -46,9 +46,10 @@ use pumpkin_plugin_api::CustomStatistic;
 use pumpkin_plugin_api::DamageType;
 use pumpkin_plugin_api::World;
 use pumpkin_plugin_api::command::{
-    ArgumentType, Command, CommandError, CommandNode, CommandSender, ConsumedArgs, StringType,
+    ArgumentType, Command, CommandError, CommandNode, CommandSender, CommandSuggestion, CommandSuggestions,
+    ConsumedArgs, StringType, SuggestionRequest,
 };
-use pumpkin_plugin_api::commands::CommandHandler;
+use pumpkin_plugin_api::commands::{CommandHandler, CommandSuggestionHandler};
 use pumpkin_plugin_api::common::{BlockPos as WitPos, EntityPose, GameMode, Hand, RgbColor};
 use pumpkin_plugin_api::events::{
     BlockBreakEvent, BlockPlaceEvent, EntityDamageByEntityEvent, EntityDamageEvent, EventData, EventHandler,
@@ -3311,6 +3312,48 @@ impl CommandHandler for ScriptCommand {
     }
 }
 
+/// Tab completion of a script command's arguments.
+struct ScriptSuggest {
+    name: String,
+}
+
+impl CommandSuggestionHandler for ScriptSuggest {
+    async fn suggest(
+        &self,
+        sender: CommandSender,
+        server: Server,
+        request: SuggestionRequest,
+    ) -> CommandSuggestions {
+        let recipient = match sender.as_player() {
+            Some(p) => Recipient::Player(player_ref(&p)),
+            None => Recipient::Console,
+        };
+        let typed = request.remaining;
+        let values = with_state(&server, Some(&sender), |st, host| {
+            let mut th = TickHost {
+                inner: host,
+                hs: &mut st.hs,
+            };
+            st.engine.suggest(&self.name, recipient, &typed, &mut th)
+        })
+        .unwrap_or_default();
+        // The server replaces the whole argument text with a suggestion (it
+        // ignores `start`), so the words already typed go in front.
+        let done = typed.rfind(' ').map_or("", |i| &typed[..=i]);
+        CommandSuggestions {
+            start: request.start,
+            length: u32::try_from(typed.len()).unwrap_or(0),
+            values: values
+                .into_iter()
+                .map(|v| CommandSuggestion {
+                    value: format!("{done}{v}"),
+                    tooltip: None,
+                })
+                .collect(),
+        }
+    }
+}
+
 /// The scripts folder, for `/carve`.
 struct DirStore(String);
 
@@ -3650,8 +3693,6 @@ impl Plugin for Carve {
 
         // Everyone may run /carve (help); each subcommand checks its own permission.
         // Subcommands are literal nodes, so the client completes them by itself.
-        // No plugin suggestion handler: Pumpkin 0.2.2 panics (and the server
-        // stops) when it calls one ("there is no reactor running").
         let mut admin = Command::new(
             &["carve".to_string(), "cv".to_string()],
             "Carve scripts: /carve help",
@@ -3715,6 +3756,12 @@ impl Plugin for Carve {
                         with_args: true,
                     },
                 );
+                // The handler is only asked for when a script has something to say.
+                let node = if engine.has_suggestions(name) {
+                    node.suggest(ScriptSuggest { name: name.clone() })
+                } else {
+                    node
+                };
                 cmd = cmd.then(node);
             }
             context.register_command(cmd, COMMAND_PERM);

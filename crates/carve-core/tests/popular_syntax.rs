@@ -630,14 +630,11 @@ fn item_lore_line_in_drop_is_read_with_a_warning() {
 }
 
 #[test]
-fn tab_complete_of_command_is_read_but_does_nothing() {
+fn tab_complete_of_command_loads() {
     let (e, errs) = load("on tab complete of \"/x\":\n    stop\n");
     assert!(errs.is_empty(), "{errs:?}");
-    assert!(
-        e.warnings.iter().any(|w| w.msg.contains("does nothing")),
-        "{:?}",
-        e.warnings
-    );
+    // It runs now, so there is no "does nothing" warning.
+    assert!(e.warnings.is_empty(), "{:?}", e.warnings);
 }
 
 #[test]

@@ -174,3 +174,63 @@ fn hotbar_button_reads_the_click() {
         assert_eq!(h.sent, vec![want]);
     }
 }
+
+fn player_recipient() -> Recipient {
+    Recipient::Player(steve())
+}
+
+#[test]
+fn suggestions_section_fills_the_argument_being_typed() {
+    let mut e = load(
+        "command /warp [<text>] [<text>]:\n    suggestions:\n        set suggestions of arg-1 to \"home\", \"hub\" and \"shop\"\n        if arg-1 is \"home\":\n            set tab completions for position 2 to \"set\" and \"go\"\n        else:\n            add \"there\" to arg 2's suggestions\n    trigger:\n        stop\n",
+    );
+    let mut h = Mock::default();
+    let mut ask = |typed: &str| e.suggest("warp", player_recipient(), typed, &mut h);
+    assert_eq!(ask(""), ["home", "hub", "shop"]);
+    assert_eq!(ask("H"), ["home", "hub"]);
+    assert_eq!(ask("home "), ["set", "go"]);
+    assert_eq!(ask("hub t"), ["there"]);
+    assert!(ask("home set x").is_empty());
+    assert!(h.errors.is_empty(), "{:?}", h.errors);
+}
+
+#[test]
+fn on_tab_complete_of_one_command() {
+    let mut e = load(
+        "command /a [<text>]:\n    trigger:\n        stop\ncommand /b [<text>]:\n    trigger:\n        stop\non tab complete of \"/a\":\n    set tab completions to \"x\" and \"y\"\n    remove \"x\" from tab completions\n    add \"z\" to tab completions for position 1\n",
+    );
+    let mut h = Mock::default();
+    assert_eq!(e.suggest("a", player_recipient(), "", &mut h), ["y", "z"]);
+    assert!(e.suggest("b", player_recipient(), "", &mut h).is_empty());
+    assert!(e.suggest("nothing", player_recipient(), "", &mut h).is_empty());
+    assert!(e.has_suggestions("b"));
+}
+
+#[test]
+fn current_input_is_the_word_being_typed() {
+    let mut e = load(
+        "command /c [<text>]:\n    suggestions:\n        set suggestions of arg-1 to \"%current input%x\"\n    trigger:\n        stop\n",
+    );
+    let mut h = Mock::default();
+    assert_eq!(e.suggest("c", player_recipient(), "ab", &mut h), ["abx"]);
+}
+
+#[test]
+fn several_word_suggestions_continue_what_is_typed() {
+    let mut e = load(
+        "command /bots [<text>] [<text>]:\n    suggestions:\n        set arg-1's suggestions to \"alone on\", \"alone off\" and \"auto\"\n    trigger:\n        stop\n",
+    );
+    let mut h = Mock::default();
+    assert_eq!(e.suggest("bots", player_recipient(), "alone o", &mut h), ["on", "off"]);
+    assert!(e.suggest("bots", player_recipient(), "auto ", &mut h).is_empty());
+}
+
+#[test]
+fn suggestion_lists_are_bounded() {
+    let mut e = load(
+        "command /many [<text>]:\n    suggestions:\n        loop 1000 times:\n            add \"v%loop-number%\" to suggestions of arg-1\n    trigger:\n        stop\n",
+    );
+    let mut h = Mock::default();
+    let got = e.suggest("many", player_recipient(), "", &mut h);
+    assert_eq!(got.len(), carve_core::tab::MAX_VALUES);
+}

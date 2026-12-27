@@ -105,8 +105,8 @@ fn user_scripts_load_cleanly() {
         .collect();
     assert!(errs.is_empty(), "{} errors:\n{}", msg.len(), msg.join("\n"));
     // Only the lines that need another plugin or something Pumpkin can't do
-    // may warn: WorldGuard `region at`, a chat plugin's `prefix`, the tab
-    // complete event and suggestions, and `explosive yield`.
+    // may warn: WorldGuard `region at`, a chat plugin's `prefix` and
+    // `explosive yield`.
     let mut got: Vec<(String, usize)> = e.warnings.iter().map(|w| (w.file.clone(), w.line)).collect();
     got.sort();
     let mut want: Vec<(String, usize)> = [
@@ -115,7 +115,6 @@ fn user_scripts_load_cleanly() {
         ("core.carve", 17),
         ("core.carve", 19),
         ("core.carve", 23),
-        ("core.carve", 24),
         ("core.carve", 226),
         ("core.carve", 311),
         ("core.carve", 399),
@@ -125,9 +124,6 @@ fn user_scripts_load_cleanly() {
         ("core.carve", 537),
         ("core.carve", 552),
         ("core.carve", 609),
-        ("kareliabots.carve", 115),
-        ("kareliabots.carve", 119),
-        ("kareliabots.carve", 128),
     ]
     .iter()
     .map(|(f, l)| (f.to_string(), *l))
@@ -139,8 +135,6 @@ fn user_scripts_load_cleanly() {
         assert!(
             m.contains("WorldGuard")
                 || m.contains("chat or permission plugin")
-                || m.contains("tab complete")
-                || m.contains("suggestions")
                 || m.contains("explosive yield"),
             "unexpected warning: {m}"
         );

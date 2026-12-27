@@ -1791,15 +1791,14 @@ Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 ## Tab complete {#tab_complete}
 
 ```carve
-on tab complete
+on tab complete [of %text%]
 ```
 
-Never runs on this server: the plugin API has no tab completion event. The script loads with a warning and `tab arg-1` still parses.
+Runs while a player types an argument of a script command. Add `of "/name"` for one command. Set the list with `set tab completions for position 1 to ...`, `add`, `remove` and `clear`.
 
 ```carve
-on tab complete:
-    if tab arg-1 contains "nbt=":
-        cancel event
+on tab complete of "/warp":
+    set tab completions for position 1 to "home" and "shop"
 ```
 
 Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)

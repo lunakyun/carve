@@ -215,7 +215,8 @@ impl Engine {
                     items.into_iter().nth(i).unwrap_or(Value::None)
                 }
             }
-            Op::Prefix | Op::Suffix | Op::CurrentInput => Value::Text(String::new()),
+            Op::Prefix | Op::Suffix => Value::Text(String::new()),
+            Op::CurrentInput => Value::Text(self.tab.as_ref().map_or_else(String::new, |t| t.input.clone())),
             Op::Offhand => {
                 let Some(a) = n.args.first() else {
                     return Ok(Value::None);

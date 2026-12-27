@@ -150,7 +150,7 @@ on rightclick on chest or barrel or a bed:
 on walking on stone:                  # same as 'on step on'
 on walking on (red terracotta, lime terracotta or blue terracotta):
 on food bar change:                   # same as 'on food level change'
-on tab complete of "/cmd":            # read, but never runs (a warning)
+on tab complete of "/cmd":            # completions for that command
 ```
 
 ## Events without a player
@@ -182,8 +182,6 @@ on rightclick on a creature:          # any entity; or name kinds: a zombie or a
 ## Not built
 
 - `set data value of ...` (1.8 only; modern Skript has no data values).
-- `on tab complete of "/cmd"` does nothing: Pumpkin plugins cannot change
-  command completions.
 - `item is frosted ice` in `on form`: the form event only gives the position,
   not the new block.
 - `format slot`, `create a gui`, YAML and other addon syntax.

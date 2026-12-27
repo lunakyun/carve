@@ -7,9 +7,10 @@ const path = require('path')
 const { area } = require('../lib/area.js')
 const { startServer } = require('../lib/server.js')
 const { joinBot } = require('../lib/bot.js')
+const { Reader } = require('../lib/proto.js')
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-const t = area('gaps', { port: 25620 })
+const t = area('gaps', { port: 25730 })
 const NAME = 'Tester'
 const SCRIPTS = fs.readdirSync(path.join(__dirname, 'gaps'))
   .filter((f) => f.endsWith('.carve'))
@@ -58,6 +59,46 @@ t.run(async () => {
   await eq('set flight mode', 'gflight', 'g:flight', 'g:flight true')
   t.check('flight mode allows flying', !!await bot.waitPacket('player_abilities', (d) => d.allowFlying && !d.flying, 4000, s))
   await eq('flight mode off', 'gflightoff', 'g:flightoff', 'g:flightoff false')
+
+  // ---- tab completion ----
+  // The reply packet: id, range start, range length, then each text.
+  const suggestions = []
+  bot.on('packet', (p) => {
+    if (p.name !== 'command_suggestions') return
+    const r = new Reader(p.buffer)
+    r.varint(); r.varint(); r.varint()
+    const n = r.varint()
+    const out = []
+    for (let i = 0; i < n; i++) { out.push(r.str()); r.opt(() => r.component()) }
+    suggestions.push(out.sort().join(','))
+  })
+  const complete = async (line) => {
+    const before = suggestions.length
+    bot.suggest(line)
+    for (let i = 0; i < 60 && suggestions.length === before; i++) await sleep(50)
+    return suggestions.length > before ? suggestions[before] : 'no reply'
+  }
+  const tabs = async (label, line, want) => {
+    const got = await complete(line)
+    t.check(label, got === want, got)
+  }
+  await tabs('suggestions for the first argument', '/gwarp ', 'home,hub,shop')
+  await tabs('suggestions are filtered by what is typed', '/gwarp h', 'home,hub')
+  await tabs('second argument depends on the first', '/gwarp home ', 'home go,home set')
+  await tabs('second argument, other first', '/gwarp hub ', 'hub there')
+  await tabs('on tab complete of a command', '/gskb ', 'alpha,delta,gamma')
+  let replies = 0
+  for (let i = 0; i < 40; i++) {
+    const before = suggestions.length
+    bot.suggest('/gwarp h')
+    if (i % 5 === 0) bot.command('gskb x')
+    await sleep(30)
+    replies += suggestions.length - before
+  }
+  await sleep(2000)
+  t.check('many requests in a row leave the server running', (await run('gskb ok', 'g:skb')) === 'g:skb ok', `${replies} replies early`)
+  srv.console('gwarp h')
+  await tabs('and completion still answers', '/gwarp sh', 'shop')
 
   // ---- entity clicks ----
   s = Date.now()

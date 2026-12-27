@@ -159,7 +159,7 @@ impl EventHandler<EntityPickupItemEvent> for OnPickUp {
     }
 }
 
-/// The last right click (player, entity, tick) and whether it was cancelled.
+/// The last right click that ran (player, entity, tick) and whether it was cancelled.
 static LAST_CLICK: std::sync::Mutex<Option<((String, i32, u64), bool)>> = std::sync::Mutex::new(None);
 
 /// A player clicks an entity: `on rightclick on a creature`, `on left click on zombie`.
@@ -189,7 +189,10 @@ impl EventHandler<PlayerInteractEntityEvent> for OnEntityClick {
             if kind == EventKind::EntityClick
                 && let Ok(last) = LAST_CLICK.lock()
                 && let Some((click, cancelled)) = last.as_ref()
-                && *click == who
+                // The two packets can fall on either side of a tick.
+                && click.0 == who.0
+                && click.1 == who.1
+                && who.2.saturating_sub(click.2) <= 1
             {
                 return *cancelled;
             }

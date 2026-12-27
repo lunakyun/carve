@@ -1996,13 +1996,13 @@
     },
     {
       "category": "event",
-      "description": "Never runs on this server: the plugin API has no tab completion event. The script loads with a warning and `tab arg-1` still parses.",
-      "example": "on tab complete:\n    if tab arg-1 contains \"nbt=\":\n        cancel event",
+      "description": "Runs while a player types an argument of a script command. Add `of \"/name\"` for one command. Set the list with `set tab completions for position 1 to ...`, `add`, `remove` and `clear`.",
+      "example": "on tab complete of \"/warp\":\n    set tab completions for position 1 to \"home\" and \"shop\"",
       "id": "tab_complete",
       "name": "Tab complete",
       "page": "syntax/skript-compat",
       "patterns": [
-        "on tab complete"
+        "on tab complete [of %text%]"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -2770,14 +2770,16 @@
     },
     {
       "category": "effect",
-      "description": "A `suggestions:` section of a command is checked like a trigger but never runs: the plugin API can't change command completions. It loads with a warning. `current input` reads as empty text there.",
+      "description": "A `suggestions:` section of a command runs while the player types an argument. `add`, `remove` and `clear` work too. `current input` is all the text typed after the command name. After the first argument, each suggestion shows the words already typed. A command that gets suggestions for the first time needs a restart.",
       "example": "command /bots [<text>]:\n    suggestions:\n        set arg-1's suggestions to \"auto\", \"alone\" and \"roles\"\n    trigger:\n        send \"ok\"",
       "id": "suggestions",
       "name": "Command suggestions",
       "page": "syntax/skript-compat",
       "patterns": [
         "suggestions:",
-        "set arg-1's suggestions to <list>"
+        "set [command] (suggestions|tab completions) of arg-1 to <list>",
+        "set arg-1's (suggestions|tab completions) to <list>",
+        "set tab completions [for position %number%] to <list>"
       ],
       "since": "unreleased",
       "source": "hand"

@@ -19,9 +19,11 @@ Carve itself. For the full feature-by-feature status, see the
   any node that was never registered, unless it is given to the player
   directly. A node from another plugin (`other:x`) works only if that plugin
   registered it.
-- **Tab completion** works for `/carve` subcommands only. Pumpkin 0.2.2 crashes
-  when it asks a plugin for completions, so Carve offers none for script
-  names or script command arguments.
+- **Tab completion:** `/carve` completes its subcommands, not script names.
+  Script commands complete their arguments from `suggestions:` or
+  `on tab complete`. A command that gets these for the first time needs a
+  restart. After the first argument, each suggestion shows the words already
+  typed, because the server replaces all argument text.
 
 ## Reloading
 
@@ -140,6 +142,6 @@ running. Nothing here changes a script that stays within normal use.
 
 Carve 0.4 is built for Pumpkin 0.3.1 and its plugin API 0.2.1. That API closes
 windows, finds entities directly, and reads tags and scores, so those limits
-are gone. Tab completion for script commands, permission listing and the
+are gone. Permission listing and the
 player-transfer event are in the API but not used by Carve yet. Carve 0.3.x is
 the line for Pumpkin 0.2.2 (API v0.1) and keeps the old limits.

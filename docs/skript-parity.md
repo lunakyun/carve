@@ -17,14 +17,14 @@ event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, Va
 | Category | Total | ✅ | 🟡 | ⬜ | ⛔ |
 |---|--:|--:|--:|--:|--:|
 | Events | 186 | 129 | 34 | 5 | 18 |
-| Effects | 161 | 89 | 22 | 0 | 50 |
+| Effects | 161 | 90 | 21 | 1 | 49 |
 | Conditions | 170 | 111 | 28 | 0 | 31 |
-| Expressions | 547 | 312 | 89 | 1 | 145 |
+| Expressions | 547 | 313 | 88 | 1 | 145 |
 | Sections | 11 | 10 | 1 | 0 | 0 |
 | Structures | 8 | 8 | 0 | 0 | 0 |
 | Functions | 45 | 44 | 1 | 0 | 0 |
 | Types | 126 | 92 | 20 | 0 | 14 |
-| **All** | **1254** | **795** | **195** | **6** | **258** |
+| **All** | **1254** | **797** | **193** | **7** | **257** |
 
 Counting 🟡 as half, Carve covers about **71%** of core Skript by entry count.
 Leaving out the ⛔ entries that Pumpkin does not allow, it covers about **90%** of what can be done on Pumpkin.
@@ -67,7 +67,6 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 
 - **Regions, groups, prefixes:** these come from Bukkit plugins (WorldGuard, Vault). Carve could
   add its own versions later. Money is built in (see [economy](./syntax/economy)).
-- **Script command tab completion:** Pumpkin 0.2.2 crashes when it asks a plugin for completions.
 - **New commands after load:** Pumpkin's API only registers commands at load, so new ones need a restart.
 
 ## Events (186)
@@ -342,7 +341,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Number Comparison Words — `is greater than`, `is less than`, `is at least`, `is at most`, `isn't greater than` and friends
 - ✅ On Place of / On Break of — `on place of tnt:`, `on place of chest or barrel:`, with `event-block` and `event-block's location`
 - ✅ Event Priority — `on <event> with priority lowest|low|normal|high|highest|monitor`; see docs/syntax/triggers.md for the limit
-- 🟡 On Tab Complete — `on tab complete:` loads with a warning and never runs: the plugin API has no such event
+- ✅ On Tab Complete — `on tab complete [of "/name"]` for script commands, with `set`/`add`/`remove`/`clear tab completions [for position n]`; checked in game
 - ✅ Make Adult/Baby
 - ✅ Make Allay Duplicate — `make <allay> duplicate`: a second allay appears, both wait 6000 ticks
 - ✅ Make Breedable — breedable clears the breeding cooldown, unbreedable sets 5 minutes (Pumpkin has no age lock)
@@ -390,7 +389,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Rotate — not built yet; the API can do it: Blocks: get-block-properties(state-id), change facing or rotation, resolve-block-state, then set-block-state (all v0.1 world.wit)
 - ⛔ Run — not built yet; the API can do it: Language feature only: it needs a section-valued type in the Carve engine
 - ✅ Save World — `save [the] world`
-- ⛔ Script Command Suggestion Filtering Mode — Pumpkin 0.2.2 crashes on plugin tab completion
+- ⬜ Script Command Suggestion Filtering Mode — Carve keeps the suggestions that start with what is typed; there is no setting
 - ✅ Send Block Change — `make <player> see <location> as <block>`, `... as original block`
 - ✅ Send Resource Pack — `send resource pack "url" [with hash "sha1"] to %player%` (Java players)
 - 🟡 Shear — `shear <sheep>`, `unshear <sheep>` (sheep only; mooshrooms and snow golems have no state in the API; no wool drop)
@@ -1025,7 +1024,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Script — through `/carve`
 - 🟡 Script Command Cooldown Information — no cooldowns yet
 - ⛔ Script Command Suggestion Input — same Pumpkin crash
-- 🟡 Script Command Suggestions — a command's `suggestions:` section (with `current input` and `set arg-1's suggestions to ...`) loads and is checked, with a warning, but never runs: Pumpkin 0.2.2 crashes on plugin tab completion
+- ✅ Script Command Suggestions — a command's `suggestions:` section with `current input` and `set arg-1's suggestions to ...`; checked in game
 - ✅ Sea Level — `sea level of world "x"`, read only (Skript's is read only too)
 - ✅ Sea Pickles — `[min|max] [sea] pickles of <block>`; set, add, remove, reset (clamped 1 to 4)
 - 🟡 Seed of Loot Table — `loot table seed of <chest-like block>` reads `LootTableSeed` from the block entity data (blocks only, not entities); an unset chest checked in game

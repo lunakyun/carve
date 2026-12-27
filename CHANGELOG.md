@@ -14,6 +14,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - `walk speed`, `fly speed` and `flight mode` of a player.
 - `no damage ticks` and `no damage time`.
 - `hotbar button` in `on inventory click`.
+- Tab completion for script commands: a `suggestions:` section and
+  `on tab complete of "/name"` now work.
 - A new `scripts` folder starts with example scripts. Their names begin with
   `-`, so they are off until you run `/carve enable <name>`. Existing folders
   are left alone.

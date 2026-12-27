@@ -500,10 +500,12 @@ Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
 
 ```carve
 suggestions:
-set arg-1's suggestions to <list>
+set [command] (suggestions|tab completions) of arg-1 to <list>
+set arg-1's (suggestions|tab completions) to <list>
+set tab completions [for position %number%] to <list>
 ```
 
-A `suggestions:` section of a command is checked like a trigger but never runs: the plugin API can't change command completions. It loads with a warning. `current input` reads as empty text there.
+A `suggestions:` section of a command runs while the player types an argument. `add`, `remove` and `clear` work too. `current input` is all the text typed after the command name. After the first argument, each suggestion shows the words already typed. A command that gets suggestions for the first time needs a restart.
 
 ```carve
 command /bots [<text>]:

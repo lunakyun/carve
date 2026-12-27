@@ -262,6 +262,7 @@ pub fn compile_defaults(
                         instrs: cx.code,
                         lines: cx.lines,
                     }),
+                    suggest: None,
                 },
             ));
         } else {

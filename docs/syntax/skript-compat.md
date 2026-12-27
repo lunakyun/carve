@@ -122,8 +122,8 @@ the recipients itself. Other plugins that change chat don't see that message.
 | `"%region at player%"` | Needs WorldGuard. Always `<none>`, so `contains "none"` is true everywhere. |
 | `player's prefix`, `prefix of player` | Needs a chat plugin. Always empty text. |
 | `set explosive yield of <entity> to 15` | Does nothing: the plugin API has no explosion power on entities. |
-| `on tab complete:` | Never runs: no such event. `tab arg-1` still parses. |
-| `suggestions:` in a command | Checked, never run: Pumpkin 0.2.2 crashes on plugin tab completion. `current input` reads as empty text. |
+| `on tab complete:` | Runs while a script command argument is typed. `tab arg-1` reads the first one. |
+| `suggestions:` in a command | Sets the completions. `current input` is the text typed after the command. |
 
 An `if` or `loop` with only a comment under it is a warning too: it is left
 out and the rest of the script loads. (An empty trigger is still an error.)

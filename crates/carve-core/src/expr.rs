@@ -410,6 +410,8 @@ pub struct Env {
     pub functions: std::sync::Arc<Vec<Sig>>,
     /// Inside a function body: no event values (`player`, `message`, `arg`).
     pub in_function: bool,
+    /// Inside `suggestions:` or `on tab complete`.
+    pub tab: bool,
     /// The trigger has no player (`on load`, `every`).
     pub no_player: bool,
     pub has_damage: bool,

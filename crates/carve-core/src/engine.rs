@@ -587,6 +587,8 @@ pub struct Engine {
     pub(crate) boards: crate::skbee_scoreboard_teams::Boards,
     /// Event values changed by the run in progress (`events_world_vehicles`).
     pub(crate) ext_out: Vec<(u8, Value)>,
+    /// The suggestions being built, while a tab completion runs.
+    pub(crate) tab: Option<crate::tab::Tab>,
     numbers: crate::expr_numbers_metadata::State,
     pub(crate) drops_query: Box<crate::drops_border_leashes::State>,
     /// Nesting of placeholder scripts that parse placeholders themselves.
@@ -883,6 +885,74 @@ impl Engine {
             cancelled,
             set: std::mem::take(&mut self.ext_out),
         }
+    }
+
+    /// Does anything answer tab completion for this command?
+    pub fn has_suggestions(&self, name: &str) -> bool {
+        let tab = EventKind::Mv(crate::events_movement::MvEvent::TabComplete);
+        self.table.has_event(tab)
+            || self
+                .table
+                .commands
+                .get(name)
+                .is_some_and(|t| t.suggest.is_some())
+    }
+
+    /// The completions for a command: `typed` is what follows the command's
+    /// name, and the word being typed is its last one.
+    pub fn suggest(&mut self, name: &str, sender: Recipient, typed: &str, host: &mut dyn Host) -> Vec<String> {
+        let name = name.trim_start_matches('/').to_ascii_lowercase();
+        let Some(trig) = self.table.commands.get(&name).cloned() else {
+            return Vec::new();
+        };
+        let TriggerKind::Command(def) = &trig.kind else {
+            return Vec::new();
+        };
+        let player = match &sender {
+            Recipient::Player(p) => Some(p.clone()),
+            Recipient::Console => None,
+        };
+        if let (Some(perm), Some(p)) = (&def.permission, &player)
+            && !host.has_permission(p, perm)
+        {
+            return Vec::new();
+        }
+        let words: Vec<&str> = typed.split(' ').take(101).collect();
+        let Some((partial, done)) = words.split_last() else {
+            return Vec::new();
+        };
+        let Ok(position) = u16::try_from(done.len() + 1) else {
+            return Vec::new();
+        };
+        let arg = |i: usize| done.get(i).map_or(Value::None, |w| Value::Text((*w).to_string()));
+        let mut ctx = EventCtx::console();
+        ctx.player = player;
+        ctx.sender = sender;
+        ctx.message = Some(def.name.clone());
+        self.tab = Some(crate::tab::Tab {
+            position,
+            input: typed.to_string(),
+            values: Vec::new(),
+        });
+        if let Some(code) = &trig.suggest {
+            let mut c = ctx.clone();
+            c.args = (0..def.args.len()).map(arg).collect();
+            let section = Arc::new(Trigger {
+                file: trig.file.clone(),
+                line: code.line,
+                kind: trig.kind.clone(),
+                prio: trig.prio,
+                code: code.clone(),
+                suggest: None,
+            });
+            self.start(Exec::new(&section, c), host);
+        }
+        ctx.args = (0..8).map(arg).collect();
+        self.fire(EventKind::Mv(crate::events_movement::MvEvent::TabComplete), ctx, host);
+        let partial = partial.to_lowercase();
+        let mut out = self.tab.take().map(|t| t.values).unwrap_or_default();
+        out.retain(|v| v.to_lowercase().starts_with(&partial));
+        out
     }
 
     /// Run the `at <time>:` triggers whose time the world clock passed when it
@@ -2877,6 +2947,15 @@ impl Engine {
     ) -> Result<Option<u64>, String> {
         match e {
             Effect::PlayerActions(w) => self.run_player_actions(w, ex, host)?,
+            Effect::Tab(t) => {
+                let mut values = Vec::with_capacity(t.values.len());
+                for v in &t.values {
+                    values.push(self.eval(v, ex, host)?);
+                }
+                if let Some(tab) = self.tab.as_mut() {
+                    tab.change(t.position, t.change, &values);
+                }
+            }
             Effect::PotionsParticles(w) => {
                 let mut vals = Vec::with_capacity(w.args.len());
                 for a in &w.args {
