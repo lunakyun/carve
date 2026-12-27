@@ -1,0 +1,45 @@
+command /shop:
+    trigger:
+        set {_greet} to "d:bought"
+        open dialog titled "&6Shop" to player:
+            add text "Pick something nice"
+            add item diamond sword with description "Sharp"
+            add text input "name" labelled "Your name" with default "x" with max length 8
+            add number input "amount" labelled "How many" from 1 to 64 with step 1 with default 1
+            add checkbox "gift" labelled "Is it a gift?"
+            add choice "color" labelled "Color" from "Red", "Blue" and "Green"
+            add button "Buy" with tooltip "Costs 5":
+                send "%{_greet}% %dialog answer "amount"% %dialog answer "color"% %answer "gift"% %answer "name"%" to player
+            add link button "Website" to "https://example.com"
+            add button "Close"
+
+command /shut:
+    trigger:
+        close dialog of player
+
+command /reopen:
+    trigger:
+        close player's dialog
+        open dialog titled "Again" to player:
+            add button "Ok"
+
+command /plain:
+    trigger:
+        show a new dialog titled "Plain" to player:
+            add text "nothing to do"
+
+command /hostile:
+    trigger:
+        set {_t} to "q'q ""x"" \ {a:1}]} é€😀"
+        open dialog titled "%{_t}%" to player:
+            add button "%{_t}%"
+
+on dialog click:
+    send "d:click [%dialog button%] [%dialog click id%]" to player
+    if dialog button is "mypack:no":
+        cancel event
+
+on join:
+    if name of player is "Joiner":
+        open dialog titled "Welcome" to player:
+            add button "Hi"
