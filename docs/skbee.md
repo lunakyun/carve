@@ -212,6 +212,17 @@ the line in `on load` so it happens once per start. A reload runs it again,
 and the server may refuse a duplicate id; the script gets a normal runtime
 error in that case.
 
+## Dialogs
+
+Carve has its own dialog syntax: see [syntax/dialogs.md](syntax/dialogs.md).
+
+- 🟡 Dialogs — inline dialogs with text and item bodies, the four inputs,
+  buttons with code and link buttons
+- ⛔ SkBee's dialog sections (`open new multi action dialog to player:` with
+  `body:`, `inputs:` and `actions:` entries, `add ... body:`,
+  `add ... action button:`) are not read. Rewrite them with Carve's lines.
+- ⛔ Dialog list and confirmation dialogs, and dialogs from the server registry
+
 ## Utilities
 
 Details: [syntax/skbee-utilities.md](syntax/skbee-utilities.md).

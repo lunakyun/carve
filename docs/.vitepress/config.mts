@@ -134,6 +134,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Conditions', link: '/syntax/conditions' },
       { text: 'Expressions', link: '/syntax/expressions' },
       { text: 'Loops', link: '/syntax/loops' },
+      { text: 'Dialogs', link: '/syntax/dialogs' },
       { text: 'Functions', link: '/syntax/functions' },
       { text: 'Types', link: '/syntax/types' },
       { text: 'Options', link: '/syntax/functions#options' },

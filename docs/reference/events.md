@@ -7,7 +7,7 @@ editLink: false
 
 # Events
 
-Events and other top-level lines: what starts a trigger. 169 entries. Search all of them on the [reference home](./index.md).
+Events and other top-level lines: what starts a trigger. 170 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -487,6 +487,21 @@ on death of zombie:
 ```
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
+## Dialog click {#dialog_click}
+
+```carve
+on dialog click
+```
+
+A player clicks a button of a dialog. Has `dialog button`, `dialog click id` and `dialog answer`. Cancel it to stop the button's own code.
+
+```carve
+on dialog click:
+    send "%dialog button%" to player
+```
+
+Since **unreleased** · Guide: [dialogs](../syntax/dialogs.md)
 
 ## Dispense {#dispense}
 

@@ -1,0 +1,22 @@
+# A shop window made with a dialog.
+#   /shop   opens it; pick what you want and press Buy
+# Players only see it on Java Edition.
+
+command /shop:
+    trigger:
+        if player is not set:
+            send "Only players can open the shop."
+        else:
+            open dialog titled "&6Shop" to player:
+                add text "Pick something nice"
+                add item diamond sword with description "Sharp"
+                add number input "amount" labelled "How many" from 1 to 16
+                add checkbox "gift" labelled "Say it loud?"
+                add choice "color" labelled "Color" from "Red", "Blue" and "Green"
+                add button "Buy" with tooltip "Free today":
+                    set {_amount} to dialog answer "amount"
+                    set {_color} to dialog answer "color"
+                    send "You ordered %{_amount}% in %{_color}%."
+                    if dialog answer "gift" is true:
+                        broadcast "%player% went shopping!"
+                add button "Close"

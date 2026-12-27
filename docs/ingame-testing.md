@@ -74,6 +74,7 @@ Checks per area (2026-11-15):
 | language | 25576 | 218 | 0 |
 | freeze | 25660 | 81 | 0 |
 | first-run | 25700 | 13 | 0 |
+| dialogs | 25710 | 25 | 0 |
 | case-chest | 25640 | 21 | 1 |
 | api-store | 25650 | 62 | 0 |
 | popular | 25680 | 26 | 0 |
