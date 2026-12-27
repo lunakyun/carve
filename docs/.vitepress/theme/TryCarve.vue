@@ -48,7 +48,7 @@ const lines = ref<Line[]>([])
 const vars = ref<[string, string][]>([])
 const health = ref(20)
 const ms = ref(0)
-const lit = ref(0)
+const view = ref<'output' | 'compiled' | 'variables'>('output')
 const over = ref(0)
 const say = ref('')
 const stopped = ref(false)
@@ -56,14 +56,13 @@ const stopped = ref(false)
 let engine: Awaited<ReturnType<typeof startEngine>> | undefined
 let quiet = 0
 let waits: number[] = []
-let trace: number[] = []
-let calm = false
 
 const errors = computed(() => info.value?.errors.filter((e) => !e.warning) ?? [])
 const total = computed(() => info.value?.code.reduce((n, c) => n + c.instrs.length, 0) ?? 0)
-const marked = computed(() => over.value || lit.value || (focused.value ? caret.value.row + 1 : 0))
+const marked = computed(() => over.value || (focused.value ? caret.value.row + 1 : 0))
 const mood = computed(() =>
   state.value === 'loading' ? 'sleepy' : busy.value ? 'busy' : errors.value.length || stopped.value || state.value === 'failed' ? 'worried' : 'happy')
+const VIEWS = ['output', 'compiled', 'variables'] as const
 const says = computed(() =>
   state.value === 'failed' ? 'oh no' : { sleepy: 'zzz', busy: '...', happy: 'yay', worried: errors.value.length ? `line ${errors.value[0].line}?` : 'phew' }[mood.value])
 const look = computed(() =>
@@ -103,14 +102,6 @@ const operands = (o: { op: string; detail: string; line: number }) =>
   o.detail || (/^(jump|loop|stop|catch)/.test(o.op) ? '' : sourceOf(o.line).split(' ').slice(1).join(' '))
 const sourceOf = (n: number) => code.value.split('\n')[n - 1]?.trim() ?? ''
 
-function follow(ran: number[]) {
-  trace.forEach(clearTimeout)
-  trace = []
-  if (calm) return
-  const steps = ran.slice(0, 30)
-  steps.forEach((l, i) => trace.push(window.setTimeout(() => (lit.value = l), i * 130)))
-  trace.push(window.setTimeout(() => (lit.value = 0), steps.length * 130 + 250))
-}
 function print(more: Line[]) {
   for (const l of more) if (l.kind === 'health') health.value = l.health!
   lines.value = [...lines.value, ...more.filter((l) => l.kind !== 'health')].slice(-60)
@@ -124,7 +115,6 @@ function ask(req: object): (Answer & { ms: number }) | undefined {
     print(a.out)
     vars.value = a.vars
     health.value = a.health
-    if (a.lines.length) follow(a.lines)
     for (const w of a.waits)
       waits.push(window.setTimeout(() => ask({ do: 'resume', token: w.token }), Math.min(w.ticks, 72000) * 50))
     return a
@@ -194,7 +184,6 @@ function key(e: KeyboardEvent) {
 }
 
 onMounted(async () => {
-  calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   try {
     engine = await startEngine(withBase('/carve-play.wasm'))
     state.value = 'ready'
@@ -203,7 +192,7 @@ onMounted(async () => {
     state.value = 'failed'
   }
 })
-onBeforeUnmount(() => { [...waits, ...trace].forEach(clearTimeout); clearTimeout(quiet); engine = undefined })
+onBeforeUnmount(() => { waits.forEach(clearTimeout); clearTimeout(quiet); engine = undefined })
 </script>
 
 <template>
@@ -228,31 +217,36 @@ onBeforeUnmount(() => { [...waits, ...trace].forEach(clearTimeout); clearTimeout
     </div>
 
     <div class="window">
+     <div class="left">
       <div class="bar">
         <div class="files" role="group" aria-label="Example scripts">
           <button v-for="(f, i) in FILES" :key="f.name" type="button" :aria-pressed="tab === i" @click="open(i)">{{ f.name }}</button>
         </div>
-        <button v-if="code !== FILES[tab].code" class="undo" type="button" @click="reset">Undo my mess</button>
       </div>
 
       <div class="editor">
         <div class="sheet">
-          <pre aria-hidden="true"><code><span v-for="(line, i) in tokens" :key="i" class="line" :class="{ on: marked === i + 1, ran: lit === i + 1, bad: !busy && errors.some((e) => e.line === i + 1) }"><span class="no">{{ i + 1 }}</span><span class="src"><span v-for="(p, j) in line" :key="j" :class="p.c">{{ p.t }}</span></span></span></code></pre>
+          <pre aria-hidden="true"><code><span v-for="(line, i) in tokens" :key="i" class="line" :class="{ on: marked === i + 1, bad: !busy && errors.some((e) => e.line === i + 1) }"><span class="no">{{ i + 1 }}</span><span class="src"><span v-for="(p, j) in line" :key="j" :class="p.c">{{ p.t }}</span></span></span></code></pre>
           <textarea ref="area" :value="code" aria-label="Edit this script" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" @input="edit" @keydown="key" @keyup="track" @click="track" @focus="focused = true" @blur="focused = false"></textarea>
         </div>
       </div>
 
-      <div class="code" tabindex="0" role="region" aria-label="Compiled instructions" @pointerleave="over = 0">
+     </div>
+     <div class="side">
+      <div class="bar"><div class="files" role="group" aria-label="Show">
+        <button v-for="v in VIEWS" :key="v" type="button" :aria-pressed="view === v" @click="view = v">{{ v }}</button>
+      </div></div>
+      <div v-show="view === 'compiled'" class="code" tabindex="0" role="region" aria-label="Compiled instructions" @pointerleave="over = 0">
         <template v-for="(c, i) in info?.code" :key="i">
           <p class="label">{{ c.label }}</p>
-          <p v-for="(o, n) in c.instrs" :key="n" class="op" :class="{ on: marked === o.line, ran: lit === o.line }" :title="sourceOf(o.line)" @pointerenter="over = o.line">
+          <p v-for="(o, n) in c.instrs" :key="n" class="op" :class="{ on: marked === o.line }" :title="sourceOf(o.line)" @pointerenter="over = o.line">
             <span class="no">{{ String(n).padStart(4, '0') }}</span><span class="name">{{ o.op }}</span><span class="detail">{{ operands(o) }}<template v-if="o.to !== null">{{ ' ' }}<b>-> {{ String(o.to).padStart(4, '0') }}</b></template></span><span class="no at">:{{ o.line }}</span>
           </p>
         </template>
         <p v-if="info && !total" class="dim">nothing compiled</p>
       </div>
 
-      <div class="game">
+      <div v-show="view === 'output'" class="game">
         <div class="act">
           <button v-for="e in info?.on.filter((x) => x !== 'chat')" :key="e" type="button" @click="run(e)">{{ e }}</button>
           <button v-for="c in info?.commands" :key="c" type="button" @click="run('/' + c)">/{{ c }}</button>
@@ -265,89 +259,83 @@ onBeforeUnmount(() => { [...waits, ...trace].forEach(clearTimeout); clearTimeout
         <form @submit.prevent="submit"><span aria-hidden="true">&gt;</span><input v-model="say" aria-label="Chat or run a command" placeholder="chat, or /command" autocomplete="off" spellcheck="false" maxlength="200"></form>
       </div>
 
-      <div class="vars">
-        <p class="label">variables</p>
+      <div v-show="view === 'variables'" class="vars">
         <p v-for="[k, v] in vars" :key="k" class="pair"><span class="var">{{ '{' + k + '}' }}</span><span>{{ v }}</span></p>
         <p v-if="!vars.length" class="dim">none saved yet</p>
       </div>
-      <p class="status" role="status">{{ status }}</p>
+     </div>
     </div>
-    <p class="hint">This is Carve's own engine, compiled for your browser. The server is pretend.</p>
+    <p class="hint"><span role="status">{{ status }}</span><button v-if="code !== FILES[tab].code" type="button" @click="reset">Undo my mess</button><span v-else>Real engine, pretend server.</span></p>
   </div>
 </template>
 
 <style scoped>
-.try { --edge: #7b3410; --ink: #f6e9dc; --soft: #b9a394; --on: rgba(255, 184, 77, 0.13); position: relative; min-width: 0; padding-top: 104px; }
-.buddy { position: absolute; top: 0; right: 44px; z-index: 1; width: 110px; pointer-events: none; }
-.buddy svg { display: block; width: 110px; height: 105px; margin-top: 5px; }
-.happy svg { animation: hop 0.35s steps(4) 2; }
-.eyes { transform-origin: 0 9.5px; animation: blink 3.6s steps(1) infinite; }
-.says { position: absolute; right: 112px; top: 26px; padding: 2px 10px 4px; font: 400 22px/1.1 'Jersey 10', monospace; white-space: nowrap; color: #3a1608; background: #ffe3b8; }
-@keyframes hop { 50% { transform: translateY(-8px); } }
-@keyframes blink { 94% { transform: scaleY(0.34); } }
+.try { --edge: #4a2c1c; --ink: #f6e9dc; --soft: #b9a394; --on: rgba(255, 184, 77, 0.09); position: relative; min-width: 0; padding-top: 66px; }
+.buddy { position: absolute; top: 0; right: 28px; z-index: 1; width: 66px; pointer-events: none; }
+.buddy svg { display: block; width: 66px; height: 63px; margin-top: 4px; }
+.says { position: absolute; right: 74px; top: 22px; padding: 1px 8px 3px; font: 400 18px/1.1 'Jersey 10', monospace; white-space: nowrap; color: #3a1608; background: #ffe3b8; }
 
-.window { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); color: var(--ink); background: #1d1512; border: 4px solid var(--edge); }
+.window { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); color: var(--ink); background: #1d1512; border: 2px solid var(--edge); }
+.left { min-width: 0; min-height: 288px; display: flex; flex-direction: column; }
+.side { min-width: 0; height: 0; min-height: 100%; display: flex; flex-direction: column; border-left: 2px solid var(--edge); background: #17100e; }
 .window p { margin: 0; }
-.bar { grid-column: 1 / -1; display: flex; justify-content: space-between; background: #2b1d17; }
+.bar { flex: none; display: flex; justify-content: space-between; background: #2b1d17; }
 .files { display: flex; overflow-x: auto; }
-.bar button { flex: none; padding: 9px 16px 10px; font: 400 21px/1.1 'Jersey 10', monospace; color: #cdb5a2; }
+.bar button { flex: none; padding: 7px 13px 8px; font: 400 19px/1.1 'Jersey 10', monospace; color: #cdb5a2; }
 .bar button:hover { color: #fff; }
 .files button[aria-pressed='true'] { color: #ffc98a; background: #1d1512; }
-.bar .undo { color: #ffc98a; }
+.side .files button[aria-pressed='true'] { background: #17100e; }
 button:focus-visible, .code:focus-visible, .log:focus-visible { outline: 2px solid #ffc98a; outline-offset: -3px; }
 
-.editor { min-height: 274px; overflow-x: auto; }
+.editor { flex: 1; overflow-x: auto; }
 .editor:focus-within { box-shadow: inset 0 0 0 2px #ffc98a; }
 .sheet { position: relative; min-width: max-content; min-height: 100%; }
-.sheet pre, .sheet textarea { margin: 0; border: 0; font: 500 14px/24px var(--vp-font-family-mono); tab-size: 4; white-space: pre; letter-spacing: 0; }
-.sheet pre { padding: 14px 0; }
+.sheet pre, .sheet textarea { margin: 0; border: 0; font: 500 13px/22px var(--vp-font-family-mono); tab-size: 4; white-space: pre; letter-spacing: 0; }
+.sheet pre { padding: 10px 0; }
 .sheet code { font: inherit; }
-.sheet textarea { position: absolute; inset: 0 0 0 48px; padding: 14px 16px 14px 0; width: calc(100% - 48px); resize: none; overflow: hidden; outline: 0; color: transparent; background: none; caret-color: #ffc98a; }
+.sheet textarea { position: absolute; inset: 0 0 0 48px; padding: 10px 16px 10px 0; width: calc(100% - 48px); resize: none; overflow: hidden; outline: 0; color: transparent; background: none; caret-color: #ffc98a; }
 .sheet textarea::selection { background: rgba(255, 201, 138, 0.28); }
 .line { display: block; padding-right: 16px; }
 .line .no { display: inline-block; width: 48px; padding-right: 16px; text-align: right; }
 .no { color: #8f7a6b; }
 .on { background: var(--on); }
-.ran { background: rgba(255, 184, 77, 0.3); }
 .bad .src { text-decoration: underline wavy #ff8f8f 1.5px; text-underline-offset: 5px; }
 .key { color: #ff9f5a; } .fx { color: #ffd479; } .str { color: #a9dc8c; } .com { color: #a8937f; } .var { color: #8fd8f5; } .num { color: #f0a6d8; }
 
-.code { height: 0; min-height: 100%; padding: 10px 0; overflow: auto; border-left: 4px solid var(--edge); background: #17100e; font: 500 13px/22px var(--vp-font-family-mono); }
+.code { flex: 1; min-height: 0; padding: 8px 0; overflow: auto; font: 500 12.5px/20px var(--vp-font-family-mono); }
 .label { padding: 4px 16px; font: 400 20px/1.2 'Jersey 10', monospace; color: #ffc98a; }
 .op { display: grid; grid-template-columns: 40px 104px 1fr auto; gap: 8px; padding: 0 16px; white-space: nowrap; }
 .op .name { color: #ffd479; } .op .detail { overflow: hidden; text-overflow: ellipsis; color: var(--soft); } .op b { font-weight: 500; color: #ff9f5a; }
 .dim { padding: 0 16px; color: var(--soft); }
 
-.game { min-width: 0; border-top: 4px solid var(--edge); background: #120d0b; }
+.game { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px 0; min-height: 46px; }
-.act button { padding: 5px 12px 7px; font: 400 20px/1.1 'Jersey 10', monospace; color: #1a1108; background: #f08a2c; }
-.act button:hover { background: #f9a850; }
+.act button { padding: 5px 12px 7px; font: 400 20px/1.1 'Jersey 10', monospace; color: #ffc98a; background: #35231a; }
+.act button:hover { background: #46301f; }
 .act button:active { transform: translateY(1px); }
 .hearts { margin-left: auto; white-space: nowrap; }
 .hearts svg { display: inline-block; width: 16px; height: 16px; margin-left: 1px; vertical-align: middle; }
-.log { height: 184px; padding: 8px 16px; overflow-y: auto; font: 400 21px/26px 'Jersey 10', monospace; overflow-wrap: anywhere; }
+.log { flex: 1; min-height: 0; padding: 8px 16px; overflow-y: auto; font: 400 19px/23px 'Jersey 10', monospace; overflow-wrap: anywhere; }
 .error-line { white-space: pre-wrap; }
 .did { color: var(--soft); } .did::before { content: '* '; }
 .server { color: #8fd8f5; } .error, .warn { color: #ff9d9d; }
-.title { font-size: 32px; line-height: 34px; } .actionbar { text-align: center; }
+.title { font-size: 26px; line-height: 30px; } .actionbar { text-align: center; }
 form { display: flex; gap: 8px; align-items: center; padding: 0 16px; border-top: 2px solid #3a251b; font: 400 21px/1 'Jersey 10', monospace; color: #ffc98a; }
 form:focus-within { box-shadow: inset 0 0 0 2px #ffc98a; }
 input { flex: 1; min-width: 0; padding: 9px 0 11px; font: inherit; color: #fff; background: none; border: 0; outline: 0; }
 input::placeholder { color: #a08b7c; opacity: 1; }
 
-.vars { height: 0; min-height: 100%; padding: 10px 0; overflow: auto; border-top: 4px solid var(--edge); border-left: 4px solid var(--edge); background: #17100e; font: 500 13px/22px var(--vp-font-family-mono); }
+.vars { flex: 1; min-height: 0; padding: 10px 0; overflow: auto; font: 500 13px/22px var(--vp-font-family-mono); }
 .pair { display: flex; justify-content: space-between; gap: 16px; padding: 0 16px; } .pair span { min-width: 0; overflow-wrap: anywhere; }
-.window .status { grid-column: 1 / -1; padding: 5px 16px 7px; font: 400 18px/1.2 'Jersey 10', monospace; color: #ffdcb8; background: var(--edge); }
-.hint { margin: 10px 0 0; font-size: 14px; color: var(--vp-c-text-2); }
+.hint button { color: var(--vp-c-brand-1); }
+.hint { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 8px 0 0; font-size: 14px; color: var(--vp-c-text-2); }
 
 @media (max-width: 800px) {
   .window { grid-template-columns: minmax(0, 1fr); }
-  .editor { min-height: 0; }
   .sheet textarea { font-size: 16px; } .sheet pre { font-size: 16px; }
-  .game { order: 1; } .code { order: 2; height: auto; min-height: 0; max-height: 260px; border-left: 0; border-top: 4px solid var(--edge); } .vars { order: 3; height: auto; min-height: 0; max-height: 260px; border-left: 0; } .status { order: 4; }
+  .left { min-height: 0; } .side { height: 280px; min-height: 0; border-left: 0; border-top: 2px solid var(--edge); }
   .line .no { width: 34px; padding-right: 10px; } .sheet textarea { inset: 0 0 0 34px; width: calc(100% - 34px); }
-  .buddy { right: 20px; } input { font-size: 21px; }
+  input { font-size: 21px; }
   .hearts svg { width: 13px; height: 13px; }
 }
-@media (prefers-reduced-motion: reduce) { .buddy * { animation: none; } }
 </style>

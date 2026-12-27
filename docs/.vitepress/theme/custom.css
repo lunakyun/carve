@@ -181,7 +181,7 @@
 @media (min-width: 900px) {
   /* The pumpkin sits next to the title. */
   .carve-top .try {
-    margin-top: -72px;
+    margin-top: -44px;
   }
 
   .carve-intro {
@@ -241,7 +241,7 @@
 
 /* Holds the editor's space until it loads. */
 .carve-wait {
-  height: 760px;
+  height: 400px;
 }
 
 .vp-doc.carve-home h2 {
