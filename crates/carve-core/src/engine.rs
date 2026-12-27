@@ -73,6 +73,8 @@ pub struct EventCtx {
     pub recipients: Option<Vec<PlayerRef>>,
     /// Victim and attacker of a hit that are not players (see `combat`).
     pub combat: Option<Box<crate::combat::Combat>>,
+    /// Button and answers in `on dialog click` and button code (see `dialogs`).
+    pub dialog: Option<Box<crate::dialogs::Click>>,
 }
 
 impl EventCtx {
@@ -94,6 +96,7 @@ impl EventCtx {
             damage_cause: None,
             recipients: None,
             combat: None,
+            dialog: None,
         }
     }
 
@@ -116,6 +119,7 @@ impl EventCtx {
             damage_cause: None,
             recipients: None,
             combat: None,
+            dialog: None,
         }
     }
 
@@ -375,6 +379,7 @@ struct Frame {
     pc: usize,
     locals: Locals,
     loops: Vec<LoopFrame>,
+    dialog: Option<Box<crate::dialogs::Builder>>,
 }
 
 pub(crate) struct Exec {
@@ -403,6 +408,8 @@ pub(crate) struct Exec {
     /// Locals of the last function that returned, emptied, so the next call
     /// can reuse their memory.
     spare: Option<Locals>,
+    /// The dialog this body is building.
+    pub(crate) dialog: Option<Box<crate::dialogs::Builder>>,
 }
 
 impl Exec {
@@ -430,7 +437,14 @@ impl Exec {
             seen,
             last_entity: None,
             spare: None,
+            dialog: None,
         }
+    }
+
+    /// The click code of the button on the line that runs now: it follows the
+    /// jump that skips it. The local variables are copied.
+    pub(crate) fn click_body(&self) -> (Arc<Code>, usize, Locals) {
+        (self.code.clone(), self.pc + 1, self.locals.clone())
     }
 
     /// Enter a function body whose parameters are already in `locals`.
@@ -440,6 +454,7 @@ impl Exec {
             pc: std::mem::replace(&mut self.pc, 0),
             locals: std::mem::replace(&mut self.locals, locals),
             loops: std::mem::take(&mut self.loops),
+            dialog: self.dialog.take(),
         };
         self.callers.push(caller);
     }
@@ -453,6 +468,7 @@ impl Exec {
             done.clear();
             self.spare = Some(done);
             self.loops = f.loops;
+            self.dialog = f.dialog;
             let depth = self.callers.len();
             if !self.catches.is_empty() {
                 self.catches.retain(|c| c.depth <= depth);
@@ -496,6 +512,7 @@ fn may_fail(e: &Effect) -> bool {
             | Effect::Sb(_)
             | Effect::Sbt(_)
             | Effect::Inv(_)
+            | Effect::Dialog(_)
     )
 }
 
@@ -515,7 +532,8 @@ fn heavy_cost(e: &Effect) -> usize {
         | Effect::ConsoleCommand(_)
         | Effect::ExecAs(..)
         | Effect::Give(..)
-        | Effect::Admin(..) => HEAVY_EFFECT_COST,
+        | Effect::Admin(..)
+        | Effect::Dialog(_) => HEAVY_EFFECT_COST,
         _ => 0,
     }
 }
@@ -585,6 +603,8 @@ pub struct Engine {
     pub balances: crate::economy::Balances,
     /// Sidebar boards by player uuid (not saved).
     pub(crate) boards: crate::skbee_scoreboard_teams::Boards,
+    /// The dialog open for each player (see `dialogs`).
+    pub(crate) dialogs: crate::dialogs::Opens,
     /// Event values changed by the run in progress (`events_world_vehicles`).
     pub(crate) ext_out: Vec<(u8, Value)>,
     numbers: crate::expr_numbers_metadata::State,
@@ -705,6 +725,7 @@ impl Engine {
             bounds: crate::skbee_bound::Bounds::default(),
             balances: crate::economy::Balances::default(),
             boards: Default::default(),
+            dialogs: Default::default(),
             ext_out: Vec::new(),
             numbers: Default::default(),
             drops_query: Default::default(),
@@ -807,6 +828,8 @@ impl Engine {
         self.sources = files.iter().cloned().collect();
         self.pending_defaults = !table.var_defaults.is_empty();
         self.table = Arc::new(table);
+        // Open dialogs belong to the code that opened them.
+        self.dialogs.clear();
         self.errors = errors.clone();
         (self.summary(), errors)
     }
@@ -851,6 +874,11 @@ impl Engine {
             && let Some(p) = &ctx.player
         {
             self.remember_player(p.clone());
+        }
+        if kind == EventKind::Quit
+            && let Some(p) = &ctx.player
+        {
+            self.dialogs.forget(&p.uuid);
         }
         if self.pending_defaults || (kind == EventKind::Join && !self.table.var_defaults.is_empty()) {
             self.defaults_for(kind, &ctx, host);
@@ -1001,6 +1029,28 @@ impl Engine {
             }
             self.start(ex, host);
         }
+    }
+
+    /// Run the code of `code` from `pc` with these local variables.
+    pub(crate) fn run_from(
+        &mut self,
+        code: Arc<Code>,
+        pc: usize,
+        locals: Locals,
+        ctx: EventCtx,
+        host: &mut dyn Host,
+    ) {
+        let trig = Trigger {
+            file: code.file.clone(),
+            line: code.line,
+            kind: TriggerKind::Event(EventKind::DialogClick),
+            prio: 2,
+            code,
+        };
+        let mut ex = Exec::new(&trig, ctx);
+        ex.pc = pc;
+        ex.locals = locals;
+        self.start(ex, host);
     }
 
     /// Returns the cancel flag as it stood before any wait (None if the
@@ -2194,6 +2244,7 @@ impl Engine {
                 None => crate::combat::attacker(&mut ex.ctx, host),
             },
             Expr::Inv(i) => self.inv_expr(i, ex, host)?,
+            Expr::Dialog(d) => self.dialog_value(d, ex, host)?,
             Expr::Gap(g) => self.gap_expr(g, ex, host)?,
             Expr::BlockShapes(n) => self.shape_expr(n, ex, host)?,
             Expr::ExtVal(i) => ex.ctx.ev.get(usize::from(*i)).cloned().unwrap_or(Value::None),
@@ -3057,6 +3108,7 @@ impl Engine {
             Effect::World(w) => self.world_effect(w, ex, host)?,
             Effect::Block(b) => self.block_effect(b, ex, host)?,
             Effect::Inv(i) => self.inv_effect(i, ex, host)?,
+            Effect::Dialog(d) => self.dialog_effect(d, ex, host)?,
             Effect::Gap(g) => self.gap_effect(g, ex, host)?,
             Effect::EntityBlockProps(c) => self.exec_entity_props(c, ex, host)?,
             Effect::BlockStateLists(c) => self.state_effect(c, ex, host)?,

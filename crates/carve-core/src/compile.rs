@@ -61,6 +61,8 @@ pub enum EventKind {
     WorldVehicles(crate::events_world_vehicles::ExtEvent),
     /// Movement and command events of `events_movement`.
     Mv(crate::events_movement::MvEvent),
+    /// `on dialog click` (see `dialogs`).
+    DialogClick,
 }
 
 impl EventKind {
@@ -101,6 +103,7 @@ impl EventKind {
             EventKind::PlayerServer(e) => e.name(),
             EventKind::WorldVehicles(e) => e.name(),
             EventKind::Mv(e) => e.name(),
+            EventKind::DialogClick => "dialog click",
         }
     }
 
@@ -130,6 +133,7 @@ impl EventKind {
             "inventory close" | "inventory closing" | "inventory close event" | "close inventory" => {
                 EventKind::InventoryClose
             }
+            "dialog click" => EventKind::DialogClick,
             "advancement done"
             | "advancement"
             | "player advancement"
@@ -451,6 +455,8 @@ pub enum Effect {
     Block(Box<crate::block_ops::BlockFx>),
     /// Chest menus, slots, clear, add and remove items.
     Inv(Box<crate::inventories::InvEff>),
+    /// Dialogs (see `dialogs`).
+    Dialog(Box<crate::dialogs::Fx>),
     /// Inventory values, held item edits and the other `gaps` effects.
     Gap(Box<crate::gaps::GapEff>),
     /// Effects of `block_shapes_ai` (set block data, apply a potion effect value, ...).
@@ -1017,6 +1023,8 @@ pub(crate) struct Cx<'a> {
     secs: Vec<SecCx>,
     /// `catch runtime errors` sections open around the current line.
     pub(crate) catch_depth: usize,
+    /// Inside an `open dialog ...:` section.
+    pub(crate) in_dialog: bool,
 }
 
 impl<'a> Cx<'a> {
@@ -1034,6 +1042,7 @@ impl<'a> Cx<'a> {
             loops: Vec::new(),
             secs: Vec::new(),
             catch_depth: 0,
+            in_dialog: false,
         }
     }
 }
@@ -1056,6 +1065,30 @@ impl Cx<'_> {
         self.code.push(i);
         self.lines.push(line);
         self.code.len() - 1
+    }
+
+    /// Code that runs later, on its own, with a copy of the local variables: it
+    /// can't see the loops and sections around it, or `return` from a function.
+    pub(crate) fn body(&mut self, lines: &[Line], env: Env) {
+        let env = std::mem::replace(&mut self.env, env);
+        let loops = std::mem::take(&mut self.loops);
+        let secs = std::mem::take(&mut self.secs);
+        let catch = std::mem::replace(&mut self.catch_depth, 0);
+        let func_ret = self.func_ret.take();
+        let is_command = std::mem::replace(&mut self.is_command, false);
+        let in_dialog = std::mem::replace(&mut self.in_dialog, false);
+        let no_cancel = self
+            .no_cancel
+            .replace("'cancel event' does nothing in a dialog button (use 'on dialog click')".into());
+        self.block(lines);
+        self.env = env;
+        self.loops = loops;
+        self.secs = secs;
+        self.catch_depth = catch;
+        self.func_ret = func_ret;
+        self.is_command = is_command;
+        self.in_dialog = in_dialog;
+        self.no_cancel = no_cancel;
     }
 
     pub(crate) fn block(&mut self, lines: &[Line]) {
@@ -1876,7 +1909,7 @@ impl Cx<'_> {
                 return;
             }
         };
-        if self.call_stmt(num, &toks) {
+        if self.call_stmt(num, &toks) || crate::dialogs::effect(self, num, &toks) {
             return;
         }
         let toks = crate::popular_syntax::rewrite_effect(&toks).unwrap_or(toks);
@@ -2857,6 +2890,7 @@ pub fn compile_all(files: &[(String, String)]) -> Compiled {
             loops: Vec::new(),
             secs: Vec::new(),
             catch_depth: 0,
+            in_dialog: false,
         };
         cx.block(&top.children);
         out.errors.append(&mut cx.errors);
@@ -3258,6 +3292,7 @@ fn compile_triggers(file: &str, tree: &[Line], sigs: &Arc<Vec<Sig>>) -> (Vec<Tri
                         | EventKind::Game(crate::events_game::Ev::InvOpen)
                 ),
                 has_bound: matches!(k, EventKind::BoundEnter | EventKind::BoundExit),
+                dialog: k == EventKind::DialogClick,
                 ..Env::default()
             };
             if let EventKind::Game(e) = k {
@@ -3423,6 +3458,7 @@ fn compile_triggers(file: &str, tree: &[Line], sigs: &Arc<Vec<Sig>>) -> (Vec<Tri
                     loops: Vec::new(),
                     secs: Vec::new(),
                     catch_depth: 0,
+                    in_dialog: false,
                 };
                 scx.block(&sec.children);
                 errors.append(&mut scx.errors);
@@ -3463,6 +3499,7 @@ fn compile_triggers(file: &str, tree: &[Line], sigs: &Arc<Vec<Sig>>) -> (Vec<Tri
             loops: Vec::new(),
             secs: Vec::new(),
             catch_depth: 0,
+            in_dialog: false,
         };
         cx.env.functions = sigs.clone();
         // `on right click with diamond on stone:` checks first.
