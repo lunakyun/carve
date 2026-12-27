@@ -8,12 +8,14 @@ use std::sync::Mutex;
 
 use carve_core::events_movement::{self as mv, MvEvent};
 use carve_core::persist::Seen;
+use carve_core::value::Value;
 use carve_core::{EventCtx, EventKind};
 use pumpkin_plugin_api::Context;
 use pumpkin_plugin_api::Server;
 use pumpkin_plugin_api::events::{
-    EventData, EventHandler, EventPriority, FromIntoEvent, PlayerChangedWorldEvent, PlayerCommandSendEvent,
+    EventData, EventHandler, EventPriority, FromIntoEvent, PlayerChangedWorldEvent, PlayerCommandPreprocessEvent,
     PlayerJoinEvent, PlayerMoveEvent, PlayerSwapHandsEvent, PlayerTeleportEvent,
+    TeleportCause, TeleportDetails,
 };
 use pumpkin_plugin_api::logging::{LogLevel as ApiLevel, log};
 
@@ -59,7 +61,7 @@ trait MvAccess: FromIntoEvent {
     }
 }
 
-impl MvAccess for PlayerCommandSendEvent {
+impl MvAccess for PlayerCommandPreprocessEvent {
     const KIND: MvEvent = MvEvent::Command;
     fn ctx(d: &EventData<Self>) -> Option<EventCtx> {
         let mut c = EventCtx::player(player_ref(&d.player));
@@ -128,10 +130,36 @@ impl MvAccess for PlayerChangedWorldEvent {
     }
 }
 
+/// The name scripts see for a teleport cause.
+fn cause_name(c: TeleportCause) -> &'static str {
+    match c {
+        TeleportCause::EnderPearl => "ender pearl",
+        TeleportCause::Command => "command",
+        TeleportCause::Plugin => "plugin",
+        TeleportCause::NetherPortal => "nether portal",
+        TeleportCause::EndPortal => "end portal",
+        TeleportCause::EndGateway => "end gateway",
+        TeleportCause::Spectate => "spectate",
+        TeleportCause::ConsumableEffect => "chorus fruit",
+        TeleportCause::Dismount => "dismount",
+        TeleportCause::ExitBed => "exit bed",
+        TeleportCause::Unknown => "unknown",
+    }
+}
+
 struct OnMv<E>(PhantomData<fn() -> E>);
 
 impl<E: MvAccess> EventHandler<E> for OnMv<E> {
-    fn handle(&self, server: Server, mut data: EventData<E>) -> EventData<E> {
+    fn handle(&self, server: Server, data: EventData<E>) -> EventData<E> {
+        self.handle_with(server, data, None)
+    }
+
+    fn handle_with(
+        &self,
+        server: Server,
+        mut data: EventData<E>,
+        teleport: Option<TeleportDetails>,
+    ) -> EventData<E> {
         let kind = EventKind::Mv(E::KIND);
         if let Some(u) = E::active(&data) {
             crate::expr_player_state::touch(&u);
@@ -140,7 +168,10 @@ impl<E: MvAccess> EventHandler<E> for OnMv<E> {
             if !st.engine.table().has_event(kind) {
                 return false;
             }
-            let Some(ctx) = E::ctx(&data) else { return false };
+            let Some(mut ctx) = E::ctx(&data) else { return false };
+            if let Some(t) = &teleport {
+                ctx.ev.push(Value::Text(cause_name(t.cause).into()));
+            }
             let mut th = TickHost {
                 inner: host,
                 hs: &mut st.hs,
@@ -212,7 +243,7 @@ fn reg<E: MvAccess + Send + Sync + 'static>(ctx: &Context) {
 /// server only calls into the plugin when a script uses it at startup
 /// (adding the first `on move` script needs a restart).
 pub fn register_all(ctx: &Context, move_used: bool) {
-    reg::<PlayerCommandSendEvent>(ctx);
+    reg::<PlayerCommandPreprocessEvent>(ctx);
     reg::<PlayerTeleportEvent>(ctx);
     reg::<PlayerSwapHandsEvent>(ctx);
     reg::<PlayerChangedWorldEvent>(ctx);

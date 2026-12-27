@@ -7,7 +7,7 @@ use carve_core::entity_block_properties::{BlockState, Get, Set, TextField, Warn}
 use carve_core::{EntityRef, Value};
 use pumpkin_plugin_api::display::{TextAlignment, Vector3f};
 use pumpkin_plugin_api::world::{BlockFlags, Entity};
-use pumpkin_plugin_api::{Attribute, EntityDisplayExt, uuid};
+use pumpkin_plugin_api::{Attribute, BlockTypeExt, EntityDisplayExt, uuid};
 
 use super::{WasmHost, WitPos, player_ref};
 
@@ -185,7 +185,10 @@ impl WasmHost<'_> {
                     return false;
                 };
                 let flags = BlockFlags::NOTIFY_NEIGHBORS | BlockFlags::NOTIFY_LISTENERS;
-                w.set_block_state(wit_pos(at), state, flags);
+                let pos = wit_pos(at);
+                pumpkin_plugin_api::deferred::defer(move || async move {
+                    w.set_block_state(pos, state, flags).await;
+                });
                 true
             }
         }
@@ -194,6 +197,12 @@ impl WasmHost<'_> {
     #[cold]
     pub(super) fn block_state_prop_impl(&mut self, at: &BlockPos) -> Option<BlockState> {
         let w = self.block_world(at)?;
+        if let Some((_, id)) = self.pending_blocks.iter().rev().find(|(p, _)| p == at)
+            && let Some(b) = pumpkin_plugin_api::Block::of(format!("minecraft:{id}"))
+        {
+            let first = b.state_ids.iter().copied().min().unwrap_or(b.default_state_id);
+            return Some((id.clone(), b.default_state_id, first));
+        }
         let b = w.get_block(wit_pos(at));
         let state = w.get_block_state_id(wit_pos(at));
         let first = b.state_ids.iter().copied().min().unwrap_or(b.default_state_id);

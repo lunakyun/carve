@@ -308,8 +308,13 @@ impl WasmHost<'_> {
                             }
                         }
                     }
-                    pl.remove_effect(e.effect_type);
-                    pl.add_effect(e);
+                    let Some(own) = crate::player_by_uuid(&p.uuid) else {
+                        continue;
+                    };
+                    pumpkin_plugin_api::deferred::defer(move || async move {
+                        own.remove_effect(e.effect_type);
+                        own.add_effect(e).await;
+                    });
                 }
                 Some(true)
             }

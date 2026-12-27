@@ -35,6 +35,13 @@ pub trait Host {
     fn effect_at(&mut self, _file: &std::sync::Arc<str>, _line: usize) {}
     /// Call `Engine::resume(token)` after `ticks` server ticks.
     fn schedule_wait(&mut self, ticks: u64, token: u64);
+    /// True when the host queued a call it must run before the script goes on
+    /// (a call that makes the server fire an event has to be awaited). The
+    /// engine then pauses the run after the current instruction and the host
+    /// resumes it through `schedule_wait` once the call has run.
+    fn effects_pending(&mut self) -> bool {
+        false
+    }
     /// Milliseconds on any monotonic clock (used for the save debounce).
     fn now(&mut self) -> u64;
     fn log(&mut self, level: LogLevel, msg: &str);
@@ -829,7 +836,7 @@ pub trait Host {
     /// tag tables.
     fn live_tag(
         &mut self,
-        _kind: crate::w4_skbee_raytrace_world::TagKind,
+        _kind: crate::skbee_raytrace_world::TagKind,
         _tag: &str,
     ) -> Option<Vec<String>> {
         None

@@ -277,7 +277,7 @@ fn portal_cooldown_round_trip() {
 fn protocol_version_of_player_and_server() {
     assert_eq!(
         run("send \"%protocol version of player% %protocol version%\" to player"),
-        vec!["777 777"]
+        vec!["777 779"]
     );
 }
 

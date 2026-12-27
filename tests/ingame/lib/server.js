@@ -14,26 +14,37 @@ const crypto = require('crypto')
 const { spawn } = require('child_process')
 
 const ROOT = path.resolve(__dirname, '../../..')
-const TEMPLATE = process.env.CARVE_TEMPLATE_DIR || path.resolve(ROOT, '../pumpscript/.test/server')
+const TEMPLATE = process.env.CARVE_TEMPLATE_DIR || path.resolve(ROOT, '../pumpscript/.test/server-031')
 const EXE_NAME = process.platform === 'win32' ? 'pumpkin-X64-Windows.exe' : 'pumpkin-X64-Linux'
-const DEFAULT_WASM = path.join(ROOT, 'target', 'wasm32-wasip2', 'release', 'carve.wasm')
+const DEFAULT_WASM = path.join(ROOT, 'target', 'wasm32-wasip3', 'release', 'carve.wasm')
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const running = new Set()
 process.on('exit', () => { for (const p of running) try { p.kill() } catch {} })
 
-// Pumpkin's offline-mode UUID: the first 16 bytes of sha256(name).
+// Pumpkin 0.3.1's offline-mode UUID, the vanilla one: MD5 of "OfflinePlayer:<name>", version 3.
 function offlineUuid (name) {
-  const h = crypto.createHash('sha256').update(name).digest('hex')
+  const d = crypto.createHash('md5').update(`OfflinePlayer:${name}`).digest()
+  d[6] = (d[6] & 0x0f) | 0x30
+  d[8] = (d[8] & 0x3f) | 0x80
+  const h = d.toString('hex')
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`
+}
+
+function sameFile (a, b) {
+  if (fs.statSync(a).size !== fs.statSync(b).size) return false
+  const h = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')
+  return h(a) === h(b)
 }
 
 function copyTemplate (dir) {
   fs.mkdirSync(path.join(dir, 'data'), { recursive: true })
   const exe = path.join(dir, EXE_NAME)
+  const src = path.join(TEMPLATE, EXE_NAME)
+  if (!fs.existsSync(src)) throw new Error(`no Pumpkin binary at ${src} (see docs/ingame-testing.md)`)
+  // A copy left from another Pumpkin version is replaced.
+  if (fs.existsSync(exe) && !sameFile(src, exe)) fs.rmSync(exe, { force: true })
   if (!fs.existsSync(exe)) {
-    const src = path.join(TEMPLATE, EXE_NAME)
-    if (!fs.existsSync(src)) throw new Error(`no Pumpkin binary at ${src} (see docs/ingame-testing.md)`)
     try { fs.linkSync(src, exe) } catch { fs.copyFileSync(src, exe) }
   }
   if (!fs.existsSync(path.join(dir, 'pumpkin.toml'))) fs.copyFileSync(path.join(TEMPLATE, 'pumpkin.toml'), path.join(dir, 'pumpkin.toml'))
@@ -56,7 +67,7 @@ function setPorts (toml, port) {
     }
     if (/^\s*enabled\s*=/.test(line) && (section in moved || section === 'networking.lan_broadcast' || section === 'networking.bedrock.nethernet')) return 'enabled = false'
     return line
-  }).join('\n')
+  }).join('\n').replace(/^\s*allow_flight\s*=.*$/m, '').replace(/^/, '# The bot hovers (no gravity); Pumpkin 0.3.1 kicks players for floating otherwise.\nallow_flight = true\n')
 }
 
 async function startServer ({ dir, port, wasm = DEFAULT_WASM, scripts = {}, ops = [], keepVariables = false, keepWorld = false, env = {} }) {
@@ -68,7 +79,7 @@ async function startServer ({ dir, port, wasm = DEFAULT_WASM, scripts = {}, ops 
     [].concat(ops).map((name) => ({ uuid: offlineUuid(name), name, level: 4, bypassesPlayerLimit: false })), null, 2))
   if (!keepWorld) fs.rmSync(path.join(dir, 'world'), { recursive: true, force: true })
 
-  if (!fs.existsSync(wasm)) throw new Error(`missing ${wasm} (cargo build -p carve-wasm --target wasm32-wasip2 --release)`)
+  if (!fs.existsSync(wasm)) throw new Error(`missing ${wasm} (cargo build -p carve-wasm --target wasm32-wasip3 --release)`)
   const carveData = path.join(dir, 'plugins', 'data', 'carve')
   const scriptDir = path.join(carveData, 'scripts')
   fs.mkdirSync(scriptDir, { recursive: true })

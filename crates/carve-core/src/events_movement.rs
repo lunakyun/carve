@@ -57,6 +57,11 @@ const LOC_FIELDS: F = &[
     ("event-location", Ty::Location),
     ("event-past-location", Ty::Location),
 ];
+const TELEPORT_FIELDS: F = &[
+    ("event-location", Ty::Location),
+    ("event-past-location", Ty::Location),
+    ("event-teleport-cause", Ty::Text),
+];
 const WORLD_FIELDS: F = &[("event-world", Ty::World), ("event-past-world", Ty::World)];
 
 impl MvEvent {
@@ -81,7 +86,8 @@ impl MvEvent {
     pub fn fields(self) -> F {
         match self {
             MvEvent::Command => COMMAND_FIELDS,
-            MvEvent::Move | MvEvent::Teleport => LOC_FIELDS,
+            MvEvent::Move => LOC_FIELDS,
+            MvEvent::Teleport => TELEPORT_FIELDS,
             MvEvent::WorldChange => WORLD_FIELDS,
             MvEvent::FirstJoin | MvEvent::SwapHands | MvEvent::TabComplete => &[],
         }

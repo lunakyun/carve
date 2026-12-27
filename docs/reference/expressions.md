@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 170 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 171 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1860,7 +1860,7 @@ Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-part
 protocol version [of %player%]
 ```
 
-The protocol number of a Java player's client, or of the server when no player is given (777 for Minecraft 26.3).
+The protocol number of a Java player's client, or of the server when no player is given (779 for Minecraft 26.4.1).
 
 ```carve
 send "%protocol version of player% / %protocol version%" to player
@@ -2371,6 +2371,21 @@ send "you look at %target of player%"
 ```
 
 Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+
+## Teleport cause {#teleport_cause}
+
+```carve
+[the] teleport cause
+```
+
+Why the player is teleported, in `on teleport`, as text: `command`, `plugin`, `ender pearl`, `nether portal`, `end portal`, `end gateway`, `spectate`, `chorus fruit`, `dismount`, `exit bed` or `unknown`.
+
+```carve
+on teleport:
+    send "%teleport cause%"
+```
+
+Since **unreleased** · Guide: [events-movement](../syntax/events-movement.md)
 
 ## Temperature {#c6_temperature}
 

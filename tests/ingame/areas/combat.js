@@ -71,6 +71,8 @@ t.run(async () => {
 
   srv.console(`gamemode survival ${NAME}`)
   srv.console('time set midnight') // the zombie must not burn
+  srv.console('gamerule spawn_monsters false') // Pumpkin 0.3.1 spawns mobs on its own
+  srv.console('gamerule spawn_mobs false')
   // The bot has no gravity: drop an armor stand, then walk down to where it landed,
   // so mobs on the ground stay in reach.
   await run('eprobe', 'e:probe')
@@ -120,6 +122,11 @@ t.run(async () => {
 
   // ---- entities ----
   await mode('none')
+  // Animals made with the new world would be counted with the spawned pigs.
+  srv.console('kill @e[type=!player]')
+  await sleep(1500) // long enough for the death animations and their drops
+  srv.console('kill @e[type=!player]')
+  await sleep(500)
   s = Date.now()
   m = await run('espawn &aBob', 'e:spawned')
   await sleep(300)
@@ -255,6 +262,13 @@ t.run(async () => {
     }
     t.check('push entity up', !!pu, pu ? JSON.stringify(pu.velocity) : 'no matching motion packet')
 
+    // The bot hovers, so the server builds up fall speed (-3.9) for it, as vanilla
+    // would. Put a block under it so it stands.
+    srv.console(`setblock ${Math.floor(bot.pos.x)} ${Math.floor(bot.pos.y) - 1} ${Math.floor(bot.pos.z)} minecraft:stone`)
+    await sleep(300)
+    bot.moveTo(bot.pos.x, bot.pos.y - 0.01, bot.pos.z)
+    bot.moveTo(bot.pos.x, bot.pos.y + 0.01, bot.pos.z)
+    await sleep(1000)
     s = Date.now()
     await run('epush player', 'e:pushed player')
     const pp = await bot.waitPacket('set_entity_motion', (d) => d.entityId === bot.entityId && d.velocity && d.velocity.y > 0.2, 6000, s)

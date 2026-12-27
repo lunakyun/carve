@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const SERVER_DIR = process.env.CARVE_SERVER_DIR || path.join(ROOT, '.test', 'server')
 const EXE = process.env.PUMPKIN_EXE ||
   path.join(SERVER_DIR, process.platform === 'win32' ? 'pumpkin-X64-Windows.exe' : 'pumpkin-X64-Linux')
-const WASM = path.join(ROOT, 'target', 'wasm32-wasip2', 'release', 'carve.wasm')
+const WASM = path.join(ROOT, 'target', 'wasm32-wasip3', 'release', 'carve.wasm')
 const DATA = path.join(SERVER_DIR, 'plugins', 'data', 'carve')
 const SCRIPTS = path.join(DATA, 'scripts')
 // A private server copy can run on another port (see docs/ingame-testing.md).

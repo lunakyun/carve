@@ -1,0 +1,27 @@
+# Local changes to upstream crates/pumpkin-plugin-api (wit/ is unchanged), and why:
+# - lib.rs `sync` list: imports are lowered synchronously, because the script
+#   engine calls the host from plain synchronous code.
+# - events.rs, events/kinds.rs: handlers are plain functions for the same reason;
+#   `EventKind` is named `EventRecord`; `handle_with` also passes the teleport
+#   cause.
+# - enchantment.rs, ext/player.rs, item.rs, recipe.rs: helpers are not async, to
+#   match the synchronous imports.
+# - deferred.rs (added): host calls that fire events run after the script, so a
+#   script cannot hang the server by triggering its own handlers.
+# - persistent_data.rs is left out: Carve does not use it.
+# - src/generated/ has only event_bindings.rs, the one generated file used here.
+
+[package]
+name = "pumpkin-plugin-api"
+version = "0.2.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Pumpkin's plugin SDK (tag 0.3.1+26.4.1-26.70) for Carve: imports bound synchronously, handlers as plain functions."
+publish = false
+
+[dependencies]
+wit-bindgen = { version = "0.64.1", default-features = false, features = ["macros", "async"] }
+tracing = { version = "0.1.44", default-features = false, features = ["std", "attributes"] }
+postcard = { version = "1.2", default-features = false, features = ["alloc"] }
+tracing-serde-structured = { version = "0.4", default-features = false }
+serde_json = { version = "1.0", default-features = false, features = ["std"] }

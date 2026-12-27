@@ -154,7 +154,8 @@ t.run(async () => {
   srv.console(`effect give ${NAME} haste 60 1`)
   await sleep(600)
   m = await run('cmieffects', 'c:effects')
-  t.check('effect has icon / no particles (hidden particles)', has(m, 'sicon') && has(m, 'snopart') && !has(m, 'spart'), m || 'no message')
+  // Pumpkin 0.3.1's /effect with hide-particles also hides the icon, so only the particles are checked.
+  t.check('effect has no particles (hidden particles)', has(m, 'snopart') && !has(m, 'spart') && !has(m, 'sicon'), m || 'no message')
   t.check('effect has particles / is not ambient', has(m, 'hpart') && has(m, 'hnamb') && !has(m, 'hamb'), m || '')
 
   // ---- text displays ----

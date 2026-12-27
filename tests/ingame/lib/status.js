@@ -16,7 +16,7 @@ function readVarint (b, o) {
   for (;;) { if (o >= b.length) return null; const x = b[o++]; n |= (x & 0x7f) << s; if (!(x & 0x80)) return [n >>> 0, o]; s += 7 }
 }
 
-function statusPing (port, { host = '127.0.0.1', protocol = 777, timeout = 5000 } = {}) {
+function statusPing (port, { host = '127.0.0.1', protocol = 779, timeout = 5000 } = {}) {
   return new Promise((resolve, reject) => {
     const sock = net.connect(port, host)
     let buf = Buffer.alloc(0)

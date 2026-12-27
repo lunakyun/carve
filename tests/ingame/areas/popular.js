@@ -49,6 +49,7 @@ t.run(async () => {
   s = Date.now()
   bot.command('pop-args Alex off 9 hello there')
   t.check('given values replace the defaults', !!await since(s, /pop:args Alex false 9 hello there/))
+  await sleep(50) // the reply above can share this millisecond
   s = Date.now()
   bot.command('pop-args Alex maybe')
   t.check('a bad boolean is refused', await none(s, /pop:args/))

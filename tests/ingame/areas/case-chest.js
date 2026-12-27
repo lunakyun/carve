@@ -27,10 +27,9 @@ t.run(async () => {
   t.check('scripts load', !!await srv.waitLog(/\[Carve\] Loaded 2 scripts/, 3000))
   const errLine = srv.lines.find((l) => /\[Carve\].*(error|Error)/.test(l))
   t.check('no load errors', !errLine, errLine || '')
-  // Pumpkin's plugin API v0.1 can't close a window: Carve says so at load, at the line.
+  // API v0.2 has a call to close a window, so `close inventory` loads without a warning.
   const warnAt = srv.lines.findIndex((l) => /WARN.*\[Carve\] Line 127: \(case_chest\.carve\)/.test(l))
-  t.check('load warns that close inventory does nothing here',
-    warnAt >= 0 && /does nothing on this server/.test(srv.lines[warnAt + 1] || ''), srv.lines[warnAt + 1] || 'none')
+  t.check('load does not warn about close inventory', warnAt < 0, srv.lines[warnAt + 1] || '')
 
   const bot = await joinBot('Tester', { port: t.port })
   t.cleanup(() => bot.quit())

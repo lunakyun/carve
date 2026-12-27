@@ -19,7 +19,7 @@ command /cmblogic:
             set {_r} to "%{_r}%E"
         if feature "bundle" is not enabled:
             set {_r} to "%{_r}%F"
-        if running minecraft "26.3":
+        if running minecraft "26.4":
             set {_r} to "%{_r}%G"
         if running above minecraft "1.20":
             set {_r} to "%{_r}%H"

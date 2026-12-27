@@ -71,6 +71,7 @@ on swap hand items:
 on teleport:
     if {e::tp} is true:
         send "e:tp %x of event-location% %y of event-location% from %x of past event-location%" to player
+        send "e:tp-cause %teleport cause%" to player
         if x of event-location > 76:
             cancel event
             send "e:tp-cancelled" to player

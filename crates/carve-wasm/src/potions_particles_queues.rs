@@ -47,7 +47,8 @@ impl WasmHost<'_> {
             }
             Q::AddEffect(p, e) => {
                 let effect_type = fx::effect(&e.effect)?;
-                self.get(p)?.add_effect(StatusEffectInstance {
+                let pl = self.own_player(p)?;
+                let inst = StatusEffectInstance {
                     effect_type,
                     // Pumpkin reads the duration as an i32; u32::MAX is -1, infinite.
                     duration: e.ticks,
@@ -55,6 +56,9 @@ impl WasmHost<'_> {
                     ambient: e.ambient,
                     show_particles: e.particles,
                     show_icon: true,
+                };
+                pumpkin_plugin_api::deferred::defer(move || async move {
+                    pl.add_effect(inst).await;
                 });
                 Value::Bool(true)
             }
@@ -100,7 +104,10 @@ impl WasmHost<'_> {
             Q::SetBlockState(at, state) => {
                 let w = self.block_world(at)?;
                 let flags = BlockFlags::NOTIFY_NEIGHBORS | BlockFlags::NOTIFY_LISTENERS;
-                w.set_block_state(wit_pos(at), state, flags);
+                let pos = wit_pos(at);
+                pumpkin_plugin_api::deferred::defer(move || async move {
+                    w.set_block_state(pos, state, flags).await;
+                });
                 Value::Bool(true)
             }
             Q::Viewers(id, viewer) => {

@@ -123,6 +123,8 @@ t.run(async () => {
   tester.command('as_team')
   const tm = await tester.waitText('as:team', { since })
   t.check('team and score are readable', !!tm && /as:team as_team 7/.test(tm.text), tm ? tm.text : 'none')
+  // Pumpkin 0.3.1 sends an objective to clients only once it is displayed (vanilla).
+  srv.console('scoreboard objectives setdisplay list as_obj')
   t.check('objective reaches the client', !!await tester.waitPacket('set_objective', (d) => d.objective === 'as_obj' && d.mode === 'add', 2000, since))
   t.check('score reaches the client', !!await tester.waitPacket('set_score', (d) => d.objective === 'as_obj' && d.value === 7, 2000, since))
   t.check('team with its prefix reaches the client', !!await tester.waitPacket('set_player_team', (d) => d.team === 'as_team' && /\[As\]/.test(d.prefix || ''), 2000, since))

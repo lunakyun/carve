@@ -9,6 +9,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- `teleport cause` in `on teleport`: `command`, `plugin`, `ender pearl`,
+  `nether portal` and the other causes Pumpkin reports.
 - A built-in economy (page: `syntax/economy`), so Vault-style money scripts run
   without another plugin: `player's balance`, `balance of player`,
   `player's money`, `set`/`add`/`remove`/`subtract`/`reset` on them, and
@@ -25,6 +27,46 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   saves each player's last name with their UUID in `carve.redb` on every join
   and reads the list back at load. An `<offline player>` name that joined
   before gets that player's saved UUID.
+
+### Changed (breaking)
+
+- Carve 0.4.0 requires Pumpkin 0.3.1 (`0.3.1+26.4.1-26.70`, Minecraft 26.4.1,
+  protocol 779) and plugin API 0.2.1. Pumpkin 0.3.0 removed the v0.1 plugin
+  API, so this build no longer loads on Pumpkin 0.2.2; the 0.3.x releases stay the line for
+  Pumpkin 0.2.2.
+- The plugin is built for `wasm32-wasip3` (`cargo build -p carve-wasm --release
+  --target wasm32-wasip3`), because Pumpkin 0.3.x only offers WASI p3 to plugins.
+- Carve vendors Pumpkin's plugin SDK (`crates/pumpkin-plugin-api`, from the
+  0.3.1 tag) with the host calls bound synchronously and event handlers as
+  plain functions, so the script engine stays synchronous. The plugin's own
+  entry points (load, commands, events, tasks) stay async, which lets the
+  server call back into Carve while a host call is running. Host calls that
+  make the server fire events (spawns, teleports, kicks, bans, op, effects,
+  explosions, opening windows) are queued while a script runs and made, one
+  after another, when it has finished; a script's next line sees the result.
+  A queue of more than 1,000 such calls in one run is cut off, and an event
+  handler that starts the same event again stops after 12 levels.
+- `give` and `stop sound` use the same host calls as before. Entity lookups
+  (`entity by id`, entities near a point, `entity with uuid`) use the new
+  direct lookups and area search. Tags, `score of` and `close inventory` use
+  the server's own registry, scoreboard and window call, which API v0.1 lacked.
+- The `on command` event listens to the player command preprocess event (the
+  command a player typed); the `send command list` event now gets the list of
+  commands the server sent (its text is the commands joined by spaces) and
+  can't be cancelled.
+- `/carve info` shows `API: v0.2.1`.
+- Deleting a player's board gives them the server scoreboard again. Before,
+  server team changes no longer reached a player who had had a board.
+- Pumpkin 0.3.x shows a server objective to clients only while it is in a
+  display slot, as vanilla does.
+- Pumpkin 0.3.1 asks for plugin permissions per plugin file: allow
+  `fs.read.data` and `fs.write.data`, or pre-approve them in
+  `[plugins.overrides.carve]` (see Getting started).
+
+### Not built yet (API v0.2 offers these)
+
+- Tab completion for script commands, listing permissions, and the
+  player-transfer event are not used yet.
 
 ### Known limits
 

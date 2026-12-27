@@ -58,7 +58,7 @@ that is not built in. Scripts may parse placeholders inside a request, up to
 
 ## Other plugins
 
-Pumpkin's plugin API (WIT v0.1) has `ipc.send-ipc-message(recipient, bytes)` and
+Pumpkin's plugin API (WIT v0.2) has `ipc.send-ipc-message(recipient, bytes)` and
 a plugin export `handle-ipc-message(sender, bytes)`. Carve implements the export, so
 any plugin can call Carve (recipient id `carve`). There is no shared service registry,
 so this is the only route, and the other plugin must send the message itself.

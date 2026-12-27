@@ -1,7 +1,7 @@
 # Known limits
 
 These are the places where Carve works differently from Skript, or can't do
-something yet. Most of them come from Pumpkin's plugin API (v0.1), not from
+something yet. Most of them come from Pumpkin's plugin API (v0.2), not from
 Carve itself. For the full feature-by-feature status, see the
 [Skript parity checklist](./skript-parity.md).
 
@@ -78,8 +78,6 @@ Carve itself. For the full feature-by-feature status, see the
 
 ## Inventories
 
-- **No closing windows.** `close player's inventory` compiles, but Pumpkin's
-  plugin API v0.1 has no call to close a window, so it only logs a warning.
 - **Chest menus only.** Inventory values (`chest inventory with 3 rows`) are
   chests. Hoppers, furnaces and other window types can't be built.
 - **`event-inventory` only knows Carve's menus.** For a chest block or any
@@ -140,8 +138,8 @@ running. Nothing here changes a script that stays within normal use.
 
 ## Plugin API v0.2
 
-Pumpkin is working on a plugin API v0.2. It is switched off in normal Pumpkin
-builds until it's finished, so Carve uses v0.1. v0.2 adds calls that would
-lift several limits above (closing inventories, real entity spawning, tags and
-scores). Carve's engine doesn't depend on the API version, so a v0.2 build
-can be added once Pumpkin turns it on.
+Carve 0.4 is built for Pumpkin 0.3.1 and its plugin API 0.2.1. That API closes
+windows, finds entities directly, and reads tags and scores, so those limits
+are gone. Tab completion for script commands, permission listing and the
+player-transfer event are in the API but not used by Carve yet. Carve 0.3.x is
+the line for Pumpkin 0.2.2 (API v0.1) and keeps the old limits.

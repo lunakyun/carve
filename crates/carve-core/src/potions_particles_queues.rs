@@ -1311,6 +1311,13 @@ impl P<'_> {
                     _ => Expr::Message,
                 }
             }
+            "teleport" if self.c_lit(0, "cause") => {
+                if self.env.in_function || self.env.trigger_name != "'on teleport'" {
+                    return Err("'teleport cause' only exists in 'on teleport'".into());
+                }
+                self.pos += 1;
+                Expr::ExtVal(2)
+            }
             "on-screen" | "on" => {
                 // The lexer may split `on-screen` at the dash.
                 let skip = if lw == "on" {

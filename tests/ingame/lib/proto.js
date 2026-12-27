@@ -1,11 +1,11 @@
-// Wire helpers for the 26.3 (protocol 777) play state: a byte reader, network
+// Wire helpers for the 26.4.1 (protocol 779) play state: a byte reader, network
 // NBT, text components and the registries the decoders map ids to.
 'use strict'
 const fs = require('fs')
 const path = require('path')
 
 const REF = process.env.PUMPKIN_REF_DIR ||
-  path.resolve(__dirname, '../../../../pumpscript/.ref/pumpkin/assets')
+  path.resolve(__dirname, '../../../../pumpscript/.ref/pumpkin-031/assets')
 
 const cache = {}
 function asset (file) {
@@ -151,7 +151,7 @@ class Reader {
   }
 }
 
-// Enchantment registry ids are alphabetical in 26.3 (pumpkin-data enchantment.rs).
+// Enchantment registry ids are alphabetical in 26.4 (pumpkin-data enchantment.rs).
 const ENCHANTMENTS = ['aqua_affinity', 'bane_of_arthropods', 'binding_curse', 'blast_protection', 'breach', 'channeling',
   'density', 'depth_strider', 'efficiency', 'feather_falling', 'fire_aspect', 'fire_protection', 'flame', 'fortune',
   'frost_walker', 'impaling', 'infinity', 'knockback', 'looting', 'loyalty', 'luck_of_the_sea', 'lunge', 'lure',
@@ -180,8 +180,8 @@ const ITEM_COMPONENTS = {
   18: ['tooltip_display', (r) => ({ hide: r.bool(), hidden: list(r, () => r.varint()) })],
   19: ['repair_cost', (r) => r.varint()],
   21: ['enchantment_glint_override', (r) => r.bool()],
-  45: ['stored_enchantments', enchList],
-  47: ['dyed_color', (r) => r.i32()],
+  46: ['stored_enchantments', enchList],
+  48: ['dyed_color', (r) => r.i32()],
 }
 
 // Turn an NBT text component into {text, color, bold..., click, hover, parts}.

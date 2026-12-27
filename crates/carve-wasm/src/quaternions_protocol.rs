@@ -100,7 +100,11 @@ impl WasmHost<'_> {
                 None => false,
             },
             Set::Whitelist(on) => {
-                self.server.get_whitelist_manager().set_enabled(on);
+                // Turning it on kicks players, which fires events the plugin hears.
+                let wl = self.server.get_whitelist_manager();
+                pumpkin_plugin_api::deferred::defer(move || async move {
+                    wl.set_enabled(on).await;
+                });
                 true
             }
             Set::Rotation(r, yaw, pitch) => match self.find_entity(&r.uuid) {

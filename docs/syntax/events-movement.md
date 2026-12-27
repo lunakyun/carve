@@ -6,7 +6,7 @@
 | First join | `on first join`, `on first login` | `player` | no |
 | Move | `on move`, `on player move`, `on walk` | `event-location`, `past event-location`, `player` | yes |
 | Swap hand items | `on swap hand items`, `on swap hands`, `on hand swap` | `player` | yes |
-| Teleport | `on teleport`, `on player teleport` | `event-location`, `past event-location`, `player` | yes |
+| Teleport | `on teleport`, `on player teleport` | `event-location`, `past event-location`, `teleport cause`, `player` | yes |
 | World change | `on world change`, `on world switch` | `event-world`, `past event-world`, `player` | no |
 
 ## Command
@@ -47,3 +47,16 @@ hands as they were.
 `event-world` is the new world, `past event-world` the old one. The overworld
 is `world`; the nether and the end are `minecraft:the_nether` and
 `minecraft:the_end`.
+
+## Teleport cause
+
+In `on teleport`, `teleport cause` says why the player is teleported:
+the text `command`, `plugin`, `ender pearl`, `nether portal`, `end portal`,
+`end gateway`, `spectate`, `chorus fruit`, `dismount`,
+`exit bed` or `unknown`.
+
+```
+on teleport:
+    if teleport cause is "ender pearl":
+        cancel event
+```

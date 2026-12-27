@@ -24,7 +24,7 @@ use crate::skbee_nbt::{Compound, Tag};
 use crate::value::{EntityRef, PlayerRef, Value};
 
 /// The protocol number of the Minecraft version this server speaks.
-pub const SERVER_PROTOCOL: f64 = 777.0;
+pub const SERVER_PROTOCOL: f64 = 779.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Vf {
@@ -247,6 +247,9 @@ const PROTOCOLS: &[(&str, u32)] = &[
     ("26.1", 775),
     ("26.2", 776),
     ("26.3", 777),
+    // The plugin API reports 26.4.1 as `v-26-4`, and 26.4.1 is the only 26.4
+    // client Pumpkin 0.3.1 lets in.
+    ("26.4", 779),
 ];
 
 /// Protocol number for a Pumpkin `java-minecraft-version` variant. Only the

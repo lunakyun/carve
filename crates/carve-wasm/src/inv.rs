@@ -25,7 +25,7 @@ struct Menu {
     rows: u8,
 }
 
-thread_local! {
+global! {
     /// Open chest menus made by scripts, by player uuid.
     static MENUS: RefCell<HashMap<String, Menu>> = RefCell::new(HashMap::new());
 }
@@ -56,10 +56,14 @@ pub fn open_chest(player: &Player, uuid: &str, rows: u8, title: &str) {
     open_menu(player, uuid, rows, title, 0);
 }
 
-fn open_menu(player: &Player, uuid: &str, rows: u8, title: &str, id: u64) {
+fn open_menu(_player: &Player, uuid: &str, rows: u8, title: &str, id: u64) {
     let gui = Gui::new(screen(rows), crate::text(title));
     let inv = gui.get_inventory();
-    player.open_gui(gui);
+    if let Some(pl) = crate::player_by_uuid(uuid) {
+        pumpkin_plugin_api::deferred::defer(move || async move {
+            pl.open_gui(gui).await;
+        });
+    }
     // Opening a window closes the old one first, and that close event drops
     // the old entry. Insert after, so the new menu stays.
     let menu = Menu {

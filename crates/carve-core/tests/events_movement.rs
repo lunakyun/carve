@@ -165,6 +165,20 @@ fn teleport_values() {
 }
 
 #[test]
+fn teleport_cause_value() {
+    let mut e = engine(
+        "on teleport:\n    send \"%teleport cause%\"\n    if teleport cause is \"ender pearl\":\n        cancel event\n",
+    );
+    let mut h = Mock::default();
+    let mut ctx = EventCtx::player(steve());
+    ctx.ev = loc_vals((10.0, 64.0, 0.0), (0.0, 64.0, 0.0), Some("world".into()));
+    ctx.ev.push(carve_core::value::Value::Text("ender pearl".into()));
+    assert!(fire(&mut e, MvEvent::Teleport, ctx, &mut h));
+    assert_eq!(h.calls, vec!["ender pearl"]);
+    assert!(!errors_of("on join:\n    send \"%teleport cause%\"\n").is_empty());
+}
+
+#[test]
 fn world_change_values() {
     let mut e = engine("on world change:\n    send \"%event-world% <- %past event-world%\"\n");
     let mut h = Mock::default();

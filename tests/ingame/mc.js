@@ -1,4 +1,4 @@
-// Minimal Minecraft Java 26.3 (protocol 777) test client for Pumpkin.
+// Minimal Minecraft Java 26.4.1 (protocol 779) test client for Pumpkin.
 // mineflayer only goes up to 26.1, and the login/config packets changed, so
 // this speaks the few packets the Carve tests need. Packet ids come from
 // Pumpkin's `pumpkin-data/src/generated/packet.rs`; offline mode only.
@@ -8,7 +8,7 @@ const zlib = require('zlib')
 const crypto = require('crypto')
 const { EventEmitter } = require('events')
 
-const PROTOCOL = 777
+const PROTOCOL = 779
 const SB = {
   HANDSHAKE: 0, HELLO: 0, LOGIN_ACK: 3,
   C_CLIENT_INFO: 0, C_FINISH: 3, C_KEEP_ALIVE: 4, C_PONG: 5, C_KNOWN_PACKS: 7, C_ACCEPT_COC: 9,
@@ -18,10 +18,10 @@ const SB = {
 }
 const CB = {
   L_DISCONNECT: 0, L_FINISHED: 2, L_COMPRESSION: 3,
-  C_DISCONNECT: 2, C_FINISH: 3, C_KEEP_ALIVE: 4, C_PING: 5, C_KNOWN_PACKS: 15, C_COC: 20, COMMAND_SUGGESTIONS: 15,
-  CHUNK_BATCH_FINISHED: 11, DISCONNECT: 32, DISGUISED_CHAT: 33, KEEP_ALIVE: 45, PING: 62,
-  PLAYER_CHAT: 66, PLAYER_POSITION: 73, RESPAWN: 84, ACTION_BAR: 89, SET_HEALTH: 106, SUBTITLE: 114,
-  TITLE: 116, SYSTEM_CHAT: 124, OPEN_SCREEN: 60,
+  C_DISCONNECT: 2, C_FINISH: 3, C_KEEP_ALIVE: 4, C_PING: 5, C_KNOWN_PACKS: 15, C_COC: 20, COMMAND_SUGGESTIONS: 16,
+  CHUNK_BATCH_FINISHED: 12, DISCONNECT: 33, DISGUISED_CHAT: 34, KEEP_ALIVE: 46, PING: 63,
+  PLAYER_CHAT: 67, PLAYER_POSITION: 74, RESPAWN: 85, ACTION_BAR: 90, SET_HEALTH: 107, SUBTITLE: 115,
+  TITLE: 117, SYSTEM_CHAT: 125, OPEN_SCREEN: 61,
 }
 
 function varint (n) {
@@ -112,9 +112,10 @@ class Bot extends EventEmitter {
 
   _packet (id, d) {
     if (this.state === 'login') {
-      if (id === CB.L_COMPRESSION) this.threshold = readVarint(d, 0)[0]
+      if (id === CB.L_COMPRESSION) this.pendingThreshold = readVarint(d, 0)[0] // 26.4: switched on after the login ack
       else if (id === CB.L_FINISHED) {
         this._send(SB.LOGIN_ACK)
+        if (this.pendingThreshold !== undefined) this.threshold = this.pendingThreshold
         this.state = 'config'
         this._send(SB.C_CLIENT_INFO, Buffer.concat([str('en_us'), u8(8), varint(0), u8(1), u8(0x7f), varint(1), u8(0), u8(1)]))
       } else if (id === CB.L_DISCONNECT) this._record('kick', d.toString('utf8'))
@@ -139,7 +140,7 @@ class Bot extends EventEmitter {
         const yaw = d.readFloatBE(o + 48); const pitch = d.readFloatBE(o + 52)
         // Pumpkin kicks a client that confirms a teleport after a newer one was
         // sent, so confirm only the latest one, once teleports stop coming.
-        // 26.3 adds the position and rotation to the confirm.
+        // 26.4 adds the position and rotation to the confirm.
         const pos = this.pos
         clearTimeout(this.tpTimer)
         this.tpTimer = setTimeout(() => {

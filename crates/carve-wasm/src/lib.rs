@@ -1,6 +1,26 @@
 //! Carve as a Pumpkin WASM plugin. All game access goes through
 //! [`WasmHost`], which implements the core's `Host` trait.
+#![deny(unused_must_use)]
 #![allow(clippy::missing_const_for_thread_local)]
+
+/// State shared by every call into the plugin. On wasm32-wasip3 a
+/// `thread_local!` is private to one task (one command, event or tick), so
+/// state that must outlive a call lives here. The plugin runs on one thread.
+pub(crate) struct Global<T>(T);
+// SAFETY: the plugin is single-threaded.
+unsafe impl<T> Sync for Global<T> {}
+unsafe impl<T> Send for Global<T> {}
+impl<T> Global<T> {
+    pub(crate) fn with<R>(&self, f: impl FnOnce(&T) -> R) -> R {
+        f(&self.0)
+    }
+}
+macro_rules! global {
+    ($($(#[$m:meta])* $vis:vis static $name:ident : $t:ty = $init:expr;)*) => {
+        $($(#[$m])* $vis static $name: std::sync::LazyLock<$crate::Global<$t>> =
+            std::sync::LazyLock::new(|| $crate::Global($init));)*
+    };
+}
 
 mod events_world_vehicles;
 
@@ -40,6 +60,7 @@ use pumpkin_plugin_api::events::{PlayerAdvancementDoneEvent, PlayerRecipeDiscove
 use pumpkin_plugin_api::logging::{LogLevel as ApiLevel, log};
 use pumpkin_plugin_api::permission::{Permission, PermissionDefault, PermissionLevel};
 use pumpkin_plugin_api::player::JavaResourcePack;
+use pumpkin_plugin_api::deferred::defer;
 use pumpkin_plugin_api::scheduler::schedule_repeating_task;
 use pumpkin_plugin_api::text::TextComponent;
 use pumpkin_plugin_api::wit::pumpkin::plugin::status_effect::StatusEffectInstance;
@@ -47,7 +68,7 @@ use pumpkin_plugin_api::wit::pumpkin::plugin::status_effect::StatusEffectType;
 use pumpkin_plugin_api::world::{BlockFlags, ExplosionInteraction};
 use pumpkin_plugin_api::{Block, GameRule, GameRuleValue};
 use pumpkin_plugin_api::{
-    Context, Player, Plugin, PluginMetadata, Server, permissions, register_plugin, uuid,
+    Context, IpcMessage, Player, Plugin, PluginId, PluginMetadata, Server, permissions, register_plugin, uuid,
 };
 
 mod combat;
@@ -80,6 +101,9 @@ mod functions_aliases;
 mod parsing_loot_components;
 mod potions_particles_queues;
 mod quaternions_protocol;
+
+mod v02;
+use v02::API;
 
 const SCRIPTS_DIR: &str = "scripts";
 const ADMIN_PERM: &str = "carve:admin";
@@ -116,9 +140,14 @@ struct State {
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 
-thread_local! {
+global! {
     // The server handle, kept for IPC calls from other plugins (they come without one).
-    static PH_SERVER: std::cell::RefCell<Option<Server>> = const { std::cell::RefCell::new(None) };
+    static PH_SERVER: std::cell::RefCell<Option<Server>> = std::cell::RefCell::new(None);
+}
+
+thread_local! {
+    /// Script runs paused for a queued host call, resumed by `resume_paused`.
+    static RESUME: std::cell::RefCell<Vec<u64>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 fn plog(level: ApiLevel, msg: &str) {
@@ -236,6 +265,40 @@ fn text(s: &str) -> TextComponent {
 /// busy, which happens if the server calls back into the plugin while a script
 /// is running (re-entrant event). Console commands queued by scripts run after
 /// the state is released.
+/// The server handle for code that has none (resuming paused runs). The
+/// plugin runs on one thread; the wrapper only lets it sit in a static.
+struct SharedServer(Server);
+// SAFETY: the plugin is single-threaded.
+unsafe impl Send for SharedServer {}
+unsafe impl Sync for SharedServer {}
+static SERVER: std::sync::OnceLock<SharedServer> = std::sync::OnceLock::new();
+
+/// A player handle the caller keeps, for code that has no server handle.
+pub(crate) fn player_by_uuid(uuid_str: &str) -> Option<Player> {
+    let server = SERVER.get()?;
+    uuid::parse(uuid_str).and_then(|id| server.0.get_player_by_uuid(id))
+}
+
+/// Resume the script runs that paused for a queued host call. True if there were any.
+fn resume_paused() -> bool {
+    let tokens = RESUME.with(|r| std::mem::take(&mut *r.borrow_mut()));
+    if tokens.is_empty() {
+        return false;
+    }
+    if let Some(server) = SERVER.get() {
+        with_state(&server.0, None, |st, host| {
+            for tok in tokens {
+                let mut th = TickHost {
+                    inner: host,
+                    hs: &mut st.hs,
+                };
+                st.engine.resume(tok, &mut th);
+            }
+        });
+    }
+    true
+}
+
 fn with_state<R>(
     server: &Server,
     reply: Option<&CommandSender>,
@@ -245,6 +308,8 @@ fn with_state<R>(
         server,
         reply,
         deferred: Vec::new(),
+        pending_blocks: Vec::new(),
+        pending_entities: Vec::new(),
         origin: None,
         failures: Vec::new(),
         players: Vec::new(),
@@ -276,7 +341,7 @@ fn with_state<R>(
 /// Run the commands a script queued. A command can start a script that queues
 /// the same command again, so the nesting is capped, and so is the number of
 /// commands one run may queue.
-fn run_deferred(server: &Server, list: Vec<Deferred>) {
+fn run_deferred(_server: &Server, list: Vec<Deferred>) {
     use std::sync::atomic::{AtomicU8, Ordering};
     static DEPTH: AtomicU8 = AtomicU8::new(0);
     let at = |o: &Option<(Arc<str>, usize)>| o.as_ref().map_or(String::new(), |(f, l)| format!("{f}:{l}: "));
@@ -293,26 +358,31 @@ fn run_deferred(server: &Server, list: Vec<Deferred>) {
             );
             break;
         }
-        if DEPTH.load(Ordering::Relaxed) >= MAX_COMMAND_DEPTH {
-            plog(
-                ApiLevel::Error,
-                &format!(
-                    "{}command '{cmd}' skipped: commands started by scripts nest more than {MAX_COMMAND_DEPTH} levels deep (does it run itself?)",
-                    at(&origin)
-                ),
-            );
-            continue;
-        }
-        let sender = who
-            .and_then(|u| uuid::parse(&u))
-            .and_then(|id| server.get_player_by_uuid(id))
-            .map_or(
-                pumpkin_plugin_api::server::CommandSender::Console,
-                pumpkin_plugin_api::server::CommandSender::Player,
-            );
-        DEPTH.fetch_add(1, Ordering::Relaxed);
-        server.execute_command(&cmd, sender);
-        DEPTH.fetch_sub(1, Ordering::Relaxed);
+        // The command can start Carve code again, so it runs as a queued host
+        // call, awaited, which lets the server call back into the plugin.
+        defer(move || async move {
+            if DEPTH.load(Ordering::Relaxed) >= MAX_COMMAND_DEPTH {
+                plog(
+                    ApiLevel::Error,
+                    &format!(
+                        "{}command '{cmd}' skipped: commands started by scripts nest more than {MAX_COMMAND_DEPTH} levels deep (does it run itself?)",
+                        at(&origin)
+                    ),
+                );
+                return;
+            }
+            let Some(server) = SERVER.get() else { return };
+            let sender = who
+                .and_then(|u| uuid::parse(&u))
+                .and_then(|id| server.0.get_player_by_uuid(id))
+                .map_or(
+                    pumpkin_plugin_api::server::CommandSender::Console,
+                    pumpkin_plugin_api::server::CommandSender::Player,
+                );
+            DEPTH.fetch_add(1, Ordering::Relaxed);
+            server.0.execute_command(cmd, sender).await;
+            DEPTH.fetch_sub(1, Ordering::Relaxed);
+        });
     }
 }
 
@@ -366,6 +436,11 @@ struct WasmHost<'a> {
     reply: Option<&'a CommandSender>,
     /// Queued commands: the player uuid to run as (None: console), and the command.
     deferred: Vec<Deferred>,
+    /// Blocks set by queued calls that have not run yet, so a read in the same
+    /// effect (block data) sees the new block.
+    pending_blocks: Vec<(BlockPos, String)>,
+    /// Entities queued to spawn in this run: calls on them wait for the spawn.
+    pending_entities: Vec<String>,
     /// The script line of the effect that runs now.
     origin: Option<(Arc<str>, usize)>,
     /// Why calls could not be done, for the engine to log with the script line.
@@ -381,6 +456,11 @@ struct WasmHost<'a> {
 impl WasmHost<'_> {
     fn get(&mut self, p: &PlayerRef) -> Option<&Player> {
         self.get_by_uuid(&p.uuid)
+    }
+
+    /// A player handle the caller keeps (for a queued host call).
+    pub(crate) fn own_player(&mut self, p: &PlayerRef) -> Option<Player> {
+        uuid::parse(&p.uuid).and_then(|id| self.server.get_player_by_uuid(id))
     }
 
     fn get_by_uuid(&mut self, uuid_str: &str) -> Option<&Player> {
@@ -507,9 +587,9 @@ impl WasmHost<'_> {
     }
 
     fn kill(&mut self, p: &PlayerRef) {
-        if let Some(pl) = self.get(p) {
+        if let Some(pl) = self.own_player(p) {
             let alive = pl.get_health() > 0.0;
-            pl.kill();
+            defer(move || async move { pl.kill().await; });
             // Pumpkin fires the death event while this script holds the state.
             if alive {
                 self.late
@@ -519,9 +599,9 @@ impl WasmHost<'_> {
     }
 
     fn teleport(&mut self, p: &PlayerRef, x: f64, y: f64, z: f64) {
-        if let Some(pl) = self.get(p) {
+        if let Some(pl) = self.own_player(p) {
             let world = pl.get_world();
-            pl.teleport((x, y, z), None, None, world);
+            defer(move || async move { pl.teleport((x, y, z), None, None, world).await; });
         }
     }
 
@@ -584,15 +664,15 @@ impl WasmHost<'_> {
             );
             return;
         }
-        if let Some(pl) = self.get(p) {
+        if let Some(pl) = self.own_player(p) {
             let w = target.unwrap_or_else(|| pl.get_world());
-            pl.teleport((x, y, z), None, None, w);
+            defer(move || async move { pl.teleport((x, y, z), None, None, w).await; });
         }
     }
 
     fn clear_held_item(&mut self, p: &PlayerRef) {
-        if let Some(pl) = self.get(p) {
-            pl.set_item_in_hand(Hand::Right, None);
+        if let Some(pl) = self.own_player(p) {
+            defer(move || async move { pl.set_item_in_hand(Hand::Right, None).await; });
         }
     }
 
@@ -640,7 +720,7 @@ impl WasmHost<'_> {
         c: carve_core::skbee_nbt::ItemComp,
         bytes: Option<Vec<u8>>,
     ) -> bool {
-        let Some(pl) = self.get(p) else {
+        let Some(pl) = self.own_player(p) else {
             return false;
         };
         let Some(stack) = pl.get_item_in_hand(Hand::Right) else {
@@ -650,7 +730,7 @@ impl WasmHost<'_> {
             Some(b) => stack.set_component(data_component(c), &b),
             None => stack.remove_component(data_component(c)),
         }
-        pl.set_item_in_hand(Hand::Right, Some(stack));
+        defer(move || async move { pl.set_item_in_hand(Hand::Right, Some(stack)).await; });
         true
     }
 
@@ -713,8 +793,8 @@ impl WasmHost<'_> {
             "spectator" => GameMode::Spectator,
             _ => GameMode::Survival,
         };
-        if let Some(pl) = self.get(p) {
-            pl.set_gamemode(m);
+        if let Some(pl) = self.own_player(p) {
+            defer(move || async move { pl.set_gamemode(m).await; });
         }
     }
 
@@ -797,18 +877,19 @@ impl WasmHost<'_> {
 
     fn xp_set(&mut self, p: &PlayerRef, field: carve_core::xp_level::XpField, value: f64) {
         use carve_core::xp_level::XpField;
-        if let Some(pl) = self.get(p) {
+        if let Some(pl) = self.own_player(p) {
             match field {
-                XpField::Level => pl.set_experience_level(value as i32),
-                XpField::Points => pl.set_experience_points(value as i32),
-                XpField::Progress => pl.set_experience_progress(value as f32),
+                XpField::Level => defer(move || async move { pl.set_experience_level(value as i32).await; }),
+                XpField::Points => defer(move || async move { pl.set_experience_points(value as i32).await; }),
+                XpField::Progress => defer(move || async move { pl.set_experience_progress(value as f32).await; }),
             }
         }
     }
 
     fn strike_lightning(&mut self, at: &FxPos, effect_only: bool) {
         if let Some(w) = self.fx_world(at) {
-            w.strike_lightning((at.x, at.y, at.z), effect_only);
+            let pos = (at.x, at.y, at.z);
+            defer(move || async move { w.strike_lightning(pos, effect_only).await; });
             let mut ctx = carve_core::EventCtx::console();
             ctx.ev = vec![Value::Location {
                 x: at.x,
@@ -825,7 +906,8 @@ impl WasmHost<'_> {
 
     fn explode(&mut self, at: &FxPos, power: f64, fire: bool) {
         if let Some(w) = self.fx_world(at) {
-            w.create_explosion((at.x, at.y, at.z), power as f32, fire, ExplosionInteraction::Tnt);
+            let pos = (at.x, at.y, at.z);
+            defer(move || async move { w.create_explosion(pos, power as f32, fire, ExplosionInteraction::Tnt).await; });
             // Same values as Pumpkin's block explode event: yield 1 / power, no entity.
             let yield_rate = if power > 0.0 { 1.0 / power } else { 1.0 };
             let ev = carve_core::events_game::Ev::Explode;
@@ -867,24 +949,30 @@ impl WasmHost<'_> {
                 y: at.y,
                 z: at.z,
             };
-            if !w.set_block_by_name(pos, &format!("minecraft:{id}"), flags) {
-                plog(ApiLevel::Warn, &format!("set block: unknown block type '{id}'"));
-            }
+            self.pending_blocks.retain(|(p, _)| p != at);
+            self.pending_blocks.push((at.clone(), id.to_string()));
+            let id = id.to_string();
+            defer(move || async move {
+                if !w.set_block_by_name(pos, format!("minecraft:{id}"), flags).await {
+                    plog(ApiLevel::Warn, &format!("set block: unknown block type '{id}'"));
+                }
+            });
         }
     }
 
     fn break_block(&mut self, at: &BlockPos) {
         if let Some(w) = self.block_world(at) {
             let flags = BlockFlags::NOTIFY_NEIGHBORS | BlockFlags::NOTIFY_LISTENERS;
-            w.set_block_by_name(
-                WitPos {
-                    x: at.x,
-                    y: at.y,
-                    z: at.z,
-                },
-                "minecraft:air",
-                flags,
-            );
+            let pos = WitPos {
+                x: at.x,
+                y: at.y,
+                z: at.z,
+            };
+            self.pending_blocks.retain(|(p, _)| p != at);
+            self.pending_blocks.push((at.clone(), "air".to_string()));
+            defer(move || async move {
+                w.set_block_by_name(pos, "minecraft:air".to_string(), flags).await;
+            });
         }
     }
 
@@ -924,7 +1012,7 @@ impl WasmHost<'_> {
         let Some(w) = self.fx_world(&d.at) else {
             return;
         };
-        if let Err(e) = displays::spawn(&w, d, text) {
+        if let Err(e) = displays::spawn(w, d, text) {
             plog(ApiLevel::Warn, &format!("display not spawned: {e}"));
         }
     }
@@ -933,14 +1021,17 @@ impl WasmHost<'_> {
         let Some(effect_type) = fx::effect(effect) else {
             return;
         };
-        if let Some(pl) = self.get(p) {
-            pl.add_effect(StatusEffectInstance {
-                effect_type,
-                duration: ticks,
-                amplifier,
-                ambient: false,
-                show_particles: true,
-                show_icon: true,
+        if let Some(pl) = self.own_player(p) {
+            defer(move || async move {
+                pl.add_effect(StatusEffectInstance {
+                    effect_type,
+                    duration: ticks,
+                    amplifier,
+                    ambient: false,
+                    show_particles: true,
+                    show_icon: true,
+                })
+                .await;
             });
         }
     }
@@ -1010,14 +1101,6 @@ impl WasmHost<'_> {
         self.get(p).map_or(0, |pl| inv::remove(pl, id, count))
     }
 
-    /// Pumpkin's plugin API v0.1 has no call to close a window (v0.2 does).
-    fn close_inventory(&mut self, _p: &PlayerRef) {
-        plog(
-            ApiLevel::Warn,
-            "close inventory: this Pumpkin plugin API has no way to close a window yet",
-        );
-    }
-
     fn has_effect(&mut self, p: &PlayerRef, effect: &str) -> bool {
         let Some(kind) = fx::effect(effect) else {
             return false;
@@ -1026,15 +1109,19 @@ impl WasmHost<'_> {
     }
 
     fn advancement(&mut self, p: &PlayerRef, id: &str, criterion: Option<&str>, grant: bool) -> bool {
-        let Some(pl) = self.get(p) else {
+        let Some(pl) = self.own_player(p) else {
             return false;
         };
-        match (criterion, grant) {
-            (None, true) => pl.award_advancement(id),
-            (None, false) => pl.revoke_advancement(id),
-            (Some(c), true) => pl.award_advancement_criterion(id, c),
-            (Some(c), false) => pl.revoke_advancement_criterion(id, c),
-        }
+        let (id, criterion) = (id.to_string(), criterion.map(str::to_string));
+        defer(move || async move {
+            match (criterion, grant) {
+                (None, true) => pl.award_advancement(id.clone()).await,
+                (None, false) => pl.revoke_advancement(&id),
+                (Some(c), true) => pl.award_advancement_criterion(id.clone(), c).await,
+                (Some(c), false) => pl.revoke_advancement_criterion(&id, &c),
+            };
+        });
+        true
     }
 
     fn has_advancement(&mut self, p: &PlayerRef, id: &str) -> bool {
@@ -1150,12 +1237,16 @@ impl WasmHost<'_> {
             return;
         };
         let was_raining = w.is_raining();
+        let wname = w.get_name();
         // The API has no length, so a length goes through the command.
         if ticks.is_some() {
             self.execute_command(&to.command(ticks));
         } else {
-            w.set_raining(to != Weather::Clear);
-            w.set_thundering(to == Weather::Thunder);
+            let (rain, thunder) = (to != Weather::Clear, to == Weather::Thunder);
+            defer(move || async move {
+                w.set_raining(rain).await;
+                w.set_thundering(thunder).await;
+            });
         }
         // Pumpkin's own weather change event comes while this script holds
         // the state, so it is fired again here, after the script.
@@ -1169,7 +1260,7 @@ impl WasmHost<'_> {
                 E4::WeatherToClear
             };
             for k in [E4::WeatherChange, to_kind] {
-                let vals = vec![Value::World(w.get_name()), Value::Text(name.into())];
+                let vals = vec![Value::World(wname.clone()), Value::Text(name.into())];
                 self.late.push((EventKind::WorldVehicles(k), ctx(None, vals)));
             }
         }
@@ -1217,7 +1308,12 @@ impl WasmHost<'_> {
             match v {
                 Vital::Health => pl.set_health(value as f32),
                 Vital::MaxHealth => pl.set_max_health(value as f32),
-                Vital::Food => pl.set_food_level(value.round() as u8),
+                Vital::Food => {
+                    let level = value.round() as u8;
+                    if let Some(pl) = self.own_player(p) {
+                        defer(move || async move { pl.set_food_level(level).await; });
+                    }
+                }
                 Vital::Saturation => pl.set_saturation(value as f32),
             }
         }
@@ -1255,9 +1351,10 @@ impl WasmHost<'_> {
     }
 
     fn set_rotation(&mut self, p: &PlayerRef, yaw: f32, pitch: f32) {
-        if let Some(pl) = self.get(p) {
+        if let Some(pl) = self.own_player(p) {
             let world = pl.get_world();
-            pl.teleport(pl.get_position(), Some(yaw), Some(pitch), world);
+            let at = pl.get_position();
+            defer(move || async move { pl.teleport(at, Some(yaw), Some(pitch), world).await; });
         }
     }
 
@@ -1274,8 +1371,8 @@ impl WasmHost<'_> {
     }
 
     fn damage(&mut self, p: &PlayerRef, amount: f64) {
-        if let Some(pl) = self.get(p) {
-            pl.damage(amount as f32, DamageType::Generic);
+        if let Some(pl) = self.own_player(p) {
+            defer(move || async move { pl.damage(amount as f32, DamageType::Generic).await; });
         }
     }
 
@@ -1336,6 +1433,9 @@ impl WasmHost<'_> {
         {
             let sb = java.get_scoreboard();
             sb.remove_objective("carve_board");
+            // A player with a private board misses the server scoreboard and
+            // its teams, so give that back.
+            java.reset_scoreboard();
         }
     }
 
@@ -1468,14 +1568,15 @@ impl WasmHost<'_> {
     }
 
     fn transfer(&mut self, p: &PlayerRef, host: &str, port: u16) {
-        if let Some(pl) = self.get(p) {
-            pl.transfer(host, port);
+        if let Some(pl) = self.own_player(p) {
+            let host = host.to_string();
+            defer(move || async move { pl.transfer(host, port).await; });
         }
     }
 
     fn respawn(&mut self, p: &PlayerRef) {
-        if let Some(pl) = self.get(p) {
-            pl.respawn();
+        if let Some(pl) = self.own_player(p) {
+            defer(move || async move { pl.respawn().await; });
         }
     }
 
@@ -1523,8 +1624,8 @@ impl WasmHost<'_> {
     }
 
     fn eject_passengers(&mut self, p: &PlayerRef) {
-        if let Some(pl) = self.get(p) {
-            pl.as_entity().eject_passengers();
+        if let Some(pl) = self.own_player(p) {
+            defer(move || async move { pl.as_entity().eject_passengers().await; });
         }
     }
 
@@ -1633,12 +1734,29 @@ impl WasmHost<'_> {
             Env::Nether => pumpkin_plugin_api::Dimension::Nether,
             Env::End => pumpkin_plugin_api::Dimension::End,
         };
-        self.server.create_world(name, dimension);
+        // Loading a world fires events the plugin hears, so it runs after the script.
+        let name = name.to_string();
+        defer(move || async move {
+            if let Some(server) = SERVER.get() {
+                server.0.create_world(name, dimension).await;
+            }
+        });
         Ok(())
     }
 
     fn unload_world(&mut self, name: &str) -> Result<(), String> {
-        self.server.unload_world(name)
+        if self.server.get_world_by_name(name).is_none() {
+            return Err(format!("no world named '{name}' is loaded"));
+        }
+        let name = name.to_string();
+        defer(move || async move {
+            if let Some(server) = SERVER.get()
+                && let Err(e) = server.0.unload_world(name).await
+            {
+                plog(ApiLevel::Warn, &format!("unload world failed: {e}"));
+            }
+        });
+        Ok(())
     }
 
     fn world_loaded(&mut self, name: &str) -> bool {
@@ -1668,7 +1786,7 @@ impl WasmHost<'_> {
             Query::Tps => num(self.server.get_tps()),
             Query::Mspt => num(self.server.get_mspt()),
             // The Minecraft version Pumpkin was built for; the plugin API has no call for it.
-            Query::MinecraftVersion => Some(Value::Text("26.3".into())),
+            Query::MinecraftVersion => Some(Value::Text("26.4.1".into())),
             Query::ServerViewDistance => num(f64::from(self.server.get_view_distance())),
             Query::PlayTicks(p) => {
                 let pl = self.get(p)?;
@@ -1757,6 +1875,10 @@ macro_rules! delegate {
 }
 
 impl Host for TickHost<'_, '_> {
+    delegate! {
+        live_tag(kind: carve_core::skbee_raytrace_world::TagKind, tag: &str) -> Option<Vec<String>>;
+        score(holder: &str, objective: &str) -> Option<i32>;
+    }
     delegate! {
         send_message(to: &Recipient, msg: &str);
         broadcast(msg: &str);
@@ -2098,7 +2220,17 @@ impl Host for TickHost<'_, '_> {
     }
 
     fn schedule_wait(&mut self, ticks: u64, token: u64) {
-        self.hs.pending.push((self.hs.tick + ticks, token));
+        if ticks == 0 && (pumpkin_plugin_api::deferred::has_deferred() || !self.inner.deferred.is_empty()) {
+            // The run paused for a queued host call; resume it once that has run.
+            RESUME.with(|r| r.borrow_mut().push(token));
+        } else {
+            self.hs.pending.push((self.hs.tick + ticks, token));
+        }
+    }
+
+    fn effects_pending(&mut self) -> bool {
+        // Commands a script queued also run after it; the next line waits for them.
+        pumpkin_plugin_api::deferred::has_deferred() || !self.inner.deferred.is_empty()
     }
 
     fn now(&mut self) -> u64 {
@@ -2464,10 +2596,6 @@ impl EventAccess for PlayerRespawnEvent {
 fn unsupported() -> Vec<(carve_core::support::Feature, String)> {
     use carve_core::support::Feature;
     vec![
-        (
-            Feature::CloseInventory,
-            "Pumpkin's plugin API v0.1 has no call to close a window; the player has to close it".into(),
-        ),
         (
             Feature::PlayerFlag(PlayerFlag::Blocking),
             "the plugin API has no shield-blocking state, so it is always false".into(),
@@ -3120,7 +3248,7 @@ struct ScriptCommand {
 }
 
 impl CommandHandler for ScriptCommand {
-    fn handle(&self, sender: CommandSender, server: Server, args: ConsumedArgs) -> Result<i32, CommandError> {
+    async fn handle(&self, sender: CommandSender, server: Server, args: ConsumedArgs) -> Result<i32, CommandError> {
         let raw = if self.with_args {
             raw_args(&args)
         } else {
@@ -3198,7 +3326,7 @@ struct AdminCommand {
 }
 
 impl CommandHandler for AdminCommand {
-    fn handle(&self, sender: CommandSender, server: Server, args: ConsumedArgs) -> Result<i32, CommandError> {
+    async fn handle(&self, sender: CommandSender, server: Server, args: ConsumedArgs) -> Result<i32, CommandError> {
         let raw = if self.with_args {
             format!("{} {}", self.sub, admin_args(&args))
         } else {
@@ -3209,7 +3337,7 @@ impl CommandHandler for AdminCommand {
             None => Recipient::Console,
         };
         let out = with_state(&server, Some(&sender), |st, host| {
-            let allowed = |node: &str| sender.has_permission(&server, node);
+            let allowed = |node: &str| sender.has_permission(node);
             if self.sub == "reload"
                 && (sender.as_player().is_none() || allowed(ADMIN_PERM) || allowed("carve:reload"))
             {
@@ -3224,7 +3352,7 @@ impl CommandHandler for AdminCommand {
                 allowed: &allowed,
                 registered: &st.registered,
                 version: env!("CARGO_PKG_VERSION"),
-                api: "v0.1",
+                api: API,
                 data_folder: "plugins/data/carve",
             };
             let mut th = TickHost {
@@ -3427,7 +3555,7 @@ impl Plugin for Carve {
         }
     }
 
-    fn on_load(&self, context: Context) -> Result<(), String> {
+    async fn on_load(&self, context: Context) -> Result<(), String> {
         let data_dir = context.get_data_folder();
         drops_border_leashes::set_data_dir(&data_dir);
         let scripts = format!("{data_dir}/{SCRIPTS_DIR}");
@@ -3671,17 +3799,19 @@ impl Plugin for Carve {
                 late_hit: None,
             });
         }
-        schedule_repeating_task(1, 1, tick);
+        schedule_repeating_task(1, 1, |server| async move { tick(server) });
         if carve_core::conditions_mob_block_state::version_used() {
             let _ = conditions_mob_block_state::version(&context.get_server());
         }
         PH_SERVER.with(|s| *s.borrow_mut() = Some(context.get_server()));
+        let _ = SERVER.set(SharedServer(context.get_server()));
+        pumpkin_plugin_api::deferred::set_resume_hook(resume_paused);
         fire_load(&context.get_server());
         Ok(())
     }
 
     /// Other plugins ask for placeholders here (protocol: docs/placeholders.md).
-    fn handle_ipc_message(&self, _sender: String, message: Vec<u8>) -> Result<Vec<u8>, String> {
+    async fn handle_ipc_message(&self, _sender: PluginId, message: IpcMessage) -> Result<IpcMessage, String> {
         PH_SERVER.with(|s| {
             let guard = s.borrow();
             let server = guard.as_ref().ok_or("Carve is not loaded yet")?;
@@ -3696,7 +3826,7 @@ impl Plugin for Carve {
         })
     }
 
-    fn on_unload(&self, _context: Context) -> Result<(), String> {
+    async fn on_unload(&self, _context: Context) -> Result<(), String> {
         PH_SERVER.with(|s| {
             if let Some(server) = s.borrow().as_ref() {
                 events_step_jump::fire_unload(server, true);

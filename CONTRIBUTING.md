@@ -8,7 +8,7 @@ add new syntax.
 You need Rust (stable, edition 2024) and the wasm target:
 
 ```
-rustup target add wasm32-wasip2
+rustup target add wasm32-wasip3
 rustup component add rustfmt clippy
 ```
 
@@ -16,14 +16,14 @@ rustup component add rustfmt clippy
 
 ```
 cargo test -p carve-core                                     # all language tests, no server needed
-cargo build -p carve-wasm --release --target wasm32-wasip2   # the plugin
+cargo build -p carve-wasm --release --target wasm32-wasip3   # the plugin
 cargo run --release -p carve-core --example bench            # the benchmark
 cargo fmt --all                                              # format
 cargo clippy -p carve-core --all-targets                     # lints
 node tests/ingame/run.js                                     # real server, see docs/ingame-testing.md
 ```
 
-The plugin ends up in `target/wasm32-wasip2/release/carve.wasm`.
+The plugin ends up in `target/wasm32-wasip3/release/carve.wasm`.
 
 ## How the code is laid out
 

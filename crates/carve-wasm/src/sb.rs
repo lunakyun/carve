@@ -33,7 +33,7 @@ struct Sb {
     tabs: HashMap<String, (String, String)>,
 }
 
-thread_local! {
+global! {
     static SB: RefCell<Sb> = RefCell::new(Sb::default());
 }
 

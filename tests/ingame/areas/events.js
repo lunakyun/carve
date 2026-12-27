@@ -132,6 +132,9 @@ t.run(async () => {
   srv.console('tp Tester 10 64 10')
   const tp = await bot.waitText('e:tp 10', { since })
   t.check('on teleport + event-location + past event-location', !!tp && /e:tp 10\.5 64 from 2\.5/.test(tp.text), tp ? tp.text : 'none')
+  // Both lines arrive together, so the second may be stamped within the same tick as `since`.
+  const cause = await bot.waitText('e:tp-cause', { since: since - 100 })
+  t.check('teleport cause of /tp is command', !!cause && cause.text.includes('e:tp-cause command'), cause ? cause.text : 'none')
   since = now()
   srv.console('tp Tester 77 64 0')
   t.check('on teleport cancel: script runs', !!await bot.waitText('e:tp-cancelled', { since }))
@@ -358,6 +361,8 @@ t.run(async () => {
     t.check('on server list ping', false, e.message)
   }
 
+  srv.console('gamemode creative Tester') // survival digging takes vanilla time
+  await sleep(300)
   // ---- on break of <block> and event-block ----
   await tpTo(0.5, 64, 0.5)
   await flag('break')

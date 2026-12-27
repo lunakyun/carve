@@ -29,7 +29,7 @@ fn item_mode(name: &str) -> ItemDisplayMode {
     }
 }
 
-thread_local! {
+global! {
     /// The display `spawn` made last, for `last spawned entity`.
     static LAST: std::cell::RefCell<Option<carve_core::EntityRef>> = const { std::cell::RefCell::new(None) };
 }
@@ -39,9 +39,12 @@ pub fn take_last() -> Option<carve_core::EntityRef> {
     LAST.with(|l| l.borrow_mut().take())
 }
 
-/// Spawn the display and fill it in. `Err` is a message for the log.
+/// Queue the display's spawn and its fill-in. `Err` is a message for the log.
+/// The spawn runs after the script's own code (a spawn fires an event the
+/// plugin may listen to, which a blocking call could not survive), under a
+/// uuid made here, so `last spawned entity` is known at once.
 pub fn spawn(
-    world: &World,
+    world: World,
     d: &DisplaySpec,
     text: impl Fn(&str) -> pumpkin_plugin_api::text::TextComponent,
 ) -> Result<(), String> {
@@ -58,13 +61,42 @@ pub fn spawn(
         DisplayKind::Block => EntityType::BlockDisplay,
         DisplayKind::Item => EntityType::ItemDisplay,
     };
-    let entity = world.spawn_entity(kind, (d.at.x, d.at.y, d.at.z));
+    let id = pumpkin_plugin_api::uuid::generate();
     LAST.with(|l| {
         *l.borrow_mut() = Some(carve_core::EntityRef {
-            uuid: pumpkin_plugin_api::uuid::to_string(entity.get_uuid()),
-            kind: crate::ents::entity_name(entity.get_type()).to_string(),
+            uuid: pumpkin_plugin_api::uuid::to_string(id),
+            kind: crate::ents::entity_name(kind).to_string(),
         })
     });
+    let title = (d.kind == DisplayKind::Text).then(|| text(d.text.as_deref().unwrap_or("")));
+    let d = d.clone();
+    pumpkin_plugin_api::deferred::defer(move || async move {
+        let Some(entity) = world
+            .spawn_entity_with_uuid(kind, (d.at.x, d.at.y, d.at.z), id, 0.0, 0.0)
+            .await
+        else {
+            crate::plog(
+                pumpkin_plugin_api::logging::LogLevel::Warn,
+                "display not spawned: the server refused it",
+            );
+            return;
+        };
+        if let Err(e) = configure(&entity, &d, block_state, title) {
+            crate::plog(
+                pumpkin_plugin_api::logging::LogLevel::Warn,
+                &format!("display not spawned: {e}"),
+            );
+        }
+    });
+    Ok(())
+}
+
+fn configure(
+    entity: &pumpkin_plugin_api::world::Entity,
+    d: &DisplaySpec,
+    block_state: Option<u16>,
+    title: Option<pumpkin_plugin_api::text::TextComponent>,
+) -> Result<(), String> {
     let base = entity.as_display().ok_or("spawned entity is not a display")?;
     if let Some(b) = d.billboard {
         base.set_billboard(billboard(b));
@@ -96,7 +128,9 @@ pub fn spawn(
             let t = entity
                 .as_text_display()
                 .ok_or("spawned entity is not a text display")?;
-            t.set_text(text(d.text.as_deref().unwrap_or("")));
+            if let Some(c) = title {
+                t.set_text(c);
+            }
             if let Some(w) = d.line_width {
                 t.set_line_width(w);
             }

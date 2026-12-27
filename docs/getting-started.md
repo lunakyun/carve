@@ -5,7 +5,8 @@ From nothing to a working script.
 ## What you need
 
 - A [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin) server with plugin
-  support (plugin API v0.1).
+  support: Pumpkin 0.3.1 (`0.3.1+26.4.1-26.70`, Minecraft 26.4.1), plugin API 0.2.1.
+  Carve 0.3.x is the line for Pumpkin 0.2.2 (plugin API v0.1).
 - `carve.wasm`, from the [latest release](https://github.com/lunakyun/carve/releases/latest)
   or built yourself (see below). If your host limits uploads to 5 MB, take
   `carve-small.wasm` instead: the same code built for size, a little slower.
@@ -14,8 +15,11 @@ From nothing to a working script.
 ## Install
 
 1. Copy `carve.wasm` into the server's `plugins/` folder.
-2. Start the server. Pumpkin asks once to allow `fs.read.data` and
-   `fs.write.data`. Carve needs them to read your scripts and save variables.
+2. Start the server. Pumpkin asks to allow `fs.read.data` and
+   `fs.write.data`. Carve needs both to read your scripts and save variables.
+   Answer `a` to allow all, or `R` to answer them one by one. Pumpkin remembers
+   the answer for this exact `carve.wasm`, so it asks again after an update,
+   unless the permissions are pre-approved in `pumpkin.toml` (below).
 3. Carve creates `plugins/data/carve/scripts/`. Your scripts go there.
 
 ### Hosted servers

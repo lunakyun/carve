@@ -363,12 +363,12 @@ pub fn version(server: &Server) -> Option<&'static str> {
     *VERSION.get_or_init(|| minecraft_version(&server.get_sys_info().pumpkin_version))
 }
 
-/// The Minecraft version of a Pumpkin release. The v0.1 plugin API has no
+/// The Minecraft version of a Pumpkin release. The plugin API has no
 /// getter for it, so the releases this build was made for are listed.
 fn minecraft_version(pumpkin: &str) -> Option<&'static str> {
     let base = pumpkin.split(['+', '-']).next().unwrap_or(pumpkin);
     match base {
-        "0.2.2" => Some("26.3"),
+        "0.3.1" => Some("26.4.1"),
         _ => None,
     }
 }

@@ -389,6 +389,9 @@ pub(crate) struct Exec {
     callers: Vec<Frame>,
     pub(crate) ctx: EventCtx,
     pub(crate) waited: bool,
+    /// Budget left when the run paused for queued host calls (not a real wait),
+    /// so a loop of effects still runs out of budget.
+    carry_budget: Option<usize>,
     cancelled: bool,
     /// Open `catch runtime errors:` sections, innermost last.
     catches: Vec<structures_rt::Catch>,
@@ -421,6 +424,7 @@ impl Exec {
             callers: Vec::new(),
             ctx,
             waited: false,
+            carry_budget: None,
             cancelled: false,
             catches: Vec::new(),
             seen,
@@ -499,6 +503,11 @@ fn may_fail(e: &Effect) -> bool {
 /// budget, besides its instruction (0 for the others). Time is checked after each.
 fn heavy_cost(e: &Effect) -> usize {
     match e {
+        // Explosions run as queued host calls after the script, so they cost
+        // enough to keep one run to a few dozen.
+        Effect::World(w) if matches!(**w, crate::world_effects::WorldFx::Explosion { .. }) => {
+            WORLD_EFFECT_COST * 40
+        }
         Effect::World(_) => WORLD_EFFECT_COST,
         Effect::Ent(_)
         | Effect::Block(_)
@@ -998,7 +1007,7 @@ impl Engine {
     /// run was aborted or was a resumed run).
     fn start(&mut self, mut ex: Exec, host: &mut dyn Host) -> Option<bool> {
         let resumed = ex.waited;
-        self.budget = self.max_instructions;
+        self.budget = ex.carry_budget.take().unwrap_or(self.max_instructions);
         self.slice_t0 = None;
         let started = self.timings.as_ref().map(|_| std::time::Instant::now());
         let step = self.run(&mut ex, host, 0);
@@ -1154,7 +1163,12 @@ impl Engine {
                     },
                 };
                 match r {
-                    Ok(None) => {}
+                    Ok(None) => {
+                        if base == 0 && host.effects_pending() {
+                            ex.carry_budget = Some(self.budget);
+                            return Step::Wait(0);
+                        }
+                    }
                     Ok(Some(ticks)) => {
                         if base > 0 {
                             host.log(

@@ -136,14 +136,16 @@ impl WasmHost<'_> {
     }
 
     pub(super) fn set_held_item_meta(&mut self, p: &PlayerRef, m: &ItemMeta) -> bool {
-        let Some(pl) = self.get(p) else {
+        let Some(pl) = self.own_player(p) else {
             return false;
         };
         let Some(stack) = pl.get_item_in_hand(Hand::Right) else {
             return false;
         };
         apply_meta(&stack, m);
-        pl.set_item_in_hand(Hand::Right, Some(stack));
+        pumpkin_plugin_api::deferred::defer(move || async move {
+            pl.set_item_in_hand(Hand::Right, Some(stack)).await;
+        });
         true
     }
 

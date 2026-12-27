@@ -2752,7 +2752,7 @@
     },
     {
       "category": "effect",
-      "description": "Loads, but does nothing yet: plugin API v0.1 has no call to close a window. A warning is logged.",
+      "description": "Closes the window the player has open.",
       "example": "close player's inventory",
       "id": "close_inventory",
       "name": "Close inventory",
@@ -9274,7 +9274,7 @@
     },
     {
       "category": "expression",
-      "description": "The protocol number of a Java player's client, or of the server when no player is given (777 for Minecraft 26.3).",
+      "description": "The protocol number of a Java player's client, or of the server when no player is given (779 for Minecraft 26.4.1).",
       "example": "send \"%protocol version of player% / %protocol version%\" to player",
       "id": "z6_protocol_version",
       "name": "Protocol version",
@@ -9734,6 +9734,19 @@
       "patterns": [
         "[the] target[ed] [entity] [of %entity%]",
         "%entity%'s target[ed] [entity]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "Why the player is teleported, in `on teleport`, as text: `command`, `plugin`, `ender pearl`, `nether portal`, `end portal`, `end gateway`, `spectate`, `chorus fruit`, `dismount`, `exit bed` or `unknown`.",
+      "example": "on teleport:\n    send \"%teleport cause%\"",
+      "id": "teleport_cause",
+      "name": "Teleport cause",
+      "page": "syntax/events-movement",
+      "patterns": [
+        "[the] teleport cause"
       ],
       "since": "unreleased",
       "source": "hand"

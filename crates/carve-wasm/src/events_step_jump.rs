@@ -307,7 +307,7 @@ impl EventHandler<PlayerMoveEvent> for OnMove {
 
 // ---------- jump: rising edge of the jump bit in player input ----------
 
-thread_local! {
+global! {
     static LAST_INPUT: RefCell<HashMap<String, u32>> = RefCell::new(HashMap::new());
 }
 
@@ -339,7 +339,7 @@ struct Poll {
     camera: HashMap<String, u32>,
 }
 
-thread_local! {
+global! {
     static POLL: RefCell<Poll> = RefCell::new(Poll::default());
 }
 

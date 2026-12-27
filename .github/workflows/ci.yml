@@ -30,17 +30,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-wasip2
+          targets: wasm32-wasip3
           components: rustfmt
       - uses: Swatinem/rust-cache@v2
       - name: Check formatting
         run: cargo fmt --all --check
       - name: Build carve.wasm
-        run: cargo build -p carve-wasm --release --target wasm32-wasip2
+        run: cargo build -p carve-wasm --release --target wasm32-wasip3
       - uses: actions/upload-artifact@v4
         with:
           name: carve-wasm
-          path: target/wasm32-wasip2/release/carve.wasm
+          path: target/wasm32-wasip3/release/carve.wasm
           if-no-files-found: error
 
   release:

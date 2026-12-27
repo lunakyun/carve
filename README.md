@@ -10,7 +10,7 @@ Skript-style scripts for Pumpkin, the Minecraft server written in Rust.
 
 [![CI](https://github.com/lunakyun/carve/actions/workflows/ci.yml/badge.svg)](https://github.com/lunakyun/carve/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
-[![Pumpkin plugin API v0.1](https://img.shields.io/badge/Pumpkin%20API-v0.1-orange.svg)](https://github.com/Pumpkin-MC/Pumpkin)
+[![Pumpkin 0.3.1, plugin API 0.2.1](https://img.shields.io/badge/Pumpkin-0.3.1%20%7C%20API%200.2.1-orange.svg)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2.svg?logo=discord&logoColor=white)](https://discord.gg/tsWufDvzmE)
 
 > [!WARNING]
@@ -70,7 +70,9 @@ command /heal [<player>]:
 
 1. Download `carve.wasm` from a release, or build it (below).
 2. Put it in your server's `plugins/` folder and start the server.
-   Allow the `fs.read.data` and `fs.write.data` permissions when asked.
+   Allow the `fs.read.data` and `fs.write.data` permissions when asked. Pumpkin
+   can ask for them one by one and asks again when `carve.wasm` changes, unless
+   `pumpkin.toml` pre-approves them (below).
    On a hosted server without an interactive console, allow them in
    `pumpkin.toml` instead (see below).
 3. Put `*.carve` files in `plugins/data/carve/scripts/`.
@@ -95,10 +97,13 @@ The full walkthrough is in [getting started](docs/getting-started.md).
 ### Build from source
 
 ```
-rustup target add wasm32-wasip2
-cargo build -p carve-wasm --release --target wasm32-wasip2
-# -> target/wasm32-wasip2/release/carve.wasm
+rustup target add wasm32-wasip3
+cargo build -p carve-wasm --release --target wasm32-wasip3
+# -> target/wasm32-wasip3/release/carve.wasm
 ```
+
+This build is for Pumpkin 0.3.1 (plugin API 0.2.1, Minecraft 26.4.1). For Pumpkin 0.2.2 use the
+Carve 0.3.x releases.
 
 ## Documentation
 

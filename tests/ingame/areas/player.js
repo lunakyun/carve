@@ -293,6 +293,8 @@ t.run(async () => {
   r = await run('p_obj', 'p:obj ')
   t.check('score / objective display name read back', /^p:obj 8 Kills$/.test(r.text), r.text)
   t.check('objective exists', !!await bot.waitText('p:obj exists', { since: r.since, ms: 1000 }))
+  // Pumpkin 0.3.1 sends an objective to clients only once it is displayed (vanilla).
+  srv.console('scoreboard objectives setdisplay list pkills')
   const so = await pkt('set_objective', (d) => d.objective === 'pkills' && d.mode === 'add', r.since)
   t.check('register objective: set_objective pkills', !!so, so ? so.text : 'none')
   const sc = await pkt('set_score', (d) => d.objective === 'pkills' && d.entity === 'Tester' && d.value === 8, r.since)

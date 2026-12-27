@@ -8,6 +8,7 @@
 //! core (swing, recipe book, stop, difficulty, weather length, entity NBT); each
 //! of those has a comment naming the missing call.
 
+use pumpkin_plugin_api::deferred::defer;
 use carve_core::item_meta::ItemMeta;
 use carve_core::skbee_scoreboard_teams::{SbEdit, TeamProp};
 use carve_core::sounds::{self, SoundKind};
@@ -96,9 +97,11 @@ impl WasmHost<'_> {
         };
         let msg = reason.unwrap_or("Kicked by an operator");
         if let Some(java) = pl.as_java() {
-            java.kick(JavaKickOptions::new(text(msg)));
+            let opts = JavaKickOptions::new(text(msg));
+            defer(move || async move { java.kick(opts).await; });
         } else if let Some(bedrock) = pl.as_bedrock() {
-            bedrock.kick(&BedrockKickOptions::new(BedrockDisconnectReason::Kicked, msg));
+            let opts = BedrockKickOptions::new(BedrockDisconnectReason::Kicked, msg);
+            defer(move || async move { bedrock.kick(opts).await; });
         }
     }
 
@@ -157,17 +160,17 @@ impl WasmHost<'_> {
                 Ok(a) => a,
                 Err(e) => return Ban::Failed(e),
             };
-            self.server.get_ban_manager().ban_ip(
-                &addr,
-                BanIpOptions {
-                    reason,
-                    source: Some(SOURCE.to_string()),
-                    expires_at_utc: None,
-                    duration_seconds: seconds,
-                    kick_matching_players: true,
-                    log_to_console: true,
-                },
-            );
+            let bans = self.server.get_ban_manager();
+            let opts = BanIpOptions {
+                reason,
+                source: Some(SOURCE.to_string()),
+                expires_at_utc: None,
+                duration_seconds: seconds,
+                kick_matching_players: true,
+                log_to_console: true,
+            };
+            // The ban kicks players, which fires events the plugin hears.
+            defer(move || async move { bans.ban_ip(addr, opts).await; });
             return Ban::Done;
         }
         let options = BanPlayerOptions {
@@ -181,7 +184,9 @@ impl WasmHost<'_> {
         let Some(id) = self.known_uuid(name) else {
             return Ban::NeedsLookup;
         };
-        self.server.get_ban_manager().ban_player(name, id, options);
+        let bans = self.server.get_ban_manager();
+        let name = name.to_string();
+        defer(move || async move { bans.ban_player(name, id, options).await; });
         Ban::Done
     }
 
@@ -250,9 +255,12 @@ impl WasmHost<'_> {
         if op {
             // `op` gives the level the server config says; Pumpkin's default is the top one.
             let level = ops.get_op(id).map_or(PermissionLevel::Four, |e| e.level);
-            ops.op_player(name, id, level, false);
-        } else if !ops.deop_player(id) {
+            let name = name.to_string();
+            defer(move || async move { ops.op_player(name, id, level, false).await; });
+        } else if !ops.is_op(id) {
             self.fail(&format!("deop: {name} is not an operator"));
+        } else {
+            defer(move || async move { ops.deop_player(id).await; });
         }
     }
 
@@ -356,32 +364,32 @@ impl WasmHost<'_> {
     }
 
     pub(super) fn xp_add(&mut self, p: &PlayerRef, field: XpField, amount: f64) {
-        let Some(pl) = self.get(p) else {
+        let Some(pl) = self.own_player(p) else {
             self.fail(&format!("experience: {} is not online", p.name));
             return;
         };
         match field {
-            XpField::Level => pl.add_experience_levels(amount as i32),
-            XpField::Points => pl.add_experience_points(amount as i32),
+            XpField::Level => defer(move || async move { pl.add_experience_levels(amount as i32).await; }),
+            XpField::Points => defer(move || async move { pl.add_experience_points(amount as i32).await; }),
             XpField::Progress => {}
         }
     }
 
     pub(super) fn poison(&mut self, p: &PlayerRef, seconds: Option<u64>) {
         let Some(kind) = fx::effect("poison") else { return };
-        let Some(pl) = self.get(p) else {
+        let Some(pl) = self.own_player(p) else {
             self.fail(&format!("poison: {} is not online", p.name));
             return;
         };
         match seconds {
-            Some(s) => pl.add_effect(StatusEffectInstance {
+            Some(s) => defer(move || async move { pl.add_effect(StatusEffectInstance {
                 effect_type: kind,
                 duration: u32::try_from(s.saturating_mul(20)).unwrap_or(u32::MAX),
                 amplifier: 0,
                 ambient: false,
                 show_particles: false,
                 show_icon: true,
-            }),
+            }).await; }),
             None => pl.remove_effect(kind),
         }
     }
@@ -417,13 +425,13 @@ impl WasmHost<'_> {
                 let (Some(rider), Some(vehicle)) = (rider, vehicle) else {
                     return Some(false);
                 };
-                vehicle.add_passenger(rider);
+                defer(move || async move { vehicle.add_passenger(rider).await; });
             }
             None => {
                 let Some(rider) = rider else { return Some(false) };
                 let current = rider.get_vehicle();
                 if let Some(v) = current {
-                    v.remove_passenger(rider);
+                    defer(move || async move { v.remove_passenger(rider).await; });
                 }
             }
         }

@@ -10,7 +10,7 @@ const { spawn } = require('child_process')
 
 const ROOT = path.resolve(__dirname, '../..')
 const AREAS = path.join(__dirname, 'areas')
-const TEMPLATE = process.env.CARVE_TEMPLATE_DIR || path.resolve(ROOT, '../pumpscript/.test/server')
+const TEMPLATE = process.env.CARVE_TEMPLATE_DIR || path.resolve(ROOT, '../pumpscript/.test/server-031')
 
 const suites = fs.readdirSync(AREAS).filter((f) => f.endsWith('.js')).sort()
   .map((f) => ({ name: f.slice(0, -3), file: path.join(AREAS, f) }))

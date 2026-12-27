@@ -488,7 +488,7 @@ Since **unreleased** · Guide: [popular-syntax](../syntax/popular-syntax.md)
 close %player%'s inventory
 ```
 
-Loads, but does nothing yet: plugin API v0.1 has no call to close a window. A warning is logged.
+Closes the window the player has open.
 
 ```carve
 close player's inventory

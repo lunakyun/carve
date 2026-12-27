@@ -64,6 +64,17 @@ macro_rules! ext {
     };
 }
 
+macro_rules! ext_nocancel {
+    ($ty:ty, |$d:ident| $body:expr) => {
+        impl ExtEvent for $ty {
+            fn extract($d: &EventData<Self>) -> Extract {
+                $body
+            }
+            fn cancel(_d: &mut EventData<Self>) {}
+        }
+    };
+}
+
 ext!(PlayerKickEvent, |d| Extract {
     player: Some(player_ref(&d.player)),
     text: Some(d.reason.clone()),
@@ -160,9 +171,9 @@ ext!(EntityResurrectEvent, |d| Extract {
     entity: Some(d.entity_id),
     ..Extract::default()
 });
-ext!(PlayerCommandSendEvent, |d| Extract {
+ext_nocancel!(PlayerCommandSendEvent, |d| Extract {
     player: Some(player_ref(&d.player)),
-    text: Some(d.command.clone()),
+    text: Some(d.commands.join(" ")),
     ..Extract::default()
 });
 ext!(LootGenerateEvent, |d| Extract {

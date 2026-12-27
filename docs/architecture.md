@@ -30,7 +30,7 @@ flowchart LR
   The tests use a mock host, so the whole language can be tested with
   `cargo test` and no server.
 - **`crates/carve-wasm`** is the Pumpkin plugin, built on `pumpkin-plugin-api`
-  (WIT v0.1). It loads scripts from disk, registers commands and event
+  (WIT v0.2). It loads scripts from disk, registers commands and event
   handlers, and implements `Host` with real Pumpkin calls.
 
 Keeping the core free of Pumpkin means the language doesn't break when the

@@ -49,7 +49,7 @@ t.run(async () => {
   t.check('portal cooldown set and read back', /^qpr:portal (7|6\.\d+) seconds$/.test(s || ''), s || 'no reply')
 
   s = await run('qpproto', 'proto')
-  t.check('protocol version of player and server', s === 'qpr:proto 777 777', s || 'no reply')
+  t.check('protocol version of player and server', s === 'qpr:proto 779 779', s || 'no reply')
 
   s = await run('qpwl', 'wl2')
   t.check('whitelist enabled read, set on and off', s === 'qpr:wl2 false 0', s || 'no reply')

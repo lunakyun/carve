@@ -7,7 +7,7 @@ Addons (SkBee, skript-reflect, ...) are not included.
 **Legend:** ✅ done · 🟡 partly done (see the note) · ⬜ not started · ⛔ blocked or doesn't apply on Pumpkin ·
 ⭐ high priority (common in real scripts, including the kixa scripts)
 
-Pumpkin's plugin API (WIT v0.1) already has most of what the ⬜ items need: blocks, entities, sounds,
+Pumpkin's plugin API (WIT v0.2) already has most of what the ⬜ items need: blocks, entities, sounds,
 particles, scoreboards, boss bars, inventories and GUIs, potion effects, weather, world borders and about
 260 event types. Some of those events are defined in the API but not fired by Pumpkin yet, so each new
 event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, Vault) or on Pumpkin bugs. Money is the exception: Carve has its own economy.
@@ -19,12 +19,12 @@ event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, Va
 | Events | 186 | 128 | 34 | 5 | 19 |
 | Effects | 154 | 83 | 21 | 0 | 50 |
 | Conditions | 170 | 109 | 29 | 0 | 32 |
-| Expressions | 547 | 306 | 86 | 1 | 154 |
+| Expressions | 547 | 307 | 86 | 1 | 153 |
 | Sections | 11 | 10 | 1 | 0 | 0 |
 | Structures | 8 | 8 | 0 | 0 | 0 |
 | Functions | 45 | 44 | 1 | 0 | 0 |
 | Types | 126 | 92 | 20 | 0 | 14 |
-| **All** | **1247** | **780** | **192** | **6** | **269** |
+| **All** | **1247** | **781** | **192** | **6** | **268** |
 
 Counting 🟡 as half, Carve covers about **70%** of core Skript by entry count.
 Leaving out the ⛔ entries that Pumpkin does not allow, it covers about **90%** of what can be done on Pumpkin.
@@ -986,7 +986,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Progress — `progress of bossbar "id"` (0 to 100)
 - ⛔ Projectile Critical State — the API has no arrow state, and `/data` cannot report back to a plugin
 - ✅ Projectile Force — in `on entity shoot bow`; Pumpkin fires that event only for mobs
-- ✅ Protocol Version — `protocol version of <player>`, and `protocol version` for the server (777 for Minecraft 26.3)
+- ✅ Protocol Version — `protocol version of <player>`, and `protocol version` for the server (779 for Minecraft 26.4.1)
 - ✅ Queue (Experimental) — `a new queue of ...`, `queue with ...`
 - ✅ Queue Start/End (Experimental)
 - ✅ Quit Message ⭐ — `quit message` in `on quit`, `set quit message to "..."`
@@ -1063,7 +1063,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Tamer — `tamer` in `on tame` compiles and reads the owner; the in-game test could not get Pumpkin to tame a wolf, so it is unverified
 - ✅ Target — `target of <mob>` (set, delete), `target of <player>` (the entity they look at), `target` in `on target`
 - ✅ Targeted Block ⭐ — `targeted block of player`
-- ⛔ Teleport Cause — Pumpkin's teleport event carries no cause
+- ✅ Teleport Cause — `teleport cause` in `on teleport`, as text (`"ender pearl"`, `"command"`, `"plugin"`)
 - ✅ Temperature — `temperature of <block>`: biome base temperature, lowered above y 80 like vanilla (no per-column noise)
 - ✅ Ternary ⭐ — `a if <condition> else b`; the condition can be a comparison, `contains`, `starts with`, `is set`, joined with `and` / `or`
 - ✅ Text Display Alignment — `text alignment of <text display>`: left, center, right

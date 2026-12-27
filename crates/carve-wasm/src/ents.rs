@@ -165,6 +165,8 @@ pub fn entity_type(name: &str) -> Option<EntityType> {
         "zombie_nautilus" => EntityType::ZombieNautilus,
         "zombie_villager" => EntityType::ZombieVillager,
         "zombified_piglin" => EntityType::ZombifiedPiglin,
+        "frostbite" => EntityType::Frostbite,
+        "ice_ball" => EntityType::IceBall,
         _ => return None,
     })
 }
@@ -172,6 +174,8 @@ pub fn entity_type(name: &str) -> Option<EntityType> {
 pub fn entity_name(kind: EntityType) -> &'static str {
     match kind {
         EntityType::AcaciaBoat => "acacia_boat",
+        EntityType::Frostbite => "frostbite",
+        EntityType::IceBall => "ice_ball",
         EntityType::AcaciaChestBoat => "acacia_chest_boat",
         EntityType::Allay => "allay",
         EntityType::AreaEffectCloud => "area_effect_cloud",

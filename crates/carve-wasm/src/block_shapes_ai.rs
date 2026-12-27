@@ -265,10 +265,12 @@ impl WasmHost<'_> {
                 ))
             }
             Q::SetHeldBook(p, bytes) => {
-                let pl = self.get(p)?;
+                let pl = self.own_player(p)?;
                 let stack = pl.get_item_in_hand(Hand::Right)?;
                 stack.set_component(DataComponent::WrittenBookContent, bytes);
-                pl.set_item_in_hand(Hand::Right, Some(stack));
+                pumpkin_plugin_api::deferred::defer(move || async move {
+                    pl.set_item_in_hand(Hand::Right, Some(stack)).await;
+                });
                 ok(true)
             }
             Q::BarExists(id) => ok(Self::bar_exists(id)),
@@ -304,7 +306,10 @@ impl WasmHost<'_> {
                 ok(true)
             }
             Q::OpenEnder(p) => {
-                self.get(p)?.open_ender_chest();
+                let pl = self.own_player(p)?;
+                pumpkin_plugin_api::deferred::defer(move || async move {
+                    pl.open_ender_chest().await;
+                });
                 ok(true)
             }
             Q::Ai(v) => {

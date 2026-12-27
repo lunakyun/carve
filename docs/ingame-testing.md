@@ -6,7 +6,7 @@ case, restarts the server once to check that variables persist, and stops it.
 
 ## Why not mineflayer?
 
-Pumpkin 0.2.2 only speaks Minecraft 26.3 (protocol 777). mineflayer and
+Pumpkin 0.3.1 only speaks Minecraft 26.4.1 (protocol 779). mineflayer and
 minecraft-data stop at 26.1, and the login and configuration packets changed
 between those versions, so mineflayer can't join. `tests/ingame/mc.js` is a
 small client written from Pumpkin's own packet definitions. It speaks only the
@@ -14,10 +14,10 @@ packets these tests need and has no npm dependencies.
 
 ## Setup (once)
 
-1. Build the plugin: `cargo build -p carve-wasm --release --target wasm32-wasip2`.
+1. Build the plugin: `cargo build -p carve-wasm --release --target wasm32-wasip3`.
 2. Download `pumpkin-X64-Windows.exe` (or the Linux build) from the
    [Pumpkin releases](https://github.com/Pumpkin-MC/Pumpkin/releases). It was
-   tested with `0.2.2+26.3-26.60`. Put it in `.test/server/` (gitignored).
+   tested with `0.3.1+26.4.1-26.70`. Put it in `.test/server/` (gitignored).
 3. Run it once to create `pumpkin.toml`, stop it, then change these settings:
 
    | Section | Setting |
@@ -87,7 +87,7 @@ once.
 **Server folders.** Each area gets `.test/areas/<name>/` (ignored by git
 through `/.test/`). On first use the harness copies the Pumpkin binary (a
 hard link where possible), `pumpkin.toml` and `data/*.json` from
-`CARVE_TEMPLATE_DIR` (default `../pumpscript/.test/server`, the server from
+`CARVE_TEMPLATE_DIR` (default `../pumpscript/.test/server-031`, the server from
 the setup above). It never copies the world. On every start it rewrites the
 ports, `ops.json`, `carve.wasm` and the scripts, and deletes Carve's saved
 state (`carve.redb`, the old `variables.json`, `bounds.json` and `first_join.txt`)
@@ -128,8 +128,8 @@ can't support yet.
 `startServer({ dir, port, wasm, scripts, ops, keepVariables, keepWorld })`
 resolves once the log says "Server is now running". `scripts` is either
 `{ 'name.carve': source }` or a list of `.carve` paths. `ops` names get
-level 4 in `ops.json` (Pumpkin's offline UUID is the first 16 bytes of
-`sha256(name)`). It returns `{ console(cmd), waitLog(re, ms, from), mark(),
+level 4 in `ops.json` (Pumpkin 0.3.1 uses the vanilla offline UUID:
+MD5 of `OfflinePlayer:name`). It returns `{ console(cmd), waitLog(re, ms, from), mark(),
 lines, stop() }`. `stop()` sends `stop` and kills the process after 20 s.
 
 ### `lib/bot.js`

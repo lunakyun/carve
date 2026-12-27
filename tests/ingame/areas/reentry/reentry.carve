@@ -1,0 +1,52 @@
+# Actions that make the server fire events back into Carve, also from inside
+# the handlers of those events. None of them may hang the server.
+
+command /rping <text>:
+    trigger:
+        send "r:pong %arg-1%" to player
+
+command /rblock:
+    trigger:
+        set block at location(3, 64, 3) to sand
+        set block at location(3, 64, 3) to stone
+        send "r:block-done" to player
+
+command /rtp:
+    trigger:
+        delete {r::tp}
+        teleport player to location(5, 65, 5)
+        send "r:tp-done" to player
+
+on teleport:
+    add 1 to {r::tp}
+    set block at location(4, 64, 4) to stone
+    send "r:tp-event" to player
+    teleport player to location(6, 65, 6)
+
+command /rdamage:
+    trigger:
+        damage player by 1
+        send "r:damage-done" to player
+
+on damage:
+    send "r:damage-event" to victim
+    damage victim by 1
+
+on chat:
+    if message is "r-first":
+        send "r:chat-first" to player
+        set block at location(3, 64, 3) to glass
+        # a plugin's chat message doesn't fire `on chat` on Pumpkin 0.3.1
+        make player say "r-said"
+        make player execute command "rinner"
+        send "r:chat-done" to player
+
+command /router:
+    trigger:
+        make player execute command "rinner"
+        send "r:outer-done" to player
+
+command /rinner:
+    trigger:
+        set block at location(3, 64, 3) to dirt
+        send "r:inner" to player

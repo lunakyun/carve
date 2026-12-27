@@ -59,6 +59,7 @@ command /bslbrush:
 
 command /bslage:
     trigger:
+        set block at location(8, 99, 6) to farmland
         set block at location(8, 100, 6) to wheat
         send "bsl:age0 %age of location(8, 100, 6)% %max age of location(8, 100, 6)%"
         add 3 to age of location(8, 100, 6)

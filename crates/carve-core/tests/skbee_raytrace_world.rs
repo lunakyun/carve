@@ -27,10 +27,10 @@ struct Mock {
 impl Host for Mock {
     fn live_tag(
         &mut self,
-        kind: carve_core::w4_skbee_raytrace_world::TagKind,
+        kind: carve_core::skbee_raytrace_world::TagKind,
         tag: &str,
     ) -> Option<Vec<String>> {
-        if kind != carve_core::w4_skbee_raytrace_world::TagKind::Block {
+        if kind != carve_core::skbee_raytrace_world::TagKind::Block {
             return None;
         }
         self.server_block_tags

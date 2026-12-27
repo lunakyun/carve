@@ -194,7 +194,7 @@ t.run(async () => {
   since = Date.now()
   await run('wborder2')
   const lerp = await bot.waitPacket('set_border_lerp_size', (d) => d.size === 1000, 3000, since)
-  t.check('world border size over 30 seconds: set_border_lerp_size', lerp && Math.abs(lerp.speed - 30000) < 100, lerp ? `${lerp.oldSize} -> ${lerp.size} in ${lerp.speed} ms` : 'none')
+  t.check('world border size over 30 seconds: set_border_lerp_size', lerp && Math.abs(lerp.speed - 600) <= 2, lerp ? `${lerp.oldSize} -> ${lerp.size} in ${lerp.speed} ticks` : 'none')
 
   // ---- lightning and explosion ----
   since = Date.now()

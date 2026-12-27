@@ -217,6 +217,9 @@ t.run(async () => {
   t.check('leash: event-entity is the cow', !!leash && /cow/.test(leash), leash || 'no event')
 
   // ---- love mode with the entity ----
+  // Clicking a mob you hold on a lead only unleashes it (vanilla), so do that first.
+  if (cow2) bot.interact(cow2.entityId)
+  await sleep(300)
   srv.console(`clear ${NAME}`)
   srv.console(`give ${NAME} minecraft:wheat 2`)
   await sleep(1200)

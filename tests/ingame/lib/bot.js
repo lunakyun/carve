@@ -102,7 +102,7 @@ const DECODE = {
   },
   level_particles: (r) => {
     const id = r.varint()
-    // 26.3: id, options (no length), important, force, pos, offset, speed x3, count, mode.
+    // 26.4.1: id, options (no length), force, important, pos, offset, speed x3, count, mode.
     // The options length depends on the particle, so read the fixed tail from the end.
     const b = r.b; const end = b.length - 1 // last byte: randomization mode varint 0
     let countAt = -1
@@ -115,7 +115,7 @@ const DECODE = {
     }
     if (countAt < 0) return { particle: nameOf('particle', id), id }
     const t = new Reader(b, countAt - 50)
-    const important = t.bool(); const force = t.bool()
+    const force = t.bool(); const important = t.bool()
     const x = t.f64(); const y = t.f64(); const z = t.f64()
     const offset = { x: t.f32(), y: t.f32(), z: t.f32() }
     const speed = t.f32(); t.f32(); t.f32()
@@ -196,7 +196,8 @@ const DECODE = {
   },
   explode: (r) => {
     const d = { x: r.f64(), y: r.f64(), z: r.f64(), radius: r.f32(), blockCount: r.i32() }
-    d.knockback = r.opt(() => ({ x: r.f64(), y: r.f64(), z: r.f64() }))
+    d.knockback = null // 26.4 dropped the knockback; an optional-particle flag takes its place
+    r.bool()
     d.particleId = r.varint()
     d.particle = nameOf('particle', d.particleId)
     return d // particle options and sound follow; options have no length prefix
@@ -246,6 +247,7 @@ const DECODE = {
       else if (type === 2) values[index] = r.varlong()
       else if (type === 3) values[index] = r.f32()
       else if (type === 4) values[index] = r.str()
+      else if (type === 17 && r.varint() === 0) continue // particle list; entries come in any order, so step over an empty one
       else break
     }
     return { entityId, bytes, values }
@@ -367,7 +369,7 @@ class TestBot extends Bot {
     }
   }
   setHotbar (slot) { this.send('set_carried_item', i16(slot)) }
-  swapHands () { this.send('player_action', varint(7), blockPos(0, 0, 0), [0], varint(0)) }
+  swapHands () { this.send('player_action', varint(8), blockPos(0, 0, 0), [0], varint(0)) }
   _input (bit, on) { this.input = on ? this.input | bit : this.input & ~bit; this.send('player_input', [this.input]) }
   sneak (on = true) { this._input(32, on) }
   sprint (on = true) {

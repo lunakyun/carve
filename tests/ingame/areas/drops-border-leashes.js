@@ -185,7 +185,8 @@ t.run(async () => {
   const b1 = await bot.waitPacket('set_border_size', (d) => Math.abs(d.size - 500) < 0.01, 3000, s)
   const b2 = await bot.waitPacket('set_border_lerp_size', (d) => Math.abs(d.size - 400) < 0.01, 3000, s)
   t.check('expand the world border to 500', !!b1 || !!await bot.waitPacket('set_border_lerp_size', (d) => Math.abs(d.size - 500) < 0.01, 500, s))
-  t.check('shrink the world border by 100 over 2 seconds', !!b2 && b2.speed >= 1900, b2 ? `${b2.oldSize} -> ${b2.size} in ${b2.speed} ms` : 'no lerp')
+  // The lerp packet counts ticks, not milliseconds.
+  t.check('shrink the world border by 100 over 2 seconds', !!b2 && Math.abs(b2.speed - 40) <= 2, b2 ? `${b2.oldSize} -> ${b2.size} in ${b2.speed} ticks` : 'no lerp')
   srv.console('worldborder set 59999968')
 
   // ---- leash and persistence ----
