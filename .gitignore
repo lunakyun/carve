@@ -6,3 +6,5 @@ docs/.vitepress/dist
 docs/.vitepress/cache
 /.claude/
 /.bench/
+/docs/.vitepress/play/target
+/docs/public/carve-play.wasm

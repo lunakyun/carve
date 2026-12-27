@@ -29,6 +29,8 @@ jobs:
         with:
           fetch-depth: 0 # full history for "last updated"
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1
       - uses: Swatinem/rust-cache@v2
       - name: Generate syntax reference
         run: cargo run -p carve-core --example gen_docs
@@ -37,6 +39,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run docs:play
       - run: npm run docs:build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

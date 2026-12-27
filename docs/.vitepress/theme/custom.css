@@ -175,10 +175,20 @@
 }
 
 .carve-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px 56px;
-  align-items: center;
+  position: relative;
+}
+
+@media (min-width: 900px) {
+  /* The pumpkin sits next to the title. */
+  .carve-top .try {
+    margin-top: -72px;
+  }
+
+  .carve-intro {
+    position: relative;
+    z-index: 2;
+    width: fit-content;
+  }
 }
 
 .vp-doc .carve-intro h1 {
@@ -190,7 +200,6 @@
 
 .vp-doc .carve-tag {
   margin: 18px 0 0;
-  max-width: 340px;
   font: 400 32px/1.1 'Jersey 10', var(--vp-font-family-base);
   text-wrap: balance;
 }
@@ -232,7 +241,7 @@
 
 /* Holds the editor's space until it loads. */
 .carve-wait {
-  height: 480px;
+  height: 760px;
 }
 
 .vp-doc.carve-home h2 {
@@ -246,12 +255,6 @@
 .carve-home > h2,
 .carve-home > h2 ~ * {
   max-width: 700px;
-}
-
-@media (min-width: 900px) {
-  .carve-top {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  }
 }
 
 @media (max-width: 520px) {

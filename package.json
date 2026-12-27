@@ -5,6 +5,7 @@
   "description": "Documentation site for Carve",
   "scripts": {
     "docs:gen": "cargo run -q -p carve-core --example gen_docs",
+    "docs:play": "cargo build --release --target wasm32-wasip1 --manifest-path docs/.vitepress/play/Cargo.toml && node -e \"fs.copyFileSync('docs/.vitepress/play/target/wasm32-wasip1/release/carve_play.wasm','docs/public/carve-play.wasm')\"",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"
