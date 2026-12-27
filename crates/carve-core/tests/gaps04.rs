@@ -1,0 +1,176 @@
+//! Syntax added after the 0.4 gap audit.
+
+use carve_core::compile::{EventKind, compile_file};
+use carve_core::entity_block_properties::{Get, Set};
+use carve_core::inventories::InvClick;
+use carve_core::live_props::{Lp, Step};
+use carve_core::*;
+
+#[derive(Default)]
+struct Mock {
+    sent: Vec<String>,
+    errors: Vec<String>,
+    set: Vec<(Lp, Value)>,
+}
+
+impl Host for Mock {
+    fn send_message(&mut self, _to: &Recipient, text: &str) {
+        self.sent.push(text.to_string());
+    }
+    fn broadcast(&mut self, _text: &str) {}
+    fn send_title(&mut self, _p: &PlayerRef, _t: &str, _s: Option<&str>) {}
+    fn send_action_bar(&mut self, _p: &PlayerRef, _t: &str) {}
+    fn heal(&mut self, _p: &PlayerRef) {}
+    fn set_health(&mut self, _p: &PlayerRef, _h: f64) {}
+    fn kill(&mut self, _p: &PlayerRef) {}
+    fn teleport(&mut self, _p: &PlayerRef, _x: f64, _y: f64, _z: f64) {}
+    fn execute_command(&mut self, _c: &str) {}
+    fn resolve_player(&mut self, uuid: &str) -> Option<String> {
+        (uuid == "u1").then(|| "Steve".to_string())
+    }
+    fn find_player(&mut self, n: &str) -> Option<PlayerRef> {
+        (n == "Steve").then(steve)
+    }
+    fn has_permission(&mut self, _p: &PlayerRef, _n: &str) -> bool {
+        false
+    }
+    fn schedule_wait(&mut self, _t: u64, _k: u64) {}
+    fn now(&mut self) -> u64 {
+        0
+    }
+    fn property_get(&mut self, q: Get<'_>) -> Option<Value> {
+        match q {
+            Get::Live(_, lp) => self
+                .set
+                .iter()
+                .rev()
+                .find(|(k, _)| *k == lp)
+                .map(|(_, v)| v.clone()),
+            _ => None,
+        }
+    }
+    fn property_set(&mut self, s: Set<'_>) -> bool {
+        match s {
+            Set::Live(_, lp, v) => self.set.push((lp, v.clone())),
+            _ => return false,
+        }
+        true
+    }
+    fn log(&mut self, level: LogLevel, msg: &str) {
+        if level == LogLevel::Error {
+            self.errors.push(msg.to_string());
+        }
+    }
+}
+
+fn steve() -> PlayerRef {
+    PlayerRef {
+        uuid: "u1".into(),
+        name: "Steve".into(),
+    }
+}
+
+fn load(src: &str) -> Engine {
+    let mut e = Engine::default();
+    let (_, errs) = e.load(&[("t.carve".into(), src.to_string())]);
+    assert!(
+        errs.is_empty(),
+        "{}",
+        errs.iter().map(|e| e.to_string()).collect::<Vec<_>>().join("\n")
+    );
+    e
+}
+
+fn run(body: &str) -> Mock {
+    let body: String = body.lines().map(|l| format!("    {l}\n")).collect();
+    let mut e = load(&format!("on join:\n{body}"));
+    let mut h = Mock::default();
+    e.fire(EventKind::Join, EventCtx::player(steve()), &mut h);
+    h
+}
+
+#[test]
+fn entity_click_events_have_their_own_kinds() {
+    let e = load(
+        "on left click on zombie:\n    stop\non right click on a zombie:\n    stop\non click on entity:\n    stop\non left click:\n    stop\n",
+    );
+    for k in [
+        EventKind::EntityAttack,
+        EventKind::EntityClick,
+        EventKind::EntityAnyClick,
+        EventKind::LeftClick,
+    ] {
+        assert!(e.table().has_event(k), "{}", k.name());
+    }
+    assert!(!e.table().has_event(EventKind::Click));
+    assert!(EventKind::EntityAttack.cancellable());
+}
+
+#[test]
+fn speeds_set_add_and_reset() {
+    let h = run(
+        "set walk speed of player to 0.4\nadd 0.2 to player's walk speed\nsend \"%walk speed of player%\"\nreset walking speed of player\nsend \"%player's walk speed%\"\nset the flying speed of player to 5\nsend \"%fly speed of player%\"",
+    );
+    assert!(h.errors.is_empty(), "{:?}", h.errors);
+    assert_eq!(h.sent, vec!["0.6", "0.2", "1"]);
+}
+
+#[test]
+fn flight_mode_and_no_damage() {
+    let h = run(
+        "set flight mode of player to true\nsend \"%flight mode of player%\"\nreset player's fly mode\nsend \"%flight mode of player%\"\nset no damage ticks of player to 30\nremove 10 from player's invulnerability ticks\nsend \"%no damage ticks of player%\"\nset no damage time of player to 2 seconds",
+    );
+    assert!(h.errors.is_empty(), "{:?}", h.errors);
+    assert_eq!(h.sent, vec!["true", "false", "20"]);
+    assert_eq!(
+        h.set.last(),
+        Some(&(Lp::NoDamageTime, Value::Timespan { millis: 2000 }))
+    );
+}
+
+#[test]
+fn live_values_are_checked() {
+    assert!(Lp::FlightMode.next(Some(Step::Add), None, &Value::Bool(true)).is_err());
+    assert!(
+        Lp::WalkSpeed
+            .next(Some(Step::Set), None, &Value::Text("fast".into()))
+            .is_err()
+    );
+    assert_eq!(
+        Lp::NoDamageTicks.next(Some(Step::Remove), Some(Value::Num(5.0)), &Value::Num(9.0)),
+        Ok(Value::Num(0.0))
+    );
+}
+
+#[test]
+fn state_checks_compile() {
+    for c in [
+        "player is blocking",
+        "player isn't defending with a shield",
+        "player is sleeping",
+        "player is climbing",
+        "player is riptiding",
+    ] {
+        let src = format!("on join:\n    if {c}:\n        stop\n");
+        assert!(compile_file("t.carve", &src).is_ok(), "{c}");
+    }
+}
+
+#[test]
+fn hotbar_button_reads_the_click() {
+    let mut e = load("on inventory click:\n    send \"%the hotbar button%\"\n");
+    for (hotbar, want) in [(Some(4), "4"), (None, "-1")] {
+        let mut ctx = EventCtx::player(steve());
+        ctx.inv = Some(Box::new(InvClick {
+            slot: 0,
+            item: None,
+            click: "number key".into(),
+            menu: None,
+            cursor: None,
+            hotbar,
+        }));
+        let mut h = Mock::default();
+        e.fire(EventKind::InventoryClick, ctx, &mut h);
+        assert_eq!(h.sent, vec![want]);
+    }
+}

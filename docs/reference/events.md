@@ -345,6 +345,26 @@ on right click with blaze rod:
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 
+## Click on an entity {#entity_click}
+
+```carve
+on (left click|leftclick) on %entitytype%
+on (right click|rightclick) on %entitytype%
+on click on %entitytype%
+on entity click
+on left click on entity
+on click on entity
+```
+
+A player hits (left click) or uses (right click) an entity. Write an entity type, or `entity` / `mob` for any. `event-entity` is its type. `cancel event` stops the hit or the use.
+
+```carve
+on left click on zombie:
+    cancel event
+```
+
+Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+
 ## Combust {#combust}
 
 ```carve
@@ -1204,16 +1224,6 @@ Since **unreleased** · Guide: [events-movement](../syntax/events-movement.md)
 
 ```carve
 on at time
-```
-
-_No description yet._
-
-Since **unreleased**
-
-## on entity click {#on_entity_click}
-
-```carve
-on entity click
 ```
 
 _No description yet._

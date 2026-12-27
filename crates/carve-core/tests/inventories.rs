@@ -145,6 +145,7 @@ fn click_ctx(slot: i32, item: Option<(&str, u32)>) -> EventCtx {
         click: "shift left".into(),
         menu: None,
         cursor: None,
+        hotbar: None,
     }));
     c
 }

@@ -432,6 +432,24 @@
     },
     {
       "category": "event",
+      "description": "A player hits (left click) or uses (right click) an entity. Write an entity type, or `entity` / `mob` for any. `event-entity` is its type. `cancel event` stops the hit or the use.",
+      "example": "on left click on zombie:\n    cancel event",
+      "id": "entity_click",
+      "name": "Click on an entity",
+      "page": "syntax/events-items",
+      "patterns": [
+        "on (left click|leftclick) on %entitytype%",
+        "on (right click|rightclick) on %entitytype%",
+        "on click on %entitytype%",
+        "on entity click",
+        "on left click on entity",
+        "on click on entity"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "An entity catches fire. Can be cancelled.",
       "example": "",
       "id": "combust",
@@ -1389,19 +1407,6 @@
       "page": "",
       "patterns": [
         "on at time"
-      ],
-      "since": "unreleased",
-      "source": "registry"
-    },
-    {
-      "category": "event",
-      "description": "",
-      "example": "",
-      "id": "on_entity_click",
-      "name": "on entity click",
-      "page": "",
-      "patterns": [
-        "on entity click"
       ],
       "since": "unreleased",
       "source": "registry"
@@ -6251,14 +6256,14 @@
     },
     {
       "category": "condition",
-      "description": "Always false for now: the plugin API has no shield state.",
+      "description": "Whether the player is holding up a shield.",
       "example": "if player is blocking:\n    send \"blocked\" to player",
       "id": "blocking",
       "name": "Is blocking",
       "page": "syntax/player-flags",
       "patterns": [
-        "%player% is blocking",
-        "%player% (is not|isn't) blocking"
+        "%player% is (blocking|defending) [with [a] shield]",
+        "%player% (is not|isn't) (blocking|defending) [with [a] shield]"
       ],
       "since": "unreleased",
       "source": "registry"
@@ -6293,7 +6298,7 @@
     },
     {
       "category": "condition",
-      "description": "Approximation: the entity is off the ground and the block at its feet is a ladder, vine, scaffolding or cave, twisting or weeping vine. The v0.1 plugin API has no climbing state.",
+      "description": "Whether the server counts the entity as climbing (a ladder, vine or scaffolding).",
       "example": "if player is climbing:\n    send \"up\"",
       "id": "mobstate_climbing",
       "name": "Is climbing",
@@ -8475,6 +8480,20 @@
     },
     {
       "category": "expression",
+      "description": "Whether the player is allowed to fly. It does not make them fly. `set` and `reset`.",
+      "example": "set flight mode of player to true",
+      "id": "flight_mode",
+      "name": "Flight mode",
+      "page": "syntax/player-flags",
+      "patterns": [
+        "[the] (flight|fly|flying) (mode|state) of %player%",
+        "%player%'s (flight|fly|flying) (mode|state)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Food level and saturation, 0 to 20.",
       "example": "if food level of player < 6:\n    send \"You are hungry.\" to player",
       "id": "food",
@@ -8615,7 +8634,7 @@
     },
     {
       "category": "expression",
-      "description": "In `on inventory click`: the slot number, the item in it and the kind of click.",
+      "description": "In `on inventory click`: the slot number, the item in it, the kind of click and the number key pressed (0 to 8, or -1 for other clicks).",
       "example": "on inventory click:\n    send \"%click type% on %clicked slot%\" to player",
       "id": "click_values",
       "name": "Inventory click values",
@@ -8623,7 +8642,8 @@
       "patterns": [
         "clicked slot",
         "clicked item",
-        "click type"
+        "click type",
+        "[the] hotbar button"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -8906,6 +8926,21 @@
         "(nl|newline|new line)",
         "trimmed %text%",
         "reversed %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "How long a living entity can't be hurt again. Ticks are a number, time is a timespan. `set`, `add`, `remove` and `reset`.",
+      "example": "set no damage ticks of player to 100",
+      "id": "no_damage_ticks",
+      "name": "No damage ticks",
+      "page": "syntax/conditions-values",
+      "patterns": [
+        "[the] (invulnerability|invincibility|no damage) tick[s] of %entity%",
+        "%entity%'s (invulnerability|invincibility|no damage) tick[s]",
+        "[the] (invulnerability|invincibility|no damage) (time|timespan) of %entity%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9960,6 +9995,20 @@
         "villager level of %entity%",
         "villager (experience|xp) of %entity%",
         "villager profession of %entity%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "From -1 to 1. Walking is normally 0.2 and flying 0.1. `set`, `add`, `remove` and `reset`.",
+      "example": "set walk speed of player to 0.4",
+      "id": "move_speed",
+      "name": "Walk and fly speed",
+      "page": "syntax/player-flags",
+      "patterns": [
+        "[the] (walk[ing]|fl(y[ing]|ight)) speed of %player%",
+        "%player%'s (walk[ing]|fl(y[ing]|ight)) speed"
       ],
       "since": "unreleased",
       "source": "hand"

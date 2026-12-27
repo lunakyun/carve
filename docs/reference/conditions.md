@@ -1163,11 +1163,11 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 ## Is blocking {#blocking}
 
 ```carve
-%player% is blocking
-%player% (is not|isn't) blocking
+%player% is (blocking|defending) [with [a] shield]
+%player% (is not|isn't) (blocking|defending) [with [a] shield]
 ```
 
-Always false for now: the plugin API has no shield state.
+Whether the player is holding up a shield.
 
 ```carve
 if player is blocking:
@@ -1210,7 +1210,7 @@ Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions
 %object% (isn't|is not|aren't|are not) climbing
 ```
 
-Approximation: the entity is off the ground and the block at its feet is a ladder, vine, scaffolding or cave, twisting or weeping vine. The v0.1 plugin API has no climbing state.
+Whether the server counts the entity as climbing (a ladder, vine or scaffolding).
 
 ```carve
 if player is climbing:

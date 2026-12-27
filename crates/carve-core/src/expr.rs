@@ -1492,6 +1492,7 @@ impl P<'_> {
             ("clicked", "slot") => Some((InvExpr::ClickedSlot, 1)),
             ("clicked", "item") => Some((InvExpr::ClickedItem, 1)),
             ("click", "type") => Some((InvExpr::ClickType, 1)),
+            ("hotbar", "button") => Some((InvExpr::HotbarButton, 1)),
             ("event-slot", _) => Some((InvExpr::ClickedSlot, 0)),
             ("event-item", _) => Some((InvExpr::ClickedItem, 0)),
             _ => None,
@@ -2184,7 +2185,7 @@ impl P<'_> {
                         Ok(Expr::Attacker)
                     }
                     "slot" if self.slot_head() => self.slot_expr(),
-                    "clicked" | "click" | "event-slot" | "event-item"
+                    "clicked" | "click" | "event-slot" | "event-item" | "hotbar"
                         if self.env.has_inv
                             && !self.env.in_function
                             && self.inv_event_head(&lw).is_some() =>

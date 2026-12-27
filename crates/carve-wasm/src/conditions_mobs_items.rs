@@ -5,7 +5,7 @@
 use carve_core::conditions_mobs_items::{Check, EFFECT_IDS, EffFlag, Q};
 use carve_core::{PlayerRef, Value};
 use pumpkin_plugin_api::block_entity::BlockEntityType;
-use pumpkin_plugin_api::common::{BlockPos as WitPos, EntityPose};
+use pumpkin_plugin_api::common::{BlockPos as WitPos};
 use pumpkin_plugin_api::uuid;
 use pumpkin_plugin_api::world::{Entity, EquipmentSlot, MobData};
 use pumpkin_plugin_api::{Block, BlockTypeExt, EntityDisplayExt};
@@ -30,7 +30,7 @@ impl WasmHost<'_> {
     fn mobitem_check(&mut self, c: Check, v: &Value) -> Option<bool> {
         let e = self.mobitem_entity(v)?;
         match c {
-            Check::Riptiding => Some(matches!(e.get_pose(), EntityPose::SpinAttack)),
+            Check::Riptiding => Some(e.as_living().is_some_and(|l| l.is_riptiding())),
             Check::Saddled => {
                 let l = e.as_living()?;
                 Some(

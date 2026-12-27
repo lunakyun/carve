@@ -1,0 +1,100 @@
+# Entity clicks, speeds, flight mode, no damage ticks, state checks, hotbar button.
+
+command /gzombie:
+    trigger:
+        spawn a zombie at player
+        set {zombie} to last spawned entity
+        set ai of last spawned entity to false
+        send "g:zombie" to player
+
+on left click on zombie:
+    send "g:attack %event-entity%" to player
+    if {cancelattack} is set:
+        cancel event
+
+on right click on a zombie:
+    send "g:use %event-entity%" to player
+
+on click on zombie:
+    send "g:any %event-entity%" to player
+
+command /gcancel [<text>]:
+    trigger:
+        if arg 1 is "on":
+            set {cancelattack} to true
+        else:
+            delete {cancelattack}
+        send "g:cancel %arg 1%" to player
+
+command /ghealth:
+    trigger:
+        send "g:health %health of {zombie}%" to player
+
+command /gspeed:
+    trigger:
+        set walk speed of player to 0.4
+        set player's flying speed to 0.3
+        send "g:speed %walk speed of player% %fly speed of player%" to player
+
+command /gspeedadd:
+    trigger:
+        add 0.2 to player's walk speed
+        remove 0.1 from fly speed of player
+        send "g:speedadd %walk speed of player% %player's fly speed%" to player
+
+command /gspeedreset:
+    trigger:
+        reset walk speed of player
+        reset fly speed of player
+        send "g:speedreset %walk speed of player% %fly speed of player%" to player
+
+command /gflight:
+    trigger:
+        set flight mode of player to true
+        send "g:flight %flight mode of player%" to player
+
+command /gflightoff:
+    trigger:
+        set flight mode of player to false
+        send "g:flightoff %flight mode of player%" to player
+
+command /gnodamage:
+    trigger:
+        set no damage ticks of {zombie} to 1000
+        if no damage ticks of {zombie} is greater than 900:
+            send "g:ticks true" to player
+
+command /gnodamagetime:
+    trigger:
+        set {zombie}'s no damage time to 2 minutes
+        if no damage ticks of {zombie} is greater than 2000:
+            send "g:time true" to player
+
+command /gnodamagereset:
+    trigger:
+        reset no damage ticks of {zombie}
+        send "g:ticksreset %no damage ticks of {zombie}%" to player
+
+command /gstate:
+    trigger:
+        set {_s} to "g:state"
+        if player is blocking:
+            set {_s} to "%{_s}% blocking"
+        if player is defending with a shield:
+            set {_s} to "%{_s}% defending"
+        if player is climbing:
+            set {_s} to "%{_s}% climbing"
+        if player is sleeping:
+            set {_s} to "%{_s}% sleeping"
+        if player is riptiding:
+            set {_s} to "%{_s}% riptiding"
+        send {_s} to player
+
+command /gmenu:
+    trigger:
+        open chest inventory with 1 row named "gaps" to player
+        set slot 0 of player's current inventory to stone
+
+on inventory click:
+    send "g:hotbar %hotbar button%" to player
+    cancel event

@@ -706,6 +706,7 @@ impl Engine {
             balances: crate::economy::Balances::default(),
             boards: Default::default(),
             ext_out: Vec::new(),
+            tab: None,
             numbers: Default::default(),
             drops_query: Default::default(),
             ph_depth: 0,

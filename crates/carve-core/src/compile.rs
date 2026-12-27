@@ -37,6 +37,10 @@ pub enum EventKind {
     MobSpawn,
     /// A player right-clicks an entity (`on rightclick on a creature`).
     EntityClick,
+    /// A player left-clicks (attacks) an entity (`on left click on zombie`).
+    EntityAttack,
+    /// Either button on an entity (`on click on zombie`).
+    EntityAnyClick,
     GamemodeChange,
     Craft,
     LevelChange,
@@ -87,6 +91,8 @@ impl EventKind {
             EventKind::ProjectileHit => "projectile hit",
             EventKind::MobSpawn => "mob spawn",
             EventKind::EntityClick => "entity click",
+            EventKind::EntityAttack => "left click on entity",
+            EventKind::EntityAnyClick => "click on entity",
             EventKind::GamemodeChange => "gamemode change",
             EventKind::Craft => "craft",
             EventKind::LevelChange => "level change",
@@ -3192,12 +3198,16 @@ fn compile_triggers(file: &str, tree: &[Line], sigs: &Arc<Vec<Sig>>) -> (Vec<Tri
             // `on rightclick on a creature` / `on rightclick on a zombie or a cow`: a click on an
             // entity, not on a block.
             let mut k = k;
-            if matches!(k, EventKind::Click | EventKind::RightClick)
+            if matches!(k, EventKind::Click | EventKind::RightClick | EventKind::LeftClick)
                 && let Some(pos) = filters
                     .iter()
                     .position(|(w, t)| *w == "on" && crate::events_items::is_entity_click_filter(t))
             {
-                k = EventKind::EntityClick;
+                k = match k {
+                    EventKind::LeftClick => EventKind::EntityAttack,
+                    EventKind::Click => EventKind::EntityAnyClick,
+                    _ => EventKind::EntityClick,
+                };
                 if crate::events_items::entity_filter_is_generic(&filters[pos].1) {
                     filters.remove(pos);
                 } else {

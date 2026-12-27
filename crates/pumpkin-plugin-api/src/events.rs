@@ -337,5 +337,6 @@ pub use kinds::*;
 
 /// Carve name for [`EventRecord`], kept so handler bounds read the same.
 pub use self::EventRecord as FromIntoEvent;
+pub use crate::host::event::EntityInteractionAction;
 pub use crate::host::event::InteractAction;
 

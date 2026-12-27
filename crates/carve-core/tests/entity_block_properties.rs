@@ -153,6 +153,7 @@ impl Host for Mock {
                     .collect(),
             ),
             Get::MenuViewers(_) => Value::List(Vec::new()),
+            Get::Live(..) => return None,
         })
     }
     fn property_set(&mut self, s: Set<'_>) -> bool {

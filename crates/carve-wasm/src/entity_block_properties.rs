@@ -89,6 +89,7 @@ impl WasmHost<'_> {
                 let uuids = crate::sb::bar_viewers(id)?;
                 Some(Value::List(self.prop_players(&uuids)))
             }
+            Get::Live(r, lp) => self.live_get(r, lp),
             Get::MenuViewers(id) => {
                 let uuids = crate::inv::viewers_of(id);
                 Some(Value::List(self.prop_players(&uuids)))
@@ -106,6 +107,7 @@ impl WasmHost<'_> {
     #[cold]
     pub(super) fn property_set_impl(&mut self, s: Set<'_>) -> bool {
         match s {
+            Set::Live(r, lp, v) => self.live_set(r, lp, v),
             Set::Scale(r, v) => {
                 let Some(e) = self.find_entity(&r.uuid) else {
                     return false;

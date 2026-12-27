@@ -9,6 +9,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- `on left click on <entity>` and `on click on <entity>`. `cancel event` stops
+  the hit.
+- `walk speed`, `fly speed` and `flight mode` of a player.
+- `no damage ticks` and `no damage time`.
+- `hotbar button` in `on inventory click`.
 - A new `scripts` folder starts with example scripts. Their names begin with
   `-`, so they are off until you run `/carve enable <name>`. Existing folders
   are left alone.
@@ -27,6 +32,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- `on rightclick on <entity>` never ran with a 26.x client. It does now.
+- `player is blocking` was always false. `is climbing` was a guess from the
+  block at the feet; it now asks the server.
 - `log "x"` wrote nothing on a real server. It now goes to the server log, and
   `log "x" to file "y"` to `plugins/data/carve/logs/y`.
 

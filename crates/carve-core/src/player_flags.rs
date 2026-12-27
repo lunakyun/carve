@@ -79,11 +79,11 @@ pub const PLAYER_FLAG_PATTERNS: &[(&str, CondKind)] = &[
         CondKind::Flag(PlayerFlag::Swimming, true),
     ),
     (
-        "%player% is blocking",
+        "%player% is (blocking|defending) [with [a] shield]",
         CondKind::Flag(PlayerFlag::Blocking, false),
     ),
     (
-        "%player% (is not|isn't) blocking",
+        "%player% (is not|isn't) (blocking|defending) [with [a] shield]",
         CondKind::Flag(PlayerFlag::Blocking, true),
     ),
     (

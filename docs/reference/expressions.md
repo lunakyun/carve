@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 171 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 174 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -969,6 +969,21 @@ send "%first 3 elements of {top::*}%"
 
 Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
 
+## Flight mode {#flight_mode}
+
+```carve
+[the] (flight|fly|flying) (mode|state) of %player%
+%player%'s (flight|fly|flying) (mode|state)
+```
+
+Whether the player is allowed to fly. It does not make them fly. `set` and `reset`.
+
+```carve
+set flight mode of player to true
+```
+
+Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+
 ## Food and saturation {#food}
 
 ```carve
@@ -1131,9 +1146,10 @@ Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 clicked slot
 clicked item
 click type
+[the] hotbar button
 ```
 
-In `on inventory click`: the slot number, the item in it and the kind of click.
+In `on inventory click`: the slot number, the item in it, the kind of click and the number key pressed (0 to 8, or -1 for other clicks).
 
 ```carve
 on inventory click:
@@ -1449,6 +1465,22 @@ send "line one%nl%line two" to player
 ```
 
 Since **unreleased** · Guide: [text-case-substring](../syntax/text-case-substring.md)
+
+## No damage ticks {#no_damage_ticks}
+
+```carve
+[the] (invulnerability|invincibility|no damage) tick[s] of %entity%
+%entity%'s (invulnerability|invincibility|no damage) tick[s]
+[the] (invulnerability|invincibility|no damage) (time|timespan) of %entity%
+```
+
+How long a living entity can't be hurt again. Ticks are a number, time is a timespan. `set`, `add`, `remove` and `reset`.
+
+```carve
+set no damage ticks of player to 100
+```
+
+Since **unreleased** · Guide: [conditions-values](../syntax/conditions-values.md)
 
 ## Now and unix dates {#now}
 
@@ -2622,6 +2654,21 @@ set {_lvl} to villager level of last spawned entity
 ```
 
 Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+
+## Walk and fly speed {#move_speed}
+
+```carve
+[the] (walk[ing]|fl(y[ing]|ight)) speed of %player%
+%player%'s (walk[ing]|fl(y[ing]|ight)) speed
+```
+
+From -1 to 1. Walking is normally 0.2 and flying 0.1. `set`, `add`, `remove` and `reset`.
+
+```carve
+set walk speed of player to 0.4
+```
+
+Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Whitelist state and players {#z6_whitelist}
 

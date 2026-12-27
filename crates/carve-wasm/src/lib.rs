@@ -81,6 +81,7 @@ mod events_items;
 mod fx;
 mod gaps;
 mod inv;
+mod live_props;
 mod sb;
 mod store;
 
@@ -810,12 +811,11 @@ impl WasmHost<'_> {
             PlayerFlag::Sprinting => e.is_sprinting(),
             PlayerFlag::Swimming => e.is_swimming(),
             PlayerFlag::OnGround => e.is_on_ground(),
-            PlayerFlag::Sleeping => matches!(e.get_pose(), EntityPose::Sleeping),
+            PlayerFlag::Sleeping => e.as_living().is_some_and(|l| l.is_sleeping()),
             // The player's own flying state (tracked toggles only cover older hosts).
             PlayerFlag::Flying => pl.is_flying() || flying,
             PlayerFlag::CanFly => pl.get_abilities().allow_flying || flying,
-            // No shield-blocking state in the plugin API yet.
-            PlayerFlag::Blocking => false,
+            PlayerFlag::Blocking => e.as_living().is_some_and(|l| l.is_blocking()),
             PlayerFlag::Burning => e.is_on_fire(),
             PlayerFlag::CustomNameVisible => e.is_custom_name_visible(),
             // Vanilla: fully frozen at 140 ticks.
@@ -2551,6 +2551,7 @@ impl EventAccess for InventoryClickEvent {
             click: inv::click_name(d.click_type).to_string(),
             menu: inv::menu_info(&uuid::to_string(d.player.get_id())),
             cursor: d.cursor.as_ref().map(inv::pair),
+            hotbar: u8::try_from(d.hotbar_button).ok().filter(|n| *n < 9),
         }));
         c
     }
@@ -2619,13 +2620,7 @@ impl EventAccess for PlayerRespawnEvent {
 /// Syntax that parses but this plugin API can't carry out; each load warns
 /// at the lines that use it.
 fn unsupported() -> Vec<(carve_core::support::Feature, String)> {
-    use carve_core::support::Feature;
-    vec![
-        (
-            Feature::PlayerFlag(PlayerFlag::Blocking),
-            "the plugin API has no shield-blocking state, so it is always false".into(),
-        ),
-    ]
+    Vec::new()
 }
 
 /// Left and right clicks: runs `on click` and `on right/left click`.

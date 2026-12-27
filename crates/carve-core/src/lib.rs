@@ -56,6 +56,7 @@ pub mod inventories;
 pub mod item_meta;
 pub mod items;
 pub mod lexer;
+pub mod live_props;
 pub mod list_literals;
 pub mod list_ops;
 pub mod named_types;
