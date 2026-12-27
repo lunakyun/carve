@@ -9,6 +9,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- A new `scripts` folder starts with example scripts. Their names begin with
+  `-`, so they are off until you run `/carve enable <name>`. Existing folders
+  are left alone.
+- Scripts can end in `.sk` as well as `.carve`. If both `x.carve` and `x.sk`
+  exist, a plain `x` in `/carve` commands means `x.carve`.
 - `teleport cause` in `on teleport`: `command`, `plugin`, `ender pearl`,
   `nether portal` and the other causes Pumpkin reports.
 - A built-in economy (page: `syntax/economy`), so Vault-style money scripts run

@@ -278,12 +278,12 @@ pub fn is_instant_effect(name: &str) -> bool {
 }
 
 /// Does the script file name match what the user wrote? Accepts the name with
-/// or without `.carve`, and ignores case and folder prefixes.
+/// or without its extension, and ignores case and folder prefixes.
 pub fn script_name_matches(file: &str, wanted: &str) -> bool {
     fn base(s: &str) -> String {
         let s = s.replace('\\', "/");
         let s = s.rsplit('/').next().unwrap_or("").to_ascii_lowercase();
-        s.strip_suffix(".carve").map(str::to_string).unwrap_or(s)
+        crate::admin::script_stem(&s).map(str::to_string).unwrap_or(s)
     }
     let w = wanted.trim();
     if w.is_empty() {
@@ -826,6 +826,7 @@ mod tests {
     fn helpers() {
         assert!(script_name_matches("scripts/Shop.carve", "shop"));
         assert!(script_name_matches("shop.carve", "SHOP.carve"));
+        assert!(script_name_matches("shop.sk", "shop"));
         assert!(!script_name_matches("shop.carve", "shops"));
         assert!(is_instant_effect("Instant Health"));
         assert!(is_instant_effect("minecraft:saturation"));

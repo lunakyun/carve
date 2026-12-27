@@ -11,13 +11,27 @@ use crate::host::Host;
 use crate::value::{PlayerRef, Recipient, Value};
 
 pub const PREFIX: &str = "&8[&6Carve&8]&r ";
-const SCRIPT_EXT: &str = ".carve";
+/// Script file extensions. A bare name means the first one that exists.
+pub const SCRIPT_EXTS: [&str; 2] = [".carve", ".sk"];
 /// Disabled scripts start with this (Skript's convention).
 const DISABLED: char = '-';
 
+/// A script's name without its extension; `None` when the file is not a script.
+pub fn script_stem(file: &str) -> Option<&str> {
+    SCRIPT_EXTS.iter().find_map(|x| {
+        let (stem, ext) = file.split_at_checked(file.len().checked_sub(x.len())?)?;
+        (ext.eq_ignore_ascii_case(x) && !stem.is_empty()).then_some(stem)
+    })
+}
+
+/// Is this a script that should run? `-name.carve` is disabled.
+pub fn is_enabled_script(file: &str) -> bool {
+    !file.starts_with(DISABLED) && script_stem(file).is_some()
+}
+
 /// The scripts folder.
 pub trait ScriptStore {
-    /// File names in the folder (`x.carve`, and `-x.carve` when disabled).
+    /// File names in the folder (`x.carve` or `x.sk`, and `-x.carve` when disabled).
     fn list(&mut self) -> Result<Vec<String>, String>;
     fn read(&mut self, name: &str) -> Result<String, String>;
     fn rename(&mut self, from: &str, to: &str) -> Result<(), String>;
@@ -122,21 +136,24 @@ fn can(env: &AdminEnv, node: &str) -> bool {
         || (env.allowed)(node)
 }
 
-/// The file in `names` that `arg` means: with or without `.carve`, any case,
+/// The file in `names` that `arg` means: with or without its extension, any case,
 /// `/` or `\` for folders.
 fn find_script(arg: &str, names: &[String]) -> Option<String> {
-    let mut want = arg
+    let want = arg
         .trim()
         .trim_start_matches(DISABLED)
         .replace('\\', "/")
         .to_ascii_lowercase();
-    if !want.ends_with(SCRIPT_EXT) {
-        want.push_str(SCRIPT_EXT);
+    let find = |want: &str| {
+        names
+            .iter()
+            .find(|n| n.replace('\\', "/").eq_ignore_ascii_case(want))
+            .cloned()
+    };
+    if script_stem(&want).is_some() {
+        return find(&want);
     }
-    names
-        .iter()
-        .find(|n| n.replace('\\', "/").to_ascii_lowercase() == want)
-        .cloned()
+    SCRIPT_EXTS.iter().find_map(|x| find(&format!("{want}{x}")))
 }
 
 /// Skript's message for a script that isn't there.
@@ -148,7 +165,7 @@ fn scripts(store: &mut dyn ScriptStore) -> Result<(Vec<String>, Vec<String>), St
     let mut on = Vec::new();
     let mut off = Vec::new();
     for f in store.list()? {
-        if !f.ends_with(SCRIPT_EXT) {
+        if script_stem(&f).is_none() {
             continue;
         }
         match f.strip_prefix(DISABLED) {
@@ -390,7 +407,7 @@ fn reload(
         if let Some(name) = find_script(rest, &off) {
             return Err(format!(
                 "&f{name} &cis disabled. Use &f/carve enable {}&c.",
-                name.trim_end_matches(SCRIPT_EXT)
+                script_stem(&name).unwrap_or(&name)
             ));
         }
         return Err(not_found(rest));
@@ -767,9 +784,14 @@ pub fn suggest(store: &mut dyn ScriptStore, args: &str) -> (usize, Vec<String>) 
         0 => SUBCOMMANDS.iter().map(|(n, ..)| n.to_string()).collect(),
         1 => {
             let (on, off) = scripts(store).unwrap_or_default();
+            // The bare name, unless `x.carve` and `x.sk` are both there.
             let strip = |v: Vec<String>| {
-                v.into_iter()
-                    .map(|f| f.trim_end_matches(SCRIPT_EXT).to_string())
+                v.iter()
+                    .map(|f| {
+                        let stem = script_stem(f).unwrap_or(f);
+                        let twin = v.iter().any(|o| o != f && script_stem(o) == Some(stem));
+                        if twin { f.clone() } else { stem.to_string() }
+                    })
                     .collect::<Vec<_>>()
             };
             match words.first().map(|w| w.to_ascii_lowercase()).as_deref() {

@@ -28,6 +28,7 @@ pub mod entities;
 pub mod entity_block_properties;
 pub mod entity_names;
 pub mod error;
+pub mod example_scripts;
 pub mod events_blocks_players;
 pub mod events_game;
 pub mod events_items;

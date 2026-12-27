@@ -36,7 +36,7 @@ fn stamps_of(dir: &str) -> Stamps {
     };
     for e in entries.flatten() {
         let name = e.file_name().to_string_lossy().into_owned();
-        if !name.ends_with(".carve") || name.starts_with('-') {
+        if !carve_core::admin::is_enabled_script(&name) {
             continue;
         }
         let Ok(meta) = e.metadata() else { continue };

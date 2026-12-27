@@ -20,7 +20,12 @@ From nothing to a working script.
    Answer `a` to allow all, or `R` to answer them one by one. Pumpkin remembers
    the answer for this exact `carve.wasm`, so it asks again after an update,
    unless the permissions are pre-approved in `pumpkin.toml` (below).
-3. Carve creates `plugins/data/carve/scripts/`. Your scripts go there.
+3. Carve creates `plugins/data/carve/scripts/`. Your scripts go there, as
+   `.carve` or `.sk` files.
+
+The new folder comes with example scripts. Their names start with `-`, so they
+are turned off. Turn one on with `/carve enable welcome`. Carve only adds them
+when it creates the folder, so ones you delete stay gone.
 
 ### Hosted servers
 
@@ -118,10 +123,11 @@ reload again. See [errors](errors.md) for more.
 | The log says Carve was skipped, "Console readline is not available" | Allow the permissions in `pumpkin.toml` (see [hosted servers](#hosted-servers)). |
 | `/carve` is an unknown command | Carve didn't load. Check the log for the reason above, or for "unsigned" if your server has `allow_unsigned = false`. |
 | A new `command /x` doesn't work after `/carve reload` | Restart the server. Pumpkin only lets plugins add commands while they load. |
-| Scripts aren't found | They must end in `.carve` and be in `plugins/data/carve/scripts/`. |
+| Scripts aren't found | They must end in `.carve` or `.sk`, not start with `-`, and be in `plugins/data/carve/scripts/`. |
 
 ## Next steps
 
-- Look at the scripts in [`examples/`](../examples) and copy what you need.
+- Turn on one of the examples in your scripts folder, or read them in
+  [`examples/`](../examples).
 - Read about [variables](variables.md) to store things like coins or homes.
 - Check the [known limits](limits.md) before you plan something big.

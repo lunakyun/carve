@@ -70,7 +70,7 @@ function setPorts (toml, port) {
   }).join('\n').replace(/^\s*allow_flight\s*=.*$/m, '').replace(/^/, '# The bot hovers (no gravity); Pumpkin 0.3.1 kicks players for floating otherwise.\nallow_flight = true\n')
 }
 
-async function startServer ({ dir, port, wasm = DEFAULT_WASM, scripts = {}, ops = [], keepVariables = false, keepWorld = false, env = {} }) {
+async function startServer ({ dir, port, wasm = DEFAULT_WASM, scripts = {}, ops = [], keepVariables = false, keepWorld = false, keepScripts = false, env = {} }) {
   if (!dir || !port) throw new Error('startServer needs dir and port')
   copyTemplate(dir)
   const tomlPath = path.join(dir, 'pumpkin.toml')
@@ -82,12 +82,13 @@ async function startServer ({ dir, port, wasm = DEFAULT_WASM, scripts = {}, ops 
   if (!fs.existsSync(wasm)) throw new Error(`missing ${wasm} (cargo build -p carve-wasm --target wasm32-wasip3 --release)`)
   const carveData = path.join(dir, 'plugins', 'data', 'carve')
   const scriptDir = path.join(carveData, 'scripts')
-  fs.mkdirSync(scriptDir, { recursive: true })
+  if (!keepScripts) fs.rmSync(scriptDir, { recursive: true, force: true })
+  // `scripts: null`: no folder at all, like a new install.
+  fs.mkdirSync(scripts ? scriptDir : path.join(dir, 'plugins'), { recursive: true })
   fs.copyFileSync(wasm, path.join(dir, 'plugins', 'carve.wasm'))
-  for (const f of fs.readdirSync(scriptDir)) fs.rmSync(path.join(scriptDir, f), { recursive: true, force: true })
   // scripts: { 'name.carve': 'source' } or a list of .carve file paths
   if (Array.isArray(scripts)) for (const f of scripts) fs.copyFileSync(f, path.join(scriptDir, path.basename(f)))
-  else for (const [name, src] of Object.entries(scripts)) fs.writeFileSync(path.join(scriptDir, name), src)
+  else for (const [name, src] of Object.entries(scripts || {})) fs.writeFileSync(path.join(scriptDir, name), src)
   // Carve's saved state: the store, and the files older versions wrote.
   if (!keepVariables) {
     for (const f of ['carve.redb', 'variables.json', 'bounds.json', 'first_join.txt']) {

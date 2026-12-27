@@ -2277,24 +2277,32 @@ fn persist_now(st: &mut State) {
     store_flush(c);
 }
 
+/// Put the example scripts, disabled, into a new scripts folder.
+fn write_examples(dir: &str) {
+    for (name, src) in carve_core::example_scripts::starter_files() {
+        if let Err(e) = std::fs::write(format!("{dir}/{name}"), src) {
+            plog(ApiLevel::Warn, &format!("can't write the example {name}: {e}"));
+            return;
+        }
+    }
+    plog(
+        ApiLevel::Info,
+        "Added example scripts, all turned off. Turn one on with /carve enable <name>",
+    );
+}
+
 fn read_scripts(dir: &str) -> Result<Vec<(String, String)>, String> {
     let entries = std::fs::read_dir(dir).map_err(|e| format!("can't read {dir}: {e}"))?;
     let mut files = Vec::new();
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.extension().is_some_and(|x| x == "carve") {
-            let name = path
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            // `-name.carve` is disabled (Skript's convention).
-            if name.starts_with('-') {
-                continue;
-            }
-            match std::fs::read_to_string(&path) {
-                Ok(src) => files.push((name, src)),
-                Err(e) => return Err(format!("can't read {name}: {e}")),
-            }
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !carve_core::admin::is_enabled_script(&name) {
+            continue;
+        }
+        match std::fs::read_to_string(&path) {
+            Ok(src) => files.push((name, src)),
+            Err(e) => return Err(format!("can't read {name}: {e}")),
         }
     }
     files.sort();
@@ -3559,8 +3567,11 @@ impl Plugin for Carve {
         let data_dir = context.get_data_folder();
         drops_border_leashes::set_data_dir(&data_dir);
         let scripts = format!("{data_dir}/{SCRIPTS_DIR}");
+        let first_run = !std::path::Path::new(&scripts).exists();
         if let Err(e) = std::fs::create_dir_all(&scripts) {
             plog(ApiLevel::Error, &format!("can't create {scripts}: {e}"));
+        } else if first_run {
+            write_examples(&scripts);
         }
         let saved = load_saved(&data_dir);
         let mut engine = Engine::new(saved.vars);

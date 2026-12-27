@@ -1,7 +1,7 @@
 # A starter kit that each player can take once.
 #   /kit                  gives the kit
 #   /resetkit <player>    lets a player take it again (ops only)
-# Carve has no items yet, so the kit is given with console commands.
+# The kit is given with console commands.
 
 command /kit:
     description: Get the starter kit (once)

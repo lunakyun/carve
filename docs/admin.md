@@ -85,6 +85,9 @@ This follows Skript's convention: a disabled script is the same file with a
 loads. `/carve disable homes` renames the file and stops its triggers at once.
 `/carve enable homes` renames it back and loads it.
 
+Scripts can end in `.carve` or `.sk`. You can leave the ending out in commands. If
+both `homes.carve` and `homes.sk` exist, `homes` means the `.carve` file.
+
 If other scripts need the one you disable (they call one of its functions),
 it is still disabled, and the calls that broke are shown as errors. Enabling a
 script with errors loads everything in it that works and shows the errors.
