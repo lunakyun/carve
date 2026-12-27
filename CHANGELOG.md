@@ -7,8 +7,6 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-## [0.4.0] - 2026-12-27
-
 ### Added
 
 - Dialogs for Java Edition players (page: `syntax/dialogs`): `open dialog
@@ -16,6 +14,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   inputs, buttons with code and link buttons; `close dialog of player`,
   `on dialog click` and `dialog answer "key"`. A click only counts once, for the
   player the dialog was opened for. New example: `dialog`.
+
+## [0.4.0] - 2026-12-27
+
+### Added
+
 - A new `scripts` folder starts with example scripts. Their names begin with
   `-`, so they are off until you run `/carve enable <name>`. Existing folders
   are left alone.

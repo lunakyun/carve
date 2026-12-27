@@ -300,7 +300,12 @@ pub const DOCS: &[Doc] = &[
         "Dialog answer, button and click id",
         NEXT,
         "syntax/dialogs",
-        &["dialog answer %text%", "answer %text%", "dialog button", "dialog click id"],
+        &[
+            "dialog answer %text%",
+            "answer %text%",
+            "dialog button",
+            "dialog click id",
+        ],
         "In a button's code and in `on dialog click`: the value of an input (text, number, boolean or the chosen option's text), the button's text, and the click id. `answer \"key\"` alone only works there.",
         "on dialog click:\n    if dialog answer \"gift\" is true:\n        send \"%dialog button%\" to player",
     ),

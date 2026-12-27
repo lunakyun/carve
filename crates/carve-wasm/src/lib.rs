@@ -3828,7 +3828,11 @@ impl Plugin for Carve {
                 EventPriority::Normal,
                 true,
             ),
-            context.register_event_handler::<PlayerLeaveEvent, _>(dialogs::OnLeave, EventPriority::Lowest, false),
+            context.register_event_handler::<PlayerLeaveEvent, _>(
+                dialogs::OnLeave,
+                EventPriority::Lowest,
+                false,
+            ),
             context.register_event_handler::<PlayerInteractEvent, _>(OnInteract, EventPriority::Normal, true),
             context.register_event_handler::<InventoryCloseEvent, _>(OnInvClose, EventPriority::Normal, true),
             context.register_event_handler::<EntityDamageEvent, _>(
