@@ -52,6 +52,40 @@ function repoLinks(md: MarkdownIt) {
   })
 }
 
+/**
+ * Fences without a language are Carve, except the ones that are clearly console
+ * output, error messages or shell commands, which stay plain.
+ */
+const plainBlock =
+  /^\s*(\[|\/|Line \d|[\w.-]+\.carve:\d|Usage:|You don't have|carve:\w|(cargo|npm|node|git|rustup) |\$ )/
+
+function carveFences(md: MarkdownIt) {
+  md.core.ruler.push('carve_fences', (state) => {
+    for (const t of state.tokens) {
+      if (t.type === 'fence' && !t.info.trim()) t.info = plainBlock.test(t.content) ? 'text' : 'carve'
+    }
+  })
+}
+
+/** Shiki themes in the site's warm palette; every colour is 4.5:1 or better on its code background. */
+function codeTheme(type: 'light' | 'dark', c: Record<string, string>) {
+  const rule = (scope: string[], foreground: string) => ({ scope, settings: { foreground } })
+  return {
+    name: `carve-${type}`,
+    type,
+    colors: { 'editor.background': c.bg, 'editor.foreground': c.fg },
+    settings: [
+      { settings: { background: c.bg, foreground: c.fg } },
+      rule(['comment'], c.comment),
+      rule(['string'], c.string),
+      rule(['keyword', 'storage'], c.keyword),
+      rule(['support.function', 'entity.name'], c.effect),
+      rule(['variable', 'meta.interpolation', 'entity.name.tag', 'support.type'], c.variable),
+      rule(['constant'], c.constant),
+    ],
+  }
+}
+
 /** First `# Heading` of a Markdown file, or its file name. */
 function titleOf(file: string): string {
   const text = readFileSync(file, 'utf8')
@@ -80,6 +114,7 @@ const integrations = [...optional('skbee', 'SkBee'), ...optional('placeholders',
 const sidebar: DefaultTheme.SidebarItem[] = [
   {
     text: 'Guide',
+    collapsed: true,
     items: [
       { text: 'Getting started', link: '/getting-started' },
       { text: 'Install', link: '/getting-started#install' },
@@ -91,6 +126,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
   },
   {
     text: 'Language',
+    collapsed: true,
     items: [
       { text: 'Triggers', link: '/syntax/triggers' },
       { text: 'Commands', link: '/commands' },
@@ -102,11 +138,12 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Types', link: '/syntax/types' },
       { text: 'Options', link: '/syntax/functions#options' },
       { text: 'Variables', link: '/variables' },
-      { text: 'More syntax', collapsed: false, items: moreSyntax() },
+      { text: 'More syntax', collapsed: true, items: moreSyntax() },
     ],
   },
   {
     text: 'Admin',
+    collapsed: true,
     items: [
       { text: 'The /carve command', link: '/admin' },
       { text: 'Permissions', link: '/admin#permissions' },
@@ -116,6 +153,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
   },
   {
     text: 'Reference',
+    collapsed: true,
     items: [
       { text: 'Search all syntax', link: '/reference/' },
       { text: 'Events', link: '/reference/events' },
@@ -124,12 +162,13 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Expressions', link: '/reference/expressions' },
       { text: 'Types', link: '/reference/types' },
       { text: 'Functions', link: '/reference/functions' },
+      { text: 'Skript parity', link: '/skript-parity' },
     ],
   },
-  { text: 'Skript parity', items: [{ text: 'Skript parity', link: '/skript-parity' }] },
-  ...(integrations.length ? [{ text: 'Integrations', items: integrations }] : []),
+  ...(integrations.length ? [{ text: 'Integrations', collapsed: true, items: integrations }] : []),
   {
     text: 'Project',
+    collapsed: true,
     items: [
       { text: 'Contributing', link: '/contributing' },
       { text: 'Architecture', link: '/architecture' },
@@ -175,7 +214,20 @@ export default defineConfig({
   ],
   markdown: {
     languages: [carveGrammar as any],
-    config: repoLinks,
+    theme: {
+      light: codeTheme('light', {
+        bg: '#f0e6d6', fg: '#2a2018', comment: '#6b5a48', string: '#3d6318',
+        keyword: '#953f04', effect: '#764f00', variable: '#1a5878', constant: '#85296a',
+      }),
+      dark: codeTheme('dark', {
+        bg: '#0e0b08', fg: '#f0e6da', comment: '#9c8975', string: '#b5cf7a',
+        keyword: '#ff9d45', effect: '#ffd072', variable: '#8fc9dc', constant: '#e9a8c8',
+      }),
+    },
+    config: (md) => {
+      repoLinks(md)
+      carveFences(md)
+    },
   },
   themeConfig: {
     logo: { src: '/carve-icon.png', alt: 'Carve' },

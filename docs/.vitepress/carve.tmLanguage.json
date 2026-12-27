@@ -10,7 +10,9 @@
     { "include": "#option" },
     { "include": "#placeholder" },
     { "include": "#structure" },
+    { "include": "#effect" },
     { "include": "#keyword" },
+    { "include": "#subject" },
     { "include": "#number" }
   ],
   "repository": {
@@ -42,6 +44,11 @@
       "name": "keyword.control.carve",
       "match": "\\b(if|else|loop|while|return|stop|exit|continue|break|and|or|not|is|isn't|to|from|of|with|in|at|for|times|cancel|event)\\b"
     },
+    "effect": {
+      "name": "support.function.effect.carve",
+      "match": "^\\s+(send|message|broadcast|set|add|remove|delete|clear|give|teleport|wait|heal|kill|spawn|play|kick|ban|execute|push|strike|open|close|make|equip|log)\\b"
+    },
+    "subject": { "name": "support.type.subject.carve", "match": "\\b(player|arg|console|victim|attacker)\\b" },
     "number": { "name": "constant.numeric.carve", "match": "\\b-?\\d+(\\.\\d+)?\\b" }
   }
 }

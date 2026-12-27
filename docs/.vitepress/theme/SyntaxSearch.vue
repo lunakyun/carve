@@ -138,7 +138,7 @@ function inline(text: string) {
   width: 100%;
   padding: 10px 14px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-1);
   font-size: 15px;
@@ -156,14 +156,16 @@ function inline(text: string) {
 .carve-chips button {
   padding: 6px 12px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
+  border-radius: 2px;
   font-size: 13px;
   color: var(--vp-c-text-2);
   background: var(--vp-c-bg-alt);
 }
 .carve-chips button span {
-  opacity: 0.7;
   margin-left: 4px;
+}
+.carve-chips button.on {
+  background: var(--vp-c-brand-soft);
 }
 .carve-chips button.on,
 .carve-chips button:hover {
@@ -184,14 +186,14 @@ function inline(text: string) {
 }
 .carve-cards {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .carve-card {
   min-width: 0;
   padding: 12px 16px;
   border: 1px solid var(--vp-c-divider);
-  border-left: 3px solid var(--vp-c-brand-3);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--vp-c-bg-soft);
 }
 .carve-card header {
@@ -201,6 +203,8 @@ function inline(text: string) {
   gap: 8px;
 }
 .carve-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 600;
   font-size: 16px;
   text-decoration: none;
@@ -208,18 +212,18 @@ function inline(text: string) {
 .carve-badge {
   flex-shrink: 0;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 0;
   font-size: 11px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   background: var(--vp-c-brand-soft);
   color: var(--vp-c-brand-1);
 }
-.carve-badge[data-cat='event'] { background: rgba(120, 200, 120, 0.15); color: #2f7a2f; }
-.carve-badge[data-cat='condition'] { background: rgba(110, 160, 240, 0.15); color: #2c5fae; }
-.carve-badge[data-cat='expression'] { background: rgba(200, 140, 240, 0.15); color: #7b3fae; }
-.carve-badge[data-cat='type'] { background: rgba(240, 210, 110, 0.2); color: #7a6010; }
-.carve-badge[data-cat='function'] { background: rgba(110, 220, 210, 0.15); color: #1d7a70; }
+.carve-badge[data-cat='event'] { background: rgba(120, 200, 120, 0.15); color: #276a27; }
+.carve-badge[data-cat='condition'] { background: rgba(110, 160, 240, 0.15); color: #28559c; }
+.carve-badge[data-cat='expression'] { background: rgba(200, 140, 240, 0.15); color: #70389f; }
+.carve-badge[data-cat='type'] { background: rgba(240, 210, 110, 0.2); color: #6b530a; }
+.carve-badge[data-cat='function'] { background: rgba(110, 220, 210, 0.15); color: #15655d; }
 .dark .carve-badge[data-cat='event'] { color: #8fdc8f; }
 .dark .carve-badge[data-cat='condition'] { color: #9dc0f5; }
 .dark .carve-badge[data-cat='expression'] { color: #d3aaf5; }
@@ -230,8 +234,9 @@ function inline(text: string) {
   margin: 10px 0;
   padding: 8px 12px;
   overflow-x: auto;
-  border-radius: 6px;
   background: var(--vp-code-block-bg);
+  box-shadow: var(--carve-cut);
+  clip-path: var(--carve-steps);
   font-size: 13px;
   line-height: 1.6;
   white-space: pre;

@@ -1,20 +1,39 @@
-/* Carve brand: pumpkin orange and amber on warm dark, to match the pixel-art icon. */
+/* Carve brand: carved pumpkin. Orange and amber on warm dark, warm parchment in light. */
 
 :root {
   --carve-orange: #e8761b;
   --carve-orange-light: #f28c28;
-  --carve-amber: #f5a524;
-  --carve-amber-light: #ffc45c;
 
-  --vp-c-brand-1: #a84b07;
-  --vp-c-brand-2: #c25c0e;
-  --vp-c-brand-3: #e8761b;
-  --vp-c-brand-soft: rgba(232, 118, 27, 0.14);
+  /* Stepped pixel corners, and the "cut into the surface" edge. Code blocks and primary buttons only. */
+  --carve-steps: polygon(
+    0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%,
+    8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)
+  );
+  --carve-cut: inset 0 3px 0 rgba(90, 55, 20, 0.14), inset 0 -2px 0 #fffdf9;
 
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: linear-gradient(120deg, var(--carve-orange) 20%, var(--carve-amber) 80%);
-  --vp-home-hero-image-background-image: radial-gradient(circle, rgba(245, 165, 36, 0.45) 0%, rgba(232, 118, 27, 0.2) 45%, transparent 70%);
-  --vp-home-hero-image-filter: blur(56px);
+  --vp-c-bg: #fbf7f0;
+  --vp-c-bg-alt: #f4ede1;
+  --vp-c-bg-elv: #fffcf7;
+  --vp-c-bg-soft: #f4ede1;
+  --vp-c-divider: #e2d5c1;
+  --vp-c-gutter: #e2d5c1;
+  --vp-c-text-1: #2a2018;
+  --vp-c-text-2: #57473a;
+  --vp-c-text-3: #6f5f4f;
+
+  --vp-c-brand-1: #9a4406;
+  --vp-c-brand-2: #a84b07;
+  --vp-c-brand-3: #c25c0e;
+  --vp-c-brand-soft: rgba(232, 118, 27, 0.12);
+
+  --vp-code-block-bg: #f0e6d6;
+  --vp-code-bg: rgba(120, 80, 30, 0.08);
+  --vp-code-color: #4a2f16;
+  --vp-code-link-color: var(--vp-c-brand-1);
+  --vp-code-lang-color: #6f5f4f;
 
   --vp-button-brand-border: transparent;
   --vp-button-brand-bg: var(--carve-orange);
@@ -26,57 +45,260 @@
 }
 
 .dark {
-  --vp-c-bg: #15110d;
+  --carve-cut: inset 0 3px 0 rgba(0, 0, 0, 0.55), inset 0 -2px 0 #4a3726;
+
+  --vp-c-bg: #17120e;
   --vp-c-bg-alt: #1c1611;
   --vp-c-bg-elv: #211a14;
-  --vp-c-bg-soft: #241c15;
-  --vp-c-divider: #3a2c20;
+  --vp-c-bg-soft: #221b14;
+  --vp-c-divider: #35291e;
   --vp-c-gutter: #0f0c09;
   --vp-c-text-1: #f4ece2;
   --vp-c-text-2: #c9b8a5;
-  --vp-c-text-3: #998672;
+  --vp-c-text-3: #a2907c;
 
-  --vp-c-brand-1: var(--carve-amber-light);
-  --vp-c-brand-2: var(--carve-amber);
+  --vp-c-brand-1: #ffc45c;
+  --vp-c-brand-2: #f5a524;
   --vp-c-brand-3: var(--carve-orange);
-  --vp-c-brand-soft: rgba(245, 165, 36, 0.16);
+  --vp-c-brand-soft: rgba(245, 165, 36, 0.14);
 
-  --vp-code-block-bg: #100d0a;
-  --vp-code-bg: rgba(245, 165, 36, 0.1);
-  --vp-code-color: #ffc45c;
+  --vp-code-block-bg: #0e0b08;
+  --vp-code-bg: rgba(255, 220, 170, 0.08);
+  --vp-code-color: #e9d9c4;
+  --vp-code-lang-color: #a2907c;
 }
 
 /* Keep the pixel art crisp. */
-.VPHero .image-src,
+.carve-hero-icon,
 .VPNavBarTitle .logo {
   image-rendering: pixelated;
 }
 
-.VPHero .image-src {
-  max-width: 256px;
-  max-height: 256px;
+/* Code blocks: cut into the page. */
+.vp-doc div[class*='language-'] {
+  margin: 20px 0;
+  border-radius: 0;
+  box-shadow: var(--carve-cut);
+  clip-path: var(--carve-steps);
 }
 
-/* Blocky, Minecraft-ish buttons and cards. */
-.VPButton {
-  border-radius: 6px !important;
+.vp-doc div[class*='language-'] pre:focus-visible {
+  outline: 2px solid var(--vp-c-brand-2);
+  outline-offset: -5px;
 }
 
-.VPButton.brand {
-  box-shadow: 0 3px 0 #8a3e06;
+.vp-doc div[class*='language-'] > button.copy:focus-visible {
+  opacity: 1;
 }
 
-.VPButton.brand:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #8a3e06;
+.vp-doc .language-text > span.lang {
+  display: none;
 }
 
-.VPFeature {
-  border-radius: 8px !important;
+/* Primary buttons. The focus ring sits inside so the clipped corners keep it visible. */
+.VPButton.brand,
+.carve-button.primary {
+  border-radius: 0 !important;
+  clip-path: var(--carve-steps);
+}
+
+.VPButton.brand:focus-visible,
+.carve-button.primary:focus-visible {
+  outline: 2px solid #1a1108;
+  outline-offset: -5px;
+}
+
+/* Reading pages. */
+.vp-doc h2 {
+  margin-top: 40px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.vp-doc table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.vp-doc tr,
+.vp-doc tr:nth-child(2n) {
+  border: 0;
+  background: none;
+}
+
+.vp-doc th,
+.vp-doc td {
+  border: 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+  padding: 8px 20px 8px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.vp-doc th {
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc th[align='right'],
+.vp-doc td[align='right'],
+.vp-doc th[style*='right'],
+.vp-doc td[style*='right'] {
+  text-align: right;
+}
+
+.vp-doc :not(pre) > code {
+  border-radius: 2px;
+  padding: 2px 5px;
+}
+
+@media (max-width: 640px) {
+  /* Wide tables scroll sideways inside themselves instead of squeezing their columns. */
+  .vp-doc th:not([style]),
+  .vp-doc td:not([style]) {
+    min-width: 8.5em;
+  }
+}
+
+/* Home page. */
+.carve-home {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.carve-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'intro' 'script' 'actions';
+  column-gap: 48px;
+}
+
+.carve-hero-intro {
+  grid-area: intro;
+  align-self: end;
+}
+
+.carve-hero-script {
+  grid-area: script;
+  min-width: 0;
+}
+
+.carve-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 10px;
+}
+
+/* The one glow: behind the pumpkin. */
+.carve-hero-icon {
+  width: 112px;
+  height: 112px;
+  filter: drop-shadow(0 0 28px rgba(245, 165, 36, 0.35));
+}
+
+.vp-doc .carve-hero h1 {
+  margin: 16px 0 0;
+  font-size: 48px;
+  line-height: 1.1;
+  font-weight: 800;
+  color: var(--vp-c-brand-1);
+}
+
+.vp-doc .carve-hero h1 span {
+  display: block;
+  font-size: 0.66em;
+  color: var(--vp-c-text-1);
+}
+
+.carve-hero-intro p {
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc a.carve-button {
+  padding: 8px 18px;
   border: 1px solid var(--vp-c-divider);
-  transition: border-color 0.2s;
+  border-radius: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--vp-c-text-1);
 }
 
-.VPFeature:hover {
-  border-color: var(--vp-c-brand-3);
+.vp-doc a.carve-button:hover {
+  border-color: var(--vp-c-brand-2);
+}
+
+.vp-doc a.carve-button.primary {
+  border: 0;
+  padding: 9px 20px;
+  background: var(--carve-orange);
+  color: #1a1108;
+}
+
+.vp-doc a.carve-button.primary:hover {
+  background: var(--carve-orange-light);
+}
+
+.vp-doc ul.carve-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 20px 48px;
+  margin: 48px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-doc .carve-points li {
+  position: relative;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.carve-points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  background: var(--carve-orange);
+}
+
+.carve-home > h2,
+.carve-home > h2 ~ * {
+  max-width: 720px;
+}
+
+@media (max-width: 640px) {
+  /* The home script should fit a phone without scrolling sideways. */
+  .vp-doc .carve-hero-script code {
+    padding: 0 14px;
+    font-size: 11.5px;
+  }
+}
+
+@media (min-width: 900px) {
+  .carve-hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas: 'intro script' 'actions script';
+  }
+
+  .carve-hero-script {
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
 }
