@@ -763,7 +763,7 @@ macro_rules! register_plugin {
                 }
             }
 
-            $crate::wit::export!(PumpkinPluginComponent with_types_in $crate::wit);
+    $crate::wit::export!(PumpkinPluginComponent with_types_in $crate::wit);
 
             #[cfg(not(target_family = "wasm"))]
             #[unsafe(export_name = "__pumpkin_native_wit_cabi_realloc")]
@@ -771,7 +771,7 @@ macro_rules! register_plugin {
                 old_ptr: *mut u8,
                 old_len: usize,
                 align: usize,
-        new_len: usize,
+                new_len: usize,
             ) -> *mut u8 {
                 unsafe { $crate::native_wit_rt::cabi_realloc(old_ptr, old_len, align, new_len) }
             }
