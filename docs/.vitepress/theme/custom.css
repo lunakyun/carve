@@ -69,7 +69,6 @@
 }
 
 /* Keep the pixel art crisp. */
-.carve-hero-icon,
 .VPNavBarTitle .logo {
   image-rendering: pixelated;
 }
@@ -162,134 +161,102 @@
   }
 }
 
-/* Home page. */
-.carve-home {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 40px 24px 64px;
+/* Home page: the intro and a script you can edit. */
+@font-face {
+  font-family: 'Jersey 10';
+  src: url('./fonts/jersey-10-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
 }
 
-.carve-hero {
+.carve-home {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+.carve-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'intro' 'script' 'actions';
-  column-gap: 48px;
+  gap: 24px 56px;
+  align-items: center;
 }
 
-.carve-hero-intro {
-  grid-area: intro;
-  align-self: end;
-}
-
-.carve-hero-script {
-  grid-area: script;
-  min-width: 0;
-}
-
-.carve-actions {
-  grid-area: actions;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: start;
-  gap: 10px;
-}
-
-/* The one glow: behind the pumpkin. */
-.carve-hero-icon {
-  width: 112px;
-  height: 112px;
-  filter: drop-shadow(0 0 28px rgba(245, 165, 36, 0.35));
-}
-
-.vp-doc .carve-hero h1 {
-  margin: 16px 0 0;
-  font-size: 48px;
-  line-height: 1.1;
-  font-weight: 800;
+.vp-doc .carve-intro h1 {
+  margin: 0;
+  font: 400 136px/0.85 'Jersey 10', var(--vp-font-family-base);
+  letter-spacing: 0;
   color: var(--vp-c-brand-1);
 }
 
-.vp-doc .carve-hero h1 span {
-  display: block;
-  font-size: 0.66em;
-  color: var(--vp-c-text-1);
+.vp-doc .carve-tag {
+  margin: 18px 0 0;
+  max-width: 340px;
+  font: 400 32px/1.1 'Jersey 10', var(--vp-font-family-base);
+  text-wrap: balance;
 }
 
-.carve-hero-intro p {
-  color: var(--vp-c-text-2);
+.carve-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
 }
 
 .vp-doc a.carve-button {
-  padding: 8px 18px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 2px;
-  font-size: 14px;
-  font-weight: 600;
+  padding: 10px 20px 12px;
+  font: 400 24px/1.1 'Jersey 10', var(--vp-font-family-base);
   text-decoration: none;
-  color: var(--vp-c-text-1);
+  color: #3a1608;
+  background: #ffe3b8;
+  clip-path: var(--carve-steps);
 }
 
 .vp-doc a.carve-button:hover {
-  border-color: var(--vp-c-brand-2);
+  background: #ffd596;
 }
 
 .vp-doc a.carve-button.primary {
-  border: 0;
-  padding: 9px 20px;
-  background: var(--carve-orange);
   color: #1a1108;
+  background: var(--carve-orange);
 }
 
 .vp-doc a.carve-button.primary:hover {
   background: var(--carve-orange-light);
 }
 
-.vp-doc ul.carve-points {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  gap: 20px 48px;
-  margin: 48px 0;
+/* clip-path would cut off an outside outline. */
+.vp-doc a.carve-button:focus-visible {
+  outline: 3px solid #1a1108;
+  outline-offset: -6px;
+}
+
+/* Holds the editor's space until it loads. */
+.carve-wait {
+  height: 480px;
+}
+
+.vp-doc.carve-home h2 {
+  margin: 64px 0 12px;
   padding: 0;
-  list-style: none;
-}
-
-.vp-doc .carve-points li {
-  position: relative;
-  margin: 0;
-  padding-left: 22px;
-}
-
-.carve-points li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 9px;
-  width: 8px;
-  height: 8px;
-  background: var(--carve-orange);
+  border: 0;
+  font: 400 40px/1.1 'Jersey 10', var(--vp-font-family-base);
+  letter-spacing: 0;
 }
 
 .carve-home > h2,
 .carve-home > h2 ~ * {
-  max-width: 720px;
-}
-
-@media (max-width: 640px) {
-  /* The home script should fit a phone without scrolling sideways. */
-  .vp-doc .carve-hero-script code {
-    padding: 0 14px;
-    font-size: 11.5px;
-  }
+  max-width: 700px;
 }
 
 @media (min-width: 900px) {
-  .carve-hero {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-areas: 'intro script' 'actions script';
+  .carve-top {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   }
+}
 
-  .carve-hero-script {
-    align-self: center;
+@media (max-width: 520px) {
+  .vp-doc .carve-intro h1 {
+    font-size: 104px;
   }
 }
 
