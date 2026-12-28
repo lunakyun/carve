@@ -500,3 +500,57 @@ fn default_particle_command_runs() {
 fn kind_names() {
     assert_eq!(DisplayKind::Text.entity_id(), "text_display");
 }
+
+#[test]
+fn skbee_using_forms() {
+    assert_eq!(
+        run_data("draw 5 of dust using dustOption(red, 2) at player"),
+        run_data("play 5 dust particles at player with color red with size 2"),
+    );
+    assert_eq!(
+        run_data("draw 3 of dust_color_transition using dustTransition(rgb(1, 2, 3), blue, 1.5) at player"),
+        run_data(
+            "play 3 dust_color_transition particles at player with color rgb 1, 2, 3 with to color blue with size 1.5"
+        ),
+    );
+    assert_eq!(
+        run_data("draw 2 of item using diamond at player"),
+        run_data("play 2 item particles at player with item diamond"),
+    );
+    assert_eq!(
+        run_data("draw 2 of block using oak planks at player"),
+        run_data("play 2 block particles at player with block oak planks"),
+    );
+    assert!(!errors_of("draw 5 of dust using dustOption(red) at player").is_empty());
+}
+
+#[test]
+fn particle_data_bytes() {
+    use carve_core::skbee_particles_display::ParticleData as D;
+    let block = |id: &str| (id == "stone").then_some(300);
+    let dust = D::Dust {
+        color: [1, 2, 3],
+        size: 1.0,
+    };
+    assert_eq!(dust.wire(block), Some(vec![255, 1, 2, 3, 0x3f, 0x80, 0, 0]));
+    let fade = D::DustTransition {
+        from: [1, 2, 3],
+        to: [4, 5, 6],
+        size: 1.0,
+    };
+    assert_eq!(
+        fade.wire(block),
+        Some(vec![255, 1, 2, 3, 255, 4, 5, 6, 0x3f, 0x80, 0, 0])
+    );
+    assert_eq!(D::Color([9, 8, 7]).wire(block), Some(vec![255, 9, 8, 7]));
+    assert_eq!(D::Block("stone".into()).wire(block), Some(vec![0xac, 2]));
+    assert_eq!(D::Block("nope".into()).wire(block), None);
+    // "stone" is item 1.
+    assert_eq!(
+        D::Item("minecraft:stone".into()).wire(block),
+        Some(vec![1, 1, 0, 0])
+    );
+    assert_eq!(D::Item("air".into()).wire(block), None);
+    assert_eq!(D::Item("nope".into()).wire(block), None);
+    assert_eq!(D::None.wire(block), None);
+}

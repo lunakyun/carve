@@ -159,11 +159,12 @@ Syntax: [syntax/skbee-particles-display.md](syntax/skbee-particles-display.md).
 - ✅ Offset: one value (`with spread N`) or per axis (`with offset x, y, z`).
 - ✅ Extra / speed (`with extra N`, `with speed N`).
 - ✅ Force (`with force`). Uses `/particle ... force`.
-- 🟡 Dust color and size (`with color`, `with size`). Parsed and checked, but ⛔ cannot be sent: the Pumpkin API and `/particle` have no particle data field. The particle is skipped with a warning.
-- 🟡 Dust color transition (`with to color`). Same limit.
-- 🟡 Block particles (`block`, `block_marker`, `falling_dust` with `with block <id>`). Same limit.
-- 🟡 Item particles (`with item <id>`). Same limit.
-- 🟡 Other data particles (`entity_effect`, `tinted_leaves`, `sculk_charge`, `shriek`, `vibration`, `trail`). Same limit.
+- ✅ Dust color and size (`with color`, `with size`, or `using dustOption(color, size)`).
+- ✅ Dust color transition (`with to color`, or `using dustTransition(from, to, size)`).
+- ✅ Block particles (`with block <id>`, or `using <block>`).
+- ✅ Item particles (`with item <id>`, or `using <item>`). No item names, enchants or other data.
+- ✅ `entity_effect` and `tinted_leaves` colors (`with color`).
+- ⛔ `sculk_charge`, `shriek`, `vibration`, `trail`. Skipped with a warning.
 - ⛔ Particles shown to one player only. Not wired yet (the API has `spawn-particles` on a player, so this is possible later).
 - ⛔ Particle shapes (`draw a circle`, lines, spheres) and `SkBee particle` objects. Not done.
 

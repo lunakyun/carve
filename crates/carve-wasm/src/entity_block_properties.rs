@@ -36,8 +36,32 @@ impl WasmHost<'_> {
     }
 
     #[cold]
+    /// The explosion's list without the air it also passes through. Filtered
+    /// on the first read (inside the event, before the blocks are gone).
+    fn exploded_blocks(&mut self) -> Vec<Value> {
+        let (mut list, filtered) = crate::events_game::exploded_blocks();
+        if !filtered {
+            list.retain(|v| {
+                let Value::Location { x, y, z, world } = v else {
+                    return false;
+                };
+                let at = carve_core::block_ops::BlockPos {
+                    x: *x as i32,
+                    y: *y as i32,
+                    z: *z as i32,
+                    world: world.clone(),
+                };
+                self.block_type(&at)
+                    .is_some_and(|b| b != "air" && b != "cave_air")
+            });
+            crate::events_game::keep_exploded(list.clone());
+        }
+        list
+    }
+
     pub(super) fn property_get_impl(&mut self, q: Get<'_>) -> Option<Value> {
         match q {
+            Get::ExplodedBlocks => Some(Value::List(self.exploded_blocks())),
             Get::Scale(r) => {
                 let e = self.find_entity(&r.uuid)?;
                 if let Some(d) = e.as_display() {
@@ -89,6 +113,7 @@ impl WasmHost<'_> {
                 let uuids = crate::sb::bar_viewers(id)?;
                 Some(Value::List(self.prop_players(&uuids)))
             }
+            Get::Live(r, lp) => self.live_get(r, lp),
             Get::MenuViewers(id) => {
                 let uuids = crate::inv::viewers_of(id);
                 Some(Value::List(self.prop_players(&uuids)))
@@ -106,6 +131,7 @@ impl WasmHost<'_> {
     #[cold]
     pub(super) fn property_set_impl(&mut self, s: Set<'_>) -> bool {
         match s {
+            Set::Live(r, lp, v) => self.live_set(r, lp, v),
             Set::Scale(r, v) => {
                 let Some(e) = self.find_entity(&r.uuid) else {
                     return false;

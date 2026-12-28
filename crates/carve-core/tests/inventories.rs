@@ -146,6 +146,7 @@ fn click_ctx(slot: i32, item: Option<(&str, u32)>) -> EventCtx {
         menu: None,
         cursor: None,
         custom: None,
+        hotbar: None,
     }));
     c
 }

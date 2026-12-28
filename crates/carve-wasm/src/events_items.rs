@@ -194,7 +194,7 @@ struct Click {
 /// The last entity click of each player, for one or two ticks.
 static CLICKS: std::sync::Mutex<Vec<Click>> = std::sync::Mutex::new(Vec::new());
 
-/// A player right-clicks an entity: `on rightclick on a creature`.
+/// A player clicks an entity: `on rightclick on a creature`, `on left click on zombie`.
 struct OnEntityClick;
 
 impl EventHandler<PlayerInteractEntityEvent> for OnEntityClick {
@@ -209,16 +209,15 @@ impl EventHandler<PlayerInteractEntityEvent> for OnEntityClick {
             .player
             .as_java()
             .is_some_and(|j| one_packet_click(j.get_version()));
-        let wanted = match data.action {
-            Action::InteractAt => one_packet,
-            Action::Interact => !one_packet,
-            Action::Attack => false,
+        let kind = match data.action {
+            Action::InteractAt if one_packet => EventKind::EntityClick,
+            Action::Interact if !one_packet => EventKind::EntityClick,
+            Action::Attack => EventKind::EntityAttack,
+            _ => return data,
         };
-        if !wanted {
-            return data;
-        }
         let cancelled = with_state(&server, None, |st, host| {
-            if !st.engine.table().has_event(EventKind::EntityClick) {
+            let t = st.engine.table();
+            if !t.has_event(kind) && !t.has_event(EventKind::EntityAnyClick) {
                 return false;
             }
             // The client clicks once per hand when the main hand did nothing.
@@ -226,7 +225,7 @@ impl EventHandler<PlayerInteractEntityEvent> for OnEntityClick {
             // away is the off hand: it gets the answer of the first.
             let player = player_ref(&data.player);
             let tick = st.hs.tick;
-            {
+            if kind == EventKind::EntityClick {
                 let mut clicks = CLICKS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
                 clicks.retain(|c| c.tick <= tick && tick - c.tick <= 1);
                 if let Some(c) = clicks
@@ -236,34 +235,31 @@ impl EventHandler<PlayerInteractEntityEvent> for OnEntityClick {
                     return c.cancelled;
                 }
             }
-            let kind = host.entity_by_id(data.entity_id).map(|e| e.kind);
+            let entity = host.entity_by_id(data.entity_id).map(|e| e.kind);
             let extra = EventExtra {
-                entity: kind,
+                entity,
                 entity_id: Some(data.entity_id),
                 ..Default::default()
             };
+            let ctx = EventCtx::with_extra(player_ref(&data.player), extra);
             let mut th = TickHost {
                 inner: host,
                 hs: &mut st.hs,
             };
-            let uuid = player.uuid.clone();
-            let cancelled = st
-                .engine
-                .fire(
-                    EventKind::EntityClick,
-                    EventCtx::with_extra(player, extra),
-                    &mut th,
-                )
-                .cancelled;
-            CLICKS
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .push(Click {
-                    player: uuid,
-                    entity: data.entity_id,
-                    tick,
-                    cancelled,
-                });
+            let a = st.engine.fire(kind, ctx.clone(), &mut th).cancelled;
+            let b = st.engine.fire(EventKind::EntityAnyClick, ctx, &mut th).cancelled;
+            let cancelled = a || b;
+            if kind == EventKind::EntityClick {
+                CLICKS
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .push(Click {
+                        player: player.uuid,
+                        entity: data.entity_id,
+                        tick,
+                        cancelled,
+                    });
+            }
             cancelled
         });
         if cancelled == Some(true) {
@@ -330,7 +326,12 @@ pub fn register(context: &Context, table: &carve_core::engine::ScriptTable) {
             &format!("could not listen to pick up events: {e}"),
         );
     }
-    if table.has_event(EventKind::EntityClick)
+    let clicks = [
+        EventKind::EntityClick,
+        EventKind::EntityAttack,
+        EventKind::EntityAnyClick,
+    ];
+    if clicks.iter().any(|k| table.has_event(*k))
         && let Err(e) = context.register_event_handler::<PlayerInteractEntityEvent, _>(
             OnEntityClick,
             EventPriority::Normal,

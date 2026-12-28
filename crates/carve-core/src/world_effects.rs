@@ -299,7 +299,14 @@ fn particles(toks: &[Tok], env: &Env) -> Result<Option<WorldFx>, String> {
     let Some(at_i) = find(toks, 1, &["at", "on"]) else {
         return Ok(None);
     };
-    let head = toks.get(1..at_i).unwrap_or_default();
+    let mut head = toks.get(1..at_i).unwrap_or_default();
+    // SkBee: `draw 5 of dust using dustOption(red, 1) at player`.
+    let using = head.iter().position(|t| is(t, "using"));
+    let mut data = &[][..];
+    if let Some(u) = using {
+        data = head.get(u + 1..).unwrap_or_default();
+        head = head.get(..u).unwrap_or_default();
+    }
     let Some((last, words)) = head.split_last() else {
         return Ok(None);
     };
@@ -315,6 +322,10 @@ fn particles(toks: &[Tok], env: &Env) -> Result<Option<WorldFx>, String> {
         Some((c @ (Tok::Num(_) | Tok::Var(_)), rest)) => (number(std::slice::from_ref(c), env), rest),
         _ => (None, words),
     };
+    let name_toks = match name_toks.split_first() {
+        Some((of, rest)) if is(of, "of") => rest,
+        _ => name_toks,
+    };
     let Some(name) = name_of(name_toks) else {
         return Ok(None);
     };
@@ -328,6 +339,9 @@ fn particles(toks: &[Tok], env: &Env) -> Result<Option<WorldFx>, String> {
     };
     let (mut spread, mut speed) = (None, None);
     let mut opts = ParticleOpts::default();
+    if using.is_some() {
+        crate::skbee_particles_display::using_opt(data, env, &mut opts)?;
+    }
     for seg in parts {
         let seg = match seg.split_last() {
             Some((a, v)) if is(a, "and") => v,
@@ -604,7 +618,9 @@ impl Engine {
                 } else if crate::skbee_particles_display::needs_data(name) {
                     data = self.particle_data(name, &ParticleOpts::default(), ex, host)?;
                 }
-                if crate::skbee_particles_display::needs_data(name) && !host.supports_particle_data() {
+                if crate::skbee_particles_display::needs_data(name)
+                    && (data == ParticleData::None || !host.supports_particle_data())
+                {
                     crate::skbee_particles_display::warn_no_data(host, name);
                     return Ok(());
                 }

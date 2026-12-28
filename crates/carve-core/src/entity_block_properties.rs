@@ -21,6 +21,7 @@ use crate::engine::{Engine, Exec, online};
 use crate::expr::{Env, Expr, P, Ty, parse_expr};
 use crate::host::Host;
 use crate::lexer::Tok;
+use crate::live_props::{self, Lp};
 use crate::named_types::{ENUMS, EnumVal};
 use crate::value::{EntityRef, PlayerRef, Value};
 
@@ -67,6 +68,8 @@ pub enum Op {
     /// Every value of a named-value type (index into `ENUMS`).
     AllOf(u8),
     SpawnEgg,
+    /// The blocks of `on explode`.
+    ExplodedBlocks,
     Spectator,
     Target,
     Temperature,
@@ -81,6 +84,8 @@ pub enum Op {
     Warning(Warn),
     Border,
     BlockData,
+    /// Speeds, flight mode and the other values in `live_props`.
+    Live(Lp),
 }
 
 impl Op {
@@ -116,6 +121,8 @@ impl Op {
             Op::Warning(Warn::Time) => "world border warning time",
             Op::Border => "world border",
             Op::BlockData => "block data",
+            Op::Live(lp) => lp.name(),
+            Op::ExplodedBlocks => "exploded blocks",
         }
     }
 }
@@ -169,6 +176,10 @@ pub enum Get<'a> {
     BarViewers(&'a str),
     /// Players with a menu open that was built from this inventory id.
     MenuViewers(u64),
+    /// A value of `live_props`.
+    Live(&'a EntityRef, Lp),
+    /// Block locations of the explosion whose event is running.
+    ExplodedBlocks,
 }
 
 /// A change on the server. The host returns whether it was done.
@@ -182,6 +193,8 @@ pub enum Set<'a> {
     Text(&'a EntityRef, TextField, &'a Value),
     Warning(&'a str, Warn, f64),
     BlockState(&'a BlockPos, u16),
+    /// The new value, already checked (`Lp::next`).
+    Live(&'a EntityRef, Lp, &'a Value),
 }
 
 /// A block's state: id without `minecraft:`, its state id and the first
@@ -528,6 +541,7 @@ fn enum_named(type_name: &str, id: &str) -> Value {
 const HEADS: &[&str] = &[
     "scale",
     "scales",
+    "exploded",
     "min",
     "max",
     "minimum",
@@ -620,7 +634,7 @@ impl P<'_> {
 
     /// Called with the head word read. `Ok(None)`: not one of ours, position kept.
     pub(crate) fn prop_head(&mut self, lw: &str) -> Result<Option<Expr>, String> {
-        if !HEADS.contains(&lw) {
+        if !HEADS.contains(&lw) && !live_props::is_head(lw) {
             return Ok(None);
         }
         let start = self.pos;
@@ -660,6 +674,13 @@ impl P<'_> {
         }
         match lw {
             "scale" | "scales" => self.c_unary(Op::Scale, Ty::Object, None),
+            "exploded" if self.prop_lit(0, "blocks") => {
+                if env.ext_event != Some(crate::events_game::Ev::Explode) {
+                    return Err("'exploded blocks' only works in 'on explode'".into());
+                }
+                self.pos += 1;
+                Ok(Some(node(Op::ExplodedBlocks, Vec::new(), Ty::List)))
+            }
             "min" | "max" | "minimum" | "maximum" | "sea" | "pickle" | "pickles" => self.c_pickles(lw),
             "all" | "every" => Ok(self.c_all()),
             "raw" | "unique" | "index" => self.c_index(lw),
@@ -742,8 +763,21 @@ impl P<'_> {
                 self.pos += 1;
                 self.c_unary(Op::BlockData, Ty::Text, None)
             }
-            _ => Ok(None),
+            _ => self.c_live(lw),
         }
+    }
+
+    /// `walk speed of <x>`, `flight mode of <x>`, ...
+    fn c_live(&mut self, lw: &str) -> Result<Option<Expr>, String> {
+        let rest = self.toks.get(self.pos..).unwrap_or_default();
+        let Some((lp, n)) = live_props::head(lw, rest) else {
+            return Ok(None);
+        };
+        if !self.prop_lit(n, "of") {
+            return Ok(None);
+        }
+        self.pos += n;
+        self.c_unary(Op::Live(lp), lp.ty(), None)
     }
 
     fn c_pickles(&mut self, lw: &str) -> Result<Option<Expr>, String> {
@@ -865,6 +899,9 @@ impl P<'_> {
 pub(crate) fn possessive(toks: &[Tok], at: usize, base: &Expr) -> Option<(Expr, usize)> {
     let w = |i: usize, s: &str| lit(toks, at + i, s);
     let one = |op: Op, ty: Ty, n: usize| Some((node(op, vec![base.clone()], ty), at + n));
+    if let Some((lp, n)) = live_props::at(toks.get(at..).unwrap_or_default()) {
+        return one(Op::Live(lp), lp.ty(), n);
+    }
     if w(0, "scale") || w(0, "scales") {
         return one(Op::Scale, Ty::Object, 1);
     }
@@ -921,6 +958,9 @@ pub(crate) fn possessive(toks: &[Tok], at: usize, base: &Expr) -> Option<(Expr, 
 /// Does this token run start one of our list expressions (for `loop`)?
 pub fn is_list_expr(toks: &[Tok]) -> bool {
     let start = usize::from(lit(toks, 0, "the"));
+    if lit(toks, start, "exploded") {
+        return lit(toks, start + 1, "blocks");
+    }
     if lit(toks, start, "viewers") || lit(toks, start, "viewer") {
         return lit(toks, start + 1, "of");
     }
@@ -943,7 +983,7 @@ pub fn is_list_expr(toks: &[Tok]) -> bool {
 /// Can a change line target one of ours? Cheap test on the target's first word.
 fn may_target(toks: &[Tok]) -> bool {
     let i = usize::from(lit(toks, 0, "the"));
-    matches!(toks.get(i), Some(Tok::Word(w)) if HEADS.iter().any(|h| w.eq_ignore_ascii_case(h)))
+    matches!(toks.get(i), Some(Tok::Word(w)) if live_props::is_head(w) || HEADS.iter().any(|h| w.eq_ignore_ascii_case(h)))
         || toks.iter().any(|t| t.is_lit("'s"))
 }
 
@@ -994,10 +1034,12 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Option<Result<Effect, String>> {
         None => None,
     };
     let ok = match (n.op, change) {
+        (Op::Live(lp), Change::Reset) => lp.resets(),
         (_, Change::Reset) => !matches!(n.op, Op::Title | Op::SpawnEgg | Op::BlockData),
         (Op::Viewers | Op::BarViewers, Change::Add | Change::Remove) => true,
         (Op::Viewers | Op::BarViewers, _) => false,
         (Op::Pickles(_) | Op::Scale | Op::Warning(_), _) => true,
+        (Op::Live(lp), _) => matches!(change, Change::Set) || lp.counts(),
         (Op::Text(TextField::Alignment), Change::Set) => true,
         (Op::Text(TextField::Alignment), _) => false,
         (Op::Text(_), _) => true,
@@ -1330,6 +1372,14 @@ fn read(op: Op, a: &Value, ex: &mut Exec, host: &mut dyn Host) -> Option<Value> 
             _ => None,
         },
         Op::BarViewers => host.property_get(G::BarViewers(&a.to_string())),
+        Op::ExplodedBlocks => Some(
+            host.property_get(G::ExplodedBlocks)
+                .unwrap_or_else(|| Value::List(Vec::new())),
+        ),
+        Op::Live(lp) => {
+            let e = handle(a, ex, host)?;
+            host.property_get(G::Live(&e, lp))
+        }
         Op::Warning(w) => {
             let world = world_of(a, ex, host)?;
             let v = host.property_get(G::Warning(&world, w))?;
@@ -1492,6 +1542,27 @@ fn change(
                 }
             };
             host.property_set(Set::Warning(&world, w, n.round().clamp(0.0, f64::from(i32::MAX))));
+        }
+        Op::Live(lp) => {
+            let step = match how {
+                Change::Set => Some(live_props::Step::Set),
+                Change::Add => Some(live_props::Step::Add),
+                Change::Remove => Some(live_props::Step::Remove),
+                Change::Reset => None,
+            };
+            for one in players_of(a.clone()) {
+                let Some(e) = handle(&one, ex, host) else {
+                    continue;
+                };
+                let cur = match step {
+                    Some(live_props::Step::Add | live_props::Step::Remove) => {
+                        host.property_get(Get::Live(&e, lp))
+                    }
+                    _ => None,
+                };
+                let new = lp.next(step, cur, value)?;
+                host.property_set(Set::Live(&e, lp, &new));
+            }
         }
         _ => return Err(format!("can't change the {}", op.name())),
     }

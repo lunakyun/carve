@@ -85,7 +85,7 @@ pub fn mask(k: EventKind) -> u16 {
         EventKind::Drop | EventKind::PickUp | EventKind::Consume => &[Item],
         EventKind::ProjectileHit => &[Location, HitPlayer],
         EventKind::MobSpawn => &[Entity, Location, Reason],
-        EventKind::EntityClick => &[Entity],
+        EventKind::EntityClick | EventKind::EntityAttack | EventKind::EntityAnyClick => &[Entity],
         EventKind::GamemodeChange => &[OldMode, NewMode],
         EventKind::Craft => &[Recipe, Item],
         EventKind::LevelChange => &[OldLevel, NewLevel],
@@ -175,7 +175,15 @@ pub fn entity_filter_is_generic(text: &str) -> bool {
 /// Whether `on <kind> <filter>` is allowed for this filter kind.
 pub fn filter_ok(k: EventKind, what: &str) -> bool {
     match what {
-        "with" => matches!(k, EventKind::Click | EventKind::RightClick | EventKind::LeftClick),
+        "with" => matches!(
+            k,
+            EventKind::Click
+                | EventKind::RightClick
+                | EventKind::LeftClick
+                | EventKind::EntityClick
+                | EventKind::EntityAttack
+                | EventKind::EntityAnyClick
+        ),
         "on" => matches!(
             k,
             EventKind::Click
@@ -184,11 +192,18 @@ pub fn filter_ok(k: EventKind, what: &str) -> bool {
                 | EventKind::Break
                 | EventKind::Place
         ),
-        "entity" => matches!(k, EventKind::MobSpawn | EventKind::EntityClick),
+        "entity" => matches!(
+            k,
+            EventKind::MobSpawn
+                | EventKind::EntityClick
+                | EventKind::EntityAttack
+                | EventKind::EntityAnyClick
+        ),
         "victim" => matches!(k, EventKind::Damage | EventKind::Death),
         "mode" => k == EventKind::GamemodeChange,
         "prefix" => k == EventKind::WorldVehicles(crate::events_world_vehicles::ExtEvent::PlaceholderRequest),
         "command" => k == EventKind::Mv(crate::events_movement::MvEvent::Command),
+        "tabcmd" => k == EventKind::Mv(crate::events_movement::MvEvent::TabComplete),
         "stepon" => k == EventKind::WorldVehicles(crate::events_world_vehicles::ExtEvent::StepOn),
         _ => false,
     }

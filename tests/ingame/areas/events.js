@@ -291,8 +291,7 @@ t.run(async () => {
     await bot.walkTo(back.x, back.y, back.z, 0.3)
   }
   t.check('on pick up', !!pu, pu ? pu.text : `none; item ${!item ? 'never spawned' : bot.entities.has(item.entityId) ? 'still on the ground' : 'gone'}`)
-  if (pu && pu.text.includes('dirt')) t.check('on pick up: event-item', true, pu.text)
-  else if (pu) t.skip('on pick up: event-item', `Pumpkin 0.2.2 sends the entity type id, not the item (${pu.text})`)
+  if (pu) t.check('on pick up: event-item', pu.text.includes('dirt'), pu.text)
   srv.console('clear Tester')
   await sleep(300)
   since = now()

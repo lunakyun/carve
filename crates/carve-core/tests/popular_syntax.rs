@@ -262,6 +262,32 @@ fn message_effect_and_targets() {
 }
 
 #[test]
+fn boolean_argument_false() {
+    let mut e = engine(
+        "command /b <boolean>:\n    trigger:\n        send \"%arg 1%\"\n        if arg 1 is true:\n            send \"is true\"\n        if arg 1 is false:\n            send \"is false\"\n        if arg 1 is not true:\n            send \"not true\"\n        set {b} to arg 1\n        if {b} is true:\n            send \"var true\"\n        if {b} is false:\n            send \"var false\"\n        if arg-1 = false:\n            send \"eq false\"\n",
+    );
+    let mut h = Mock::default();
+    for (typed, want) in [
+        (
+            "false",
+            vec!["false", "is false", "not true", "var false", "eq false"],
+        ),
+        (
+            "no",
+            vec!["false", "is false", "not true", "var false", "eq false"],
+        ),
+        ("true", vec!["true", "is true", "var true"]),
+    ] {
+        assert_eq!(cmd(&mut e, "b", typed, &mut h), CommandOutcome::Ran);
+        let got = h.take();
+        assert_eq!(got.len(), want.len(), "{typed}: {got:?}");
+        for (g, w) in got.iter().zip(want) {
+            assert!(g.contains(w), "{typed}: {got:?}");
+        }
+    }
+}
+
+#[test]
 fn player_and_console_commands() {
     let mut h = Mock::default();
     join(
@@ -630,14 +656,11 @@ fn item_lore_line_in_drop_is_read_with_a_warning() {
 }
 
 #[test]
-fn tab_complete_of_command_is_read_but_does_nothing() {
+fn tab_complete_of_command_loads() {
     let (e, errs) = load("on tab complete of \"/x\":\n    stop\n");
     assert!(errs.is_empty(), "{errs:?}");
-    assert!(
-        e.warnings.iter().any(|w| w.msg.contains("does nothing")),
-        "{:?}",
-        e.warnings
-    );
+    // It runs now, so there is no "does nothing" warning.
+    assert!(e.warnings.is_empty(), "{:?}", e.warnings);
 }
 
 #[test]

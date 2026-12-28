@@ -350,7 +350,8 @@ pub fn register_all(c: &Context) {
             &[],
         )
     ));
-    reg!(c, EntityExplodeEvent, Ev::Explode, cancel, |_s, _h, d| Some(
+    reg!(c, EntityExplodeEvent, Ev::Explode, cancel, |_s, _h, d| Some({
+        set_exploded(&d.affected_blocks, &d.target_world);
         make_ctx(
             Ev::Explode,
             None,
@@ -359,13 +360,14 @@ pub fn register_all(c: &Context) {
                 d.position.0,
                 d.position.1,
                 d.position.2,
-                f(d.entity_id)
+                f(d.entity_id),
             ],
             &[],
             &[],
         )
-    ));
-    reg!(c, BlockExplodeEvent, Ev::Explode, cancel, |_s, _h, d| Some(
+    }));
+    reg!(c, BlockExplodeEvent, Ev::Explode, cancel, |_s, _h, d| Some({
+        set_exploded(&d.affected_blocks, &d.target_world);
         make_ctx(
             Ev::Explode,
             None,
@@ -374,12 +376,12 @@ pub fn register_all(c: &Context) {
                 f(d.block_pos.x),
                 f(d.block_pos.y),
                 f(d.block_pos.z),
-                -1.0
+                -1.0,
             ],
             &[],
             &[],
         )
-    ));
+    }));
     reg!(c, ExplosionPrimeEvent, Ev::ExplosionPrime, cancel, |_s, _h, d| {
         Some(make_ctx(
             Ev::ExplosionPrime,
@@ -509,4 +511,37 @@ pub fn register_all(c: &Context) {
             &[],
         )
     ));
+}
+
+/// The blocks of the last explosion event, read by `exploded blocks`. A very
+/// large explosion keeps the first `MAX_EXPLODED`.
+/// The flag says the air blocks have been taken out.
+static EXPLODED: std::sync::Mutex<(Vec<Value>, bool)> = std::sync::Mutex::new((Vec::new(), false));
+const MAX_EXPLODED: usize = 4096;
+
+fn set_exploded(blocks: &[pumpkin_plugin_api::common::BlockPos], world: &pumpkin_plugin_api::World) {
+    let world = crate::world_name(world);
+    let list = blocks
+        .iter()
+        .take(MAX_EXPLODED)
+        .map(|p| Value::Location {
+            x: f64::from(p.x),
+            y: f64::from(p.y),
+            z: f64::from(p.z),
+            world: Some(world.clone()),
+        })
+        .collect();
+    if let Ok(mut g) = EXPLODED.lock() {
+        *g = (list, false);
+    }
+}
+
+pub(crate) fn exploded_blocks() -> (Vec<Value>, bool) {
+    EXPLODED.lock().map(|g| g.clone()).unwrap_or_default()
+}
+
+pub(crate) fn keep_exploded(list: Vec<Value>) {
+    if let Ok(mut g) = EXPLODED.lock() {
+        *g = (list, true);
+    }
 }

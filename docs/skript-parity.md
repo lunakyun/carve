@@ -16,17 +16,17 @@ event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, Va
 
 | Category | Total | ✅ | 🟡 | ⬜ | ⛔ |
 |---|--:|--:|--:|--:|--:|
-| Events | 186 | 128 | 34 | 5 | 19 |
-| Effects | 154 | 83 | 21 | 0 | 50 |
-| Conditions | 170 | 109 | 29 | 0 | 32 |
-| Expressions | 547 | 307 | 86 | 1 | 153 |
+| Events | 186 | 133 | 33 | 5 | 15 |
+| Effects | 161 | 91 | 22 | 1 | 47 |
+| Conditions | 170 | 113 | 28 | 0 | 29 |
+| Expressions | 547 | 328 | 94 | 1 | 124 |
 | Sections | 11 | 10 | 1 | 0 | 0 |
 | Structures | 8 | 8 | 0 | 0 | 0 |
 | Functions | 45 | 44 | 1 | 0 | 0 |
 | Types | 126 | 92 | 20 | 0 | 14 |
-| **All** | **1247** | **781** | **192** | **6** | **268** |
+| **All** | **1254** | **819** | **199** | **7** | **229** |
 
-Counting 🟡 as half, Carve covers about **70%** of core Skript by entry count.
+Counting 🟡 as half, Carve covers about **73%** of core Skript by entry count.
 Leaving out the ⛔ entries that Pumpkin does not allow, it covers about **90%** of what can be done on Pumpkin.
 By real-world use the number is much higher: the common core (events, variables, loops, conditions,
 functions, commands) is mostly done, and most ⬜ entries are niche (pandas, brewing stands, loot tables).
@@ -67,7 +67,6 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 
 - **Regions, groups, prefixes:** these come from Bukkit plugins (WorldGuard, Vault). Carve could
   add its own versions later. Money is built in (see [economy](./syntax/economy)).
-- **Script command tab completion:** Pumpkin 0.2.2 crashes when it asks a plugin for completions.
 - **New commands after load:** Pumpkin's API only registers commands at load, so new ones need a restart.
 
 ## Events (186)
@@ -75,17 +74,17 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 At Time — `at 18:00:`, `at 6pm:`, `at noon:`; first world only, no `in world`
 - ⛔ On Anvil Damage — Pumpkin has no anvil damage event (checked event.wit v0.1 and v0.2 and the server source: only `prepare-anvil-event-data` exists)
 - 🟡 On Anvil Prepare — `event-text` (rename), `event-number` (cost); no result item, can't cancel
-- ⛔ On AoE Cloud Effect — Pumpkin never fires the area effect cloud event
+- ✅ On AoE Cloud Effect — `on aoe cloud effect` with `event-entity` and `event-affected-entities`; checked in game
 - ✅ On Arm Swing — `event-text` is the animation type
 - ✅ On Armor Change — `on armor change` (`player`, `event-slot` as `helmet`/`chestplate`/`leggings`/`boots`, `event-item`, `past event-item`); no event exists, so Carve compares the four armor slots of every player every 4 ticks (about 0.2 s late) and only when a script uses it
-- ⛔ On Attempt Attack — protocol 26.3 sends attacks as their own `s-attack` packet and Pumpkin fires no plugin event for it (`player-interact-entity` only covers old-style attacks); the only way in is a packet event, which needs `packet-received-event`, which panics inside Pumpkin 0.2.2 when it decodes a packet (`TryFromIntError` in pumpkin-wasm-host-v0_1 generated_packets.rs:1114, the server crashes right after a player joins)
+- 🟡 On Attempt Attack — no `on attempt attack` wording; `on left click on <entity>` runs before the hit and `cancel event` stops it (checked in game)
 - ⛔ On Bat Toggle Sleep — Pumpkin never fires it
 - ⛔ On Beacon Change Effect — Pumpkin has no beacon events
 - ⛔ On Beacon Effect — Pumpkin has no beacon events
 - ⛔ On Beacon Toggle — Pumpkin has no beacon events
 - ✅ On Bed Enter — `event-location` is the bed
 - ✅ On Bed Leave — can't be cancelled
-- ⛔ On Bell Resonate — Pumpkin never fires it
+- ✅ On Bell Resonate — `on bell resonate`; checked in game
 - ✅ On Bell Ring — `event-location`, `event-number` (entity id), `event-text` (direction) and `player` (the ringer, when the bell was rung by a player); verified in-game
 - ✅ On Block Damage — `event-location`, `event-boolean` (instant break)
 - ✅ On Block Drop — `event-item` (first stack), `event-items` (all stacks), `event-number` (stack count), `event-location`, `event-world` and `player` when a player broke it; verified in-game (it also fires for blocks dropped by world generation)
@@ -107,13 +106,13 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Chunk Generate — `event-chunk-x`, `event-chunk-z`
 - ⛔ On Chunk Load — Pumpkin never fires the chunk load event
 - ✅ On Chunk Unload — `event-chunk-x`, `event-chunk-z`
-- 🟡 On Click — left/right, `with`/`on` filters; no entity clicks
+- ✅ On Click — left/right, `with`/`on` filters, and clicks on entities (`on left click on zombie`, `on right click on a cow`)
 - ✅ On Combust — `event-number` (entity id), `event-timespan` and `event-entity`; verified in-game with a cow standing in fire (scripts that ignite things themselves, like `ignite`, cannot trigger it: Carve skips events fired while a script runs)
 - ✅ On Command ⭐ — `on command ["name"]`, `command`, `full command`; can be cancelled
 - ✅ On Connect — cancel refuses the login
 - 🟡 On Consume ⭐ — runs when the player starts eating or drinking (Pumpkin fires it on use, not when the item is used up); cancel stops the use
 - 🟡 On Craft — recipe id only
-- ⛔ On Creeper Power — Pumpkin never fires it
+- ✅ On Creeper Power — `on creeper power` with `event-entity` and `event-cause`; checked in game
 - ✅ On Damage — any living entity, `on damage of <type>`; `damage` (settable), `attacker`, `victim`
 - ✅ On Death — players and mobs, `on death of zombie`; `victim`, `attacker` from the last hit within 5 seconds, settable `death message` (players)
 - 🟡 On Dispense — `event-location`, `event-item` (name); the item can't be changed
@@ -147,7 +146,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Furnace Item Extract — `extracted item`, `extracted amount`, `extracted xp`
 - ✅ On Gamemode Change ⭐
 - ✅ On Gliding State Change — `gliding state` is true when gliding starts
-- ✅ On Grow — `old block`, `new block`, `block x/y/z`
+- ✅ On Grow — `old block`, `new block`, `block x/y/z`; `on tree grow` for saplings (`event-species`, `event-bone-meal`). No type filter
 - ✅ On Hand Item Swap ⭐ — `on swap hand items`, can be cancelled
 - ✅ On Harvest Block — `harvested count`, `block x/y/z`
 - ✅ On Heal — `heal amount`; `player` is set when a player heals
@@ -181,7 +180,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Move On — `on step on <block>` (also `walk on`, `move on`): runs when the player moves onto a different block that is `<block>`; `event-block`, `event-location`; verified in-game; needs a restart after adding the first one (like `on move`)
 - ⛔ On Pathfind — Pumpkin has no pathfind event
 - ⬜ On Physics — possible: `block-physics-event-data` is fired by Pumpkin; register it only when a script uses `on physics` (very high volume); not started
-- 🟡 On Pick Up ⭐ — no `event-item` (Pumpkin 0.2.2 sends the entity type id, not the item); cancelling has no effect, the item is already in the inventory
+- ✅ On Pick Up ⭐ — `event-item` and `cancel event`; checked in game
 - ⛔ On Pig Zap — Pumpkin never fires its pig zap event
 - 🟡 On Piglin Barter — `on piglin barter` can be cancelled; `event-item` (input), `event-items` (drops), also `barter input` and `barter drops`; not verified in-game (needs a barter)
 - ✅ On Piston Extend — `event-text` is the direction and `event-location` the piston; verified in-game
@@ -277,7 +276,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Cancel Drops — `on break` and `on death`; items, xp or both
 - ✅ Cancel Event — before the first wait
 - 🟡 Change: Set/Add/Remove/Remove All/Delete/Reset — set/add/remove/remove all/delete/reset on variables and lists, including list literals like `set {x::*} to 1, 2 and 3`; `reset` of other expressions only where they have a reset of their own (display name, tab list name, spectator target, ...)
-- ⛔ Charge Creeper (creeper state is not exposed)
+- ✅ Charge Creeper — `make <creeper> [un|not ]charged`/`powered`; checked in game
 - ⛔ Charge Entity (creeper state is not exposed)
 - ⛔ Clear Entity Storage (no bee or entity storage in Pumpkin)
 - ✅ Color Items — the held item (`dye player's tool red`)
@@ -323,7 +322,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Ignite/Extinguish — `ignite player for 5 seconds`, `set player on fire`, `extinguish player` (players only)
 - ⛔ Insert Entity Storage — not built yet; the API can do it: Add a bee compound ({entity_data:{id:"minecraft:bee"},ticks_in_hive,min_ticks_in_hive}) to the beehive block-entity `bees` NBT list via world.set-block-entity-nbt or `data merge block`
 - ⛔ Item Despawn — not built yet; the API can do it: Despawn now: entity_remove. Set despawn age: item.rs reads NBT Age (line 872), use `data merge entity <uuid> {Age:5999s}`
-- ⛔ Item Tooltips — Pumpkin's tooltip_display component keeps no data, so hidden tooltips never reach the client
+- 🟡 Item Tooltips — `hide/show [entire|additional] tooltip of {_item}`; variables only
 - ✅ Keep Inventory / Experience — `on death`; Carve turns keep_inventory on for that death only (inventory checked in game, experience in unit tests)
 - ✅ Kick ⭐ — `kick player due to "x"`
 - ✅ Kill — players, entities and lists of them
@@ -342,7 +341,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Number Comparison Words — `is greater than`, `is less than`, `is at least`, `is at most`, `isn't greater than` and friends
 - ✅ On Place of / On Break of — `on place of tnt:`, `on place of chest or barrel:`, with `event-block` and `event-block's location`
 - ✅ Event Priority — `on <event> with priority lowest|low|normal|high|highest|monitor`; see docs/syntax/triggers.md for the limit
-- 🟡 On Tab Complete — `on tab complete:` loads with a warning and never runs: the plugin API has no such event
+- ✅ On Tab Complete — `on tab complete [of "/name"]` for script commands, with `set`/`add`/`remove`/`clear tab completions [for position n]`; checked in game
 - ✅ Make Adult/Baby
 - ✅ Make Allay Duplicate — `make <allay> duplicate`: a second allay appears, both wait 6000 ticks
 - ✅ Make Breedable — breedable clears the breeding cooldown, unbreedable sets 5 minutes (Pumpkin has no age lock)
@@ -369,7 +368,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Persistent — mobs, through PersistenceRequired
 - ⛔ Play Dead — not built yet; the API can do it: player.as-java().send-entity-status(entity-id, death) (player.wit:1384, entity-status enum has death) to each viewer shows the death animation without killing
 - 🟡 Play Effect — particles only: `play 5 flame particles at player` (more options: syntax/skbee-particles-display.md); not built yet: Non-particle visual effects (smoke, ender signal, record, bone meal particles, potion break, click sounds) are world events: send-packet c-level-event (java-packets.wit:1436) or c-world-event
-- 🟡 Play or Draw an Effect — particles with `spread`, `offset x, y, z`, `speed`, `extra`, `force`; dust color, block and item data parse but the server cannot send them (see syntax/skbee-particles-display.md); not built yet: Particle data (dust colour, block, item) can be sent with player.as-java().send-packet c-particle which has a `data: list<u8>` field (java-packets.wit:1613)
+- 🟡 Play or Draw an Effect — particles with `spread`, `offset x, y, z`, `speed`, `extra`, `force`; dust color, block and item data (see syntax/skbee-particles-display.md)
 - 🟡 Play Sound ⭐ (volume, pitch, location, via `playsound`; no categories)
 - ⛔ Player Info Visibility — Skript hides the player names and count in the server list; Pumpkin 0.2.2 never sends names in the ping (empty sample) and the ping event only edits the counts, so there is nothing to hide (hiding a player in the tab list is another thing: `set-tab-list-listed`, not built)
 - ✅ Player Visibility — `hide %player% [from %player%]`, `reveal %player% [to %player%]`
@@ -390,7 +389,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Rotate — not built yet; the API can do it: Blocks: get-block-properties(state-id), change facing or rotation, resolve-block-state, then set-block-state (all v0.1 world.wit)
 - ⛔ Run — not built yet; the API can do it: Language feature only: it needs a section-valued type in the Carve engine
 - ✅ Save World — `save [the] world`
-- ⛔ Script Command Suggestion Filtering Mode — Pumpkin 0.2.2 crashes on plugin tab completion
+- ⬜ Script Command Suggestion Filtering Mode — Carve keeps the suggestions that start with what is typed; there is no setting
 - ✅ Send Block Change — `make <player> see <location> as <block>`, `... as original block`
 - ✅ Send Resource Pack — `send resource pack "url" [with hash "sha1"] to %player%` (Java players)
 - 🟡 Shear — `shear <sheep>`, `unshear <sheep>` (sheep only; mooshrooms and snow golems have no state in the API; no wool drop)
@@ -443,7 +442,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Can See Chat Colors — `player can see chat colors`, from the client settings
 - ✅ Can See Messages — `player can see messages`, from the client chat mode
 - ✅ Chance — `chance of 25%`
-- ⛔ Changed Sign Side — the plugin API's sign change event has no side
+- ✅ Changed Sign Side — `event-side` (`front` or `back`) in `on sign change`; front checked in game
 - ✅ Comparison — is, is not, <, >, <=, >=, between, `is a or b`
 - ✅ Contains — text, lists, inventories
 - ✅ Contains (Property) — same as Contains: text, lists and inventories
@@ -473,7 +472,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Has Custom Model Data — read it with `custom model data of player's tool` (main-hand item only)
 - 🟡 Has Glowing Text — `<sign> has glowing text` reads the sign's data; only the plain case is checked in game (Pumpkin's `data merge block` doesn't change signs)
 - ✅ Has Item Cooldown — `player has cooldown on ender pearl`
-- 🟡 Has Item Tooltips — `tooltip of <item> is shown`; item values carry no tooltip settings, so it is always shown
+- 🟡 Has Item Tooltips — `tooltip of <item> is shown`/`hidden`; settings are not read back from inventory items
 - ✅ Has Line of Sight — `player has line of sight to {_loc}` (blocks on the way block it)
 - 🟡 Has Loot Table — blocks only (`LootTable` in the block data); only the no-table case is checked in game
 - ✅ Has Metadata — `player has metadata "key"`
@@ -494,11 +493,11 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Is Bed/Anchor Spawn — `the respawn location is a bed spawn` / `a respawn anchor spawn`, from the block at the respawn point
 - ✅ Is Block — `block at <loc> is stone`
 - 🟡 Is Block Redstone Powered — reads the `powered`, `power` or `lit` property (levers, doors, lamps, repeaters, wire; checked in game); a solid block that is only powered through a neighbour has no such property and reads as not powered
-- ⛔ Is Blocking — needs the v0.2 `living-entity.is-blocking`; v0.1 has no shield or item-use state
+- ✅ Is Blocking — `player is blocking [with a shield]`, checked in game
 - ✅ Is Burning
 - 🟡 Is Charged — creepers (struck by lightning) are checked in game; a crossbow in the main hand reads the `charged_projectiles` component, which the test bot can't load
 - ⛔ Is Charging Fireball — Pumpkin's `mob-data` has no ghast variant in v0.1 or v0.2, and nothing else exposes the charging state
-- 🟡 Is Climbing — approximation checked in game: off the ground and standing in a ladder, vine, scaffolding or cave, twisting or weeping vine (the v0.1 plugin API has no climbing state, only the v0.2 living-entity `is-climbing`)
+- ✅ Is Climbing — the server's climbing state, checked on a ladder
 - ✅ Is Conditional — `{_block} is conditional`, the command block's `conditional` property
 - ✅ Is Custom Name Visible
 - ⛔ Is Dancing — no allay, parrot or piglin dance state in `mob-data` or any other WIT in v0.1 or v0.2
@@ -545,13 +544,13 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Is Pressing Key — `player is pressing the jump key` (forward, backward, left, right, jump, sneak, sprint), from the input packets; the first script that uses it needs a restart
 - ✅ Is Responsive — `{_interaction} is responsive`
 - 🟡 Is Riding — players and other entities, `is riding a pig` compares the vehicle's type; only the not-riding case is checked in game (the test bot can't mount)
-- 🟡 Is Riptiding — `x is riptiding` (trident spin pose); only the not-riptiding case is checked in game (the test bot can't riptide)
+- 🟡 Is Riptiding — the server's spin state; only the not-riptiding case is checked in game (the test bot can't riptide)
 - ✅ Is Saddled — `{_pig} is saddled` (something in the saddle slot)
 - 🟡 Is Screaming — endermen only (goats have no data in the plugin API); only the not-screaming case is checked in game
 - ✅ Is Script Loaded — `script "shop" is loaded`
 - ✅ Is Silent — players and other entities
-- ✅ Is Sleeping
-- ⛔ Is Slime Chunk — needs the world seed, which only the v0.2 plugin API exposes (`world.get-seed`); v0.1 has no seed getter, and the level file is outside the plugin's file access
+- ✅ Is Sleeping — checked in game in a bed (players)
+- ✅ Is Slime Chunk — `chunk at player is a slime chunk`; the server's own formula on the world seed
 - ✅ Is Sneaking ⭐
 - ✅ Is Solid — block or item types, and placed blocks by their own state
 - ✅ Is Spawnable — `"zombie" is spawnable [in world]`
@@ -602,12 +601,12 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Active Item — the plugin API cannot see the item being used
 - ⛔ Active Item Use Time — the plugin API cannot see item use time
 - ⛔ Affected Entities — Pumpkin 0.2.2 never fires the area effect cloud event
-- 🟡 Age of Block/Entity — `age of <block>`, `max age of <block>` (set, add, remove, reset; clamped to the block's max age, from the block-state `age` property); entities not done yet (the API has living-entity get-age/set-age but it is not wired)
+- 🟡 Age of Block/Entity — `age of <block>` and `max age of <block>` (from the block-state `age` property); `age of <entity>` with set/add/remove, checked in game. No max age of entities
 - ✅ All Banned Players/IPs — `all banned players`, `banned ips`
 - ⛔ All Commands — the plugin API cannot list commands
 - ⛔ All Groups — needs a permissions plugin
 - ✅ All Operators — `all operators`
-- ⛔ All Permissions — the plugin API cannot list permissions
+- ✅ All Permissions — `[all] permissions of %player%`: registered permissions the player has; checked in game
 - ✅ All Persistent Data Keys — `[all] persistent data keys of <thing>`, sorted texts; Carve keeps persistent data in its own store, so this lists the keys Carve scripts set
 - ✅ All Scripts — `all scripts`: file names of the loaded scripts, usable as a list
 - 🟡 All Tags of a Type — `minecraft block tag "logs"`, `minecraft item tag "x"`; built-in list of the vanilla block and item tags
@@ -649,9 +648,9 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Biome — `biome at {loc}`, `biome of player`: a text like `birch_forest`
 - ⛔ Blank Equippable Component — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) makes an item wearable
 - ✅ Block ⭐ — `block at <loc>`, `block below player`
-- ⛔ Block Break Speed — no block hardness data in the plugin API
+- ✅ Block Break Speed — `break speed of %block% [for %player%]`; checked in game. No possessive form
 - ✅ Block Data — `block data of <block>` as text like `oak_log[axis=z]`; set it to change the block state
-- ⛔ Block Hardness — no block hardness data in the plugin API
+- ✅ Block Hardness — `[block] hardness of %item type%`; checked in game. No possessive form
 - ⛔ Block Sound — no block sound data in the plugin API
 - ✅ Block Sphere — `blocks in radius 3 of loc`, `all blocks around loc in radius 2` (up to radius 32)
 - ✅ Blocks — `blocks between a and b`, `blocks from a to b` (a line), `blocks above/below/north/... loc` (100 blocks)
@@ -725,17 +724,17 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Difference — `difference between 3 and 10`, also dates and timespans
 - ✅ Difficulty — `difficulty`, `difficulty of world "w"`, `set difficulty to hard`; one server-wide difficulty, set through the command
 - 🟡 Direction — `3 blocks above/below/north/south/east/west [of] loc`; no direction type
-- ⛔ Display Billboard — needs entity values, which Carve does not have yet
-- ⛔ Display Brightness — needs entity values, which Carve does not have yet
-- ⛔ Display Glow Color Override — needs entity values, which Carve does not have yet
+- ✅ Display Billboard — `billboard of <display>`; checked in game
+- 🟡 Display Brightness — `brightness override`, `block light override`, `sky light override`; the combined value reads the block half; checked in game
+- ✅ Display Glow Color Override — `glow color override of <display>`; reads as `#rrggbb`; checked in game
 - ⛔ Display Height/Width — needs entity values, which Carve does not have yet
-- ⛔ Display Interpolation Delay/Duration — needs entity values, which Carve does not have yet
+- ✅ Display Interpolation Delay/Duration — `interpolation delay/duration of <display>`; checked in game
 - ✅ Display Name ⭐ — get and set, `display name`, `nickname`
-- ⛔ Display Shadow Radius/Strength — needs entity values, which Carve does not have yet
-- ⛔ Display Teleport Duration — needs entity values, which Carve does not have yet
-- ⛔ Display Transformation Rotation — needs entity values, which Carve does not have yet
-- ⛔ Display Transformation Scale/Translation — needs entity values, which Carve does not have yet
-- ⛔ Display View Range — needs entity values, which Carve does not have yet
+- ✅ Display Shadow Radius/Strength — checked in game
+- ✅ Display Teleport Duration — checked in game
+- ⛔ Display Transformation Rotation — not built yet
+- ✅ Display Transformation Scale/Translation — `scale of <display>`, `display translation of <display>`; checked in game
+- ✅ Display View Range — checked in game
 - ✅ Distance
 - ⛔ Dropped Item Owner — the plugin API has no item entity owner
 - ⛔ Dropped Item Thrower — the plugin API has no item entity thrower
@@ -755,8 +754,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Entity AI — `ai of <mob>` (get, set)
 - ✅ Entity Attribute — `movement speed attribute of player`, `total` value, set, add, remove, reset
 - 🟡 Entity Fire Burn Duration — `burn duration of player` (read, set, add, remove); no combust-event value
-- ⛔ Entity Owner — scripts have no entity values, so there is no tamed-owner lookup
-- ⛔ Entity Size — slime and phantom size is not in the plugin API
+- 🟡 Entity Owner — `owner`/`tamer of <entity>` for wolves and cats: get, set, delete; checked in game with a wolf
+- 🟡 Entity Size — `entity size of <slime>` (also magma cubes): set, add, remove; phantoms not done; checked in game with a slime
 - ⛔ Entity Snapshot — the plugin API has no entity snapshots
 - ⛔ Entity Sound — the plugin API cannot read an entity's sounds
 - ⛔ Entity Storage Entity Count — bee hives and nests are not in the plugin API
@@ -774,7 +773,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Experience ⭐ — `xp of player`, set/add/remove/give; total points
 - ⛔ Experience Cooldown Change Reason — needs the experience cooldown event, which is not wired in Carve
 - ⛔ Experience Pickup Cooldown — needs the experience cooldown event, which is not wired in Carve
-- ⛔ Exploded Blocks — needs the explosion event, which is not wired in Carve
+- ✅ Exploded Blocks — `exploded blocks` in `on explode` (first 4096); checked in game. Read-only
 - 🟡 Explosion Block Yield — wired: `explosion yield` in `on explode` (BlockExplodeEvent.yield-rate); not re-checked in-game yet
 - 🟡 Explosion Yield — wired: `explosion yield` in `on explode` (EntityExplodeEvent.yield-rate); not re-checked in-game yet
 - 🟡 Explosive Yield — `explosion radius` in `on explosion prime` (TNT only); creeper radius via mob data is not wired; `set explosive yield of <entity> to n` loads with a warning and does nothing (the plugin API has no explosion power on entities)
@@ -790,7 +789,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Fishing Hook — fishing hook internals are not in the plugin API
 - ⛔ Fishing Hooked Entity — scripts have no entity values and the hook is not in the plugin API
 - ⛔ Fishing Wait Time — fishing hook internals are not in the plugin API
-- ⛔ Flight Mode (no flight ability in the plugin API)
+- ✅ Flight Mode — `flight mode of player`: allowed to fly; set and reset
 - ✅ Food Level ⭐ — read, set, add, remove; `hunger` too
 - ✅ Formatted Date ⭐
 - ✅ Formatted Time — `<timespan> formatted` gives `1:05:03`, `5:03` or `2:01:05:03`; `<timespan> formatted human-readable` gives `1 hour and 5 minutes`
@@ -821,7 +820,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Highest Solid Block — `highest solid block at <location>`; the highest solid block of the column, as a location
 - ⛔ Horse Domestication — horses are not in the plugin API
 - 🟡 Hostname — wired in `on server list ping` (hostname slot); not re-checked in-game yet
-- ⛔ Hotbar Button — not blocked by the API, only not built yet: inventory-click-event-data has hotbar-button: s32 (event.wit:221) in both APIs; Carve's InventoryClickEvent ctx (carve-wasm lib.rs:1879) only copies slot/item/click, so add the field to InvClick
+- ✅ Hotbar Button — the number key (0 to 8) of an inventory click, -1 for other clicks
 - 🟡 Hotbar Slot — `hotbar slot of player` (0 to 8); read only, the plugin API cannot change it (not done yet: v0.1 inventory.wit:53 player-inventory.set-selected-slot exists, but the host (pumpkin-inventory player_inventory.rs:631) only stores the value and sends no packet)
 - ⛔ Hover List — needs the server list ping event, which is not wired in Carve
 - ⛔ Humidity — not blocked by the API, only not built yet: world.get-biome (world.wit:898) returns the vanilla biome enum, and biomes.wit has no climate values. Skript humidity is a biome constant (downfall), so embed a static table of the vanilla biomes (small, medium if temperature is added)
@@ -846,16 +845,16 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Item Cooldown — `cooldown of <item> for <player>`, `set`/`reset cooldown of ...`
 - ⛔ Item Display Transform — not blocked by the API, only not built yet: display.wit v0.1 item-display-entity.get/set-item-display-mode (enum none, thirdperson-*, firstperson-*, head, gui, ground, fixed). Carve already spawns display entities (carve-wasm displays.rs, item_mode() at line 18); only the get/set expression on an existing entity is missing
 - ✅ Item Enchantments — `enchantments of x`
-- ⛔ Item Flags — item flags are the tooltip_display component, which Pumpkin 0.2.2 keeps as a unit struct (hidden components are discarded)
+- 🟡 Item Flags — set with `with item flags ...`; the flags of an item cannot be listed
 - 🟡 Item Model — the API only exposes raw component bytes, not typed access; note: ItemComp::ItemModel encodes and decodes the item_model component (skbee_nbt.rs on feat/gaps, lines 960-1130) and is wired in carve-wasm lib.rs:3100
-- ⛔ Item of an Entity — not blocked by the API, only not built yet: v0.2 world.wit:554-560 entity.get-item-stack, set-item-stack, get-pickup-delay and set-pickup-delay. v0.1 has none of them
+- 🟡 Item of an Entity — `item inside of <dropped item or item display>`; plain `item of` is not read; item frames and projectiles not done; dropped items checked in game
 - 🟡 Item Rarity — get, set and reset on `player's tool` only (not done yet: ItemComp::Rarity already exists (skbee_nbt.rs:1062), and inventory slots are reachable through get-inventory-item and set-inventory-item (player.wit:1083-1088))
 - ✅ Item with Custom Model Data — `<item> with custom model data 5`; the client item carries custom_model_data
 - ✅ Item with Enchantment Glint — `<item> with enchantment glint true|false`; the client item carries enchantment_glint_override
-- ⛔ Item with Item Flags — item flags are the tooltip_display component, which Pumpkin 0.2.2 keeps as a unit struct (hidden components are discarded)
+- ✅ Item with Item Flags — `<item> with item flags hide enchants and hide dye`, `with all item flags`; checked in game
 - ✅ Item with Lore ⭐ — `x with lore "a" and "b"`
 - ✅ Item With Model — `<item> with item model "ns:key"`; the client item carries item_model
-- ⛔ Item with Tooltip — Pumpkin 0.2.2 stores the tooltip_display component as a unit struct (TooltipDisplayImpl), so hide_tooltip is read and thrown away; a given item always shows its tooltip
+- ✅ Item with Tooltip — `<item> with[out] [entire|additional] tooltip`; checked in game
 - 🟡 Items — wired: `items in <inventory>` / `items in player's inventory`; not re-checked in-game yet
 - ✅ Items In ⭐ — `items in {_gui}`, `items in player's inventory`, `items in event-inventory`
 - ✅ Join & Split ⭐
@@ -934,8 +933,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Negative Infinity — `negative infinity`
 - ✅ New Line ⭐ — `nl`, `new line`
 - ✅ New Potion Effect — tier, duration, `infinite`, `ambient` and `without particles`; apply it with `apply`; not saved in global variables
-- ⛔ No Damage Ticks — not blocked by the API, only not built yet: v0.2 world.wit:584-586 living-entity.get-no-damage-ticks and set-no-damage-ticks (host living_entity.rs:197 reads hurt_cooldown). Not present in v0.1
-- ⛔ No Damage Time — not blocked by the API, only not built yet: Same v0.2 calls as No Damage Ticks, converted to a timespan (ticks divided by 20)
+- ✅ No Damage Ticks — living entities and players; set, add, remove, reset
+- ✅ No Damage Time — the same as a timespan
 - ⛔ Node — Carve has no config node tree
 - ✅ Now ⭐
 - ✅ Number Of — `number of {list::*}` (also `size of`, `amount of`)
@@ -954,7 +953,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Particle Speed/Extra Value — of particle values; settable
 - ✅ Particle with Offset/Distribution/Velocity — velocity sends count 0 so the vector is the direction
 - ✅ Particle with Speed/Extra Value
-- ⛔ Particles with Data — Pumpkin's particle API and `/particle` take no particle data (dust colours, blocks, items); drawing one logs a warning
+- 🟡 Particles with Data — dust, dust transition, block, item and color particles; checked in game. Sculk charge, shriek, vibration and trail are not sent
 - 🟡 Passenger — `passengers of <player|entity>` is a list; read only, add passengers with the `ride` command (Carve has no add passenger effect yet)
 - ⛔ Pathfinding Target Entity — the mob API has `navigate-to-entity` but no getter for the navigator's current target, and Carve has no navigate effect to remember one from
 - ⛔ Pathfinding Target Location — v0.1 has no `navigate-to-position` call and no getter for the path target (only `navigate-to-entity`)
@@ -962,7 +961,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Persistent Data Value — `persistent data value "key" of <player|world|item>`; saved with the variables file, not in the entity
 - ✅ Pi — `pi`
 - ⛔ Picked Item/Block/Entity — Pumpkin handles the pick-item packet but fires no plugin event for it (nothing in event.wit)
-- ⛔ Pickup Delay — `get-pickup-delay` / `set-pickup-delay` exist only in plugin API v0.2, not v0.1
+- ✅ Pickup Delay — `pickup delay of <dropped item>`, up to 255 ticks; checked in game
 - ✅ Ping ⭐ — `ping of player`
 - ✅ Plain Item — `plain <item>` drops the name, lore and enchantments and keeps the type and amount
 - ⛔ Player Chat Completions — the plugin API cannot change chat completions
@@ -1025,7 +1024,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Script — through `/carve`
 - 🟡 Script Command Cooldown Information — no cooldowns yet
 - ⛔ Script Command Suggestion Input — same Pumpkin crash
-- 🟡 Script Command Suggestions — a command's `suggestions:` section (with `current input` and `set arg-1's suggestions to ...`) loads and is checked, with a warning, but never runs: Pumpkin 0.2.2 crashes on plugin tab completion
+- ✅ Script Command Suggestions — a command's `suggestions:` section with `current input` and `set arg-1's suggestions to ...`; checked in game
 - ✅ Sea Level — `sea level of world "x"`, read only (Skript's is read only too)
 - ✅ Sea Pickles — `[min|max] [sea] pickles of <block>`; set, add, remove, reset (clamped 1 to 4)
 - 🟡 Seed of Loot Table — `loot table seed of <chest-like block>` reads `LootTableSeed` from the block entity data (blocks only, not entities); an unset chest checked in game
@@ -1049,7 +1048,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Spawner Type — `spawner type of <spawner block>` reads the spawned entity id from the block entity data; an empty spawner checked in game, `data merge block` cannot fill spawners
 - ✅ Special Number — `pi`, `infinity`, `negative infinity`, `NaN`
 - ✅ Spectator Target — `spectator target of <player>`; set (any game mode) and reset
-- ⛔ Speed (walk and fly speed: no attribute API in the plugin API)
+- ✅ Speed — `walk speed` and `fly speed`, -1 to 1 (normal 0.2 and 0.1)
 - ✅ Stored Enchantments — `stored enchantments of player's tool` as texts like `sharpness 5`; set and delete; main hand only
 - ✅ String Colors — `&a` codes, `§a` codes and `<red>` tags in sent messages
 - ✅ Style — `style of bossbar "id"`
@@ -1137,7 +1136,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ World Border — `world border [of <world|player|location>]`, `<x>'s world border`
 - ✅ World Environment — `environment of world "x"` (normal, nether, the end)
 - ✅ World from Name — `world "name"`
-- ⛔ World Seed — `get-seed` exists only in plugin API v0.2, not v0.1; the `/seed` command only prints to chat
+- ✅ World Seed — `seed of %world%` (as text); checked in game. No possessive form
 - ✅ Worlds — `all worlds` in `loop` and `set {w::*} to all worlds`
 - ✅ WXYZ Component/Coordinate — `w of q`, `x of v`, ... read; `set w|x|y|z of {var} to ...` changes the variable
 - 🟡 X of Item/Entity Type — `3 of diamond`; items only

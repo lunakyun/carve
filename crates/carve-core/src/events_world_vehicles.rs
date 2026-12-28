@@ -71,6 +71,10 @@ pub enum ExtEvent {
     Spectate,
     ScriptUnload,
     ServerStop,
+    StructureGrow,
+    CreeperPower,
+    AreaCloudEffect,
+    BellResonate,
 }
 
 /// One named value of an event. Writable ones can be changed with `set`.
@@ -106,6 +110,17 @@ const NAMES: &[(&str, ExtEvent)] = &[
     ("shoot", ExtEvent::Shoot),
     ("entity shoot", ExtEvent::Shoot),
     ("shoot bow", ExtEvent::Shoot),
+    ("structure grow", ExtEvent::StructureGrow),
+    ("structure growth", ExtEvent::StructureGrow),
+    ("tree grow", ExtEvent::StructureGrow),
+    ("tree growth", ExtEvent::StructureGrow),
+    ("creeper power", ExtEvent::CreeperPower),
+    ("area cloud effect", ExtEvent::AreaCloudEffect),
+    ("aoe cloud effect", ExtEvent::AreaCloudEffect),
+    ("area effect", ExtEvent::AreaCloudEffect),
+    ("aoe effect", ExtEvent::AreaCloudEffect),
+    ("bell resonate", ExtEvent::BellResonate),
+    ("bell resonating", ExtEvent::BellResonate),
     ("sign change", ExtEvent::SignChange),
     ("sign edit", ExtEvent::SignChange),
     ("slime split", ExtEvent::SlimeSplit),
@@ -227,6 +242,7 @@ impl ExtEvent {
                 w!("line-2"),
                 w!("line-3"),
                 w!("line-4"),
+                r!("side"),
             ],
             SlimeSplit => &[r!("entity"), w!("count")],
             Smelt => &[r!("block"), r!("source"), r!("result")],
@@ -277,6 +293,10 @@ impl ExtEvent {
             ArmorChange => &[r!("slot"), r!("item"), r!("previous-item")],
             Spectate => &[r!("entity")],
             ScriptUnload | ServerStop => &[],
+            StructureGrow => &[r!("block"), r!("species"), r!("bone-meal")],
+            CreeperPower => &[r!("entity"), r!("cause")],
+            AreaCloudEffect => &[r!("entity"), r!("affected-entities")],
+            BellResonate => &[r!("block")],
         }
     }
 

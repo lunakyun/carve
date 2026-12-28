@@ -7,7 +7,7 @@ editLink: false
 
 # Events
 
-Events and other top-level lines: what starts a trigger. 172 entries. Search all of them on the [reference home](./index.md).
+Events and other top-level lines: what starts a trigger. 176 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -28,6 +28,25 @@ on anvil prepare
 ```
 
 An item is placed in an anvil and the result slot is being prepared. Has `player`.
+
+Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
+## Area effect cloud {#area_cloud_effect}
+
+```carve
+on area cloud effect
+on aoe cloud effect
+on area effect
+on aoe effect
+```
+
+A lingering cloud affects entities. `event-entity` is the cloud, `event-affected-entities` the entities (at most 64).
+
+```carve
+on aoe cloud effect:
+    set {_e::*} to event-affected-entities
+    broadcast "%size of {_e::*}%"
+```
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 
@@ -73,6 +92,22 @@ on bed leave
 ```
 
 A player gets out of a bed. Has `player`.
+
+Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
+## Bell resonate {#bell_resonate}
+
+```carve
+on bell resonate
+on bell resonating
+```
+
+A rung bell resonates and marks nearby raiders. `event-block` is the bell.
+
+```carve
+on bell resonate:
+    broadcast "raiders!"
+```
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 
@@ -345,6 +380,26 @@ on right click with blaze rod:
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 
+## Click on an entity {#entity_click}
+
+```carve
+on (left click|leftclick) on %entitytype%
+on (right click|rightclick) on %entitytype%
+on click on %entitytype%
+on entity click
+on left click on entity
+on click on entity
+```
+
+A player hits (left click) or uses (right click) an entity. Write an entity type, or `entity` / `mob` for any. `event-entity` is its type. `cancel event` stops the hit or the use.
+
+```carve
+on left click on zombie:
+    cancel event
+```
+
+Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+
 ## Combust {#combust}
 
 ```carve
@@ -454,6 +509,21 @@ on craft:
 ```
 
 Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+
+## Creeper power {#creeper_power}
+
+```carve
+on creeper power
+```
+
+A creeper becomes charged. `event-entity` and `event-cause` (like lightning).
+
+```carve
+on creeper power:
+    broadcast "%event-cause%"
+```
+
+Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 
 ## Damage {#damage}
 
@@ -1242,16 +1312,6 @@ _No description yet._
 
 Since **unreleased**
 
-## on entity click {#on_entity_click}
-
-```carve
-on entity click
-```
-
-_No description yet._
-
-Since **unreleased**
-
 ## Options {#options}
 
 ```carve
@@ -1830,15 +1890,14 @@ Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 ## Tab complete {#tab_complete}
 
 ```carve
-on tab complete
+on tab complete [of %text%]
 ```
 
-Never runs on this server: the plugin API has no tab completion event. The script loads with a warning and `tab arg-1` still parses.
+Runs while a player types an argument of a script command. Add `of "/name"` for one command. Set the list with `set tab completions for position 1 to ...`, `add`, `remove` and `clear`.
 
 ```carve
-on tab complete:
-    if tab arg-1 contains "nbt=":
-        cancel event
+on tab complete of "/warp":
+    set tab completions for position 1 to "home" and "shop"
 ```
 
 Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
@@ -1886,6 +1945,24 @@ on tool change
 ```
 
 A player switches their held hotbar slot. Has `player`. Can be cancelled.
+
+Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
+## Tree grow {#structure_grow}
+
+```carve
+on tree grow
+on tree growth
+on structure grow
+on structure growth
+```
+
+A sapling grows into a tree. `event-block`, `event-species` (like oak) and `event-bone-meal`. Can be cancelled.
+
+```carve
+on tree grow:
+    broadcast "%event-species%"
+```
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 

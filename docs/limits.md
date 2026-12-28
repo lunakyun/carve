@@ -19,9 +19,11 @@ Carve itself. For the full feature-by-feature status, see the
   any node that was never registered, unless it is given to the player
   directly. A node from another plugin (`other:x`) works only if that plugin
   registered it.
-- **Tab completion** works for `/carve` subcommands only. Pumpkin 0.2.2 crashes
-  when it asks a plugin for completions, so Carve offers none for script
-  names or script command arguments.
+- **Tab completion:** `/carve` completes its subcommands, not script names.
+  Script commands complete their arguments from `suggestions:` or
+  `on tab complete`. A command that gets these for the first time needs a
+  restart. After the first argument, each suggestion shows the words already
+  typed, because the server replaces all argument text.
 
 ## Reloading
 
@@ -45,9 +47,6 @@ Carve itself. For the full feature-by-feature status, see the
   every small move or turn of the head.
 - **Consume:** `on consume` runs when the player starts eating or drinking,
   not when the item is used up. Pumpkin fires its event on the right click.
-- **Pick up:** `on pick up` has no `event-item` (Pumpkin 0.2.2 sends the
-  entity type id instead of the item), and `cancel event` doesn't stop the
-  pickup, because Pumpkin fires the event after the item is in the inventory.
 - **World names:** Pumpkin 0.2.2 gives every dimension the level folder's
   name, so Carve names the nether and the end by their dimension id
   (`minecraft:the_nether`, `minecraft:the_end`), not `world_nether` and
@@ -144,6 +143,5 @@ player.
 
 Carve 0.4 is built for Pumpkin 0.3.1 and its plugin API 0.2.1. That API closes
 windows, finds entities directly, and reads tags and scores, so those limits
-are gone. Tab completion for script commands and permission listing are in
-the API but not used by Carve yet. Carve 0.3.x is
+are gone. Permission listing is in the API but not used by Carve yet. Carve 0.3.x is
 the line for Pumpkin 0.2.2 (API v0.1) and keeps the old limits.

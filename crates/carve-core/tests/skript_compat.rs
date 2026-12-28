@@ -227,7 +227,7 @@ fn region_at_loads_with_a_warning_and_is_none() {
 }
 
 #[test]
-fn prefix_and_yield_and_tab_complete_warn() {
+fn prefix_and_yield_warn_but_tab_complete_does_not() {
     let src = "on chat:\n    set chat format to \"%player's prefix% %message%\"\non join:\n    set explosive yield of last spawned entity to 4\non tab complete:\n    if tab arg-1 contains \"x\":\n        cancel event\ncommand /bots [<text>]:\n    suggestions:\n        set arg-1's suggestions to \"a\", \"b\" and \"c\"\n    trigger:\n        send \"x\"\n";
     let mut e = Engine::default();
     let (_, errs) = e.load(&[("t.carve".into(), src.into())]);
@@ -235,10 +235,11 @@ fn prefix_and_yield_and_tab_complete_warn() {
     let msgs: Vec<&str> = e.warnings.iter().map(|w| w.msg.as_str()).collect();
     assert!(msgs.iter().any(|m| m.contains("prefix")), "{msgs:?}");
     assert!(msgs.iter().any(|m| m.contains("explosive yield")), "{msgs:?}");
-    assert!(msgs.iter().any(|m| m.contains("tab complete")), "{msgs:?}");
-    assert_eq!(
-        msgs.iter().filter(|m| m.contains("suggestions")).count(),
-        2,
+    // Tab completion runs now.
+    assert!(
+        !msgs
+            .iter()
+            .any(|m| m.contains("tab complete") || m.contains("suggestions")),
         "{msgs:?}"
     );
 }

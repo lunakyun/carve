@@ -29,6 +29,8 @@ pub struct InvClick {
     pub cursor: Option<(String, u32)>,
     /// Custom item id of the clicked item.
     pub custom: Option<String>,
+    /// The number key that was pressed (0-8), `None` for other clicks.
+    pub hotbar: Option<u8>,
 }
 
 /// Which inventory a line talks about.
@@ -65,17 +67,22 @@ pub enum InvEff {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum InvExpr {
-    Slot { slot: Expr, inv: InvTarget },
+    Slot {
+        slot: Expr,
+        inv: InvTarget,
+    },
     ClickedSlot,
     ClickedItem,
     ClickType,
+    /// `hotbar button`: the number key of the click (0-8).
+    HotbarButton,
 }
 
 impl InvExpr {
     pub fn ty(&self) -> Ty {
         match self {
             InvExpr::Slot { .. } | InvExpr::ClickedItem => Ty::Item,
-            InvExpr::ClickedSlot => Ty::Number,
+            InvExpr::ClickedSlot | InvExpr::HotbarButton => Ty::Number,
             InvExpr::ClickType => Ty::Text,
         }
     }
@@ -411,6 +418,12 @@ impl Engine {
                     None => Value::None,
                 }
             }
+            InvExpr::HotbarButton => ex
+                .ctx
+                .inv
+                .as_ref()
+                .and_then(|c| c.hotbar)
+                .map_or(Value::Num(-1.0), |n| Value::Num(f64::from(n))),
             InvExpr::ClickedSlot => ex
                 .ctx
                 .inv

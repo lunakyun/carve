@@ -167,7 +167,8 @@ t.run(async () => {
   t.check('stop flying: player_abilities cleared', !!ab, ab ? `flags ${ab.flags}` : 'none')
   t.check('player is not flying after stop', !!r.txt)
 
-  t.skip('walk speed / fly speed', '⛔ no attribute or abilities speed API in the plugin API')
+  r = await run('p_speed', 'p:speed ')
+  t.check('walk speed / fly speed', r.text === 'p:speed 0.4 0.3', r.text)
 
   // ---- op / deop ----
   r = await run('p_opcheck', 'p:op ', { who: pleb })

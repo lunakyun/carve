@@ -69,7 +69,10 @@ if the additional tooltip of {_item} is hidden:
 if {_item} has an entire tooltip:
 ```
 
-Carve item values carry no tooltip settings, so the tooltip always counts as shown.
+Items start with their tooltip shown. Hide it with `without tooltip`,
+`without additional tooltip`, `with item flags hide enchants and hide dye`,
+`with all item flags`, or `hide tooltip of {_item}` (variables only). Carve
+does not read these settings back from an item in an inventory.
 
 ## Loot tables
 

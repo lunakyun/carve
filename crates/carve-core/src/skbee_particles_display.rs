@@ -51,6 +51,122 @@ pub enum ParticleData {
     Color([u8; 3]),
 }
 
+/// The data of a data particle drawn without options: red dust, stone, white.
+pub fn default_data(name: &str) -> ParticleData {
+    match name {
+        "dust" => ParticleData::Dust {
+            color: DEFAULT_DUST,
+            size: 1.0,
+        },
+        "dust_color_transition" => ParticleData::DustTransition {
+            from: DEFAULT_DUST,
+            to: DEFAULT_DUST,
+            size: 1.0,
+        },
+        "block" | "block_marker" | "falling_dust" => ParticleData::Block("stone".into()),
+        "item" => ParticleData::Item("stone".into()),
+        "entity_effect" | "tinted_leaves" => ParticleData::Color([255, 255, 255]),
+        _ => ParticleData::None,
+    }
+}
+
+/// Item ids in registry order (line number = id), from the pinned `assets/items.json`.
+static ITEM_IDS: &str = include_str!("data/item_ids.txt");
+
+fn var_int(out: &mut Vec<u8>, v: u32) {
+    let mut v = v;
+    for _ in 0..5 {
+        let low = (v & 0x7f) as u8;
+        v >>= 7;
+        if v == 0 {
+            out.push(low);
+            return;
+        }
+        out.push(low | 0x80);
+    }
+}
+
+impl ParticleData {
+    /// The bytes after the particle id in the 26.4 particle packet. `block_state`
+    /// gives the state id of a block. `None`: there is nothing to send, or the
+    /// block or item is unknown.
+    pub fn wire(&self, block_state: impl Fn(&str) -> Option<u16>) -> Option<Vec<u8>> {
+        let argb = |c: [u8; 3]| [0xff, c[0], c[1], c[2]];
+        let mut out = Vec::new();
+        match self {
+            ParticleData::None => return None,
+            ParticleData::Dust { color, size } => {
+                out.extend(argb(*color));
+                out.extend(size.to_be_bytes());
+            }
+            ParticleData::DustTransition { from, to, size } => {
+                out.extend(argb(*from));
+                out.extend(argb(*to));
+                out.extend(size.to_be_bytes());
+            }
+            ParticleData::Color(c) => out.extend(argb(*c)),
+            ParticleData::Block(id) => var_int(&mut out, u32::from(block_state(id)?)),
+            ParticleData::Item(id) => {
+                let id = id.trim_start_matches("minecraft:");
+                let n = ITEM_IDS.lines().position(|l| l == id)?;
+                if n == 0 {
+                    return None; // air is not a valid item here
+                }
+                var_int(&mut out, u32::try_from(n).ok()?);
+                // Count 1, no added and no removed components.
+                out.extend([1, 0, 0]);
+            }
+        }
+        Some(out)
+    }
+}
+
+/// `dustOption(color, size)`, `dustTransition(from, to, size)`, or a block or
+/// item type: what follows `using` on a particle line.
+pub fn using_opt(toks: &[Tok], env: &Env, o: &mut ParticleOpts) -> Result<(), String> {
+    let call = match toks {
+        [f, open, mid @ .., close] if is(open, "(") && is(close, ")") => word(f).map(|w| (w, mid)),
+        _ => None,
+    };
+    if let Some((name, mid)) = call
+        && matches!(name.as_str(), "dustoption" | "dusttransition")
+    {
+        let mut args = Vec::new();
+        let (mut depth, mut start) = (0usize, 0);
+        for (i, t) in mid.iter().enumerate() {
+            if is(t, "(") {
+                depth += 1;
+            } else if is(t, ")") {
+                depth = depth.saturating_sub(1);
+            } else if depth == 0 && is(t, ",") {
+                args.push(mid.get(start..i).unwrap_or_default());
+                start = i + 1;
+            }
+        }
+        args.push(mid.get(start..).unwrap_or_default());
+        let color =
+            |t: &[Tok]| color_src(t, env).ok_or("dust colors must be color names, #hex or rgb(r, g, b)");
+        let size = |t: &[Tok]| number(t, env).ok_or("dust size must be a number");
+        match (name.as_str(), args.as_slice()) {
+            ("dustoption", [c, s]) => {
+                o.color = Some(color(c)?);
+                o.size = Some(size(s)?);
+            }
+            ("dusttransition", [a, b, s]) => {
+                o.color = Some(color(a)?);
+                o.to_color = Some(color(b)?);
+                o.size = Some(size(s)?);
+            }
+            _ => return Err("use dustOption(color, size) or dustTransition(from, to, size)".into()),
+        }
+        return Ok(());
+    }
+    let id = id_src(toks, env).ok_or("after 'using' give a block, an item or a dustOption")?;
+    o.block = Some(id.clone());
+    o.item = Some(id);
+    Ok(())
+}
+
 /// A color: text (`"red"`, `"#ff8000"`) or `rgb r, g, b`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ColorSrc {
@@ -208,7 +324,7 @@ pub fn particle_opt(seg: &[Tok], env: &Env, o: &mut ParticleOpts) -> Result<bool
 
 const DEFAULT_DUST: [u8; 3] = [255, 0, 0];
 
-fn rgb_of_text(s: &str) -> Result<[u8; 3], String> {
+pub(crate) fn rgb_of_text(s: &str) -> Result<[u8; 3], String> {
     let mut t = s.trim().to_ascii_lowercase().replace(' ', "_");
     if t.len() == 6 && t.chars().all(|c| c.is_ascii_hexdigit()) {
         t.insert(0, '#');
@@ -325,7 +441,7 @@ impl Engine {
 pub fn warn_no_data(host: &mut dyn Host, name: &str) {
     host.log(
         LogLevel::Warn,
-        &format!("the '{name}' particle needs color or block data, which this server cannot send; skipped"),
+        &format!("the '{name}' particle needs data that Carve cannot send; skipped"),
     );
 }
 

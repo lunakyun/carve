@@ -505,6 +505,7 @@ fn click(click: &str, item: Option<(&str, u32)>, cursor: Option<(&str, u32)>) ->
         menu: None,
         cursor: cursor.map(|(i, n)| (i.to_string(), n)),
         custom: None,
+        hotbar: None,
     }));
     c
 }

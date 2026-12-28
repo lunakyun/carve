@@ -74,19 +74,6 @@ impl EventHandler<pumpkin_plugin_api::events::TrialSpawnerSpawnEvent> for OnTria
     }
 }
 
-/// Blocks an entity can climb.
-const CLIMBABLE: &[&str] = &[
-    "ladder",
-    "vine",
-    "scaffolding",
-    "twisting_vines",
-    "twisting_vines_plant",
-    "weeping_vines",
-    "weeping_vines_plant",
-    "cave_vines",
-    "cave_vines_plant",
-];
-
 fn short(id: &str) -> &str {
     id.strip_prefix("minecraft:").unwrap_or(id)
 }
@@ -136,20 +123,7 @@ impl WasmHost<'_> {
                         && c.value.first().is_some_and(|n| *n > 0)
                 }))
             }
-            Ck::Climbing => {
-                if e.is_on_ground() {
-                    return Some(false);
-                }
-                let p = e.get_position();
-                let w = e.get_world();
-                let id = w.get_block_state_id(WitPos {
-                    x: p.0.floor() as i32,
-                    y: p.1.floor() as i32,
-                    z: p.2.floor() as i32,
-                });
-                let st = pumpkin_plugin_api::BlockState::from_id(id)?;
-                Some(CLIMBABLE.contains(&short(&st.block_name)))
-            }
+            Ck::Climbing => Some(e.as_living().is_some_and(|l| l.is_climbing())),
             Ck::Spawner => {
                 let id = i32::try_from(e.get_id()).ok()?;
                 Some(SPAWNED.lock().is_ok_and(|s| s.contains(&id)))

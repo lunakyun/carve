@@ -37,6 +37,10 @@ pub enum EventKind {
     MobSpawn,
     /// A player right-clicks an entity (`on rightclick on a creature`).
     EntityClick,
+    /// A player left-clicks (attacks) an entity (`on left click on zombie`).
+    EntityAttack,
+    /// Either button on an entity (`on click on zombie`).
+    EntityAnyClick,
     GamemodeChange,
     Craft,
     LevelChange,
@@ -91,6 +95,8 @@ impl EventKind {
             EventKind::ProjectileHit => "projectile hit",
             EventKind::MobSpawn => "mob spawn",
             EventKind::EntityClick => "entity click",
+            EventKind::EntityAttack => "left click on entity",
+            EventKind::EntityAnyClick => "click on entity",
             EventKind::GamemodeChange => "gamemode change",
             EventKind::Craft => "craft",
             EventKind::LevelChange => "level change",
@@ -388,6 +394,8 @@ pub enum Effect {
     Nbt(Box<crate::skbee_nbt::NbtEffect>),
     PlayerVisibility(Box<crate::effects_player_visibility::VisibilityEffect>),
     PlayerActions(Box<crate::effects_player_actions::ActionEffect>),
+    /// A change to command suggestions (see `tab`).
+    Tab(Box<crate::tab::TabEffect>),
     TextDirections(crate::expr_text_directions::TextEffOp, Box<(Expr, Expr)>),
     /// `set exhaustion of player to 2` and friends.
     PlayerStat(Box<crate::expr_player_state::StatEffect>),
@@ -565,6 +573,8 @@ pub struct Trigger {
     pub code: Arc<Code>,
     /// Set for a trigger inside a `custom item` block.
     pub item: Option<crate::custom_items::ItemTrigger>,
+    /// The `suggestions:` section of a command.
+    pub suggest: Option<Arc<Code>>,
 }
 
 #[derive(Debug, Clone)]
@@ -1737,6 +1747,9 @@ impl Cx<'_> {
         if let Some(c) = crate::popular_syntax::parse_cond(toks, &self.env) {
             return Some(c);
         }
+        if let Some(c) = crate::expr_vectors_server::parse_cond(toks, &self.env) {
+            return Some(c);
+        }
         if let Some(c) = crate::gaps::parse_cond(toks, &self.env) {
             return Some(c);
         }
@@ -1943,6 +1956,23 @@ impl Cx<'_> {
             return;
         }
         let toks = crate::popular_syntax::rewrite_effect(&toks).unwrap_or(toks);
+        let toks = crate::live_props::rewrite_charge_effect(&toks).unwrap_or(toks);
+        let toks = match crate::item_meta::rewrite_tooltip_effect(&toks) {
+            Some(Ok(t)) => t,
+            Some(Err(msg)) => return self.err(num, msg),
+            None => toks,
+        };
+        if self.env.tab
+            && let Some(r) = crate::tab::parse_effect(&toks, &self.env)
+        {
+            match r {
+                Ok(eff) => {
+                    self.emit(Instr::Eff(eff), num);
+                }
+                Err(msg) => self.err(num, msg),
+            }
+            return;
+        }
         match crate::effects_entity_commands::parse_effect(&toks, &self.env) {
             Ok(Some(eff)) => {
                 self.emit(Instr::Eff(eff), num);
@@ -3221,6 +3251,7 @@ pub(crate) fn compile_triggers(
             continue;
         }
         let mut prio: u8 = DEFAULT_PRIORITY;
+        let mut suggest: Option<Arc<Code>> = None;
         let (kind, body, env, is_command): (TriggerKind, &[Line], Env, bool) = if let Some(ev) =
             lower.strip_prefix("on ")
         {
@@ -3232,16 +3263,12 @@ pub(crate) fn compile_triggers(
                 }
             };
             prio = p;
-            if ev.starts_with("tab complete of ") || ev.starts_with("tab completion of ") {
-                // Pumpkin plugins can't change command completions: the trigger is
-                // read (so it is not an error) but never runs.
-                errors.push(ScriptError::warning(
-                    file,
-                    top.num,
-                    "'on tab complete of \"/command\"' does nothing on this server: the plugin API can't change command completions",
-                ));
-                continue;
-            }
+            // `on tab complete of "/home"`: the command is a filter.
+            let tab_of = ["tab complete of ", "tab completion of ", "tab complete for "]
+                .iter()
+                .find_map(|p| ev.strip_prefix(p))
+                .map(|c| c.trim().trim_matches('"').trim_start_matches('/').to_string());
+            let ev = if tab_of.is_some() { "tab complete" } else { ev };
             let (ev, ev_filter) = crate::events_items::split_filter(ev.trim());
             let (ev, ph_prefix) = crate::placeholders::split_header(ev);
             let (ev, cmd_filter) = crate::events_movement::split_command_filter(ev);
@@ -3250,6 +3277,7 @@ pub(crate) fn compile_triggers(
             filters.extend(step_filter);
             filters.extend(ev_filter);
             filters.extend(ph_prefix.map(|p| ("prefix", p)));
+            filters.extend(tab_of.map(|c| ("tabcmd", c)));
             filters.extend(cmd_filter.map(|t| ("command", t)));
             let Some(k) = EventKind::parse(ev) else {
                 errors.push(ScriptError::new(
@@ -3266,12 +3294,16 @@ pub(crate) fn compile_triggers(
             // `on rightclick on a creature` / `on rightclick on a zombie or a cow`: a click on an
             // entity, not on a block.
             let mut k = k;
-            if matches!(k, EventKind::Click | EventKind::RightClick)
+            if matches!(k, EventKind::Click | EventKind::RightClick | EventKind::LeftClick)
                 && let Some(pos) = filters
                     .iter()
                     .position(|(w, t)| *w == "on" && crate::events_items::is_entity_click_filter(t))
             {
-                k = EventKind::EntityClick;
+                k = match k {
+                    EventKind::LeftClick => EventKind::EntityAttack,
+                    EventKind::Click => EventKind::EntityAnyClick,
+                    _ => EventKind::EntityClick,
+                };
                 if crate::events_items::entity_filter_is_generic(&filters[pos].1) {
                     filters.remove(pos);
                 } else {
@@ -3285,13 +3317,6 @@ pub(crate) fn compile_triggers(
                     "'on ... with/on <item>' only works for click events, 'of <mob>' for spawns and 'to <mode>' for gamemode changes",
                 ));
                 continue;
-            }
-            if k == EventKind::Mv(crate::events_movement::MvEvent::TabComplete) {
-                errors.push(ScriptError::warning(
-                    file,
-                    top.num,
-                    "'on tab complete' never runs on this server: the plugin API has no tab completion event",
-                ));
             }
             let mut env = Env {
                 has_message: k == EventKind::Chat || matches!(k, EventKind::PlayerServer(e) if e.has_text()),
@@ -3345,6 +3370,7 @@ pub(crate) fn compile_triggers(
             }
             if k == EventKind::Mv(crate::events_movement::MvEvent::TabComplete) {
                 env.arg_types = vec![Ty::Text; 8];
+                env.tab = true;
             }
             click_filters.extend(filters);
             (TriggerKind::Event(k), &top.children, env, false)
@@ -3485,13 +3511,12 @@ pub(crate) fn compile_triggers(
                 ..Env::default()
             };
             if let Some(sec) = suggestions {
-                // Checked like a trigger, but never run: Pumpkin has no custom
-                // command completions.
                 let mut scx = Cx {
                     file,
                     env: Env {
                         functions: sigs.clone(),
                         trigger_name: format!("suggestions of /{}", def.name),
+                        tab: true,
                         ..env.clone()
                     },
                     is_command: true,
@@ -3507,11 +3532,19 @@ pub(crate) fn compile_triggers(
                 };
                 scx.block(&sec.children);
                 errors.append(&mut scx.errors);
-                errors.push(ScriptError::warning(
-                    file,
-                    sec.num,
-                    "'suggestions:' does nothing on this server: the plugin API can't change command completions",
-                ));
+                if def.args.is_empty() {
+                    errors.push(ScriptError::warning(
+                        file,
+                        sec.num,
+                        "'suggestions:' needs a command with an argument",
+                    ));
+                }
+                suggest = Some(Arc::new(Code {
+                    file: file_arc.clone(),
+                    line: sec.num,
+                    instrs: scx.code,
+                    lines: scx.lines,
+                }));
             }
             (TriggerKind::Command(def), body, env, true)
         } else {
@@ -3577,6 +3610,15 @@ pub(crate) fn compile_triggers(
                     let at = cx.emit(Instr::JumpIfNot(cond, usize::MAX), top.num);
                     guards.push(at);
                 }
+                continue;
+            }
+            if what == "tabcmd" {
+                let name = Expr::Text(vec![crate::expr::Part::Lit(text)]);
+                let at = cx.emit(
+                    Instr::JumpIfNot(Cond::Cmp(Expr::Message, CmpOp::Eq, name), usize::MAX),
+                    top.num,
+                );
+                guards.push(at);
                 continue;
             }
             if what == "command" {
@@ -3689,6 +3731,7 @@ pub(crate) fn compile_triggers(
                 instrs: cx.code,
                 lines: cx.lines,
             }),
+            suggest: suggest.take(),
         });
     }
     (triggers, errors)

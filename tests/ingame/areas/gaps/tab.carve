@@ -1,0 +1,20 @@
+# Tab completion: a `suggestions:` section and `on tab complete`.
+
+command /gwarp [<text>] [<text>]:
+    suggestions:
+        set suggestions of arg-1 to "home", "hub" and "shop"
+        if arg-1 is "home":
+            set tab completions for position 2 to "set" and "go"
+        else:
+            add "there" to tab completions of arg 2
+    trigger:
+        send "g:warp %arg-1% %arg-2%" to player
+
+command /gskb [<text>]:
+    trigger:
+        send "g:skb %arg-1%" to player
+
+on tab complete of "/gskb":
+    set tab completions for position 1 to "alpha", "beta" and "gamma"
+    remove "beta" from tab completions
+    add "delta" to tab completions

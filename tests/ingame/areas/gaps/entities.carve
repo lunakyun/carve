@@ -1,0 +1,87 @@
+# Entity values: age, slime size, creeper charge, owner, dropped items, displays.
+
+command /gage:
+    trigger:
+        spawn a cow at player
+        set {_e} to last spawned entity
+        set age of {_e} to -24000
+        send "g:age %age of {_e}%" to player
+        add 1000 to age of {_e}
+        send "g:age2 %age of {_e}%" to player
+        kill {_e}
+
+command /gsize:
+    trigger:
+        spawn a slime at player
+        set {_e} to last spawned entity
+        set entity size of {_e} to 3
+        send "g:size %entity size of {_e}%" to player
+        add 2 to {_e}'s entity size
+        send "g:size2 %entity size of {_e}%" to player
+        set entity size of {_e} to 1
+        kill {_e}
+
+command /gcharge:
+    trigger:
+        spawn a creeper at player
+        set {_e} to last spawned entity
+        make {_e} charged
+        if {_e} is charged:
+            send "g:charged yes" to player
+        make {_e} not charged
+        if {_e} is not charged:
+            send "g:uncharged yes" to player
+        kill {_e}
+
+command /gowner:
+    trigger:
+        spawn a wolf at player
+        set {_e} to last spawned entity
+        set owner of {_e} to player
+        send "g:owner %tamer of {_e}%" to player
+        delete owner of {_e}
+        send "g:noowner %owner of {_e}%" to player
+        kill {_e}
+
+command /gitem:
+    trigger:
+        execute console command "kill @e[type=item]"
+        wait 5 ticks
+        drop diamond at location 3 meters above player
+        set {_e} to nearest item to player
+        set pickup delay of {_e} to 10 seconds
+        send "g:delay %pickup delay of {_e}%" to player
+        send "g:item %item inside of {_e}%" to player
+        set item inside of {_e} to emerald
+        wait 5 ticks
+        send "g:item2 %item inside of {_e}%" to player
+        kill {_e}
+
+command /gdisplay:
+    trigger:
+        spawn text display at player with text "hi"
+        set {_e} to last spawned entity
+        set billboard of {_e} to center
+        set view range of {_e} to 2.5
+        set shadow radius of {_e} to 1.5
+        set shadow strength of {_e} to 0.5
+        set teleport duration of {_e} to 2 ticks
+        set interpolation duration of {_e} to 4 ticks
+        set interpolation delay of {_e} to 1 tick
+        set glow color override of {_e} to "red"
+        set brightness override of {_e} to 7
+        set sky light override of {_e} to 3
+        set display translation of {_e} to vector(1, 2, 3)
+        send "g:disp %billboard of {_e}% %view range of {_e}% %shadow radius of {_e}% %shadow strength of {_e}%" to player
+        send "g:disp2 %teleport duration of {_e}% | %interpolation duration of {_e}% | %interpolation delay of {_e}%" to player
+        send "g:disp3 %glow color override of {_e}% %block light override of {_e}% %sky light override of {_e}% %display translation of {_e}%" to player
+        reset billboard of {_e}
+        send "g:disp4 %billboard of {_e}%" to player
+        kill {_e}
+
+command /gwrong:
+    trigger:
+        spawn a cow at player
+        set entity size of last spawned entity to 3
+        kill last spawned entity
+        send "g:wrong" to player

@@ -7,7 +7,7 @@ editLink: false
 
 # Conditions
 
-Conditions go after `if`, `else if` and `while`, or on a line of their own. 184 entries. Search all of them on the [reference home](./index.md).
+Conditions go after `if`, `else if` and `while`, or on a line of their own. 185 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1163,11 +1163,11 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 ## Is blocking {#blocking}
 
 ```carve
-%player% is blocking
-%player% (is not|isn't) blocking
+%player% is (blocking|defending) [with [a] shield]
+%player% (is not|isn't) (blocking|defending) [with [a] shield]
 ```
 
-Always false for now: the plugin API has no shield state.
+Whether the player is holding up a shield.
 
 ```carve
 if player is blocking:
@@ -1210,7 +1210,7 @@ Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions
 %object% (isn't|is not|aren't|are not) climbing
 ```
 
-Approximation: the entity is off the ground and the block at its feet is a ladder, vine, scaffolding or cave, twisting or weeping vine. The v0.1 plugin API has no climbing state.
+Whether the server counts the entity as climbing (a ladder, vine or scaffolding).
 
 ```carve
 if player is climbing:
@@ -2446,7 +2446,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 ## Server is frozen or sprinting {#server_tick_state}
 
 ```carve
-server is [not] (frozen|sprinting|stepping)
+(server|game) (is|isn't|is not) [currently] (frozen|running normally|sprinting|stepping)
 ```
 
 Whether the server's ticks are stopped, or running as fast as they can.
@@ -2457,6 +2457,22 @@ if server is frozen:
 ```
 
 Since **unreleased** · Guide: [server-misc](../syntax/server-misc.md)
+
+## Slime chunk {#slime_chunk}
+
+```carve
+%chunk% (is|is not|isn't) [a] slime chunk
+```
+
+Whether slimes can spawn low down in the chunk.
+
+```carve
+on join:
+    if chunk at player is a slime chunk:
+        send "slimes" to player
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
 ## Starts with {#starts_with}
 

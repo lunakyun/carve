@@ -340,8 +340,7 @@ async function phase1 (srv) {
   tester.suggest('/carve re')
   const sug = await tester.waitFor((e) => e.kind === 'suggest', 4000, t)
   check('admin: tab completion (subcommand)', !!sug && sug.text.includes('reload'), sug ? sug.text : 'no reply')
-  // Script names are not completed (Pumpkin 0.2.2 crashes on plugin
-  // suggestion handlers); this checks that asking is harmless.
+  // Script names are not completed; this checks that asking is harmless.
   t = Date.now()
   tester.suggest('/carve info carve-t')
   await sleep(1000)

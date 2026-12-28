@@ -108,6 +108,8 @@ pub fn looks_like_list_op(toks: &[Tok], env: &Env) -> bool {
         }
     }
     crate::skbee_bound::is_list_head(toks)
+        || (toks.len() == 1 && toks[0].is_lit("event-affected-entities"))
+        || crate::expr_vectors_server::is_list_expr(toks)
         || crate::skbee_scoreboard_teams::is_list_expr(toks)
         || crate::expr_text_directions::starts_list(toks)
         || crate::skbee_raytrace_world::is_list_expr(toks)

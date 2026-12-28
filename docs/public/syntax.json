@@ -60,6 +60,22 @@
     },
     {
       "category": "event",
+      "description": "A lingering cloud affects entities. `event-entity` is the cloud, `event-affected-entities` the entities (at most 64).",
+      "example": "on aoe cloud effect:\n    set {_e::*} to event-affected-entities\n    broadcast \"%size of {_e::*}%\"",
+      "id": "area_cloud_effect",
+      "name": "Area effect cloud",
+      "page": "syntax/triggers",
+      "patterns": [
+        "on area cloud effect",
+        "on aoe cloud effect",
+        "on area effect",
+        "on aoe effect"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "A player swings their arm, for example when hitting air. Has `player`.",
       "example": "",
       "id": "arm_swing",
@@ -106,6 +122,20 @@
       "page": "syntax/triggers",
       "patterns": [
         "on bed leave"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
+      "description": "A rung bell resonates and marks nearby raiders. `event-block` is the bell.",
+      "example": "on bell resonate:\n    broadcast \"raiders!\"",
+      "id": "bell_resonate",
+      "name": "Bell resonate",
+      "page": "syntax/triggers",
+      "patterns": [
+        "on bell resonate",
+        "on bell resonating"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -432,6 +462,24 @@
     },
     {
       "category": "event",
+      "description": "A player hits (left click) or uses (right click) an entity. Write an entity type, or `entity` / `mob` for any. `event-entity` is its type. `cancel event` stops the hit or the use.",
+      "example": "on left click on zombie:\n    cancel event",
+      "id": "entity_click",
+      "name": "Click on an entity",
+      "page": "syntax/events-items",
+      "patterns": [
+        "on (left click|leftclick) on %entitytype%",
+        "on (right click|rightclick) on %entitytype%",
+        "on click on %entitytype%",
+        "on entity click",
+        "on left click on entity",
+        "on click on entity"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "An entity catches fire. Can be cancelled.",
       "example": "",
       "id": "combust",
@@ -528,6 +576,19 @@
         "on item craft",
         "on craft item",
         "on player craft"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
+      "description": "A creeper becomes charged. `event-entity` and `event-cause` (like lightning).",
+      "example": "on creeper power:\n    broadcast \"%event-cause%\"",
+      "id": "creeper_power",
+      "name": "Creeper power",
+      "page": "syntax/triggers",
+      "patterns": [
+        "on creeper power"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -1423,19 +1484,6 @@
     },
     {
       "category": "event",
-      "description": "",
-      "example": "",
-      "id": "on_entity_click",
-      "name": "on entity click",
-      "page": "",
-      "patterns": [
-        "on entity click"
-      ],
-      "since": "unreleased",
-      "source": "registry"
-    },
-    {
-      "category": "event",
       "description": "A block of named constants, used as `{@name}` anywhere in the same file.",
       "example": "options:\n    prefix: &8[&6Shop&8]&r\non join:\n    send \"{@prefix} Welcome\" to player",
       "id": "options",
@@ -2034,13 +2082,13 @@
     },
     {
       "category": "event",
-      "description": "Never runs on this server: the plugin API has no tab completion event. The script loads with a warning and `tab arg-1` still parses.",
-      "example": "on tab complete:\n    if tab arg-1 contains \"nbt=\":\n        cancel event",
+      "description": "Runs while a player types an argument of a script command. Add `of \"/name\"` for one command. Set the list with `set tab completions for position 1 to ...`, `add`, `remove` and `clear`.",
+      "example": "on tab complete of \"/warp\":\n    set tab completions for position 1 to \"home\" and \"shop\"",
       "id": "tab_complete",
       "name": "Tab complete",
       "page": "syntax/skript-compat",
       "patterns": [
-        "on tab complete"
+        "on tab complete [of %text%]"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -2094,6 +2142,22 @@
       "page": "syntax/triggers",
       "patterns": [
         "on tool change"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
+      "description": "A sapling grows into a tree. `event-block`, `event-species` (like oak) and `event-bone-meal`. Can be cancelled.",
+      "example": "on tree grow:\n    broadcast \"%event-species%\"",
+      "id": "structure_grow",
+      "name": "Tree grow",
+      "page": "syntax/triggers",
+      "patterns": [
+        "on tree grow",
+        "on tree growth",
+        "on structure grow",
+        "on structure growth"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -2842,14 +2906,16 @@
     },
     {
       "category": "effect",
-      "description": "A `suggestions:` section of a command is checked like a trigger but never runs: the plugin API can't change command completions. It loads with a warning. `current input` reads as empty text there.",
+      "description": "A `suggestions:` section of a command runs while the player types an argument. `add`, `remove` and `clear` work too. `current input` is all the text typed after the command name. After the first argument, each suggestion shows the words already typed. A command that gets suggestions for the first time needs a restart.",
       "example": "command /bots [<text>]:\n    suggestions:\n        set arg-1's suggestions to \"auto\", \"alone\" and \"roles\"\n    trigger:\n        send \"ok\"",
       "id": "suggestions",
       "name": "Command suggestions",
       "page": "syntax/skript-compat",
       "patterns": [
         "suggestions:",
-        "set arg-1's suggestions to <list>"
+        "set [command] (suggestions|tab completions) of arg-1 to <list>",
+        "set arg-1's (suggestions|tab completions) to <list>",
+        "set tab completions [for position %number%] to <list>"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -3976,13 +4042,14 @@
     },
     {
       "category": "effect",
-      "description": "Shows particles. The name is the Minecraft particle id with spaces and is checked at load. Count defaults to 1, max 1000.",
+      "description": "Shows particles. The name is the Minecraft particle id with spaces and is checked at load. Count defaults to 1, max 1000. Data particles take `with color`, `with to color`, `with size`, `with block <id>` or `with item <id>`.",
       "example": "show 20 happy villager particles at player with spread 0.5",
       "id": "particles",
       "name": "Particles",
       "page": "syntax/world-effects",
       "patterns": [
-        "(play|show|draw|spawn|create|make) [%number%] <particle> particles at %location% [with spread %number%] [with speed %number%]"
+        "(play|show|draw|spawn|create|make) [%number%] <particle> particles at %location% [with spread %number%] [with speed %number%]",
+        "draw %number% [of] <particle> using (dustOption(color, size)|dustTransition(color, color, size)|<block or item>) at %location%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -6449,14 +6516,14 @@
     },
     {
       "category": "condition",
-      "description": "Always false for now: the plugin API has no shield state.",
+      "description": "Whether the player is holding up a shield.",
       "example": "if player is blocking:\n    send \"blocked\" to player",
       "id": "blocking",
       "name": "Is blocking",
       "page": "syntax/player-flags",
       "patterns": [
-        "%player% is blocking",
-        "%player% (is not|isn't) blocking"
+        "%player% is (blocking|defending) [with [a] shield]",
+        "%player% (is not|isn't) (blocking|defending) [with [a] shield]"
       ],
       "since": "unreleased",
       "source": "registry"
@@ -6491,7 +6558,7 @@
     },
     {
       "category": "condition",
-      "description": "Approximation: the entity is off the ground and the block at its feet is a ladder, vine, scaffolding or cave, twisting or weeping vine. The v0.1 plugin API has no climbing state.",
+      "description": "Whether the server counts the entity as climbing (a ladder, vine or scaffolding).",
       "example": "if player is climbing:\n    send \"up\"",
       "id": "mobstate_climbing",
       "name": "Is climbing",
@@ -7754,7 +7821,20 @@
       "name": "Server is frozen or sprinting",
       "page": "syntax/server-misc",
       "patterns": [
-        "server is [not] (frozen|sprinting|stepping)"
+        "(server|game) (is|isn't|is not) [currently] (frozen|running normally|sprinting|stepping)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "condition",
+      "description": "Whether slimes can spawn low down in the chunk.",
+      "example": "on join:\n    if chunk at player is a slime chunk:\n        send \"slimes\" to player",
+      "id": "slime_chunk",
+      "name": "Slime chunk",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "%chunk% (is|is not|isn't) [a] slime chunk"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -8117,6 +8197,19 @@
     },
     {
       "category": "expression",
+      "description": "How hard a block is to break. -1 means unbreakable.",
+      "example": "on join:\n    send \"%hardness of stone%\" to player",
+      "id": "block_hardness",
+      "name": "Block hardness",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "[block] hardness of %item type%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Every block whose center is within the radius, as block locations. The radius goes up to 32.",
       "example": "loop blocks in radius 3 of player:\n    if type of block at loop-value is stone:\n        set block at loop-value to glass",
       "id": "block_sphere",
@@ -8210,6 +8303,19 @@
       "patterns": [
         "[the] boss[ ]bar (key|id) of [bossbar] %text%",
         "[the] progress of bossbar %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "How fast the player mines the block now, with tool and effects.",
+      "example": "on break:\n    send \"%break speed of event-block%\" to player",
+      "id": "break_speed",
+      "name": "Break speed",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "break speed[s] of %block% [for %player%]"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -8519,6 +8625,21 @@
     },
     {
       "category": "expression",
+      "description": "Reads and changes a display entity after it is spawned. Billboard is fixed, vertical, horizontal or center. Light levels are 0 to 15.",
+      "example": "set {_d} to last spawned entity\nset billboard of {_d} to center",
+      "id": "display_values",
+      "name": "Display values",
+      "page": "syntax/entity-values",
+      "patterns": [
+        "[the] (billboard|view range|shadow radius|shadow strength|glow color override) of %entity%",
+        "[the] (interpolation delay|interpolation duration|teleport duration) of %entity%",
+        "[the] (brightness override|block light override|sky light override|display translation) of %entity%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The distance between two locations or players.",
       "example": "set {_d} to distance between player and location(0, 64, 0)",
       "id": "distance",
@@ -8645,6 +8766,21 @@
     },
     {
       "category": "expression",
+      "description": "Values of live entities. Age and pickup delay work with `set`, `add` and `remove`. Entity size is for slimes and magma cubes. Owner and tamer are for wolves and cats; `delete` untames. `item inside` is for dropped items and item displays.",
+      "example": "set {_e} to last spawned entity\nset entity size of {_e} to 3",
+      "id": "entity_values",
+      "name": "Entity values",
+      "page": "syntax/entity-values",
+      "patterns": [
+        "[the] (age|entity size|owner|tamer) of %entity%",
+        "[the] (pickup delay|item inside) of %entity%",
+        "make %entity% [not] (charged|powered)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "In `on mob spawn`: the entity type as text, and why it spawned.",
       "example": "on mob spawn:\n    if event-entity is a creeper:\n        cancel event",
       "id": "event_entity",
@@ -8714,6 +8850,19 @@
     },
     {
       "category": "expression",
+      "description": "In `on explode`: the locations of the blocks the explosion breaks (the first 4096).",
+      "example": "on explode:\n    set {_b::*} to exploded blocks\n    broadcast \"%size of {_b::*}%\"",
+      "id": "exploded_blocks",
+      "name": "Exploded blocks",
+      "page": "syntax/triggers",
+      "patterns": [
+        "[the] exploded blocks"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The items for which the test holds. `input` is the item being tested.",
       "example": "set {_n::*} to 1, 5 and 9\nset {_big::*} to {_n::*} where [input > 2]",
       "id": "where",
@@ -8736,6 +8885,20 @@
         "[the] first %number% elements of %list%",
         "[the] last %number% elements of %list%",
         "[the] elements %number% to %number% of %list%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "Whether the player is allowed to fly. It does not make them fly. `set` and `reset`.",
+      "example": "set flight mode of player to true",
+      "id": "flight_mode",
+      "name": "Flight mode",
+      "page": "syntax/player-flags",
+      "patterns": [
+        "[the] (flight|fly|flying) (mode|state) of %player%",
+        "%player%'s (flight|fly|flying) (mode|state)"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -8882,7 +9045,7 @@
     },
     {
       "category": "expression",
-      "description": "In `on inventory click`: the slot number, the item in it and the kind of click.",
+      "description": "In `on inventory click`: the slot number, the item in it, the kind of click and the number key pressed (0 to 8, or -1 for other clicks).",
       "example": "on inventory click:\n    send \"%click type% on %clicked slot%\" to player",
       "id": "click_values",
       "name": "Inventory click values",
@@ -8890,7 +9053,8 @@
       "patterns": [
         "clicked slot",
         "clicked item",
-        "click type"
+        "click type",
+        "[the] hotbar button"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -8934,6 +9098,22 @@
       "page": "syntax/types",
       "patterns": [
         "[%number%] <item name>"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "Hides or shows an item's tooltip, or lines of it. Flags: hide enchants, hide attributes, hide unbreakable, hide destroys, hide placed on, hide dye, hide armor trim, hide stored enchants, hide additional tooltip. The effect works on variables only.",
+      "example": "set {_a} to diamond sword with item flags hide enchants and hide dye\nhide tooltip of {_a}\ngive player {_a}",
+      "id": "item_tooltip",
+      "name": "Item tooltips and item flags",
+      "page": "syntax/conditions-flags-metadata",
+      "patterns": [
+        "%item% with[out] [entire|additional] (tooltip|tool tip)",
+        "%item% with [the] [item] (flag|flags) <flags>",
+        "%item% with all item flags",
+        "(show|reveal|hide) [the] [entire|additional] (tooltip|tool tip) of %variable%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9179,6 +9359,21 @@
     },
     {
       "category": "expression",
+      "description": "How long a living entity can't be hurt again. Ticks are a number, time is a timespan. `set`, `add`, `remove` and `reset`.",
+      "example": "set no damage ticks of player to 100",
+      "id": "no_damage_ticks",
+      "name": "No damage ticks",
+      "page": "syntax/conditions-values",
+      "patterns": [
+        "[the] (invulnerability|invincibility|no damage) tick[s] of %entity%",
+        "%entity%'s (invulnerability|invincibility|no damage) tick[s]",
+        "[the] (invulnerability|invincibility|no damage) (time|timespan) of %entity%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The current date (UTC), a date from a unix timestamp in seconds, or the timestamp of a date.",
       "example": "set {last::%uuid of player%} to now",
       "id": "now",
@@ -9343,6 +9538,19 @@
         "%particle% with [a] distribution [of] %vector%",
         "%particle% with [a] velocity [of] %vector%",
         "%particle% with ([a] particle speed [value]|[an] extra value) [of] %number%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "Every permission registered on the server that the player has.",
+      "example": "on join:\n    set {_p::*} to all permissions of player",
+      "id": "permissions",
+      "name": "Permissions",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "[all [of] [the]] permissions (of|from) %player%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9796,6 +10004,19 @@
         "console",
         "me",
         "myself"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "Whether the server is frozen. Use `freeze server` to change it.",
+      "example": "on load:\n    broadcast \"%server frozen state%\"",
+      "id": "tick_rate",
+      "name": "Server frozen state",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "server (frozen|freeze) state"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -10264,6 +10485,20 @@
     },
     {
       "category": "expression",
+      "description": "From -1 to 1. Walking is normally 0.2 and flying 0.1. `set`, `add`, `remove` and `reset`.",
+      "example": "set walk speed of player to 0.4",
+      "id": "move_speed",
+      "name": "Walk and fly speed",
+      "page": "syntax/player-flags",
+      "patterns": [
+        "[the] (walk[ing]|fl(y[ing]|ight)) speed of %player%",
+        "%player%'s (walk[ing]|fl(y[ing]|ight)) speed"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Whether the whitelist is on, switching it, and the list of whitelisted players.",
       "example": "set whitelist to true\nset {_w::*} to whitelisted players",
       "id": "z6_whitelist",
@@ -10318,6 +10553,19 @@
         "[the] world[ ]border (center|middle) of %world border%",
         "[the] world[ ]border damage amount of %world border%",
         "[the] world[ ]border damage buffer of %world border%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The world seed, as text so no digits are lost.",
+      "example": "on join:\n    send \"%seed of player's world%\" to player",
+      "id": "world_seed",
+      "name": "World seed",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "[the] seed[s] (of|from) %world%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -10766,5 +11014,5 @@
       "source": "hand"
     }
   ],
-  "version": "0.4.0"
+  "version": "0.4.1"
 }

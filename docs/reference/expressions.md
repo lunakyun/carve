@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 177 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 189 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -322,6 +322,21 @@ set block data of block at location(0, 64, 0) to "oak_log[axis=x]"
 
 Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
+## Block hardness {#block_hardness}
+
+```carve
+[block] hardness of %item type%
+```
+
+How hard a block is to break. -1 means unbreakable.
+
+```carve
+on join:
+    send "%hardness of stone%" to player
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
+
 ## Block sphere {#block_sphere}
 
 ```carve
@@ -434,6 +449,21 @@ send "%progress of bossbar "raid"%"
 ```
 
 Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+
+## Break speed {#break_speed}
+
+```carve
+break speed[s] of %block% [for %player%]
+```
+
+How fast the player mines the block now, with tool and effects.
+
+```carve
+on break:
+    send "%break speed of event-block%" to player
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
 ## Brewing stand slot {#brewing_slot}
 
@@ -783,6 +813,23 @@ send "Hi %display name of player%" to player
 
 Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
+## Display values {#display_values}
+
+```carve
+[the] (billboard|view range|shadow radius|shadow strength|glow color override) of %entity%
+[the] (interpolation delay|interpolation duration|teleport duration) of %entity%
+[the] (brightness override|block light override|sky light override|display translation) of %entity%
+```
+
+Reads and changes a display entity after it is spawned. Billboard is fixed, vertical, horizontal or center. Light levels are 0 to 15.
+
+```carve
+set {_d} to last spawned entity
+set billboard of {_d} to center
+```
+
+Since **unreleased** · Guide: [entity-values](../syntax/entity-values.md)
+
 ## Distance {#distance}
 
 ```carve
@@ -925,6 +972,23 @@ reset scale attribute of player
 
 Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
+## Entity values {#entity_values}
+
+```carve
+[the] (age|entity size|owner|tamer) of %entity%
+[the] (pickup delay|item inside) of %entity%
+make %entity% [not] (charged|powered)
+```
+
+Values of live entities. Age and pickup delay work with `set`, `add` and `remove`. Entity size is for slimes and magma cubes. Owner and tamer are for wolves and cats; `delete` untames. `item inside` is for dropped items and item displays.
+
+```carve
+set {_e} to last spawned entity
+set entity size of {_e} to 3
+```
+
+Since **unreleased** · Guide: [entity-values](../syntax/entity-values.md)
+
 ## Event entity {#event_entity}
 
 ```carve
@@ -1006,6 +1070,22 @@ on craft:
 
 Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
 
+## Exploded blocks {#exploded_blocks}
+
+```carve
+[the] exploded blocks
+```
+
+In `on explode`: the locations of the blocks the explosion breaks (the first 4096).
+
+```carve
+on explode:
+    set {_b::*} to exploded blocks
+    broadcast "%size of {_b::*}%"
+```
+
+Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
 ## Filtered list {#where}
 
 ```carve
@@ -1036,6 +1116,21 @@ send "%first 3 elements of {top::*}%"
 ```
 
 Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
+
+## Flight mode {#flight_mode}
+
+```carve
+[the] (flight|fly|flying) (mode|state) of %player%
+%player%'s (flight|fly|flying) (mode|state)
+```
+
+Whether the player is allowed to fly. It does not make them fly. `set` and `reset`.
+
+```carve
+set flight mode of player to true
+```
+
+Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Food and saturation {#food}
 
@@ -1199,9 +1294,10 @@ Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 clicked slot
 clicked item
 click type
+[the] hotbar button
 ```
 
-In `on inventory click`: the slot number, the item in it and the kind of click.
+In `on inventory click`: the slot number, the item in it, the kind of click and the number key pressed (0 to 8, or -1 for other clicks).
 
 ```carve
 on inventory click:
@@ -1256,6 +1352,25 @@ give 16 oak logs to player
 ```
 
 Since **unreleased** · Guide: [types](../syntax/types.md)
+
+## Item tooltips and item flags {#item_tooltip}
+
+```carve
+%item% with[out] [entire|additional] (tooltip|tool tip)
+%item% with [the] [item] (flag|flags) <flags>
+%item% with all item flags
+(show|reveal|hide) [the] [entire|additional] (tooltip|tool tip) of %variable%
+```
+
+Hides or shows an item's tooltip, or lines of it. Flags: hide enchants, hide attributes, hide unbreakable, hide destroys, hide placed on, hide dye, hide armor trim, hide stored enchants, hide additional tooltip. The effect works on variables only.
+
+```carve
+set {_a} to diamond sword with item flags hide enchants and hide dye
+hide tooltip of {_a}
+give player {_a}
+```
+
+Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Item with component {#parse_item_with}
 
@@ -1518,6 +1633,22 @@ send "line one%nl%line two" to player
 
 Since **unreleased** · Guide: [text-case-substring](../syntax/text-case-substring.md)
 
+## No damage ticks {#no_damage_ticks}
+
+```carve
+[the] (invulnerability|invincibility|no damage) tick[s] of %entity%
+%entity%'s (invulnerability|invincibility|no damage) tick[s]
+[the] (invulnerability|invincibility|no damage) (time|timespan) of %entity%
+```
+
+How long a living entity can't be hurt again. Ticks are a number, time is a timespan. `set`, `add`, `remove` and `reset`.
+
+```carve
+set no damage ticks of player to 100
+```
+
+Since **unreleased** · Guide: [conditions-values](../syntax/conditions-values.md)
+
 ## Now and unix dates {#now}
 
 ```carve
@@ -1709,6 +1840,21 @@ draw {_p} at player
 ```
 
 Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+
+## Permissions {#permissions}
+
+```carve
+[all [of] [the]] permissions (of|from) %player%
+```
+
+Every permission registered on the server that the player has.
+
+```carve
+on join:
+    set {_p::*} to all permissions of player
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
 ## Persistent data keys {#statelist_data_keys}
 
@@ -2211,6 +2357,21 @@ send "hello" to sender
 ```
 
 Since **unreleased** · Guide: [senders](../syntax/senders.md)
+
+## Server frozen state {#tick_rate}
+
+```carve
+server (frozen|freeze) state
+```
+
+Whether the server is frozen. Use `freeze server` to change it.
+
+```carve
+on load:
+    broadcast "%server frozen state%"
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
 ## Server tick rate {#server_tick_rate}
 
@@ -2724,6 +2885,21 @@ set {_lvl} to villager level of last spawned entity
 
 Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
+## Walk and fly speed {#move_speed}
+
+```carve
+[the] (walk[ing]|fl(y[ing]|ight)) speed of %player%
+%player%'s (walk[ing]|fl(y[ing]|ight)) speed
+```
+
+From -1 to 1. Walking is normally 0.2 and flying 0.1. `set`, `add`, `remove` and `reset`.
+
+```carve
+set walk speed of player to 0.4
+```
+
+Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+
 ## Whitelist state and players {#z6_whitelist}
 
 ```carve
@@ -2791,4 +2967,19 @@ set world border damage amount of world of player to 1
 ```
 
 Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+
+## World seed {#world_seed}
+
+```carve
+[the] seed[s] (of|from) %world%
+```
+
+The world seed, as text so no digits are lost.
+
+```carve
+on join:
+    send "%seed of player's world%" to player
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 

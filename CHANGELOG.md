@@ -27,6 +27,26 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   and their own events; `custom item "id"` as an item value, `custom item id
   of`, `all custom items` and `refresh custom items of player` (page:
   `syntax/custom-items`; example: `custom-items.carve`).
+- `on left click on <entity>` and `on click on <entity>`. `cancel event` stops
+  the hit.
+- `walk speed`, `fly speed` and `flight mode` of a player.
+- `no damage ticks` and `no damage time`.
+- `hotbar button` in `on inventory click`.
+- Entity values: `age of`, `entity size` of slimes, `owner`/`tamer`,
+  `make <creeper> charged`, `pickup delay` and `item inside` of dropped items.
+- Display values after spawning: billboard, view range, shadow, glow color,
+  brightness, translation, interpolation and teleport duration.
+- `on tree grow`, `on creeper power`, `on aoe cloud effect`,
+  `on bell resonate`, `exploded blocks` and `event-side` on sign changes.
+- `seed of` a world, slime chunk checks, block `hardness`, `break speed`,
+  `permissions of` a player, `server tick rate` and the frozen, sprinting
+  and stepping checks.
+- Particles now carry their data: dust color and size, block, item and color.
+  SkBee's `draw 5 of dust using dustOption(red, 1)` wording works.
+- Item tooltips and item flags: `with[out] tooltip`, `with item flags ...`,
+  `hide tooltip of {_item}`.
+- Tab completion for script commands: a `suggestions:` section and
+  `on tab complete of "/name"` now work.
 
 ## [0.4.1] - 2026-12-28
 
@@ -59,6 +79,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- `on pick up` has `event-item` and can be cancelled on this server version
+  (the docs said otherwise).
+- `is sleeping` could be false while the player was in a bed.
+- `on rightclick on <entity>` never ran with a 26.x client. It does now.
+- `player is blocking` was always false. `is climbing` was a guess from the
+  block at the feet; it now asks the server.
 - `log "x"` wrote nothing on a real server. It now goes to the server log, and
   `log "x" to file "y"` to `plugins/data/carve/logs/y`.
 

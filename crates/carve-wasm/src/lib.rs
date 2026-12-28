@@ -40,15 +40,17 @@ use carve_core::{
     CommandOutcome, Engine, EventCtx, EventKind, Host, LogLevel, PlayerFlag, PlayerRef, Recipient, Value,
     Variables,
 };
+use pumpkin_plugin_api::BlockTypeExt;
 mod events_player_server;
 
 use pumpkin_plugin_api::CustomStatistic;
 use pumpkin_plugin_api::DamageType;
 use pumpkin_plugin_api::World;
 use pumpkin_plugin_api::command::{
-    ArgumentType, Command, CommandError, CommandNode, CommandSender, ConsumedArgs, StringType,
+    ArgumentType, Command, CommandError, CommandNode, CommandSender, CommandSuggestion, CommandSuggestions,
+    ConsumedArgs, StringType, SuggestionRequest,
 };
-use pumpkin_plugin_api::commands::CommandHandler;
+use pumpkin_plugin_api::commands::{CommandHandler, CommandSuggestionHandler};
 use pumpkin_plugin_api::common::{BlockPos as WitPos, EntityPose, GameMode, Hand, RgbColor};
 use pumpkin_plugin_api::deferred::defer;
 use pumpkin_plugin_api::events::{
@@ -82,6 +84,7 @@ mod events_items;
 mod fx;
 mod gaps;
 mod inv;
+mod live_props;
 mod modern;
 mod raw;
 mod sb;
@@ -846,12 +849,12 @@ impl WasmHost<'_> {
             PlayerFlag::Sprinting => e.is_sprinting(),
             PlayerFlag::Swimming => e.is_swimming(),
             PlayerFlag::OnGround => e.is_on_ground(),
-            PlayerFlag::Sleeping => matches!(e.get_pose(), EntityPose::Sleeping),
+            // Not the entity pose: the server's pose tick can overwrite it in bed.
+            PlayerFlag::Sleeping => pl.is_sleeping(),
             // The player's own flying state (tracked toggles only cover older hosts).
             PlayerFlag::Flying => pl.is_flying() || flying,
             PlayerFlag::CanFly => pl.get_abilities().allow_flying || flying,
-            // No shield-blocking state in the plugin API yet.
-            PlayerFlag::Blocking => false,
+            PlayerFlag::Blocking => e.as_living().is_some_and(|l| l.is_blocking()),
             PlayerFlag::Burning => e.is_on_fire(),
             PlayerFlag::CustomNameVisible => e.is_custom_name_visible(),
             // Vanilla: fully frozen at 140 ticks.
@@ -1034,10 +1037,37 @@ impl WasmHost<'_> {
         })
     }
 
+    fn supports_particle_data(&mut self) -> bool {
+        true
+    }
+
     fn spawn_particle(&mut self, p: &ParticleFx) {
         let Some(kind) = fx::particle(&p.name) else {
             return;
         };
+        if p.data != carve_core::skbee_particles_display::ParticleData::None {
+            let block = |id: &str| {
+                let id = id.trim_start_matches("minecraft:");
+                pumpkin_plugin_api::Block::from_name(&format!("minecraft:{id}")).map(|b| b.default_state_id)
+            };
+            let Some(data) = p.data.wire(block) else {
+                self.fail(&format!("unknown block or item for the '{}' particle", p.name));
+                return;
+            };
+            if let Some(w) = self.fx_world(&p.at) {
+                let [dx, dy, dz] = p.offsets();
+                w.spawn_particle_raw(
+                    kind,
+                    p.force,
+                    (p.at.x, p.at.y, p.at.z),
+                    (dx, dy, dz),
+                    p.speed as f32,
+                    p.count as i32,
+                    &data,
+                );
+            }
+            return;
+        }
         // Only the command can force-show a particle to far away players.
         if p.force {
             self.execute_command(&carve_core::skbee_particles_display::particle_command(p));
@@ -1890,6 +1920,31 @@ impl WasmHost<'_> {
                 let w = self.server.get_world_by_name(name)?;
                 Some(Value::Text(w.get_dimension()))
             }
+            Query::Seed(name) => {
+                let w = self.fx_world(&FxPos {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 0.0,
+                    world: (!name.is_empty()).then(|| name.to_string()),
+                })?;
+                Some(Value::Text(w.get_seed().to_string()))
+            }
+            Query::Hardness(id) => Block::of(id).map(|b| Value::Num(f64::from(b.hardness))),
+            Query::BreakSpeed(p, x, y, z) => {
+                let speed = self.get(p)?.get_mining_speed(WitPos { x, y, z });
+                num(f64::from(speed))
+            }
+            Query::Permissions(p) => {
+                let nodes = self.server.get_all_permissions();
+                let pl = self.get(p)?;
+                let has = nodes
+                    .into_iter()
+                    .take(4096)
+                    .filter(|n| pl.has_permission(&n.node))
+                    .map(|n| Value::Text(n.node))
+                    .collect();
+                Some(Value::List(has))
+            }
         }
     }
 
@@ -2044,6 +2099,7 @@ impl Host for TickHost<'_, '_> {
         strike_lightning(at: &FxPos, effect_only: bool);
         explode(at: &FxPos, power: f64, fire: bool);
         spawn_particle(p: &ParticleFx);
+        supports_particle_data() -> bool;
         play_sound(p: &PlayerRef, sound: &str, volume: f64, pitch: f64, at: Option<(f64, f64, f64)>);
         stop_sound(p: &PlayerRef, sound: Option<&str>);
         kick(name: &str, reason: Option<&str>);
@@ -2668,6 +2724,7 @@ impl EventAccess for InventoryClickEvent {
             click: inv::click_name(d.click_type).to_string(),
             menu: inv::menu_info(&uuid::to_string(d.player.get_id())),
             cursor: d.cursor.as_ref().map(inv::pair),
+            hotbar: u8::try_from(d.hotbar_button).ok().filter(|n| *n < 9),
         }));
         c
     }
@@ -2736,11 +2793,7 @@ impl EventAccess for PlayerRespawnEvent {
 /// Syntax that parses but this plugin API can't carry out; each load warns
 /// at the lines that use it.
 fn unsupported() -> Vec<(carve_core::support::Feature, String)> {
-    use carve_core::support::Feature;
-    vec![(
-        Feature::PlayerFlag(PlayerFlag::Blocking),
-        "the plugin API has no shield-blocking state, so it is always false".into(),
-    )]
+    Vec::new()
 }
 
 /// Left and right clicks: runs `on click` and `on right/left click`.
@@ -3438,6 +3491,48 @@ impl CommandHandler for ScriptCommand {
     }
 }
 
+/// Tab completion of a script command's arguments.
+struct ScriptSuggest {
+    name: String,
+}
+
+impl CommandSuggestionHandler for ScriptSuggest {
+    async fn suggest(
+        &self,
+        sender: CommandSender,
+        server: Server,
+        request: SuggestionRequest,
+    ) -> CommandSuggestions {
+        let recipient = match sender.as_player() {
+            Some(p) => Recipient::Player(player_ref(&p)),
+            None => Recipient::Console,
+        };
+        let typed = request.remaining;
+        let values = with_state(&server, Some(&sender), |st, host| {
+            let mut th = TickHost {
+                inner: host,
+                hs: &mut st.hs,
+            };
+            st.engine.suggest(&self.name, recipient, &typed, &mut th)
+        })
+        .unwrap_or_default();
+        // The server replaces the whole argument text with a suggestion (it
+        // ignores `start`), so the words already typed go in front.
+        let done = typed.rfind(' ').map_or("", |i| &typed[..=i]);
+        CommandSuggestions {
+            start: request.start,
+            length: u32::try_from(typed.len()).unwrap_or(0),
+            values: values
+                .into_iter()
+                .map(|v| CommandSuggestion {
+                    value: format!("{done}{v}"),
+                    tooltip: None,
+                })
+                .collect(),
+        }
+    }
+}
+
 /// The scripts folder, for `/carve`.
 struct DirStore(String);
 
@@ -3785,8 +3880,6 @@ impl Plugin for Carve {
 
         // Everyone may run /carve (help); each subcommand checks its own permission.
         // Subcommands are literal nodes, so the client completes them by itself.
-        // No plugin suggestion handler: Pumpkin 0.2.2 panics (and the server
-        // stops) when it calls one ("there is no reactor running").
         let mut admin = Command::new(
             &["carve".to_string(), "cv".to_string()],
             "Carve scripts: /carve help",
@@ -3850,6 +3943,12 @@ impl Plugin for Carve {
                         with_args: true,
                     },
                 );
+                // The handler is only asked for when a script has something to say.
+                let node = if engine.has_suggestions(name) {
+                    node.suggest(ScriptSuggest { name: name.clone() })
+                } else {
+                    node
+                };
                 cmd = cmd.then(node);
             }
             context.register_command(cmd, COMMAND_PERM);
