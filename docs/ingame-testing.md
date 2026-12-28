@@ -76,12 +76,13 @@ Checks per area (2026-11-15):
 | first-run | 25700 | 13 | 0 |
 | dialogs | 25710 | 25 | 0 |
 | modern | 25630 | 37 | 0 |
+| entity-click | 25770 | 8 | 0 |
 | case-chest | 25640 | 21 | 1 |
 | api-store | 25650 | 62 | 0 |
 | popular | 25680 | 26 | 0 |
 | custom-items | 25620 | 58 | 1 |
 | `run.js` | 25565 | 68 | 0 |
-| **all** | | **1121** | **10** |
+| **all** | | **1129** | **10** |
 
 **Ports.** Area number `i` uses Java port `25570 + i` (smoke is 0, so
 25570). The harness turns off Bedrock, query, management and LAN broadcast

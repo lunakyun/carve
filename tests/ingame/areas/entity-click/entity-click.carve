@@ -1,0 +1,11 @@
+command /ecspawn:
+    trigger:
+        spawn a pig at player's location
+        spawn a cow at player's location
+
+on rightclick on a creature:
+    add 1 to {clicks}
+    send "ec:creature %{clicks}%" to player
+
+on rightclick on a cow:
+    send "ec:cow" to player

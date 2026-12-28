@@ -18,11 +18,6 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   chat and the action bar.
 - `set server tick rate to 40`, `server tick rate`, `freeze server` and
   `server is frozen`.
-
-### Fixed
-
-- `on rightclick on a creature` (and other entity clicks) did not run for
-  players on 26.1 or newer.
 - Dialogs for Java Edition players (page: `syntax/dialogs`): `open dialog
   titled "x" to player:` with texts, items, text, number, checkbox and choice
   inputs, buttons with code and link buttons; `close dialog of player`,
@@ -32,6 +27,15 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   and their own events; `custom item "id"` as an item value, `custom item id
   of`, `all custom items` and `refresh custom items of player` (page:
   `syntax/custom-items`; example: `custom-items.carve`).
+
+## [0.4.1] - 2026-12-28
+
+### Fixed
+
+- Right clicking an entity (`on rightclick on a creature`, `on rightclick on a
+  villager`) did nothing for players on Minecraft 26.1 or newer.
+- One right click on an entity no longer runs the event a second time for the
+  off hand.
 
 ## [0.4.0] - 2026-12-27
 
@@ -439,7 +443,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Faster pattern matching at load time.
 - The release build uses `opt-level = 3`.
 
-[Unreleased]: https://github.com/lunakyun/carve/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/lunakyun/carve/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/lunakyun/carve/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/lunakyun/carve/compare/v0.3.3...v0.4.0
 [0.3.3]: https://github.com/lunakyun/carve/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/lunakyun/carve/compare/v0.3.1...v0.3.2

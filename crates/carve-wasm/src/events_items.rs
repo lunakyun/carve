@@ -184,6 +184,16 @@ fn one_packet_click(v: JavaMinecraftVersion) -> bool {
     matches!(v, V::V261 | V::V262 | V::V263 | V::V264)
 }
 
+struct Click {
+    player: String,
+    entity: i32,
+    tick: u64,
+    cancelled: bool,
+}
+
+/// The last entity click of each player, for one or two ticks.
+static CLICKS: std::sync::Mutex<Vec<Click>> = std::sync::Mutex::new(Vec::new());
+
 /// A player right-clicks an entity: `on rightclick on a creature`.
 struct OnEntityClick;
 
@@ -211,6 +221,21 @@ impl EventHandler<PlayerInteractEntityEvent> for OnEntityClick {
             if !st.engine.table().has_event(EventKind::EntityClick) {
                 return false;
             }
+            // The client clicks once per hand when the main hand did nothing.
+            // The event has no hand, so a second click on the same entity right
+            // away is the off hand: it gets the answer of the first.
+            let player = player_ref(&data.player);
+            let tick = st.hs.tick;
+            {
+                let mut clicks = CLICKS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+                clicks.retain(|c| c.tick <= tick && tick - c.tick <= 1);
+                if let Some(c) = clicks
+                    .iter()
+                    .find(|c| c.player == player.uuid && c.entity == data.entity_id)
+                {
+                    return c.cancelled;
+                }
+            }
             let kind = host.entity_by_id(data.entity_id).map(|e| e.kind);
             let extra = EventExtra {
                 entity: kind,
@@ -221,13 +246,25 @@ impl EventHandler<PlayerInteractEntityEvent> for OnEntityClick {
                 inner: host,
                 hs: &mut st.hs,
             };
-            st.engine
+            let uuid = player.uuid.clone();
+            let cancelled = st
+                .engine
                 .fire(
                     EventKind::EntityClick,
-                    EventCtx::with_extra(player_ref(&data.player), extra),
+                    EventCtx::with_extra(player, extra),
                     &mut th,
                 )
-                .cancelled
+                .cancelled;
+            CLICKS
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .push(Click {
+                    player: uuid,
+                    entity: data.entity_id,
+                    tick,
+                    cancelled,
+                });
+            cancelled
         });
         if cancelled == Some(true) {
             data.cancelled = true;
