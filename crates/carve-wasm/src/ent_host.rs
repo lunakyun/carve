@@ -135,7 +135,7 @@ impl WasmHost<'_> {
 }
 
 /// The live entity with this uuid, for queued calls that run after the script.
-fn find_entity_late(id: &str) -> Option<Entity> {
+pub(super) fn find_entity_late(id: &str) -> Option<Entity> {
     let server = crate::SERVER.get()?;
     let parsed = uuid::parse(id)?;
     server

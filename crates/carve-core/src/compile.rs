@@ -63,6 +63,8 @@ pub enum EventKind {
     Mv(crate::events_movement::MvEvent),
     /// `on dialog click` (see `dialogs`).
     DialogClick,
+    /// Transfer and cookie events (see `modern`).
+    Modern(crate::modern::ModernEv),
 }
 
 impl EventKind {
@@ -104,6 +106,7 @@ impl EventKind {
             EventKind::WorldVehicles(e) => e.name(),
             EventKind::Mv(e) => e.name(),
             EventKind::DialogClick => "dialog click",
+            EventKind::Modern(e) => e.name(),
         }
     }
 
@@ -134,6 +137,9 @@ impl EventKind {
                 EventKind::InventoryClose
             }
             "dialog click" => EventKind::DialogClick,
+            _ if crate::modern::ModernEv::parse(s).is_some() => {
+                EventKind::Modern(crate::modern::ModernEv::parse(s)?)
+            }
             "advancement done"
             | "advancement"
             | "player advancement"
@@ -174,6 +180,7 @@ impl EventKind {
                     | EventKind::InventoryClose
                     | EventKind::BoundEnter
                     | EventKind::BoundExit
+                    | EventKind::Modern(crate::modern::ModernEv::Cookie)
             ),
         }
     }
@@ -259,6 +266,8 @@ pub enum Cond {
         negate: bool,
     },
     Cmp(Expr, CmpOp, Expr),
+    /// `server is frozen` (see `modern`).
+    Modern(Box<crate::modern::Check>),
     /// Rare conditions, boxed so this enum stays small.
     EntityBlock(Box<crate::conditions_entity_block::EntityBlockCond>),
     EntityChecks(Box<crate::conditions_entity_checks::EntityCheckCond>),
@@ -457,6 +466,8 @@ pub enum Effect {
     Inv(Box<crate::inventories::InvEff>),
     /// Dialogs (see `dialogs`).
     Dialog(Box<crate::dialogs::Fx>),
+    /// Links, transfer, waypoints, mannequins, tick rate (see `modern`).
+    Modern(Box<crate::modern::Fx>),
     /// Inventory values, held item edits and the other `gaps` effects.
     Gap(Box<crate::gaps::GapEff>),
     /// Effects of `block_shapes_ai` (set block data, apply a potion effect value, ...).
@@ -1634,6 +1645,10 @@ impl Cx<'_> {
         if let Some(c) = self.parse_cond(&toks) {
             return Some(c);
         }
+        if let Some(why) = crate::modern::unsupported_cond(&toks) {
+            self.err(num, why);
+            return None;
+        }
         let mut type_err = None;
         let mut memo = Memo::default();
         let rtw = crate::skbee_raytrace_world::line_may_match(&toks);
@@ -1716,6 +1731,9 @@ impl Cx<'_> {
     }
 
     fn single_cond(&self, toks: &[Tok]) -> Option<Cond> {
+        if let Some(c) = crate::modern::parse_cond(toks) {
+            return Some(c);
+        }
         if let Some(c) = crate::popular_syntax::parse_cond(toks, &self.env) {
             return Some(c);
         }
@@ -1918,7 +1936,10 @@ impl Cx<'_> {
                 return;
             }
         };
-        if self.call_stmt(num, &toks) || crate::dialogs::effect(self, num, &toks) {
+        if self.call_stmt(num, &toks)
+            || crate::dialogs::effect(self, num, &toks)
+            || crate::modern::effect(self, num, &toks)
+        {
             return;
         }
         let toks = crate::popular_syntax::rewrite_effect(&toks).unwrap_or(toks);
@@ -3312,6 +3333,11 @@ pub(crate) fn compile_triggers(
                 ),
                 has_bound: matches!(k, EventKind::BoundEnter | EventKind::BoundExit),
                 dialog: k == EventKind::DialogClick,
+                modern: if let EventKind::Modern(e) = k {
+                    Some(e)
+                } else {
+                    None
+                },
                 ..Env::default()
             };
             if let EventKind::Game(e) = k {

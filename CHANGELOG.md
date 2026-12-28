@@ -9,6 +9,20 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- Server links (`add server link "Discord" to "https://..."`), `transfer player
+  to "host"`, `on player transfer`, and cookies (page: `syntax/server-links`).
+- Locator bar waypoints: `show waypoint "home" at {_loc} to player` (page:
+  `syntax/locator-bar`). New example: `waypoints`.
+- Mannequins with skin, description and pose (page: `syntax/mannequins`).
+- `head of player`, `<head:Notch>` in any text and `<sprite:block/stone>` in
+  chat and the action bar.
+- `set server tick rate to 40`, `server tick rate`, `freeze server` and
+  `server is frozen`.
+
+### Fixed
+
+- `on rightclick on a creature` (and other entity clicks) did not run for
+  players on 26.1 or newer.
 - Dialogs for Java Edition players (page: `syntax/dialogs`): `open dialog
   titled "x" to player:` with texts, items, text, number, checkbox and choice
   inputs, buttons with code and link buttons; `close dialog of player`,

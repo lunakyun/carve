@@ -82,6 +82,8 @@ mod events_items;
 mod fx;
 mod gaps;
 mod inv;
+mod modern;
+mod raw;
 mod sb;
 mod store;
 
@@ -188,6 +190,9 @@ fn rich_part(p: &Part) -> TextComponent {
         Kind::Text(t) => TextComponent::text(t),
         Kind::Key(k) => TextComponent::keybind(k),
         Kind::Lang(k, args) => TextComponent::translate(k, args.iter().map(|a| rich(a)).collect()),
+        Kind::Head(name) => head(name),
+        // Only chat and the action bar can show one (see `modern::send_sprites`).
+        Kind::Sprite(_) => TextComponent::text(""),
     };
     let st = p.style;
     if let Some((r, g, b)) = st.color {
@@ -226,6 +231,12 @@ fn rich_part(p: &Part) -> TextComponent {
         Some(Hover::Entity { kind, id, name }) => c.hover_show_entity(kind, id, name.as_deref().map(rich)),
         None => c,
     }
+}
+
+/// A player head. The name is checked by the core, so the JSON is safe.
+fn head(name: &str) -> TextComponent {
+    TextComponent::from_json(&format!(r#"{{"player":{{"name":"{name}"}}}}"#))
+        .unwrap_or_else(|_| TextComponent::text(name))
 }
 
 /// Build a component from `&a` / `§a` codes, `<#rrggbb>` and `<red>` style tags.
@@ -542,6 +553,10 @@ impl WasmHost<'_> {
     fn send_message(&mut self, to: &Recipient, msg: &str) {
         match to {
             Recipient::Player(p) => {
+                let own = self.own_player(p);
+                if self.send_sprites(own, msg, false) {
+                    return;
+                }
                 if let Some(pl) = self.get(p) {
                     pl.send_system_message(text(msg), false);
                 }
@@ -555,7 +570,9 @@ impl WasmHost<'_> {
 
     fn broadcast(&mut self, msg: &str) {
         for p in self.server.get_all_players() {
-            p.send_system_message(text(msg), false);
+            if !self.send_sprites(self.server.get_player_by_uuid(p.get_id()), msg, false) {
+                p.send_system_message(text(msg), false);
+            }
         }
         plog(ApiLevel::Info, &format!("[broadcast] {msg}"));
     }
@@ -570,6 +587,10 @@ impl WasmHost<'_> {
     }
 
     fn send_action_bar(&mut self, p: &PlayerRef, msg: &str) {
+        let own = self.own_player(p);
+        if self.send_sprites(own, msg, true) {
+            return;
+        }
         if let Some(pl) = self.get(p) {
             pl.show_actionbar(text(msg));
         }
@@ -1567,7 +1588,9 @@ impl WasmHost<'_> {
             return;
         };
         for p in self.server.get_players_in_world(w) {
-            p.send_system_message(text(msg), false);
+            if !self.send_sprites(self.server.get_player_by_uuid(p.get_id()), msg, false) {
+                p.send_system_message(text(msg), false);
+            }
         }
     }
 
@@ -1597,6 +1620,36 @@ impl WasmHost<'_> {
         } else {
             b.set_size(size);
         }
+    }
+
+    fn set_server_links(&mut self, p: &PlayerRef, links: &[carve_core::modern::Link]) -> Result<(), String> {
+        self.set_server_links_impl(p, links)
+    }
+    fn play_packet(
+        &mut self,
+        p: &PlayerRef,
+        packet: carve_core::PlayPacket,
+        data: Vec<u8>,
+    ) -> Result<(), String> {
+        self.play_packet_impl(p, packet, data)
+    }
+    fn entity_network(&mut self, e: &carve_core::EntityRef) -> Option<(i32, String)> {
+        self.entity_network_impl(e)
+    }
+    fn player_skin(&mut self, p: &PlayerRef) -> Option<(String, Option<String>)> {
+        self.player_skin_impl(p)
+    }
+    fn set_entity_pose(&mut self, e: &carve_core::EntityRef, pose: &str) {
+        self.set_entity_pose_impl(e, pose);
+    }
+    fn tick_info(&mut self) -> Option<carve_core::modern::TickInfo> {
+        self.tick_info_impl()
+    }
+    fn set_tick_rate(&mut self, rate: f32) {
+        self.server.set_tick_rate(rate);
+    }
+    fn set_tick_frozen(&mut self, frozen: bool) {
+        self.server.set_tick_frozen(frozen);
     }
 
     fn transfer(&mut self, p: &PlayerRef, host: &str, port: u16) {
@@ -1935,6 +1988,14 @@ impl Host for TickHost<'_, '_> {
     }
     delegate! {
         send_message(to: &Recipient, msg: &str);
+        entity_network(entity: &carve_core::EntityRef) -> Option<(i32, String)>;
+        player_skin(player: &PlayerRef) -> Option<(String, Option<String>)>;
+        set_entity_pose(entity: &carve_core::EntityRef, pose: &str);
+        tick_info() -> Option<carve_core::modern::TickInfo>;
+        set_tick_rate(rate: f32);
+        set_tick_frozen(frozen: bool);
+        set_server_links(player: &PlayerRef, links: &[carve_core::modern::Link]) -> Result<(), String>;
+        play_packet(player: &PlayerRef, packet: carve_core::PlayPacket, data: Vec<u8>) -> Result<(), String>;
         log_to_file(file: &str, text: &str);
         broadcast(msg: &str);
         send_title(p: &PlayerRef, title: &str, subtitle: Option<&str>);
@@ -3451,7 +3512,8 @@ impl CommandHandler for AdminCommand {
                 hs: &mut st.hs,
             };
             let mut out = carve_core::admin::admin(&mut st.engine, &mut store, &mut th, &env, &raw);
-            let missing = missing_ext_listeners(&st.engine, &st.ext_registered);
+            let mut missing = missing_ext_listeners(&st.engine, &st.ext_registered);
+            missing.extend(modern::missing_listeners(st.engine.table()));
             if out.loaded && !missing.is_empty() {
                 out.lines.push(format!(
                     "Restart the server to listen to: {}.",
@@ -3510,6 +3572,7 @@ fn tick(server: Server) {
         }
         tick_at_time(&server, st, host);
         events_step_jump::tick(&server, st, host, now);
+        modern::tick(st, host, now);
         // One transaction per tick, and only when something changed.
         store_flush(st.engine.persist_due(now * 50));
         if now % functions_aliases::AUTO_RELOAD_TICKS == 0 {
@@ -3885,6 +3948,8 @@ impl Plugin for Carve {
         }
 
         let ext_registered = register_ext_events(&context, &engine);
+        modern::register(&context, engine.table());
+        modern::load(&mut engine, &data_dir);
         if let Ok(mut g) = STATE.try_lock() {
             *g = Some(State {
                 ext_registered,

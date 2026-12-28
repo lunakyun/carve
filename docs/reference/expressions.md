@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 175 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 177 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1800,6 +1800,24 @@ send "Hi %player%" to player
 
 Since **0.1.0** · Guide: [expressions](../syntax/expressions.md)
 
+## Player head in text {#head_in_text}
+
+```carve
+head of %player%
+head of %text%
+<head:NAME>
+<sprite:block/NAME>
+<sprite:item/NAME>
+```
+
+A player's face, or a block or item texture, inside a text. Sprites work in chat and the action bar only.
+
+```carve
+send "%head of player% %player% <sprite:item/diamond>" to player
+```
+
+Since **unreleased** · Guide: [skbee-text](../syntax/skbee-text.md)
+
 ## Player skull {#player_skull}
 
 ```carve
@@ -2193,6 +2211,21 @@ send "hello" to sender
 ```
 
 Since **unreleased** · Guide: [senders](../syntax/senders.md)
+
+## Server tick rate {#server_tick_rate}
+
+```carve
+server tick rate
+tick rate of server
+```
+
+Ticks the server runs each second.
+
+```carve
+send "%server tick rate%" to player
+```
+
+Since **unreleased** · Guide: [server-misc](../syntax/server-misc.md)
 
 ## Set world spawn {#z6_set_spawn}
 

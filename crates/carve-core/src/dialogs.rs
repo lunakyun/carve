@@ -18,6 +18,7 @@ use crate::expr::{Env, Expr, parse_expr};
 use crate::host::Host;
 use crate::item_meta::ItemMeta;
 use crate::lexer::{Tok, lex};
+pub(crate) use crate::nbt_write::Nbt;
 use crate::value::{PlayerRef, Value};
 use crate::vars::Locals;
 
@@ -117,7 +118,7 @@ pub struct Click {
 // ---------- parsing ----------
 
 /// Where the words `lits` start, at or after `from`, outside brackets.
-fn find(toks: &[Tok], from: usize, lits: &[&str]) -> Option<usize> {
+pub(crate) fn find(toks: &[Tok], from: usize, lits: &[&str]) -> Option<usize> {
     let mut depth = 0i32;
     for i in 0..toks.len() {
         match &toks[i] {
@@ -137,11 +138,11 @@ fn find(toks: &[Tok], from: usize, lits: &[&str]) -> Option<usize> {
     None
 }
 
-fn starts(toks: &[Tok], lits: &[&str]) -> bool {
+pub(crate) fn starts(toks: &[Tok], lits: &[&str]) -> bool {
     lits.len() <= toks.len() && toks.iter().zip(lits).all(|(t, l)| t.is_lit(l))
 }
 
-fn expr(toks: &[Tok], env: &Env, what: &str) -> Result<Expr, String> {
+pub(crate) fn expr(toks: &[Tok], env: &Env, what: &str) -> Result<Expr, String> {
     if toks.is_empty() {
         return Err(format!("missing {what}"));
     }
@@ -358,7 +359,7 @@ fn link(t: &[Tok], env: &Env) -> Result<Fx, String> {
 }
 
 /// The text of a constant text expression.
-fn literal(e: &Expr) -> Option<String> {
+pub(crate) fn literal(e: &Expr) -> Option<String> {
     match e {
         Expr::Text(parts) => parts
             .iter()
@@ -477,122 +478,29 @@ pub(crate) fn is_expr_start(word: &str, rest: &[Tok], env: &Env) -> bool {
 
 // ---------- the dialog as NBT ----------
 
-/// The tags a dialog needs.
-#[derive(Debug, Clone, PartialEq)]
-pub(crate) enum Nbt {
-    Bool(bool),
-    Int(i32),
-    Float(f32),
-    Str(String),
-    /// Every element has the same kind of tag.
-    List(Vec<Nbt>),
-    Compound(Vec<(String, Nbt)>),
-}
-
-impl Nbt {
-    fn kind(&self) -> u8 {
-        match self {
-            Nbt::Bool(_) => 1,
-            Nbt::Int(_) => 3,
-            Nbt::Float(_) => 5,
-            Nbt::Str(_) => 8,
-            Nbt::List(_) => 9,
-            Nbt::Compound(_) => 10,
-        }
-    }
-
-    fn write(&self, out: &mut Vec<u8>) {
-        match self {
-            Nbt::Bool(b) => out.push(u8::from(*b)),
-            Nbt::Int(n) => out.extend_from_slice(&n.to_be_bytes()),
-            Nbt::Float(f) => out.extend_from_slice(&f.to_be_bytes()),
-            Nbt::Str(s) => write_string(s, out),
-            Nbt::List(items) => {
-                out.push(items.first().map_or(0, Nbt::kind));
-                let n = i32::try_from(items.len()).unwrap_or(i32::MAX);
-                out.extend_from_slice(&n.to_be_bytes());
-                for i in items {
-                    i.write(out);
-                }
-            }
-            Nbt::Compound(entries) => {
-                for (name, value) in entries {
-                    out.push(value.kind());
-                    write_string(name, out);
-                    value.write(out);
-                }
-                out.push(0);
-            }
-        }
-    }
-
-    /// Network NBT: the type byte, then the value with no name.
-    pub(crate) fn encode(&self) -> Vec<u8> {
-        let mut out = vec![self.kind()];
-        self.write(&mut out);
-        out
-    }
-}
-
-/// A string as Java's modified UTF-8, like Pumpkin's `to_java_cesu8`: NUL takes
-/// two bytes and a character outside the basic plane is two surrogates. The
-/// length is 16 bits, so a longer text is cut between characters.
-fn write_string(s: &str, out: &mut Vec<u8>) {
-    let start = out.len();
-    out.extend_from_slice(&[0, 0]);
-    let mut units = [0u16; 2];
-    let mut len = 0usize;
-    for c in s.chars() {
-        let units = c.encode_utf16(&mut units);
-        let size: usize = units
-            .iter()
-            .map(|&u| match u {
-                1..=0x7F => 1,
-                0 | 0x80..=0x7FF => 2,
-                _ => 3,
-            })
-            .sum();
-        if len + size > usize::from(u16::MAX) {
-            break;
-        }
-        len += size;
-        for &u in units.iter() {
-            match u {
-                1..=0x7F => out.push(u as u8),
-                0 | 0x80..=0x7FF => out.extend([0xC0 | (u >> 6) as u8, 0x80 | (u & 0x3F) as u8]),
-                _ => out.extend([
-                    0xE0 | (u >> 12) as u8,
-                    0x80 | (u >> 6 & 0x3F) as u8,
-                    0x80 | (u & 0x3F) as u8,
-                ]),
-            }
-        }
-    }
-    let n = u16::try_from(len).unwrap_or(u16::MAX).to_be_bytes();
-    if let Some(head) = out.get_mut(start..start + 2) {
-        head.copy_from_slice(&n);
-    }
-}
-
-fn compound<const N: usize>(entries: [(&str, Nbt); N]) -> Vec<(String, Nbt)> {
+pub(crate) fn compound<const N: usize>(entries: [(&str, Nbt); N]) -> Vec<(String, Nbt)> {
     entries.into_iter().map(|(k, v)| (k.to_string(), v)).collect()
 }
 
-fn put(to: &mut Vec<(String, Nbt)>, key: &str, value: Nbt) {
+pub(crate) fn put(to: &mut Vec<(String, Nbt)>, key: &str, value: Nbt) {
     to.push((key.to_string(), value));
 }
 
-fn str_tag(s: &str) -> Nbt {
+pub(crate) fn str_tag(s: &str) -> Nbt {
     Nbt::Str(s.to_string())
 }
 
-fn cut(s: &str, max: usize) -> String {
+pub(crate) fn cut(s: &str, max: usize) -> String {
     s.chars().take(max).collect()
 }
 
 /// A text component with Carve's color codes turned into fields.
-fn component(s: &str) -> Nbt {
-    let spans = crate::colors::parse(&cut(s, MAX_TEXT));
+pub(crate) fn component(s: &str) -> Nbt {
+    let s = cut(s, MAX_TEXT);
+    if crate::modern::icons::may_have_icons(&s) {
+        return crate::modern::wire::parts_nbt(&crate::skbee_text::parse(&s));
+    }
+    let spans = crate::colors::parse(&s);
     let part = |span: &crate::colors::Span| {
         let st = span.style;
         let mut o = compound([("text", str_tag(&span.text))]);
@@ -632,7 +540,7 @@ fn valid_key(s: &str) -> bool {
     !s.is_empty() && s.len() <= 64 && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
-fn valid_url(u: &str) -> bool {
+pub(crate) fn valid_url(u: &str) -> bool {
     let lower = u.to_ascii_lowercase();
     let rest = lower
         .strip_prefix("https://")
@@ -1373,6 +1281,7 @@ impl Engine {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::nbt_write::write_string;
 
     /// The strings that must come back from the encoder unchanged.
     fn hostile() -> Vec<String> {

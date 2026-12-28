@@ -28,6 +28,26 @@ on join:
 
 `amount of characters in x` and `max(a, b)` work as before.
 
+## Tick rate
+
+```
+set server tick rate to 40
+reset server tick rate
+send "%server tick rate%" to player
+freeze server
+unfreeze server
+if server is frozen:
+    send "Time stands still" to player
+```
+
+The rate is the number of ticks each second: 20 is normal, and Carve keeps it
+between 1 and 10000. `server is sprinting` and `server is stepping` are also
+conditions. The plugin API can't step or sprint the server.
+
+`wait` and `every` count ticks, not real time. At 40 ticks a second `wait 5
+seconds` takes 2.5 real seconds. While the server is frozen, waiting code does
+not run.
+
 ## Whitelist
 
 ```

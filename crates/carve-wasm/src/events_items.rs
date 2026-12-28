@@ -3,11 +3,13 @@
 
 use super::*;
 use carve_core::{EvPos, EventExtra};
+use pumpkin_plugin_api::JavaMinecraftVersion;
 use pumpkin_plugin_api::events::{
     CraftItemEvent, CreatureSpawnEvent, EntityPickupItemEvent, PlayerDropItemEvent,
     PlayerGamemodeChangeEvent, PlayerInteractEntityEvent, PlayerItemConsumeEvent, PlayerLevelChangeEvent,
     ProjectileHitEvent,
 };
+use pumpkin_plugin_api::wit::pumpkin::plugin::event::EntityInteractionAction as Action;
 
 /// `minecraft:stone` -> `stone`.
 fn short(s: &str) -> String {
@@ -177,6 +179,11 @@ impl EventHandler<EntityPickupItemEvent> for OnPickUp {
     }
 }
 
+fn one_packet_click(v: JavaMinecraftVersion) -> bool {
+    use JavaMinecraftVersion as V;
+    matches!(v, V::V261 | V::V262 | V::V263 | V::V264)
+}
+
 /// A player right-clicks an entity: `on rightclick on a creature`.
 struct OnEntityClick;
 
@@ -186,8 +193,18 @@ impl EventHandler<PlayerInteractEntityEvent> for OnEntityClick {
         server: Server,
         mut data: EventData<PlayerInteractEntityEvent>,
     ) -> EventData<PlayerInteractEntityEvent> {
-        // One click sends `Interact` and `InteractAt`; only the first counts.
-        if format!("{:?}", data.action) != "Interact" {
+        // One click counts once. Before 26.1 a client sends `Interact` and
+        // `InteractAt`; from 26.1 it sends one packet, reported as `InteractAt`.
+        let one_packet = data
+            .player
+            .as_java()
+            .is_some_and(|j| one_packet_click(j.get_version()));
+        let wanted = match data.action {
+            Action::InteractAt => one_packet,
+            Action::Interact => !one_packet,
+            Action::Attack => false,
+        };
+        if !wanted {
             return data;
         }
         let cancelled = with_state(&server, None, |st, host| {

@@ -1,0 +1,25 @@
+# Waypoints on the locator bar.
+#   /mark     remembers where you stand
+#   /find     shows it on your locator bar
+#   /unfind   removes the marker
+# Players only see it on Java Edition.
+
+command /mark:
+    trigger:
+        if player is not set:
+            send "Only players can mark a place."
+        else:
+            set {waypointmark::%uuid of player%} to location of player
+            send "&aPlace marked."
+
+command /find:
+    trigger:
+        if {waypointmark::%uuid of player%} is not set:
+            send "&cUse /mark first."
+        else:
+            show waypoint "mark" at {waypointmark::%uuid of player%} to player coloured green
+            send "&aFollow the marker on your locator bar."
+
+command /unfind:
+    trigger:
+        remove waypoint "mark" from player

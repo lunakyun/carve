@@ -39,6 +39,10 @@ pub const EFFECT_PATTERNS: &[(&str, EffKind)] = &[
         "connect %player% to [the] [server] %text% [on port %number%]",
         K(VisibilityOp::Connect),
     ),
+    (
+        "transfer %player% to [the] [server] %text% [on port %number%]",
+        K(VisibilityOp::Connect),
+    ),
     ("force %player% to respawn", K(VisibilityOp::Respawn)),
     ("force [the] respawn of %player%", K(VisibilityOp::Respawn)),
     ("hide %player% from %player%", K(VisibilityOp::Hide)),
@@ -103,7 +107,7 @@ pub fn split_host(text: &str, port: Option<f64>) -> Option<(String, u16)> {
         Some(_) => return None,
         None => inline.unwrap_or(25565),
     };
-    if host.is_empty() || host.contains(char::is_whitespace) {
+    if port == 0 || !crate::modern::valid_host(host) {
         return None;
     }
     Some((host.to_string(), port))

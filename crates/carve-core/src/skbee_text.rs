@@ -58,6 +58,10 @@ pub enum Kind {
     Text(String),
     Key(String),
     Lang(String, Vec<Vec<Part>>),
+    /// `<head:Notch>`.
+    Head(String),
+    /// `<sprite:block/stone>`.
+    Sprite(String),
 }
 
 /// One piece of a component: content plus everything that applies to it.
@@ -91,6 +95,8 @@ pub fn is_rich(s: &str) -> bool {
         "<rainbow",
         "<newline",
         "<br>",
+        "<head:",
+        "<sprite:",
     ]
     .iter()
     .any(|t| l.contains(t))
@@ -410,6 +416,11 @@ fn rich_tag(st: &mut State, body: &str) -> bool {
             st.fx.push(st.specs.len() - 1);
         }
         "newline" | "br" if rest.is_empty() => st.push(Kind::Text("\n".into())),
+        "head" | "sprite" => match crate::modern::icons::from_body(body) {
+            Some(crate::modern::icons::Icon::Head(n)) => st.push(Kind::Head(n)),
+            Some(crate::modern::icons::Icon::Sprite(s)) => st.push(Kind::Sprite(s)),
+            None => return false,
+        },
         _ => return false,
     }
     true
@@ -492,6 +503,7 @@ fn part_plain(p: &Part, out: &mut String) {
     match &p.kind {
         Kind::Text(t) => out.push_str(t),
         Kind::Key(k) | Kind::Lang(k, _) => out.push_str(k),
+        Kind::Head(_) | Kind::Sprite(_) => {}
     }
 }
 

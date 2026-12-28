@@ -91,6 +91,8 @@ pub struct VarRef {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expr {
+    /// Heads, tick rate, skins and event values (see `modern`).
+    Modern(Box<crate::modern::Query>),
     /// `dialog answer "key"` and friends.
     Dialog(Box<crate::dialogs::DialogExpr>),
     Num(f64),
@@ -427,6 +429,8 @@ pub struct Env {
     pub has_bound: bool,
     /// Inside a dialog click: `answer "key"` exists.
     pub dialog: bool,
+    /// Inside a transfer or cookie event.
+    pub modern: Option<crate::modern::ModernEv>,
     /// `event-...` values of the current trigger (see `events_blocks_players`).
     pub ev_fields: &'static [(&'static str, Ty)],
     /// Set inside the extra events of `events_game`.
@@ -524,6 +528,7 @@ impl Expr {
             Expr::ClickedBlock => Ty::Item,
             Expr::EventVal(v) => v.ty(),
             Expr::Inv(i) => i.ty(),
+            Expr::Modern(q) => q.ty(),
             Expr::Dialog(d) => match **d {
                 crate::dialogs::DialogExpr::Answer(_) => Ty::Object,
                 _ => Ty::Text,
@@ -1861,6 +1866,23 @@ impl P<'_> {
         Ok(Expr::Bound(Box::new(b)))
     }
 
+    /// After a word of `modern` (see `modern::is_expr_start`).
+    fn modern_expr(&mut self, word: &str) -> Result<Expr, String> {
+        use crate::modern::parse_expr_at;
+        let rest = self.toks.get(self.pos..).unwrap_or_default();
+        let q = match parse_expr_at(word, rest)? {
+            crate::modern::Head::Whole(q, n) => {
+                self.pos += n;
+                q
+            }
+            crate::modern::Head::Of(f, n) => {
+                self.pos += n;
+                f(self.primary()?)
+            }
+        };
+        Ok(Expr::Modern(Box::new(q)))
+    }
+
     /// After `dialog` or `answer` (see `dialogs::is_expr_start`).
     fn dialog_expr(&mut self, word: &str) -> Result<Expr, String> {
         use crate::dialogs::DialogExpr;
@@ -2222,6 +2244,14 @@ impl P<'_> {
                     "event-text" if self.env.has_message && !self.env.in_function => Ok(Expr::Message),
                     "attacker" | "damager" if self.env.has_attacker && !self.env.in_function => {
                         Ok(Expr::Attacker)
+                    }
+                    w if crate::modern::is_expr_start(
+                        w,
+                        self.toks.get(self.pos..).unwrap_or_default(),
+                        self.env,
+                    ) =>
+                    {
+                        self.modern_expr(w)
                     }
                     w @ ("dialog" | "answer")
                         if crate::dialogs::is_expr_start(

@@ -22,6 +22,7 @@ examples!(
     "kit",
     "leaderboard",
     "pvp",
+    "waypoints",
     "welcome",
 );
 
