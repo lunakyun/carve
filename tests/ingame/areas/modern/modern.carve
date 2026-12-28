@@ -1,0 +1,110 @@
+command /links:
+    trigger:
+        add server link "&6Discord" to "https://example.com/discord"
+        add server link bug report to "https://example.com/bugs"
+
+command /mylink:
+    trigger:
+        add server link "Mine" to "https://example.com/mine" for player
+
+command /unlink:
+    trigger:
+        remove server link "&6Discord"
+
+command /nolinks:
+    trigger:
+        clear server links
+
+command /go:
+    trigger:
+        transfer player to "play.example.com" on port 25566
+
+on player transfer:
+    send "m:transfer %transfer host% %transfer port%" to player
+
+command /home:
+    trigger:
+        show waypoint "home" at location(10, 70, -20) to player
+
+command /move:
+    trigger:
+        show waypoint "home" at location(30, 70, -20) to player
+
+command /red:
+    trigger:
+        show waypoint "home" at location(30, 70, -20) to player coloured red with icon "bowtie"
+
+command /forget:
+    trigger:
+        remove waypoint "home" from player
+
+command /npc:
+    trigger:
+        spawn mannequin named "Shop" with skin of "Notch" with description "Seller" with pose crouching at player
+        set {_m} to last spawned entity
+        set {npc} to {_m}
+        send "m:npc %skin of {_m}%" to player
+
+command /reskin:
+    trigger:
+        set skin of {npc} to "jeb_"
+        set mannequin description of {npc} to ""
+
+on rightclick on a mannequin:
+    send "m:clicked %mannequin description of clicked mannequin%" to player
+
+command /icons:
+    trigger:
+        send "m:head %head of player% and <head:Notch> ok" to player
+        send "m:stone &c<sprite:block/stone> ok" to player
+        send action bar "m:bar <sprite:item/diamond>" to player
+
+command /typed <text>:
+    trigger:
+        send "m:typed %text component from arg-1%" to player
+
+command /bake:
+    trigger:
+        set cookie "seen" of player to "cake"
+
+command /taste:
+    trigger:
+        request cookie "seen" from player
+
+on cookie receive:
+    send "m:cookie %cookie key% %cookie value%" to player
+
+command /fast:
+    trigger:
+        set server tick rate to 40
+        send "m:rate %server tick rate%" to player
+
+command /crawl:
+    trigger:
+        set server tick rate to 10
+
+command /slow:
+    trigger:
+        reset server tick rate
+        send "m:rate %server tick rate%" to player
+
+command /timer:
+    trigger:
+        send "m:timer start" to player
+        wait 40 ticks
+        send "m:timer end" to player
+
+command /ice:
+    trigger:
+        freeze server
+        if server is frozen:
+            send "m:frozen" to player
+        send "m:ice start" to player
+        wait 20 ticks
+        send "m:ice end" to player
+
+command /thaw:
+    trigger:
+        unfreeze server
+        if server is not frozen:
+            send "m:thawed" to player
