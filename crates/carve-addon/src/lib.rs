@@ -15,8 +15,10 @@
 //!
 //! Effects and `set` handlers are `async`: they may use every server call.
 //! Expression and condition handlers are not: Carve waits for them in the
-//! middle of a script line, so they may only read. Calling Carve or making the
-//! server fire an event there would hang the server.
+//! middle of a script line, so they may only read. Calling Carve or changing
+//! the world there can fire an event that Carve has to answer, and the server
+//! hangs. Do not force an `async` call with `block_on`; hand it to [`later`],
+//! which runs it after the answer.
 
 use std::cell::{Cell, RefCell};
 use std::future::Future;
@@ -295,6 +297,24 @@ pub async fn fire(event: &str, values: &[(&str, Value)]) -> Result<bool, String>
         .await
         .map_err(|()| "Carve is not loaded".to_string())??;
     Ok(reply.windows(16).any(|w| w == b"\"cancelled\":true"))
+}
+
+/// Run `work` on the next server tick, after the current handler has answered.
+///
+/// This is how an expression or condition handler changes something:
+///
+/// ```ignore
+/// carve_addon::later(async move {
+///     world.drop_item(position, item).await;
+/// });
+/// ```
+pub fn later(work: impl Future<Output = ()> + 'static) {
+    // A plugin runs on one thread.
+    let work = Shared(work);
+    scheduler::schedule_delayed_task(1, move |_| {
+        let work = work;
+        work.0
+    });
 }
 
 /// Answer a message. Call from `handle_ipc_message`; [`plugin!`] does this for you.

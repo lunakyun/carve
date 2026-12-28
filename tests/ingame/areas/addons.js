@@ -44,11 +44,16 @@ const test = `command /t <text>:
             catch runtime errors:
                 addon fail
             send "r:caught %last caught errors%"
+        if arg-1 is "later":
+            send "r:%addon later player%"
         if arg-1 is "alive":
             send "r:alive"
 
 on teleport:
     send "r:teleport-event" to player
+
+on gamemode change:
+    send "r:mode-event" to player
 
 on addon ping:
     send "r:ping %event-n% %addon doubled event-n%" to {_nobody}
@@ -108,6 +113,7 @@ t.run(async () => {
   await run('set and possessive pattern', 'refill', ['mana: 10'])
   await run('expression, list and condition', 't kinds', ['r:double 42', 'r:list 0 a, b and c', 'r:on'])
   t.check('a false condition is false', !await bot.waitText('r:off', { since: Date.now() - 3000, ms: 800 }))
+  await run('work queued by an expression runs after it', 't later', ['r:queued', 'r:mode-event'])
   await run('an effect that teleports', 't move', ['r:teleport-event', 'r:moved'])
   let m = srv.mark()
   await run('an effect that runs a command', 't console', ['r:console-done'])

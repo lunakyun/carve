@@ -11,7 +11,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - Addons: other Pumpkin plugins can add effects, expressions, conditions and
   events to scripts (page: `addons`, Rust crate `crates/carve-addon`, example
-  `examples/addon-hello`). `/carve addons` lists them.
+  `examples/addon-hello`). `/carve addons` lists them. An addon's expression
+  and condition handlers must not fire events; `carve_addon::later` runs such
+  work right after.
 - Jukeboxes: `play music disc "cat" at {_loc}`, `insert music disc pigstep into
   {_block}`, `eject disc from {_block}`, `disc in {_block}` and `jukebox at
   {_loc} is playing` (page: `syntax/jukebox`).

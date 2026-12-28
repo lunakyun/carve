@@ -117,12 +117,35 @@ An error your handler returns becomes a script error with the file and line.
 ### Read only in expressions and conditions
 
 Carve waits for an expression or a condition in the middle of a script line.
-While it waits, nothing can call into Carve. So these handlers may only read.
-**If one calls Carve, or makes the server fire an event (teleport, run a
-command, change a block), the server hangs.** The Rust crate helps: these
-handlers are not `async`, and the calls that do this are `async`.
+While it waits, it can't answer anything. **If the handler calls Carve, or does
+something that fires an event Carve listens to, the server hangs** and has to
+be killed. Carve listens to many events even when no script uses them.
 
-Effects and `set` handlers can do anything.
+In the Rust SDK the calls that change things are `async`: teleport, game mode,
+explosions, blocks, commands. These handlers are not `async`, so they can't
+`.await` them. **Don't force one with `block_on`.** A forced `set_gamemode` or
+`create_explosion` hangs the server.
+
+The plain (not `async`) calls are safe from Carve's side: none of them fires an
+event Carve listens to. A few fire other events (`set_velocity`,
+`open_sign_editor`, `increment_statistic`), so don't use those here if your own
+plugin listens to them.
+
+To change something from an expression or a condition, hand it to
+`carve_addon::later`. It runs on the next tick, after Carve has its answer:
+
+```rust
+.expression("snack for %player%", Type::Text, |args, ctx| {
+    let player = ctx.online(args.player_name(0)?).ok_or("they left")?;
+    carve_addon::later(async move {
+        player.set_food_level(20).await;
+    });
+    Ok("on the way")
+})
+```
+
+The script goes on before that work is done. Effects and `set` handlers can do
+anything, and need no `later`.
 
 ### Events
 
@@ -207,6 +230,9 @@ async (non-blocking) call.
 - `pattern`: which pattern matched, from 0.
 - `args`: one entry per `%...%`, `null` for one in a part the script left out.
 - `player` and `event` can be `null`.
+
+While Carve waits for `get` or `check`, don't call it and don't do anything
+that fires an event: answer first.
 
 Reply `{"value": ...}` (nothing for effects), `true` or `false` as the value of
 a check, or `{"error": "text"}`. Failing the IPC call with a text also works.

@@ -1,6 +1,7 @@
 //! The hostile addon of `tests/ingame/areas/addons.js`: it does the things
 //! that could hang or break Carve.
 
+use carve_addon::pumpkin_plugin_api::common::GameMode;
 use carve_addon::pumpkin_plugin_api::server::CommandSender;
 use carve_addon::{Addon, Type, Value, fire};
 
@@ -42,6 +43,14 @@ fn addon() -> Addon {
         })
         .expression("addon broken value", Type::Text, |_, _| {
             Err::<Value, _>("no value today".to_string())
+        })
+        // A handler Carve waits for may not fire events itself: `later` does.
+        .expression("addon later %player%", Type::Text, |args, ctx| {
+            let player = ctx.online(args.player_name(0)?).ok_or("no player")?;
+            carve_addon::later(async move {
+                player.set_gamemode(GameMode::Creative).await;
+            });
+            Ok("queued")
         })
         .condition("addon is %text%", |args, _| Ok(args.text(0)? == "on"))
         .event("ping", "addon ping")
