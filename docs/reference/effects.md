@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 193 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 200 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -236,6 +236,29 @@ add 1 to y-coordinate of {_l}
 ```
 
 Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+
+## Change a mannequin {#change_mannequin}
+
+```carve
+set skin of %entity% to %player/text%
+reset skin of %entity%
+set mannequin description of %entity% to %text%
+reset mannequin description of %entity%
+set pose of %entity% to %text%
+skin of %entity%
+mannequin description of %entity%
+clicked mannequin
+```
+
+The skin, the line under the name and the pose of a mannequin.
+
+```carve
+spawn mannequin at player
+set skin of last spawned entity to "jeb_"
+set pose of last spawned entity to sleeping
+```
+
+Since **unreleased** · Guide: [mannequins](../syntax/mannequins.md)
 
 ## Change an inventory value {#inventory_value_effects}
 
@@ -552,6 +575,22 @@ connect %player% to [the] [server] %text% [on port %number%]
 Transfers a player to another server, on port 25565 unless one is given.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
+
+## Cookies {#cookies}
+
+```carve
+set cookie %text% of %player% to %text%
+request cookie %text% from %player%
+```
+
+A small value the player's client keeps and gives to the next server. Never trust it.
+
+```carve
+set cookie "rank" of player to "vip"
+request cookie "rank" from player
+```
+
+Since **unreleased** · Guide: [server-links](../syntax/server-links.md)
 
 ## Copy variable {#copy_variable}
 
@@ -1331,6 +1370,22 @@ on server list ping:
 
 Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
+## Locator bar waypoints {#waypoints}
+
+```carve
+show waypoint %text% at %location% to %player% [(coloured|colored) %color%] [with icon %text%]
+remove waypoint %text% from %player%
+clear waypoints of %player%
+```
+
+A marker on one player's locator bar.
+
+```carve
+show waypoint "home" at location(0, 64, 0) to player coloured red with icon "bowtie"
+```
+
+Since **unreleased** · Guide: [locator-bar](../syntax/locator-bar.md)
+
 ## Log {#log}
 
 ```carve
@@ -2051,6 +2106,23 @@ send title "Welcome" with subtitle "to the server" to player
 
 Since **0.1.0** · Guide: [effects](../syntax/effects.md)
 
+## Server links {#server_links}
+
+```carve
+add server link %text% to %text% [for %player%]
+add server link (bug report|community guidelines|support|status|feedback|community|website|forums|news|announcements) to %text% [for %player%]
+remove server link %text% [for %player%]
+clear server links [for %player%]
+```
+
+The links in the pause menu of Java Edition players. http and https only.
+
+```carve
+add server link "Discord" to "https://discord.gg/example"
+```
+
+Since **unreleased** · Guide: [server-links](../syntax/server-links.md)
+
 ## Set {#set}
 
 ```carve
@@ -2419,6 +2491,20 @@ spawn a zombie named "&cBob" at player
 
 Since **unreleased** · Guide: [entities](../syntax/entities.md)
 
+## Spawn a mannequin {#spawn_mannequin}
+
+```carve
+spawn [a] mannequin [named %text%] [with skin of %player/text%] [with description %text%] [with pose %text%] at %location%
+```
+
+Spawns an entity that looks like a player.
+
+```carve
+spawn mannequin named "Shop" with skin of "Notch" at player
+```
+
+Since **unreleased** · Guide: [mannequins](../syntax/mannequins.md)
+
 ## Spawn section {#builtin_spawn_section}
 
 ```carve
@@ -2683,6 +2769,24 @@ make last spawned entity visible through blocks
 
 Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
+## Tick rate and freeze {#tick_rate}
+
+```carve
+set server tick rate to %number%
+reset server tick rate
+freeze server
+unfreeze server
+```
+
+Changes how many ticks the server runs each second (1 to 10000, normal is 20), or stops them.
+
+```carve
+set server tick rate to 40
+reset server tick rate
+```
+
+Since **unreleased** · Guide: [server-misc](../syntax/server-misc.md)
+
 ## Toggle {#toggle}
 
 ```carve
@@ -2692,6 +2796,16 @@ Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entit
 Flips a boolean variable between true and false.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
+
+## transfer %player% to [the] [server] %text% [on port %number%] {#transfer_player_to_the_server_text_on_port_number}
+
+```carve
+transfer %player% to [the] [server] %text% [on port %number%]
+```
+
+_No description yet._
+
+Since **unreleased**
 
 ## Unban {#unban}
 

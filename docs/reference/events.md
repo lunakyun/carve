@@ -7,7 +7,7 @@ editLink: false
 
 # Events
 
-Events and other top-level lines: what starts a trigger. 170 entries. Search all of them on the [reference home](./index.md).
+Events and other top-level lines: what starts a trigger. 172 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -419,6 +419,23 @@ on eat:
 ```
 
 Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+
+## Cookie receive {#cookie_receive}
+
+```carve
+on cookie receive
+cookie key
+cookie value
+```
+
+A player's client answered a cookie request of a script.
+
+```carve
+on cookie receive:
+    send "%cookie key%: %cookie value%" to player
+```
+
+Since **unreleased** · Guide: [server-links](../syntax/server-links.md)
 
 ## Craft {#craft}
 
@@ -1375,6 +1392,23 @@ on player pickup arrow:
 ```
 
 Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+
+## Player transfer {#player_transfer}
+
+```carve
+on player transfer
+transfer host
+transfer port
+```
+
+A player is about to be sent to another server. Cancel it to keep them here.
+
+```carve
+on player transfer:
+    send "%transfer host%:%transfer port%" to player
+```
+
+Since **unreleased** · Guide: [server-links](../syntax/server-links.md)
 
 ## Portal {#portal}
 

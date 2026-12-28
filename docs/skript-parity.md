@@ -521,7 +521,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Is in World
 - ⛔ Is Incendiary — only `explosion-prime-event-data.fire` carries it, and Pumpkin fires that event for TNT only; no fireball or entity query exists
 - 🟡 Is Infinite — potion effect values (`infinite potion effect of ...`) are exact; for a player's active effect it reads duration 0, which is how Pumpkin's plugin API reports an infinite effect (not checked in game)
-- ⛔ Is Interactable — Skript's condition is about mannequins; neither WIT has a mannequin or interactable state
+- ⛔ Is Interactable — Skript's condition is about mannequins; the plugin API has no interactable state (mannequins themselves: see [syntax/mannequins.md](syntax/mannequins.md))
 - ✅ Is Invisible
 - ✅ Is Invulnerable
 - 🟡 Is Jumping — players: follows the jump statistic, true for 10 ticks after it grows (the first check of a player only takes a baseline); the test bot can't make the server count a jump, so only the not-jumping case is checked in game

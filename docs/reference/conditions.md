@@ -7,7 +7,7 @@ editLink: false
 
 # Conditions
 
-Conditions go after `if`, `else if` and `while`, or on a line of their own. 183 entries. Search all of them on the [reference home](./index.md).
+Conditions go after `if`, `else if` and `while`, or on a line of their own. 184 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -2442,6 +2442,21 @@ script %text% (is not|isn't) loaded
 Whether a script file is loaded.
 
 Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+
+## Server is frozen or sprinting {#server_tick_state}
+
+```carve
+server is [not] (frozen|sprinting|stepping)
+```
+
+Whether the server's ticks are stopped, or running as fast as they can.
+
+```carve
+if server is frozen:
+    send "Time stands still" to player
+```
+
+Since **unreleased** · Guide: [server-misc](../syntax/server-misc.md)
 
 ## Starts with {#starts_with}
 

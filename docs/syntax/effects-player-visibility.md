@@ -9,7 +9,8 @@ connect player to the server "play.example.net" on port 25570
 ```
 
 The default port is 25565. A bad address is a runtime error. In the plugin this uses the
-player transfer call. Other hosts run the vanilla `transfer` command.
+player transfer call. Other hosts run the vanilla `transfer` command. `transfer player to
+"host"` is the same. See [server links and transfer](server-links.md).
 
 ## Force respawn
 

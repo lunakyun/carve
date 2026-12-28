@@ -28,6 +28,28 @@ All color tags and `&` codes from [colors](colors.md) work too. Quote a value wi
 
 Gradient and rainbow color each letter on its own, so very long gradients make large messages.
 
+## Heads and icons
+
+```
+send "%head of player% %player%" to player
+send "<head:Notch> <yellow>Notch" to player
+send action bar "<sprite:item/diamond> %{money::%uuid of player%}%" to player
+```
+
+`head of player`, `head of "Notch"` and `<head:Notch>` show a player's face.
+They work in every text Carve sends: chat, action bar, titles, names and lore.
+The player's game looks the skin up itself. Clients older than 26.1 see the
+name.
+
+`<sprite:block/stone>` and `<sprite:item/diamond>` show a block or item texture.
+The server's text components have no sprites, so Carve writes the message
+itself: chat and action bar only, Java Edition 26.4.1 only, and hover and click
+tags in that message are dropped. In other places the sprite is left out. Not
+yet checked with a real client.
+
+Text from players stays text: `text component from` escapes these tags like all
+others.
+
 ## Expressions
 
 | Expression | Result |

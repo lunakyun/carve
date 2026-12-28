@@ -133,6 +133,10 @@ running. Nothing here changes a script that stays within normal use.
 | `blocks in radius` | Radius 32. `blocks between a and b` gives at most 262,144 blocks. |
 | Script file size at load | A line longer than 8,000 characters, or sections nested more than 32 levels, is left out with an error. An expression of more than 1,000 tokens, or brackets and calls nested more than 48 deep, is refused. |
 
+Server links: 32 in a list. Waypoints: 64 for each player. Mannequin looks:
+the newest 200. Cookies: 5120 bytes, and 16 unanswered requests for each
+player.
+
 `every` needs a period of at least one tick (`every 0 ticks` is a load error).
 `/carve run` uses the same limits.
 
@@ -140,6 +144,6 @@ running. Nothing here changes a script that stays within normal use.
 
 Carve 0.4 is built for Pumpkin 0.3.1 and its plugin API 0.2.1. That API closes
 windows, finds entities directly, and reads tags and scores, so those limits
-are gone. Tab completion for script commands, permission listing and the
-player-transfer event are in the API but not used by Carve yet. Carve 0.3.x is
+are gone. Tab completion for script commands and permission listing are in
+the API but not used by Carve yet. Carve 0.3.x is
 the line for Pumpkin 0.2.2 (API v0.1) and keeps the old limits.

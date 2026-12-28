@@ -503,6 +503,21 @@
     },
     {
       "category": "event",
+      "description": "A player's client answered a cookie request of a script.",
+      "example": "on cookie receive:\n    send \"%cookie key%: %cookie value%\" to player",
+      "id": "cookie_receive",
+      "name": "Cookie receive",
+      "page": "syntax/server-links",
+      "patterns": [
+        "on cookie receive",
+        "cookie key",
+        "cookie value"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "A player crafts an item. Has `event-recipe`, `event-item` and `player`. Can be cancelled.",
       "example": "on craft:\n    send \"crafted %event-item%\" to player",
       "id": "craft",
@@ -1559,6 +1574,21 @@
     },
     {
       "category": "event",
+      "description": "A player is about to be sent to another server. Cancel it to keep them here.",
+      "example": "on player transfer:\n    send \"%transfer host%:%transfer port%\" to player",
+      "id": "player_transfer",
+      "name": "Player transfer",
+      "page": "syntax/server-links",
+      "patterns": [
+        "on player transfer",
+        "transfer host",
+        "transfer port"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "A player is teleported by a portal. Has `player`. Can be cancelled.",
       "example": "",
       "id": "portal",
@@ -2539,6 +2569,26 @@
     },
     {
       "category": "effect",
+      "description": "The skin, the line under the name and the pose of a mannequin.",
+      "example": "spawn mannequin at player\nset skin of last spawned entity to \"jeb_\"\nset pose of last spawned entity to sleeping",
+      "id": "change_mannequin",
+      "name": "Change a mannequin",
+      "page": "syntax/mannequins",
+      "patterns": [
+        "set skin of %entity% to %player/text%",
+        "reset skin of %entity%",
+        "set mannequin description of %entity% to %text%",
+        "reset mannequin description of %entity%",
+        "set pose of %entity% to %text%",
+        "skin of %entity%",
+        "mannequin description of %entity%",
+        "clicked mannequin"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Sets a slot, opens the inventory as a chest menu, or empties it. Changing a slot of a variable also changes the menus open from it. `clear` on a variable that holds no inventory deletes the variable.",
       "example": "set {_gui} to chest inventory named \"Shop\"\nset slot 0 of {_gui} to stone\nopen {_gui} to player\nclear {_gui}",
       "id": "inventory_value_effects",
@@ -2832,6 +2882,20 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "effect",
+      "description": "A small value the player's client keeps and gives to the next server. Never trust it.",
+      "example": "set cookie \"rank\" of player to \"vip\"\nrequest cookie \"rank\" from player",
+      "id": "cookies",
+      "name": "Cookies",
+      "page": "syntax/server-links",
+      "patterns": [
+        "set cookie %text% of %player% to %text%",
+        "request cookie %text% from %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "effect",
@@ -3621,6 +3685,21 @@
     },
     {
       "category": "effect",
+      "description": "A marker on one player's locator bar.",
+      "example": "show waypoint \"home\" at location(0, 64, 0) to player coloured red with icon \"bowtie\"",
+      "id": "waypoints",
+      "name": "Locator bar waypoints",
+      "page": "syntax/locator-bar",
+      "patterns": [
+        "show waypoint %text% at %location% to %player% [(coloured|colored) %color%] [with icon %text%]",
+        "remove waypoint %text% from %player%",
+        "clear waypoints of %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Writes a line to the server log, or to a log file in the plugin folder.",
       "example": "",
       "id": "log",
@@ -4330,6 +4409,22 @@
     },
     {
       "category": "effect",
+      "description": "The links in the pause menu of Java Edition players. http and https only.",
+      "example": "add server link \"Discord\" to \"https://discord.gg/example\"",
+      "id": "server_links",
+      "name": "Server links",
+      "page": "syntax/server-links",
+      "patterns": [
+        "add server link %text% to %text% [for %player%]",
+        "add server link (bug report|community guidelines|support|status|feedback|community|website|forums|news|announcements) to %text% [for %player%]",
+        "remove server link %text% [for %player%]",
+        "clear server links [for %player%]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Stores a value in a variable. `set {list::*} to a, b and c` replaces a whole list.",
       "example": "set {spawn} to location of player",
       "id": "set",
@@ -4728,6 +4823,19 @@
     },
     {
       "category": "effect",
+      "description": "Spawns an entity that looks like a player.",
+      "example": "spawn mannequin named \"Shop\" with skin of \"Notch\" at player",
+      "id": "spawn_mannequin",
+      "name": "Spawn a mannequin",
+      "page": "syntax/mannequins",
+      "patterns": [
+        "spawn [a] mannequin [named %text%] [with skin of %player/text%] [with description %text%] [with pose %text%] at %location%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Spawns an entity and runs the body; `event-entity` is the new entity.",
       "example": "spawn a zombie at player:\n    set name of event-entity to \"Bob\"",
       "id": "builtin_spawn_section",
@@ -4985,6 +5093,22 @@
     },
     {
       "category": "effect",
+      "description": "Changes how many ticks the server runs each second (1 to 10000, normal is 20), or stops them.",
+      "example": "set server tick rate to 40\nreset server tick rate",
+      "id": "tick_rate",
+      "name": "Tick rate and freeze",
+      "page": "syntax/server-misc",
+      "patterns": [
+        "set server tick rate to %number%",
+        "reset server tick rate",
+        "freeze server",
+        "unfreeze server"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Flips a boolean variable between true and false.",
       "example": "",
       "id": "toggle",
@@ -4992,6 +5116,19 @@
       "page": "syntax/effects",
       "patterns": [
         "(toggle|switch) %variable%"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "effect",
+      "description": "",
+      "example": "",
+      "id": "transfer_player_to_the_server_text_on_port_number",
+      "name": "transfer %player% to [the] [server] %text% [on port %number%]",
+      "page": "",
+      "patterns": [
+        "transfer %player% to [the] [server] %text% [on port %number%]"
       ],
       "since": "unreleased",
       "source": "registry"
@@ -7598,6 +7735,19 @@
     },
     {
       "category": "condition",
+      "description": "Whether the server's ticks are stopped, or running as fast as they can.",
+      "example": "if server is frozen:\n    send \"Time stands still\" to player",
+      "id": "server_tick_state",
+      "name": "Server is frozen or sprinting",
+      "page": "syntax/server-misc",
+      "patterns": [
+        "server is [not] (frozen|sprinting|stepping)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "condition",
       "description": "Whether a text starts with another. Case is ignored.",
       "example": "on chat:\n    if message starts with \"!\":\n        cancel event",
       "id": "starts_with",
@@ -9228,6 +9378,23 @@
     },
     {
       "category": "expression",
+      "description": "A player's face, or a block or item texture, inside a text. Sprites work in chat and the action bar only.",
+      "example": "send \"%head of player% %player% <sprite:item/diamond>\" to player",
+      "id": "head_in_text",
+      "name": "Player head in text",
+      "page": "syntax/skbee-text",
+      "patterns": [
+        "head of %player%",
+        "head of %text%",
+        "<head:NAME>",
+        "<sprite:block/NAME>",
+        "<sprite:item/NAME>"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "A player head with that player's skin, for `give`.",
       "example": "give skull of player to player",
       "id": "player_skull",
@@ -9576,6 +9743,20 @@
         "console",
         "me",
         "myself"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "Ticks the server runs each second.",
+      "example": "send \"%server tick rate%\" to player",
+      "id": "server_tick_rate",
+      "name": "Server tick rate",
+      "page": "syntax/server-misc",
+      "patterns": [
+        "server tick rate",
+        "tick rate of server"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -10532,5 +10713,5 @@
       "source": "hand"
     }
   ],
-  "version": "0.3.3"
+  "version": "0.4.0"
 }

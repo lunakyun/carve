@@ -60,7 +60,9 @@ Syntax details: [syntax/skbee-text.md](syntax/skbee-text.md). Carve components a
 - 🟡 Component styles as expressions (use tags like `<bold>` or `&l` instead)
 - 🟡 Events on a list of components (set events on one variable at a time)
 - ⛔ Fonts and shadow color on a component: the plugin API supports them, but Carve has no syntax yet
-- ⛔ Component object tags (`<sprite>`, `<head>`) and `<selector>`/`<nbt>` tags: not planned
+- ✅ `<head:Notch>` in any text
+- 🟡 `<sprite:block/stone>`: chat and action bar only
+- ⛔ `<selector>`/`<nbt>` tags: not planned
 
 
 ## Scoreboards and teams
