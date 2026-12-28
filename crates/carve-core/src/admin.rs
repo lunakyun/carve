@@ -94,6 +94,12 @@ pub const SUBCOMMANDS: &[(&str, &str, &str, &str)] = &[
         "carve:admin",
     ),
     (
+        "addons",
+        "addons",
+        "installed addons and their syntax",
+        "carve:admin",
+    ),
+    (
         "info",
         "info [<script>]",
         "versions and counts, or what a script contains",
@@ -326,6 +332,10 @@ pub fn admin(
         "reload" => reload(engine, store, env, rest, &mut out),
         "enable" | "disable" => toggle(engine, store, env, rest, sub == "enable", &mut out),
         "list" => list(engine, store, rest, &mut out),
+        "addons" => {
+            addons(engine, &mut out);
+            Ok(())
+        }
         "info" => info(engine, store, env, rest, &mut out),
         "errors" => errors(engine, store, rest, &mut out),
         "vars" => vars(engine, host, rest, usage, &mut out),
@@ -572,6 +582,30 @@ fn options_of(src: &str) -> Vec<String> {
     out
 }
 
+fn addons(engine: &Engine, out: &mut AdminOut) {
+    let list = &engine.addons.addons;
+    if list.is_empty() {
+        out.say("&7No addons. See docs/addons.md");
+        return;
+    }
+    out.say(format!("&6Addons ({})", list.len()));
+    for a in list {
+        let state = if a.gone {
+            " &c(not loaded)"
+        } else if a.seen {
+            ""
+        } else {
+            " &e(waiting for it)"
+        };
+        out.raw(format!(
+            "&f{} &7{}: {} pieces of syntax{state}",
+            a.name,
+            a.version,
+            a.count()
+        ));
+    }
+}
+
 fn info(
     engine: &Engine,
     store: &mut dyn ScriptStore,
@@ -598,6 +632,18 @@ fn info(
             engine.pending_waits(),
             engine.errors.len()
         ));
+        if !engine.addons.addons.is_empty() {
+            let names: Vec<String> = engine
+                .addons
+                .addons
+                .iter()
+                .map(|a| match a.gone {
+                    true => format!("{} (not loaded)", a.name),
+                    false => a.name.clone(),
+                })
+                .collect();
+            out.raw(format!("&7Addons: &f{}", names.join(", ")));
+        }
         out.raw(format!("&7Data folder: &f{}", env.data_folder));
         return Ok(());
     }

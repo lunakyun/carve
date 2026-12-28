@@ -57,6 +57,8 @@ pub enum EventKind {
     RecipeDiscover,
     /// Events and `at <time>:` triggers of `events_blocks_players`.
     Ext(crate::events_blocks_players::ExtEvent),
+    /// An event of an addon (see `addons::event_number`).
+    Addon(u16),
     /// The extra events of `events_game`.
     Game(crate::events_game::Ev),
     /// Extra events, see `events_player_server`.
@@ -107,6 +109,8 @@ impl EventKind {
             EventKind::AdvancementDone => "advancement done",
             EventKind::RecipeDiscover => "recipe discover",
             EventKind::Ext(e) => e.name(),
+            // Not a string here: gen_docs lists the literal names as built-in events.
+            EventKind::Addon(_) => crate::addons::EVENT_NAME,
             EventKind::Game(e) => crate::events_game::spec(e).names[0],
             EventKind::PlayerServer(e) => e.name(),
             EventKind::WorldVehicles(e) => e.name(),
@@ -266,6 +270,8 @@ pub enum CmpOp {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Cond {
+    /// An addon's condition (see `addons`).
+    Addon(Box<crate::addons::Call>),
     PlayerFlag {
         player: Expr,
         flag: PlayerFlag,
@@ -374,6 +380,8 @@ pub enum TextOp {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Effect {
+    /// An addon's effect, or `set <addon expression> to <value>`.
+    Addon(Box<crate::addons::Call>, Option<Box<Expr>>),
     Send {
         text: Expr,
         to: Option<Expr>,
@@ -1083,6 +1091,7 @@ impl<'a> Cx<'a> {
 
 impl Cx<'_> {
     pub(crate) fn err(&mut self, line: usize, msg: impl Into<String>) {
+        let msg = note_gone(msg.into());
         self.errors.push(ScriptError::new(self.file, line, msg));
     }
 
@@ -1697,10 +1706,10 @@ impl Cx<'_> {
         let mut e = ScriptError::new(
             self.file,
             num,
-            match type_err {
+            note_gone(match type_err {
                 Some(t) => format!("can't understand this condition: '{text}' ({t})"),
                 None => format!("can't understand this condition: '{text}'"),
-            },
+            }),
         );
         e.suggestions = suggest(&toks, &srcs);
         self.errors.push(e);
@@ -1745,6 +1754,11 @@ impl Cx<'_> {
     }
 
     fn single_cond(&self, toks: &[Tok]) -> Option<Cond> {
+        self.single_cond_builtin(toks)
+            .or_else(|| crate::addons::condition(toks, &self.env).map(|c| Cond::Addon(Box::new(c))))
+    }
+
+    fn single_cond_builtin(&self, toks: &[Tok]) -> Option<Cond> {
         if let Some(c) = crate::modern::parse_cond(toks) {
             return Some(c);
         }
@@ -1949,6 +1963,53 @@ impl Cx<'_> {
     }
 
     pub(crate) fn effect(&mut self, num: usize, text: &str) {
+        if !crate::addons::active() {
+            return self.effect_builtin(num, text);
+        }
+        // Built-in syntax first. Only when it does not compile the line are the
+        // addons asked, and then their reading replaces its errors.
+        let (errors, code) = (self.errors.len(), self.code.len());
+        let _ = crate::addons::take_gone();
+        self.effect_builtin(num, text);
+        if !self.errors.iter().skip(errors).any(|e| !e.warning) {
+            return;
+        }
+        let Ok(toks) = lex(text) else { return };
+        if let Some(eff) = self.addon_effect(&toks) {
+            self.errors.truncate(errors);
+            self.code.truncate(code);
+            self.lines.truncate(code);
+            self.emit(Instr::Eff(eff), num);
+        } else if let Some(a) = crate::addons::take_gone() {
+            for e in self.errors.iter_mut().skip(errors).filter(|e| !e.warning) {
+                e.msg = format!("{} (it needs the addon {a}, which is not loaded)", e.msg);
+            }
+        }
+    }
+
+    fn addon_effect(&self, toks: &[Tok]) -> Option<Effect> {
+        if let Some(c) = crate::addons::effect(toks, &self.env) {
+            return Some(Effect::Addon(Box::new(c), None));
+        }
+        if let [first, rest @ ..] = toks
+            && first.is_lit("set")
+        {
+            for (i, t) in rest.iter().enumerate() {
+                if !t.is_lit("to") {
+                    continue;
+                }
+                let Ok(value) = parse_expr(rest.get(i + 1..)?, &self.env) else {
+                    continue;
+                };
+                if let Some(c) = crate::addons::settable(rest.get(..i)?, &self.env) {
+                    return Some(Effect::Addon(Box::new(c), Some(Box::new(value))));
+                }
+            }
+        }
+        None
+    }
+
+    fn effect_builtin(&mut self, num: usize, text: &str) {
         let toks = match lex(text) {
             Ok(t) => t,
             Err(e) => {
@@ -2367,13 +2428,24 @@ impl Cx<'_> {
         let mut e = ScriptError::new(
             self.file,
             num,
-            match type_err {
+            note_gone(match type_err {
                 Some(t) => format!("can't understand this effect: '{text}' ({t})"),
                 None => format!("can't understand this effect: '{text}'"),
-            },
+            }),
         );
         e.suggestions = suggest(&toks, &srcs);
         self.errors.push(e);
+    }
+}
+
+/// Says that a line matched the syntax of an addon that is not loaded.
+fn note_gone(msg: String) -> String {
+    if !crate::addons::active() {
+        return msg;
+    }
+    match crate::addons::take_gone() {
+        Some(a) => format!("{msg} (it needs the addon {a}, which is not loaded)"),
+        None => msg,
     }
 }
 
@@ -2988,6 +3060,7 @@ pub fn compile_all(files: &[(String, String)]) -> Compiled {
     // Pass 3: triggers.
     for (pi, p) in parsed.iter().enumerate() {
         let Some(view) = views.get(pi) else { continue };
+        crate::addons::set_file(&p.name);
         let (trigs, mut errs) = compile_triggers(&p.name, &p.tree, view, &mut out.items);
         let defaults = crate::structures::compile_defaults(&p.name, &p.structs, view, &mut errs);
         out.errors.extend(errs);
@@ -3297,15 +3370,16 @@ pub(crate) fn compile_triggers(
             filters.extend(ph_prefix.map(|p| ("prefix", p)));
             filters.extend(tab_of.map(|c| ("tabcmd", c)));
             filters.extend(cmd_filter.map(|t| ("command", t)));
-            let Some(k) = EventKind::parse(ev) else {
+            let parsed_kind = EventKind::parse(ev).or_else(|| crate::addons::event(ev).map(EventKind::Addon));
+            let Some(k) = parsed_kind else {
                 errors.push(ScriptError::new(
                         file,
                         top.num,
-                        format!(
+                        note_gone(format!(
                             "unknown event '{ev}', known: join, quit, chat, break, place, death, damage, respawn, click, right click, left click, inventory click, inventory close, sneak toggle, sprint toggle, flight toggle, bound enter, bound exit, load, {}, {}, and the extra events in docs/syntax/events-player-server.md (and 'every N seconds:')",
                             crate::events_items::NAMES,
                             crate::events_game::known_names()
-                        ),
+                        )),
                     ));
                 continue;
             };
@@ -3376,6 +3450,7 @@ pub(crate) fn compile_triggers(
                 ),
                 has_bound: matches!(k, EventKind::BoundEnter | EventKind::BoundExit),
                 dialog: k == EventKind::DialogClick,
+                addon_event: matches!(k, EventKind::Addon(_)),
                 modern: if let EventKind::Modern(e) = k {
                     Some(e)
                 } else {

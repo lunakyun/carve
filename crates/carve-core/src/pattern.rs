@@ -56,6 +56,13 @@ pub enum Capture {
 
 impl<K: Copy> Pattern<K> {
     pub fn new(src: &'static str, kind: K) -> Result<Self, String> {
+        let mut p = Self::dynamic(src, kind)?;
+        p.src = src;
+        Ok(p)
+    }
+
+    /// A pattern made at run time (addon syntax). It has no `src`.
+    pub fn dynamic(src: &str, kind: K) -> Result<Self, String> {
         let chars: Vec<char> = src.chars().collect();
         let mut pos = 0;
         let mut slots = 0;
@@ -65,7 +72,7 @@ impl<K: Copy> Pattern<K> {
         }
         let seqs = expand(&nodes);
         Ok(Pattern {
-            src,
+            src: "",
             kind,
             slots,
             seqs,

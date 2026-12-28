@@ -1,6 +1,7 @@
 //! Carve core: a small Skript-like language. No game dependencies; the
 //! game is reached only through the [`Host`] trait.
 
+pub mod addons;
 pub mod admin;
 pub mod block_ops;
 pub mod block_shapes_ai;
@@ -102,10 +103,10 @@ pub mod world_effects;
 pub mod xp_level;
 
 pub use compile::{CommandDef, EventKind};
-pub use engine::{CommandOutcome, Engine, EventCtx, FireOutcome, LoadSummary};
+pub use engine::{AddonOutcome, CommandOutcome, Engine, EventCtx, FireOutcome, LoadSummary};
 pub use error::ScriptError;
 pub use events_items::{EvPos, EventExtra};
-pub use host::{Host, LogLevel};
+pub use host::{AddonStart, Host, LogLevel};
 pub use modern::{ModernEv, PlayPacket};
 pub use player_flags::PlayerFlag;
 pub use value::{EntityRef, PlayerRef, Recipient, Value};

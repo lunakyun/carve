@@ -91,6 +91,10 @@ pub struct VarRef {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expr {
+    /// An addon's expression (see `addons`).
+    Addon(Box<crate::addons::Call>),
+    /// `event-<name>` inside an addon's event.
+    AddonValue(String),
     /// Heads, tick rate, skins and event values (see `modern`).
     Modern(Box<crate::modern::Query>),
     /// `dialog answer "key"` and friends.
@@ -433,6 +437,8 @@ pub struct Env {
     pub has_bound: bool,
     /// Inside a dialog click: `answer "key"` exists.
     pub dialog: bool,
+    /// Inside an addon's event: `event-<name>` reads one of its values.
+    pub addon_event: bool,
     /// Inside a transfer or cookie event.
     pub modern: Option<crate::modern::ModernEv>,
     /// `event-...` values of the current trigger (see `events_blocks_players`).
@@ -533,6 +539,8 @@ impl Expr {
             Expr::ClickedBlock => Ty::Item,
             Expr::EventVal(v) => v.ty(),
             Expr::Inv(i) => i.ty(),
+            Expr::Addon(c) => c.ret,
+            Expr::AddonValue(_) => Ty::Object,
             Expr::Modern(q) => q.ty(),
             Expr::Dialog(d) => match **d {
                 crate::dialogs::DialogExpr::Answer(_) => Ty::Object,
@@ -625,11 +633,20 @@ pub fn parse_expr_span(toks: &[Tok], env: &Env) -> Result<Expr, (String, bool)> 
         env,
         hit_end: Cell::new(false),
     };
-    let e = p.top().map_err(|m| (m, p.hit_end.get()))?;
-    if let Some(t) = toks.get(p.pos) {
-        return Err((format!("unexpected {}", describe(t)), p.hit_end.get()));
-    }
-    Ok(e)
+    let e = p.top().and_then(|e| match toks.get(p.pos) {
+        Some(t) => Err(format!("unexpected {}", describe(t))),
+        None => Ok(e),
+    });
+    e.or_else(|m| {
+        if !crate::addons::active() {
+            return Err((m, p.hit_end.get()));
+        }
+        // Addon syntax the built-in parser read only a part of. A longer span
+        // may still match one, so the caller must not give up early.
+        crate::addons::expression(toks, env)
+            .map(|c| Expr::Addon(Box::new(c)))
+            .ok_or((m, true))
+    })
 }
 
 pub fn parse_expr_str(s: &str, env: &Env) -> Result<Expr, String> {
@@ -1934,6 +1951,34 @@ impl P<'_> {
     }
 
     pub(crate) fn primary_base(&mut self) -> Result<Expr, String> {
+        let start = self.pos;
+        let r = self.primary_builtin();
+        match r {
+            Err(e)
+                if crate::addons::active()
+                    && !matches!(self.toks.get(start), Some(Tok::Word(w)) if self.env.addon_event && w.starts_with("event-")) =>
+            {
+                let rest = self.toks.get(start..).unwrap_or_default();
+                match crate::addons::expression_prefix(rest, self.env) {
+                    Some((c, n)) => {
+                        self.pos = start + n;
+                        Ok(Expr::Addon(Box::new(c)))
+                    }
+                    None => Err(e),
+                }
+            }
+            Err(e) => match self.toks.get(start) {
+                Some(Tok::Word(w)) if self.env.addon_event && w.starts_with("event-") => {
+                    self.pos = start + 1;
+                    Ok(Expr::AddonValue(w["event-".len()..].to_string()))
+                }
+                _ => Err(e),
+            },
+            ok => ok,
+        }
+    }
+
+    fn primary_builtin(&mut self) -> Result<Expr, String> {
         let Some(tok) = self.peek().cloned() else {
             return Err("missing expression".into());
         };

@@ -45,6 +45,8 @@ pub const MAX_KNOWN_PLAYERS: usize = 10_000;
 /// What an event offers to the scripts that handle it.
 #[derive(Debug, Clone)]
 pub struct EventCtx {
+    /// The named values of an addon's event.
+    pub addon_values: Option<Box<Vec<(String, Value)>>>,
     pub player: Option<PlayerRef>,
     pub sender: Recipient,
     pub message: Option<String>,
@@ -103,6 +105,7 @@ impl EventCtx {
             dialog: None,
             item_hit: None,
             modern: None,
+            addon_values: None,
         }
     }
 
@@ -128,6 +131,7 @@ impl EventCtx {
             dialog: None,
             item_hit: None,
             modern: None,
+            addon_values: None,
         }
     }
 
@@ -344,10 +348,12 @@ impl LoopFrame {
     }
 }
 
+mod addons_rt;
 /// `a, b and c`, like Skript prints a list.
 mod ext_eval;
 mod gaps_eval;
 mod list_eval;
+pub use addons_rt::AddonOutcome;
 mod structures_rt;
 pub(crate) use structures_rt::ERROR_KEY;
 mod conditions_flags_metadata;
@@ -396,6 +402,10 @@ struct Frame {
 }
 
 pub(crate) struct Exec {
+    /// What the trigger is (`None` for button code of a dialog).
+    pub(crate) kind: Option<EventKind>,
+    /// The addon effect this run waits for.
+    pub(crate) addon_wait: Option<u64>,
     /// The trigger this run started from (for timings).
     root: Arc<Code>,
     /// The code running now (a trigger or a function body).
@@ -436,6 +446,11 @@ impl Exec {
             .map(|p| (p.uuid.clone(), Some(p.name.clone())))
             .collect();
         Exec {
+            kind: match trig.kind {
+                TriggerKind::Event(k) => Some(k),
+                _ => None,
+            },
+            addon_wait: None,
             root: trig.code.clone(),
             code: trig.code.clone(),
             pc: 0,
@@ -544,6 +559,7 @@ fn heavy_cost(e: &Effect) -> usize {
             WORLD_EFFECT_COST * 40
         }
         Effect::World(_) => WORLD_EFFECT_COST,
+        Effect::Addon(..) => addons_rt::ADDON_COST,
         Effect::Ent(_)
         | Effect::Block(_)
         | Effect::BlockShapes(_)
@@ -582,6 +598,12 @@ enum Step {
 }
 
 pub struct Engine {
+    /// Registered addons (see `addons`).
+    pub addons: crate::addons::Registry,
+    /// (addon, script file) pairs of the loaded scripts.
+    addon_uses: std::collections::BTreeSet<(String, String)>,
+    /// How many functions used as values are running now.
+    value_depth: u32,
     table: Arc<ScriptTable>,
     waits: HashMap<u64, Exec>,
     next_token: u64,
@@ -756,6 +778,9 @@ impl Engine {
             numbers: Default::default(),
             drops_query: Default::default(),
             ph_depth: 0,
+            addons: crate::addons::Registry::default(),
+            addon_uses: Default::default(),
+            value_depth: 0,
         }
     }
 
@@ -797,7 +822,8 @@ impl Engine {
         let mut files: Vec<(String, String)> =
             self.sources.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
         files.push(("run".to_string(), src));
-        let compiled = crate::compile::compile_all(&files);
+        let (compiled, _) =
+            crate::addons::compile_with(self.addons.set(), || crate::compile::compile_all(&files));
         let mine: Vec<ScriptError> = compiled
             .errors
             .into_iter()
@@ -844,7 +870,8 @@ impl Engine {
     /// Load scripts, like Skript: a broken line, section or trigger is
     /// reported and left out, everything that parsed is used.
     pub fn load(&mut self, files: &[(String, String)]) -> (LoadSummary, Vec<ScriptError>) {
-        let (table, all) = build_table(files);
+        let ((table, all), uses) = crate::addons::compile_with(self.addons.set(), || build_table(files));
+        self.addon_uses = uses;
         let (compile_warns, errors): (Vec<_>, Vec<_>) = all.into_iter().partition(|e| e.warning);
         self.warnings = crate::support::scan(&table.codes, &self.unsupported);
         self.warnings.extend(compile_warns);
@@ -1412,7 +1439,10 @@ impl Engine {
     ) -> Result<Value, String> {
         self.enter(id, args, ex, host)?;
         let base = ex.callers.len();
-        match self.run(ex, host, base) {
+        self.value_depth += 1;
+        let step = self.run(ex, host, base);
+        self.value_depth -= 1;
+        match step {
             Step::Returned(v) => Ok(v),
             // The error was already logged with the function's line.
             _ => {
@@ -1676,6 +1706,7 @@ impl Engine {
     #[inline(never)]
     fn cond_rare(&mut self, c: &Cond, ex: &mut Exec, host: &mut dyn Host) -> Result<bool, String> {
         match c {
+            Cond::Addon(c) => self.addon_check(c, ex, host),
             Cond::Cmp(a, op, b) => {
                 let a = self.eval(a, ex, host)?;
                 let b = self.eval(b, ex, host)?;
@@ -2336,6 +2367,14 @@ impl Engine {
     #[inline(never)]
     fn eval_rare(&mut self, e: &Expr, ex: &mut Exec, host: &mut dyn Host) -> Result<Value, String> {
         Ok(match e {
+            Expr::Addon(c) => self.addon_value(c, ex, host)?,
+            Expr::AddonValue(name) => ex
+                .ctx
+                .addon_values
+                .iter()
+                .flat_map(|v| v.iter())
+                .find(|(k, _)| k == name)
+                .map_or(Value::None, |(_, v)| v.clone()),
             Expr::Num(n) => Value::Num(*n),
             Expr::Bool(b) => Value::Bool(*b),
             Expr::Text(parts) => {
@@ -2761,6 +2800,9 @@ impl Engine {
             return Ok(None);
         }
         self.effect_gate(e, ex, host, line)?;
+        if let Effect::Addon(..) = e {
+            return self.addon_effect(e, ex, host);
+        }
         let r = self.effect_rare(e, ex, host, line);
         // A call the host could not do says why, with this line. Variable and text
         // effects can't fail, so they skip the question.

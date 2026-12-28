@@ -13,6 +13,13 @@ pub enum LogLevel {
 
 /// Everything the interpreter needs from the game. The core never talks to the
 /// server any other way, so it can be tested with a mock.
+/// What [`Host::addon_start`] did.
+#[derive(Debug)]
+pub enum AddonStart {
+    Done(Result<Vec<u8>, String>),
+    Pending(u64),
+}
+
 pub trait Host {
     fn send_message(&mut self, to: &Recipient, text: &str);
     fn broadcast(&mut self, text: &str);
@@ -84,6 +91,22 @@ pub trait Host {
     /// resumes it through `schedule_wait` once the call has run.
     fn effects_pending(&mut self) -> bool {
         false
+    }
+    /// Send a message to an addon and wait for the reply, right now. The addon
+    /// must not call back into Carve or fire events while it answers.
+    fn addon_call(&mut self, addon: &str, _message: &[u8]) -> Result<Vec<u8>, String> {
+        Err(format!("addon {addon} is not loaded"))
+    }
+    /// Send a message to an addon. A host that sends it after the script code
+    /// returned answers [`AddonStart::Pending`] and reports
+    /// [`Host::effects_pending`] until then. With `can_wait` false nobody asks
+    /// for the answer, so the host logs a failure itself.
+    fn addon_start(&mut self, addon: &str, message: Vec<u8>, _can_wait: bool) -> AddonStart {
+        AddonStart::Done(self.addon_call(addon, &message))
+    }
+    /// The reply to a pending message.
+    fn addon_result(&mut self, _ticket: u64) -> Option<Result<Vec<u8>, String>> {
+        None
     }
     /// Milliseconds on any monotonic clock (used for the save debounce).
     fn now(&mut self) -> u64;
