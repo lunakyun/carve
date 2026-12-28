@@ -8,7 +8,8 @@
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use crate::expr::{BinOp, Expr, P, Prop, Ty};
+use crate::compile::{CmpOp, Cond};
+use crate::expr::{BinOp, Env, Expr, P, Prop, Ty, parse_expr};
 use crate::host::Host;
 use crate::lexer::Tok;
 use crate::value::{PlayerRef, Value};
@@ -64,7 +65,23 @@ pub enum Op {
     TimeLived,
     Environment,
     ItemCount,
+    Seed,
+    TickRate,
+    /// A state of the server's tick manager.
+    Tick(TickState),
+    SlimeChunk,
+    Hardness,
+    BreakSpeed,
+    Permissions,
     Whether(Cmp),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TickState {
+    Frozen,
+    Normal,
+    Sprinting,
+    Stepping,
 }
 
 /// One expression of this module: what to do, the argument expressions, and
@@ -91,6 +108,17 @@ pub enum Query<'a> {
     Pitch(&'a PlayerRef),
     /// Dimension id of a world, like `minecraft:the_nether`.
     Environment(&'a str),
+    /// World seed as decimal text (a number would lose digits). Empty name:
+    /// the default world.
+    Seed(&'a str),
+    TickRate,
+    Tick(TickState),
+    /// Hardness of a block type, by item or block id.
+    Hardness(&'a str),
+    /// Mining speed of a player against the block at these coordinates.
+    BreakSpeed(&'a PlayerRef, i32, i32, i32),
+    /// Registered permission nodes the player has.
+    Permissions(&'a PlayerRef),
 }
 
 fn node(op: Op, args: Vec<Expr>, ty: Ty) -> Expr {
@@ -178,6 +206,49 @@ impl P<'_> {
             i += 1;
         }
         self.w_lit(i, "minecraft")
+    }
+
+    /// `[of] [the] permissions (of|from)` after `all`.
+    fn w_permissions_ahead(&self) -> bool {
+        let mut i = usize::from(self.w_lit(0, "of"));
+        i += usize::from(self.w_lit(i, "the"));
+        self.w_lit(i, "permissions") && (self.w_lit(i + 1, "of") || self.w_lit(i + 1, "from"))
+    }
+
+    /// From `of`/`from` after `permissions`.
+    fn w_permissions(&mut self) -> Result<Expr, String> {
+        self.pos += 1;
+        let p = self.primary()?;
+        if !matches!(p.ty(self.env), Ty::Player | Ty::Object) {
+            return Err("'permissions of' needs a player".into());
+        }
+        Ok(node(Op::Permissions, vec![p], Ty::List))
+    }
+
+    /// `break speed of <block> [for <player>]`
+    fn w_break_speed(&mut self) -> Result<Expr, String> {
+        let usage = "'break speed of <block> [for <player>]'";
+        self.w_of(usage)?;
+        let mut block = self.primary()?;
+        // `event-block` is the block's name; its place is the event's.
+        if matches!(block, Expr::ClickedBlock) {
+            block = Expr::Prop(Prop::Location, Box::new(block));
+        }
+        if !matches!(block.ty(self.env), Ty::Location | Ty::Object) {
+            return Err(format!("{usage} needs a block"));
+        }
+        let player = if self.w_lit(0, "for") {
+            self.pos += 1;
+            self.primary()?
+        } else if !self.env.no_player && !self.env.in_function {
+            Expr::Player
+        } else {
+            return Err("'break speed of' here needs 'for <player>'".into());
+        };
+        if !matches!(player.ty(self.env), Ty::Player | Ty::Object) {
+            return Err(format!("{usage} needs a player"));
+        }
+        Ok(node(Op::BreakSpeed, vec![block, player], Ty::Number))
     }
 
     fn w_of(&mut self, usage: &str) -> Result<(), String> {
@@ -347,6 +418,45 @@ impl P<'_> {
                 node(Op::Environment, vec![w], Ty::Text)
             }
             "whether" => self.w_whether()?,
+            "server" if self.w_lit(0, "tick") && self.w_lit(1, "rate") => {
+                self.pos += 2;
+                node(Op::TickRate, vec![], Ty::Number)
+            }
+            "server" if (self.w_lit(0, "frozen") || self.w_lit(0, "freeze")) && self.w_lit(1, "state") => {
+                self.pos += 2;
+                node(Op::Tick(TickState::Frozen), vec![], Ty::Boolean)
+            }
+            "seed" | "seeds" if self.w_lit(0, "of") || self.w_lit(0, "from") => {
+                self.pos += 1;
+                let w = self.primary()?;
+                if !matches!(w.ty(self.env), Ty::World | Ty::Text | Ty::Object) {
+                    return Err("'seed of' needs a world".into());
+                }
+                node(Op::Seed, vec![w], Ty::Text)
+            }
+            "block" | "hardness"
+                if (lw == "hardness" && self.w_lit(0, "of"))
+                    || (self.w_lit(0, "hardness") && self.w_lit(1, "of")) =>
+            {
+                self.pos += if lw == "block" { 2 } else { 1 };
+                let i = self.primary()?;
+                if !matches!(i.ty(self.env), Ty::Item | Ty::Text | Ty::Object) {
+                    return Err("'hardness of' needs a block type like stone".into());
+                }
+                node(Op::Hardness, vec![i], Ty::Number)
+            }
+            "break" if self.w_lit(0, "speed") || self.w_lit(0, "speeds") => {
+                self.pos += 1;
+                self.w_break_speed()?
+            }
+            "permissions" if self.w_lit(0, "of") || self.w_lit(0, "from") => self.w_permissions()?,
+            "all" if self.w_permissions_ahead() => {
+                while !self.w_lit(0, "permissions") {
+                    self.pos += 1;
+                }
+                self.pos += 1;
+                self.w_permissions()?
+            }
             _ => return Ok(None),
         };
         Ok(Some(e))
@@ -595,6 +705,92 @@ impl P<'_> {
         }
         Ok(node(Op::Whether(cmp), args, Ty::Boolean))
     }
+}
+
+/// `permissions of ...` and `all permissions of ...`, for loops and list sets.
+pub fn is_list_expr(toks: &[Tok]) -> bool {
+    let mut words = toks
+        .iter()
+        .take(5)
+        .skip_while(|t| t.is_lit("the") || t.is_lit("all") || t.is_lit("of"));
+    words.next().is_some_and(|t| t.is_lit("permissions"))
+        && words.next().is_some_and(|t| t.is_lit("of") || t.is_lit("from"))
+}
+
+/// `server is frozen` and `<chunk> is a slime chunk`.
+pub fn parse_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
+    let lit = |i: usize, w: &str| toks.get(i).is_some_and(|t| t.is_lit(w));
+    let check = |e: Expr, negate: bool| Cond::Cmp(e, CmpOp::Eq, Expr::Bool(!negate));
+    // Where the verb is, and where the words after it start.
+    let verb = |i: usize| -> Option<(bool, usize)> {
+        if lit(i, "isn't") || lit(i, "aren't") {
+            Some((true, i + 1))
+        } else if lit(i, "is") || lit(i, "are") {
+            let not = lit(i + 1, "not");
+            Some((not, i + 1 + usize::from(not)))
+        } else {
+            None
+        }
+    };
+    let start = usize::from(lit(0, "the"));
+    if (lit(start, "server") || lit(start, "game"))
+        && let Some((negate, mut i)) = verb(start + 1)
+    {
+        i += usize::from(lit(i, "currently"));
+        let (state, len) = if lit(i, "frozen") {
+            (TickState::Frozen, 1)
+        } else if lit(i, "sprinting") {
+            (TickState::Sprinting, 1)
+        } else if lit(i, "stepping") {
+            (TickState::Stepping, 1)
+        } else if lit(i, "running") && lit(i + 1, "normally") {
+            (TickState::Normal, 2)
+        } else {
+            return None;
+        };
+        return (i + len == toks.len()).then(|| check(node(Op::Tick(state), vec![], Ty::Boolean), negate));
+    }
+    let n = toks.len();
+    let tail = if n > 0 && lit(n - 1, "slimey") {
+        1
+    } else if n > 1 && lit(n - 2, "slime") && (lit(n - 1, "chunk") || lit(n - 1, "chunks")) {
+        2
+    } else {
+        return None;
+    };
+    let mut end = n - tail;
+    if end > 0 && lit(end - 1, "a") {
+        end -= 1;
+    }
+    let (at, negate) = (0..end).rev().find_map(|i| {
+        let (negate, after) = verb(i)?;
+        (after == end).then_some((i, negate))
+    })?;
+    let chunk = parse_expr(toks.get(..at)?, env).ok()?;
+    Some(check(node(Op::SlimeChunk, vec![chunk], Ty::Boolean), negate))
+}
+
+/// Java's `Random(seed).nextInt(10) == 0` with the slime chunk seed the server
+/// uses (`seed_slime_chunk`, salt 987234911).
+pub fn slime_chunk(seed: i64, x: i32, z: i32) -> bool {
+    let s = seed
+        .wrapping_add(i64::from(x.wrapping_mul(x).wrapping_mul(4_987_142)))
+        .wrapping_add(i64::from(x.wrapping_mul(5_947_611)))
+        .wrapping_add(i64::from(z.wrapping_mul(z)).wrapping_mul(4_392_871))
+        .wrapping_add(i64::from(z.wrapping_mul(389_711)))
+        ^ 987_234_911;
+    const MASK: u64 = (1 << 48) - 1;
+    let mut state = (s as u64 ^ 0x5_DEEC_E66D) & MASK;
+    // Java rejects the few top values that would bias the result.
+    for _ in 0..16 {
+        state = state.wrapping_mul(0x5_DEEC_E66D).wrapping_add(0xB) & MASK;
+        let bits = (state >> 17) as u32 as i32;
+        let val = bits % 10;
+        if bits.wrapping_sub(val).wrapping_add(9) >= 0 {
+            return val == 0;
+        }
+    }
+    false
 }
 
 // ---- running ---------------------------------------------------------------
@@ -1002,6 +1198,43 @@ pub fn apply(op: Op, a: &[Value], host: &mut dyn Host) -> Result<Value, String> 
             },
             _ => Value::None,
         },
+        Op::Seed => match first {
+            Value::World(w) | Value::Text(w) => host.server_query(Query::Seed(w)).unwrap_or(Value::None),
+            _ => Value::None,
+        },
+        Op::TickRate => host.server_query(Query::TickRate).unwrap_or(Value::None),
+        Op::Tick(s) => host.server_query(Query::Tick(s)).unwrap_or(Value::None),
+        Op::SlimeChunk => match first {
+            Value::Chunk { x, z, world } => {
+                match host.server_query(Query::Seed(world.as_deref().unwrap_or(""))) {
+                    Some(Value::Text(seed)) => seed
+                        .parse::<i64>()
+                        .map_or(Value::None, |s| Value::Bool(slime_chunk(s, *x, *z))),
+                    _ => Value::None,
+                }
+            }
+            _ => Value::None,
+        },
+        Op::Hardness => match first {
+            Value::Item { id, .. } | Value::Text(id) => host
+                .server_query(Query::Hardness(&id.trim().to_ascii_lowercase().replace(' ', "_")))
+                .unwrap_or(Value::None),
+            _ => Value::None,
+        },
+        Op::BreakSpeed => match (first, player_of(second, host)) {
+            (Value::Location { x, y, z, .. }, Some(p)) => {
+                let (x, y, z) = (x.floor() as i32, y.floor() as i32, z.floor() as i32);
+                host.server_query(Query::BreakSpeed(&p, x, y, z))
+                    .unwrap_or(Value::None)
+            }
+            _ => Value::None,
+        },
+        Op::Permissions => match player_of(first, host) {
+            Some(p) => host
+                .server_query(Query::Permissions(&p))
+                .unwrap_or_else(|| Value::List(Vec::new())),
+            None => Value::List(Vec::new()),
+        },
         Op::Whether(c) => Value::Bool(truthy_cmp(c, first, a.get(1))),
     })
 }
@@ -1015,4 +1248,18 @@ pub fn component(prop: Prop, v: &Value) -> Option<Value> {
         Prop::Z => Value::Num(z),
         _ => Value::Location { x, y, z, world: None },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::slime_chunk;
+
+    #[test]
+    fn about_one_chunk_in_ten_is_slimy() {
+        let n = (0..100)
+            .flat_map(|x| (0..100).map(move |z| (x, z)))
+            .filter(|&(x, z)| slime_chunk(1234, x, z))
+            .count();
+        assert!((800..1200).contains(&n), "{n}");
+    }
 }

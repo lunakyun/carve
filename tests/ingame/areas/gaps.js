@@ -45,6 +45,11 @@ t.run(async () => {
   srv.console('gamerule spawn_mobs false')
   srv.console('time set midnight')
   await sleep(1000)
+  // A flat platform in the open: the spawn point's terrain differs per world.
+  srv.console('fill -16 149 -16 16 149 16 stone')
+  srv.console(`tp ${NAME} 0.5 150 0.5`)
+  await sleep(1500)
+  bot.pos = { x: 0.5, y: 150, z: 0.5 }
 
   // ---- speeds and flight mode ----
   let s = Date.now()
@@ -168,6 +173,94 @@ t.run(async () => {
   await values('gwrong', ['g:wrong'])
   t.check('a value an entity does not have names script and line', !!(await srv.waitLog(/entities\.carve:\d+.*entity size/, 3000)))
 
+  // ---- world events ----
+  const heard = []
+  bot.on('packet', (p) => {
+    if (p.name === 'system_chat' && String(p.data.text || '').startsWith('g:')) heard.push(p.data.text)
+  })
+  const heardOne = async (label, re, ms = 8000, from = heard.length) => {
+    for (let i = 0; i < ms / 50 && !heard.slice(from).some((m) => re.test(m)); i++) await sleep(50)
+    const got = heard.slice(from).find((m) => re.test(m))
+    t.check(label, !!got, got || 'no message')
+  }
+  srv.console('kill @e[type=!player]')
+  await sleep(500)
+  const ex = Math.floor(bot.pos.x); const ey = Math.floor(bot.pos.y); const ez = Math.floor(bot.pos.z)
+
+  let from = heard.length
+  srv.console(`fill ${ex - 14} ${ey - 1} ${ez - 14} ${ex - 8} ${ey - 1} ${ez - 8} dirt`)
+  srv.console(`setblock ${ex - 11} ${ey} ${ez - 11} oak_sapling`)
+  srv.console(`setblock ${ex - 10} ${ey} ${ez - 11} glowstone`)
+  srv.console('gamerule random_tick_speed 2000')
+  await heardOne('on tree grow runs with the species', /^g:grow .*oak.* false$/i, 30000, from)
+  srv.console('gamerule random_tick_speed 3')
+
+  from = heard.length
+  srv.console(`fill ${ex + 8} ${ey - 1} ${ez + 8} ${ex + 12} ${ey + 1} ${ez + 12} stone`)
+  srv.console(`summon tnt ${ex + 10} ${ey + 2} ${ez + 10} {fuse:1}`)
+  await heardOne('exploded blocks lists the blocks of on explode', /^g:boom [1-9]\d* stone$/, 15000, from)
+
+  from = heard.length
+  srv.console(`summon creeper ${ex + 5} ${ey} ${ez - 8} {NoAI:1b}`)
+  await sleep(500)
+  srv.console(`summon lightning_bolt ${ex + 5} ${ey} ${ez - 8}`)
+  await heardOne('on creeper power runs', /^g:power .*creeper.*/i, 8000, from)
+  srv.console('kill @e[type=!player]')
+
+  from = heard.length
+  srv.console(`summon area_effect_cloud ${ex} ${ey} ${ez} {Radius:3f,Duration:200,potion_contents:{potion:"minecraft:poison"}}`)
+  await heardOne('on aoe cloud effect runs with the affected entities', /^g:cloud [1-9]/, 8000, from)
+  srv.console('kill @e[type=!player]')
+
+  from = heard.length
+  srv.console(`setblock ${ex - 3} ${ey} ${ez + 6} bell`)
+  srv.console(`summon pillager ${ex - 3} ${ey} ${ez + 9} {NoAI:1b}`)
+  await sleep(500)
+  srv.console(`setblock ${ex - 3} ${ey} ${ez + 5} redstone_block`)
+  await heardOne('on bell resonate runs', /^g:bell bell/i, 15000, from)
+  srv.console('kill @e[type=!player]')
+
+  from = heard.length
+  srv.console(`clear ${NAME}`)
+  srv.console(`give ${NAME} oak_sign`)
+  await sleep(500)
+  bot.setHotbar(0)
+  await sleep(200)
+  srv.console(`setblock ${ex + 2} ${ey - 1} ${ez} stone`)
+  srv.console(`setblock ${ex + 2} ${ey} ${ez} air`)
+  await sleep(300)
+  bot.place(ex + 2, ey, ez)
+  await sleep(800)
+  const long = Buffer.alloc(8)
+  long.writeBigUInt64BE(BigInt.asUintN(64, (BigInt(ex + 2) << 38n) | ((BigInt(ez) & 0x3ffffffn) << 12n) | (BigInt(ey) & 0xfffn)))
+  const str = (v) => Buffer.concat([Buffer.from([Buffer.byteLength(v)]), Buffer.from(v)])
+  bot.send('sign_update', long, str('hello'), str(''), str(''), str(''), [1])
+  await heardOne('on sign change knows the side', /^g:sign front hello$/, 8000, from)
+  srv.console(`clear ${NAME}`)
+  srv.console('kill @e[type=!player]')
+
+  // ---- server, world and block facts ----
+  {
+    const from = heard.length
+    bot.command('gfacts')
+    await heardOne('facts: break speed answers', /^g:speed (\d*\.)?\d+$/, 8000, from)
+    const got = (p) => heard.slice(from).find((m) => m.startsWith(p)) || ''
+    t.check('facts: block hardness', got('g:hard') === 'g:hard 1.5 0.5', got('g:hard'))
+    t.check('facts: tick rate and frozen state', got('g:tick') === 'g:tick 20 false', got('g:tick'))
+    t.check('facts: server is running normally', got('g:state') === 'g:state normal', got('g:state'))
+    t.check('facts: server is not sprinting', got('g:sprint') === 'g:sprint no', got('g:sprint'))
+    t.check('facts: world seed is a whole number', /^g:seed -?\d+$/.test(got('g:seed')), got('g:seed'))
+    t.check('facts: exactly one of the slime chunk tests is true', got('g:slime') === 'g:slime 1', got('g:slime'))
+    t.check('facts: an op has registered permissions', /^g:perms [1-9]\d*$/.test(got('g:perms')), got('g:perms'))
+    const froze = heard.length
+    srv.console('tick freeze')
+    await sleep(500)
+    bot.command('gfacts')
+    await heardOne('facts: server is frozen after /tick freeze', /^g:state frozen$/, 8000, froze)
+    srv.console('tick unfreeze')
+    await sleep(500)
+  }
+
   // ---- entity clicks ----
   s = Date.now()
   await run('gzombie', 'g:zombie')
@@ -261,9 +354,13 @@ t.run(async () => {
   srv.console(`setblock ${bx} ${y} ${zz + 2} red_bed[part=head,facing=south]`)
   srv.console('time set midnight')
   await sleep(1000)
-  bot.useOn(bx, y, zz + 1, 1)
-  await sleep(1000)
-  const asleep = await run('gstate', 'g:state')
+  let asleep = null
+  // The click is lost now and then while the server still moves the player.
+  for (let i = 0; i < 3 && !(asleep && asleep.includes('sleeping')); i++) {
+    bot.useOn(bx, y, zz + 1, 1)
+    await sleep(1000)
+    asleep = await run('gstate', 'g:state')
+  }
   t.check('player is sleeping in a bed', !!asleep && asleep.includes('sleeping'), asleep || 'no message')
 
   // ---- hotbar button ----

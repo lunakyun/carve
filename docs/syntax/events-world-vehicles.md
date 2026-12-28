@@ -87,3 +87,16 @@ passes while the server is down does not run.
   an entity id for its type.
 - Not possible: stonecutter recipe select, spectate, stop using item, unknown
   command, and world border change events. The plugin API has no such events.
+
+## Growth, creepers, clouds and bells
+
+| Event | Values |
+| --- | --- |
+| `on tree grow` (also `structure grow`) | `event-block`, `event-species` (like `oak`), `event-bone-meal` |
+| `on creeper power` | `event-entity`, `event-cause` (like `lightning`) |
+| `on aoe cloud effect` | `event-entity` (the cloud), `event-affected-entities` (at most 64) |
+| `on bell resonate` | `event-block` |
+
+All four can be cancelled. `on sign change` also has `event-side` (`front`
+or `back`). In `on explode`, `exploded blocks` lists the locations of the
+blocks the explosion breaks (the first 4096). Read it before any `wait`.

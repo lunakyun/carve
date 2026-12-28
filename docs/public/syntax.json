@@ -60,6 +60,22 @@
     },
     {
       "category": "event",
+      "description": "A lingering cloud affects entities. `event-entity` is the cloud, `event-affected-entities` the entities (at most 64).",
+      "example": "on aoe cloud effect:\n    set {_e::*} to event-affected-entities\n    broadcast \"%size of {_e::*}%\"",
+      "id": "area_cloud_effect",
+      "name": "Area effect cloud",
+      "page": "syntax/triggers",
+      "patterns": [
+        "on area cloud effect",
+        "on aoe cloud effect",
+        "on area effect",
+        "on aoe effect"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "A player swings their arm, for example when hitting air. Has `player`.",
       "example": "",
       "id": "arm_swing",
@@ -106,6 +122,20 @@
       "page": "syntax/triggers",
       "patterns": [
         "on bed leave"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
+      "description": "A rung bell resonates and marks nearby raiders. `event-block` is the bell.",
+      "example": "on bell resonate:\n    broadcast \"raiders!\"",
+      "id": "bell_resonate",
+      "name": "Bell resonate",
+      "page": "syntax/triggers",
+      "patterns": [
+        "on bell resonate",
+        "on bell resonating"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -531,6 +561,19 @@
         "on item craft",
         "on craft item",
         "on player craft"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
+      "description": "A creeper becomes charged. `event-entity` and `event-cause` (like lightning).",
+      "example": "on creeper power:\n    broadcast \"%event-cause%\"",
+      "id": "creeper_power",
+      "name": "Creeper power",
+      "page": "syntax/triggers",
+      "patterns": [
+        "on creeper power"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -2056,6 +2099,22 @@
       "page": "syntax/triggers",
       "patterns": [
         "on tool change"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
+      "description": "A sapling grows into a tree. `event-block`, `event-species` (like oak) and `event-bone-meal`. Can be cancelled.",
+      "example": "on tree grow:\n    broadcast \"%event-species%\"",
+      "id": "structure_grow",
+      "name": "Tree grow",
+      "page": "syntax/triggers",
+      "patterns": [
+        "on tree grow",
+        "on tree growth",
+        "on structure grow",
+        "on structure growth"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -7558,6 +7617,32 @@
     },
     {
       "category": "condition",
+      "description": "What the /tick command has done to the server.",
+      "example": "every 10 seconds:\n    if server is frozen:\n        broadcast \"frozen\"",
+      "id": "server_tick_state",
+      "name": "Server tick state",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "(server|game) (is|isn't|is not) [currently] (frozen|running normally|sprinting|stepping)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "condition",
+      "description": "Whether slimes can spawn low down in the chunk.",
+      "example": "on join:\n    if chunk at player is a slime chunk:\n        send \"slimes\" to player",
+      "id": "slime_chunk",
+      "name": "Slime chunk",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "%chunk% (is|is not|isn't) [a] slime chunk"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "condition",
       "description": "Whether a text starts with another. Case is ignored.",
       "example": "on chat:\n    if message starts with \"!\":\n        cancel event",
       "id": "starts_with",
@@ -7901,6 +7986,19 @@
     },
     {
       "category": "expression",
+      "description": "How hard a block is to break. -1 means unbreakable.",
+      "example": "on join:\n    send \"%hardness of stone%\" to player",
+      "id": "block_hardness",
+      "name": "Block hardness",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "[block] hardness of %item type%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Every block whose center is within the radius, as block locations. The radius goes up to 32.",
       "example": "loop blocks in radius 3 of player:\n    if type of block at loop-value is stone:\n        set block at loop-value to glass",
       "id": "block_sphere",
@@ -7994,6 +8092,19 @@
       "patterns": [
         "[the] boss[ ]bar (key|id) of [bossbar] %text%",
         "[the] progress of bossbar %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "How fast the player mines the block now, with tool and effects.",
+      "example": "on break:\n    send \"%break speed of event-block%\" to player",
+      "id": "break_speed",
+      "name": "Break speed",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "break speed[s] of %block% [for %player%]"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -8479,6 +8590,19 @@
       "patterns": [
         "event-recipe",
         "recipe id"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "In `on explode`: the locations of the blocks the explosion breaks (the first 4096).",
+      "example": "on explode:\n    set {_b::*} to exploded blocks\n    broadcast \"%size of {_b::*}%\"",
+      "id": "exploded_blocks",
+      "name": "Exploded blocks",
+      "page": "syntax/triggers",
+      "patterns": [
+        "[the] exploded blocks"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9166,6 +9290,19 @@
     },
     {
       "category": "expression",
+      "description": "Every permission registered on the server that the player has.",
+      "example": "on join:\n    set {_p::*} to all permissions of player",
+      "id": "permissions",
+      "name": "Permissions",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "[all [of] [the]] permissions (of|from) %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The keys of the persistent data Carve scripts stored on a player, entity, block or item, sorted.",
       "example": "send \"%persistent data keys of player%\"",
       "id": "statelist_data_keys",
@@ -9596,6 +9733,20 @@
         "console",
         "me",
         "myself"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The tick rate, or whether the server is frozen. Read only.",
+      "example": "on load:\n    broadcast \"%server tick rate%\"",
+      "id": "tick_rate",
+      "name": "Server tick rate",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "server tick rate",
+        "server (frozen|freeze) state"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -10118,6 +10269,19 @@
         "[the] world[ ]border (center|middle) of %world border%",
         "[the] world[ ]border damage amount of %world border%",
         "[the] world[ ]border damage buffer of %world border%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The world seed, as text so no digits are lost.",
+      "example": "on join:\n    send \"%seed of player's world%\" to player",
+      "id": "world_seed",
+      "name": "World seed",
+      "page": "syntax/expr-vectors-server",
+      "patterns": [
+        "[the] seed[s] (of|from) %world%"
       ],
       "since": "unreleased",
       "source": "hand"

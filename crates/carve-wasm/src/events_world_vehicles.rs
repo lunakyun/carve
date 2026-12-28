@@ -149,6 +149,14 @@ fn out_bool(out: &[(u8, Value)], i: u8) -> Option<bool> {
 
 // ---------- the events ----------
 
+/// The entity with this server id as a value scripts can use.
+fn entity_value(st: &mut State, host: &mut WasmHost<'_>, id: i32) -> Value {
+    match st.player_by_entity(host, id) {
+        Some(p) => Value::Player(p),
+        None => host.entity_by_id(id).map_or(Value::None, Value::Entity),
+    }
+}
+
 macro_rules! ext {
     (
         $ty:ty, $kind:expr,
@@ -276,6 +284,7 @@ ext!(
                 line(1),
                 line(2),
                 line(3),
+                Value::Text(if d.is_front_text { "front" } else { "back" }.into()),
             ],
         )
     },
@@ -334,6 +343,61 @@ ext!(
             d.cooking_time = n.max(0.0) as u32;
         }
     }
+);
+
+ext!(
+    StructureGrowEvent,
+    ExtEvent::StructureGrow,
+    cancel = can!(),
+    build = |_st, _host, d| (
+        None,
+        vec![
+            block(d.pos.x, d.pos.y, d.pos.z, None),
+            Value::Text(d.species.to_ascii_lowercase()),
+            Value::Bool(d.bone_meal),
+        ]
+    )
+);
+
+ext!(
+    CreeperPowerEvent,
+    ExtEvent::CreeperPower,
+    cancel = can!(),
+    build = |st, host, d| (
+        None,
+        vec![
+            entity_value(st, host, d.entity_id),
+            Value::Text(d.cause.to_ascii_lowercase().replace('_', " ")),
+        ]
+    )
+);
+
+ext!(
+    AreaEffectCloudApplyEvent,
+    ExtEvent::AreaCloudEffect,
+    cancel = can!(),
+    build = |st, host, d| {
+        let cloud = entity_value(st, host, d.entity_id);
+        // Bounded: a crowd in one cloud must not stall the tick.
+        let ids: Vec<i32> = d.affected_entities.iter().copied().take(64).collect();
+        let hit = ids.into_iter().map(|id| entity_value(st, host, id)).collect();
+        (None, vec![cloud, Value::List(hit)])
+    }
+);
+
+ext!(
+    BellResonateEvent,
+    ExtEvent::BellResonate,
+    cancel = can!(),
+    build = |_st, _host, d| (
+        None,
+        vec![block(
+            d.block_pos.x,
+            d.block_pos.y,
+            d.block_pos.z,
+            Some(world_name(&d.target_world)),
+        )]
+    )
 );
 
 ext!(
@@ -694,6 +758,10 @@ pub(crate) fn register_all(ctx: &Context) {
     listen::<SheepRegrowWoolEvent>(ctx);
     listen::<EntityShootBowEvent>(ctx);
     listen::<SignChangeEvent>(ctx);
+    listen::<StructureGrowEvent>(ctx);
+    listen::<CreeperPowerEvent>(ctx);
+    listen::<AreaEffectCloudApplyEvent>(ctx);
+    listen::<BellResonateEvent>(ctx);
     listen::<SlimeSplitEvent>(ctx);
     listen::<FurnaceSmeltEvent>(ctx);
     listen::<FurnaceStartSmeltEvent>(ctx);

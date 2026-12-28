@@ -116,3 +116,18 @@ set {t} to whether {a} is greater than 3     # also: is less than, is at least, 
 Quaternions, villager and warden data, vehicles, world seeds and item components are not reachable from
 the plugin API, or need entity values that Carve does not have yet.
 See `docs/skript-parity.md` for each entry.
+
+## World, block and server facts
+
+| Syntax | Gives |
+| --- | --- |
+| `seed of <world>` | The world seed, as text so no digits are lost. |
+| `<chunk> is a slime chunk` | `chunk at player is a slime chunk`, also `is not`. |
+| `hardness of <block type>` | Also `block hardness of`. -1 means unbreakable. |
+| `break speed of <block> [for <player>]` | How fast the player mines it now, with tool and effects. |
+| `[all] permissions of <player>` | Every permission registered on the server that the player has. |
+| `server tick rate` | Ticks per second the server aims for. Read only. |
+| `server is frozen` | Also `running normally`, `sprinting`, `stepping`, and `isn't`. |
+| `server frozen state` | True or false. |
+
+The possessive forms (`player's permissions`, `world's seed`) don't work.

@@ -7,7 +7,7 @@ editLink: false
 
 # Conditions
 
-Conditions go after `if`, `else if` and `while`, or on a line of their own. 183 entries. Search all of them on the [reference home](./index.md).
+Conditions go after `if`, `else if` and `while`, or on a line of their own. 185 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -2442,6 +2442,38 @@ script %text% (is not|isn't) loaded
 Whether a script file is loaded.
 
 Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+
+## Server tick state {#server_tick_state}
+
+```carve
+(server|game) (is|isn't|is not) [currently] (frozen|running normally|sprinting|stepping)
+```
+
+What the /tick command has done to the server.
+
+```carve
+every 10 seconds:
+    if server is frozen:
+        broadcast "frozen"
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
+
+## Slime chunk {#slime_chunk}
+
+```carve
+%chunk% (is|is not|isn't) [a] slime chunk
+```
+
+Whether slimes can spawn low down in the chunk.
+
+```carve
+on join:
+    if chunk at player is a slime chunk:
+        send "slimes" to player
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
 ## Starts with {#starts_with}
 

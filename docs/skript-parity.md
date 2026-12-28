@@ -16,17 +16,17 @@ event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, Va
 
 | Category | Total | ✅ | 🟡 | ⬜ | ⛔ |
 |---|--:|--:|--:|--:|--:|
-| Events | 186 | 129 | 34 | 5 | 18 |
-| Effects | 161 | 90 | 21 | 1 | 49 |
-| Conditions | 170 | 111 | 28 | 0 | 31 |
-| Expressions | 547 | 313 | 88 | 1 | 145 |
+| Events | 186 | 132 | 34 | 5 | 15 |
+| Effects | 161 | 91 | 22 | 1 | 47 |
+| Conditions | 170 | 113 | 28 | 0 | 29 |
+| Expressions | 547 | 328 | 94 | 1 | 124 |
 | Sections | 11 | 10 | 1 | 0 | 0 |
 | Structures | 8 | 8 | 0 | 0 | 0 |
 | Functions | 45 | 44 | 1 | 0 | 0 |
 | Types | 126 | 92 | 20 | 0 | 14 |
-| **All** | **1254** | **797** | **193** | **7** | **257** |
+| **All** | **1254** | **818** | **200** | **7** | **229** |
 
-Counting 🟡 as half, Carve covers about **71%** of core Skript by entry count.
+Counting 🟡 as half, Carve covers about **73%** of core Skript by entry count.
 Leaving out the ⛔ entries that Pumpkin does not allow, it covers about **90%** of what can be done on Pumpkin.
 By real-world use the number is much higher: the common core (events, variables, loops, conditions,
 functions, commands) is mostly done, and most ⬜ entries are niche (pandas, brewing stands, loot tables).
@@ -74,7 +74,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 At Time — `at 18:00:`, `at 6pm:`, `at noon:`; first world only, no `in world`
 - ⛔ On Anvil Damage — Pumpkin has no anvil damage event (checked event.wit v0.1 and v0.2 and the server source: only `prepare-anvil-event-data` exists)
 - 🟡 On Anvil Prepare — `event-text` (rename), `event-number` (cost); no result item, can't cancel
-- ⛔ On AoE Cloud Effect — Pumpkin never fires the area effect cloud event
+- ✅ On AoE Cloud Effect — `on aoe cloud effect` with `event-entity` and `event-affected-entities`; checked in game
 - ✅ On Arm Swing — `event-text` is the animation type
 - ✅ On Armor Change — `on armor change` (`player`, `event-slot` as `helmet`/`chestplate`/`leggings`/`boots`, `event-item`, `past event-item`); no event exists, so Carve compares the four armor slots of every player every 4 ticks (about 0.2 s late) and only when a script uses it
 - 🟡 On Attempt Attack — no `on attempt attack` wording; `on left click on <entity>` runs before the hit and `cancel event` stops it (checked in game)
@@ -84,7 +84,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ On Beacon Toggle — Pumpkin has no beacon events
 - ✅ On Bed Enter — `event-location` is the bed
 - ✅ On Bed Leave — can't be cancelled
-- ⛔ On Bell Resonate — Pumpkin never fires it
+- ✅ On Bell Resonate — `on bell resonate`; checked in game
 - ✅ On Bell Ring — `event-location`, `event-number` (entity id), `event-text` (direction) and `player` (the ringer, when the bell was rung by a player); verified in-game
 - ✅ On Block Damage — `event-location`, `event-boolean` (instant break)
 - ✅ On Block Drop — `event-item` (first stack), `event-items` (all stacks), `event-number` (stack count), `event-location`, `event-world` and `player` when a player broke it; verified in-game (it also fires for blocks dropped by world generation)
@@ -112,7 +112,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Connect — cancel refuses the login
 - 🟡 On Consume ⭐ — runs when the player starts eating or drinking (Pumpkin fires it on use, not when the item is used up); cancel stops the use
 - 🟡 On Craft — recipe id only
-- ⛔ On Creeper Power — Pumpkin never fires it
+- ✅ On Creeper Power — `on creeper power` with `event-entity` and `event-cause`; checked in game
 - ✅ On Damage — any living entity, `on damage of <type>`; `damage` (settable), `attacker`, `victim`
 - ✅ On Death — players and mobs, `on death of zombie`; `victim`, `attacker` from the last hit within 5 seconds, settable `death message` (players)
 - 🟡 On Dispense — `event-location`, `event-item` (name); the item can't be changed
@@ -146,7 +146,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Furnace Item Extract — `extracted item`, `extracted amount`, `extracted xp`
 - ✅ On Gamemode Change ⭐
 - ✅ On Gliding State Change — `gliding state` is true when gliding starts
-- ✅ On Grow — `old block`, `new block`, `block x/y/z`
+- ✅ On Grow — `old block`, `new block`, `block x/y/z`; `on tree grow` for saplings (`event-species`, `event-bone-meal`). No type filter
 - ✅ On Hand Item Swap ⭐ — `on swap hand items`, can be cancelled
 - ✅ On Harvest Block — `harvested count`, `block x/y/z`
 - ✅ On Heal — `heal amount`; `player` is set when a player heals
@@ -442,7 +442,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Can See Chat Colors — `player can see chat colors`, from the client settings
 - ✅ Can See Messages — `player can see messages`, from the client chat mode
 - ✅ Chance — `chance of 25%`
-- ⛔ Changed Sign Side — the plugin API's sign change event has no side
+- ✅ Changed Sign Side — `event-side` (`front` or `back`) in `on sign change`; front checked in game
 - ✅ Comparison — is, is not, <, >, <=, >=, between, `is a or b`
 - ✅ Contains — text, lists, inventories
 - ✅ Contains (Property) — same as Contains: text, lists and inventories
@@ -550,7 +550,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Is Script Loaded — `script "shop" is loaded`
 - ✅ Is Silent — players and other entities
 - ✅ Is Sleeping — checked in game in a bed (players)
-- ⛔ Is Slime Chunk — needs the world seed, which only the v0.2 plugin API exposes (`world.get-seed`); v0.1 has no seed getter, and the level file is outside the plugin's file access
+- ✅ Is Slime Chunk — `chunk at player is a slime chunk`; the server's own formula on the world seed
 - ✅ Is Sneaking ⭐
 - ✅ Is Solid — block or item types, and placed blocks by their own state
 - ✅ Is Spawnable — `"zombie" is spawnable [in world]`
@@ -606,7 +606,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ All Commands — the plugin API cannot list commands
 - ⛔ All Groups — needs a permissions plugin
 - ✅ All Operators — `all operators`
-- ⛔ All Permissions — the plugin API cannot list permissions
+- ✅ All Permissions — `[all] permissions of %player%`: registered permissions the player has; checked in game
 - ✅ All Persistent Data Keys — `[all] persistent data keys of <thing>`, sorted texts; Carve keeps persistent data in its own store, so this lists the keys Carve scripts set
 - ✅ All Scripts — `all scripts`: file names of the loaded scripts, usable as a list
 - 🟡 All Tags of a Type — `minecraft block tag "logs"`, `minecraft item tag "x"`; built-in list of the vanilla block and item tags
@@ -648,9 +648,9 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Biome — `biome at {loc}`, `biome of player`: a text like `birch_forest`
 - ⛔ Blank Equippable Component — no item component builder in the plugin API
 - ✅ Block ⭐ — `block at <loc>`, `block below player`
-- ⛔ Block Break Speed — no block hardness data in the plugin API
+- ✅ Block Break Speed — `break speed of %block% [for %player%]`; checked in game. No possessive form
 - ✅ Block Data — `block data of <block>` as text like `oak_log[axis=z]`; set it to change the block state
-- ⛔ Block Hardness — no block hardness data in the plugin API
+- ✅ Block Hardness — `[block] hardness of %item type%`; checked in game. No possessive form
 - ⛔ Block Sound — no block sound data in the plugin API
 - ✅ Block Sphere — `blocks in radius 3 of loc`, `all blocks around loc in radius 2` (up to radius 32)
 - ✅ Blocks — `blocks between a and b`, `blocks from a to b` (a line), `blocks above/below/north/... loc` (100 blocks)
@@ -773,7 +773,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Experience ⭐ — `xp of player`, set/add/remove/give; total points
 - ⛔ Experience Cooldown Change Reason — needs the experience cooldown event, which is not wired in Carve
 - ⛔ Experience Pickup Cooldown — needs the experience cooldown event, which is not wired in Carve
-- ⛔ Exploded Blocks — needs the explosion event, which is not wired in Carve
+- ✅ Exploded Blocks — `exploded blocks` in `on explode` (first 4096); checked in game. Read-only
 - 🟡 Explosion Block Yield — wired: `explosion yield` in `on explode` (BlockExplodeEvent.yield-rate); not re-checked in-game yet
 - 🟡 Explosion Yield — wired: `explosion yield` in `on explode` (EntityExplodeEvent.yield-rate); not re-checked in-game yet
 - 🟡 Explosive Yield — `explosion radius` in `on explosion prime` (TNT only); creeper radius via mob data is not wired; `set explosive yield of <entity> to n` loads with a warning and does nothing (the plugin API has no explosion power on entities)
@@ -1136,7 +1136,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ World Border — `world border [of <world|player|location>]`, `<x>'s world border`
 - ✅ World Environment — `environment of world "x"` (normal, nether, the end)
 - ✅ World from Name — `world "name"`
-- ⛔ World Seed — `get-seed` exists only in plugin API v0.2, not v0.1; the `/seed` command only prints to chat
+- ✅ World Seed — `seed of %world%` (as text); checked in game. No possessive form
 - ✅ Worlds — `all worlds` in `loop` and `set {w::*} to all worlds`
 - ✅ WXYZ Component/Coordinate — `w of q`, `x of v`, ... read; `set w|x|y|z of {var} to ...` changes the variable
 - 🟡 X of Item/Entity Type — `3 of diamond`; items only

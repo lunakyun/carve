@@ -18,6 +18,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   `make <creeper> charged`, `pickup delay` and `item inside` of dropped items.
 - Display values after spawning: billboard, view range, shadow, glow color,
   brightness, translation, interpolation and teleport duration.
+- `on tree grow`, `on creeper power`, `on aoe cloud effect`,
+  `on bell resonate`, `exploded blocks` and `event-side` on sign changes.
+- `seed of` a world, slime chunk checks, block `hardness`, `break speed`,
+  `permissions of` a player, `server tick rate` and the frozen, sprinting
+  and stepping checks.
 - Particles now carry their data: dust color and size, block, item and color.
   SkBee's `draw 5 of dust using dustOption(red, 1)` wording works.
 - Item tooltips and item flags: `with[out] tooltip`, `with item flags ...`,

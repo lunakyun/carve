@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 177 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 183 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -307,6 +307,21 @@ set block data of block at location(0, 64, 0) to "oak_log[axis=x]"
 
 Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
+## Block hardness {#block_hardness}
+
+```carve
+[block] hardness of %item type%
+```
+
+How hard a block is to break. -1 means unbreakable.
+
+```carve
+on join:
+    send "%hardness of stone%" to player
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
+
 ## Block sphere {#block_sphere}
 
 ```carve
@@ -419,6 +434,21 @@ send "%progress of bossbar "raid"%"
 ```
 
 Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+
+## Break speed {#break_speed}
+
+```carve
+break speed[s] of %block% [for %player%]
+```
+
+How fast the player mines the block now, with tool and effects.
+
+```carve
+on break:
+    send "%break speed of event-block%" to player
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
 ## Brewing stand slot {#brewing_slot}
 
@@ -971,6 +1001,22 @@ on craft:
 ```
 
 Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+
+## Exploded blocks {#exploded_blocks}
+
+```carve
+[the] exploded blocks
+```
+
+In `on explode`: the locations of the blocks the explosion breaks (the first 4096).
+
+```carve
+on explode:
+    set {_b::*} to exploded blocks
+    broadcast "%size of {_b::*}%"
+```
+
+Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 
 ## Filtered list {#where}
 
@@ -1727,6 +1773,21 @@ draw {_p} at player
 
 Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
+## Permissions {#permissions}
+
+```carve
+[all [of] [the]] permissions (of|from) %player%
+```
+
+Every permission registered on the server that the player has.
+
+```carve
+on join:
+    set {_p::*} to all permissions of player
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
+
 ## Persistent data keys {#statelist_data_keys}
 
 ```carve
@@ -2210,6 +2271,22 @@ send "hello" to sender
 ```
 
 Since **unreleased** · Guide: [senders](../syntax/senders.md)
+
+## Server tick rate {#tick_rate}
+
+```carve
+server tick rate
+server (frozen|freeze) state
+```
+
+The tick rate, or whether the server is frozen. Read only.
+
+```carve
+on load:
+    broadcast "%server tick rate%"
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
 ## Set world spawn {#z6_set_spawn}
 
@@ -2790,4 +2867,19 @@ set world border damage amount of world of player to 1
 ```
 
 Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+
+## World seed {#world_seed}
+
+```carve
+[the] seed[s] (of|from) %world%
+```
+
+The world seed, as text so no digits are lost.
+
+```carve
+on join:
+    send "%seed of player's world%" to player
+```
+
+Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 

@@ -7,7 +7,7 @@ editLink: false
 
 # Events
 
-Events and other top-level lines: what starts a trigger. 169 entries. Search all of them on the [reference home](./index.md).
+Events and other top-level lines: what starts a trigger. 173 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -28,6 +28,25 @@ on anvil prepare
 ```
 
 An item is placed in an anvil and the result slot is being prepared. Has `player`.
+
+Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
+## Area effect cloud {#area_cloud_effect}
+
+```carve
+on area cloud effect
+on aoe cloud effect
+on area effect
+on aoe effect
+```
+
+A lingering cloud affects entities. `event-entity` is the cloud, `event-affected-entities` the entities (at most 64).
+
+```carve
+on aoe cloud effect:
+    set {_e::*} to event-affected-entities
+    broadcast "%size of {_e::*}%"
+```
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 
@@ -73,6 +92,22 @@ on bed leave
 ```
 
 A player gets out of a bed. Has `player`.
+
+Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
+## Bell resonate {#bell_resonate}
+
+```carve
+on bell resonate
+on bell resonating
+```
+
+A rung bell resonates and marks nearby raiders. `event-block` is the bell.
+
+```carve
+on bell resonate:
+    broadcast "raiders!"
+```
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 
@@ -457,6 +492,21 @@ on craft:
 ```
 
 Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+
+## Creeper power {#creeper_power}
+
+```carve
+on creeper power
+```
+
+A creeper becomes charged. `event-entity` and `event-cause` (like lightning).
+
+```carve
+on creeper power:
+    broadcast "%event-cause%"
+```
+
+Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 
 ## Damage {#damage}
 
@@ -1846,6 +1896,24 @@ on tool change
 ```
 
 A player switches their held hotbar slot. Has `player`. Can be cancelled.
+
+Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
+## Tree grow {#structure_grow}
+
+```carve
+on tree grow
+on tree growth
+on structure grow
+on structure growth
+```
+
+A sapling grows into a tree. `event-block`, `event-species` (like oak) and `event-bone-meal`. Can be cancelled.
+
+```carve
+on tree grow:
+    broadcast "%event-species%"
+```
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 

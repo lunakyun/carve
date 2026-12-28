@@ -68,6 +68,8 @@ pub enum Op {
     /// Every value of a named-value type (index into `ENUMS`).
     AllOf(u8),
     SpawnEgg,
+    /// The blocks of `on explode`.
+    ExplodedBlocks,
     Spectator,
     Target,
     Temperature,
@@ -120,6 +122,7 @@ impl Op {
             Op::Border => "world border",
             Op::BlockData => "block data",
             Op::Live(lp) => lp.name(),
+            Op::ExplodedBlocks => "exploded blocks",
         }
     }
 }
@@ -175,6 +178,8 @@ pub enum Get<'a> {
     MenuViewers(u64),
     /// A value of `live_props`.
     Live(&'a EntityRef, Lp),
+    /// Block locations of the explosion whose event is running.
+    ExplodedBlocks,
 }
 
 /// A change on the server. The host returns whether it was done.
@@ -536,6 +541,7 @@ fn enum_named(type_name: &str, id: &str) -> Value {
 const HEADS: &[&str] = &[
     "scale",
     "scales",
+    "exploded",
     "min",
     "max",
     "minimum",
@@ -668,6 +674,13 @@ impl P<'_> {
         }
         match lw {
             "scale" | "scales" => self.c_unary(Op::Scale, Ty::Object, None),
+            "exploded" if self.prop_lit(0, "blocks") => {
+                if env.ext_event != Some(crate::events_game::Ev::Explode) {
+                    return Err("'exploded blocks' only works in 'on explode'".into());
+                }
+                self.pos += 1;
+                Ok(Some(node(Op::ExplodedBlocks, Vec::new(), Ty::List)))
+            }
             "min" | "max" | "minimum" | "maximum" | "sea" | "pickle" | "pickles" => self.c_pickles(lw),
             "all" | "every" => Ok(self.c_all()),
             "raw" | "unique" | "index" => self.c_index(lw),
@@ -945,6 +958,9 @@ pub(crate) fn possessive(toks: &[Tok], at: usize, base: &Expr) -> Option<(Expr, 
 /// Does this token run start one of our list expressions (for `loop`)?
 pub fn is_list_expr(toks: &[Tok]) -> bool {
     let start = usize::from(lit(toks, 0, "the"));
+    if lit(toks, start, "exploded") {
+        return lit(toks, start + 1, "blocks");
+    }
     if lit(toks, start, "viewers") || lit(toks, start, "viewer") {
         return lit(toks, start + 1, "of");
     }
@@ -1356,6 +1372,10 @@ fn read(op: Op, a: &Value, ex: &mut Exec, host: &mut dyn Host) -> Option<Value> 
             _ => None,
         },
         Op::BarViewers => host.property_get(G::BarViewers(&a.to_string())),
+        Op::ExplodedBlocks => Some(
+            host.property_get(G::ExplodedBlocks)
+                .unwrap_or_else(|| Value::List(Vec::new())),
+        ),
         Op::Live(lp) => {
             let e = handle(a, ex, host)?;
             host.property_get(G::Live(&e, lp))

@@ -1,0 +1,24 @@
+# Server, world and block facts.
+
+command /gfacts:
+    trigger:
+        send "g:hard %hardness of stone% %block hardness of dirt%" to player
+        send "g:tick %server tick rate% %server frozen state%" to player
+        if server is frozen:
+            send "g:state frozen" to player
+        if server is running normally:
+            send "g:state normal" to player
+        if the game isn't currently sprinting:
+            send "g:sprint no" to player
+        send "g:seed %seed of player's world%" to player
+        set {_slimy} to 0
+        set {_other} to 0
+        if chunk at player is a slime chunk:
+            set {_slimy} to 1
+        if chunk at player is not a slime chunk:
+            set {_other} to 1
+        send "g:slime %{_slimy} + {_other}%" to player
+        set {_p::*} to all permissions of player
+        send "g:perms %size of {_p::*}%" to player
+        set {_b} to block at location(player's x-coordinate, player's y-coordinate - 1, player's z-coordinate)
+        send "g:speed %break speed of {_b} for player%" to player

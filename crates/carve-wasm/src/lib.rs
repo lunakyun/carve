@@ -28,7 +28,7 @@ use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
 
 use carve_core::block_ops::BlockPos;
-use carve_core::expr_vectors_server::Query;
+use carve_core::expr_vectors_server::{Query, TickState};
 use carve_core::health_food::Vital;
 use carve_core::inventories::InvClick;
 use carve_core::skbee_recipes_advancements::{CookKind, Ingredient as RIngredient, RecipeDef, RecipeKind};
@@ -40,6 +40,7 @@ use carve_core::{
     CommandOutcome, Engine, EventCtx, EventKind, Host, LogLevel, PlayerFlag, PlayerRef, Recipient, Value,
     Variables,
 };
+use pumpkin_plugin_api::BlockTypeExt;
 mod events_player_server;
 
 use pumpkin_plugin_api::CustomStatistic;
@@ -824,7 +825,8 @@ impl WasmHost<'_> {
             PlayerFlag::Sprinting => e.is_sprinting(),
             PlayerFlag::Swimming => e.is_swimming(),
             PlayerFlag::OnGround => e.is_on_ground(),
-            PlayerFlag::Sleeping => e.as_living().is_some_and(|l| l.is_sleeping()),
+            // Not the entity pose: the server's pose tick can overwrite it in bed.
+            PlayerFlag::Sleeping => pl.is_sleeping(),
             // The player's own flying state (tracked toggles only cover older hosts).
             PlayerFlag::Flying => pl.is_flying() || flying,
             PlayerFlag::CanFly => pl.get_abilities().allow_flying || flying,
@@ -1861,6 +1863,41 @@ impl WasmHost<'_> {
             Query::Environment(name) => {
                 let w = self.server.get_world_by_name(name)?;
                 Some(Value::Text(w.get_dimension()))
+            }
+            Query::Seed(name) => {
+                let w = self.fx_world(&FxPos {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 0.0,
+                    world: (!name.is_empty()).then(|| name.to_string()),
+                })?;
+                Some(Value::Text(w.get_seed().to_string()))
+            }
+            Query::TickRate => num(f64::from(self.server.get_tick_info().tick_rate)),
+            Query::Tick(state) => {
+                let i = self.server.get_tick_info();
+                Some(Value::Bool(match state {
+                    TickState::Frozen => i.is_frozen,
+                    TickState::Normal => !i.is_frozen,
+                    TickState::Sprinting => i.is_sprinting,
+                    TickState::Stepping => i.is_stepping,
+                }))
+            }
+            Query::Hardness(id) => Block::of(id).map(|b| Value::Num(f64::from(b.hardness))),
+            Query::BreakSpeed(p, x, y, z) => {
+                let speed = self.get(p)?.get_mining_speed(WitPos { x, y, z });
+                num(f64::from(speed))
+            }
+            Query::Permissions(p) => {
+                let nodes = self.server.get_all_permissions();
+                let pl = self.get(p)?;
+                let has = nodes
+                    .into_iter()
+                    .take(4096)
+                    .filter(|n| pl.has_permission(&n.node))
+                    .map(|n| Value::Text(n.node))
+                    .collect();
+                Some(Value::List(has))
             }
         }
     }

@@ -17,7 +17,9 @@ impl Host for Mock {
     fn send_message(&mut self, _to: &Recipient, text: &str) {
         self.sent.push(text.to_string());
     }
-    fn broadcast(&mut self, _text: &str) {}
+    fn broadcast(&mut self, text: &str) {
+        self.sent.push(text.to_string());
+    }
     fn send_title(&mut self, _p: &PlayerRef, _t: &str, _s: Option<&str>) {}
     fn send_action_bar(&mut self, _p: &PlayerRef, _t: &str) {}
     fn heal(&mut self, _p: &PlayerRef) {}
@@ -46,6 +48,7 @@ impl Host for Mock {
                 .rev()
                 .find(|(k, _)| *k == lp)
                 .map(|(_, v)| v.clone()),
+            Get::ExplodedBlocks => Some(Value::List(vec![Value::Num(1.0), Value::Num(2.0)])),
             _ => None,
         }
     }
@@ -303,4 +306,60 @@ fn entity_value_syntax_loads() {
     load(
         "command /e:\n    trigger:\n        set {_e} to last spawned entity\n        set age of {_e} to -24000\n        set {_e}'s entity size to 3\n        make {_e} charged\n        make {_e} not powered\n        set tamer of {_e} to player\n        delete owner of {_e}\n        set pickup delay of {_e} to 2 seconds\n        set item inside of {_e} to emerald\n        set billboard of {_e} to center\n        set glow color override of {_e} to \"red\"\n        set block light override of {_e} to 4\n        reset view range of {_e}\n        send \"%age of {_e}% %item inside of {_e}%\" to player\n",
     );
+}
+
+#[test]
+fn world_events_load_with_their_values() {
+    let e = load(
+        "on tree grow:\n    broadcast \"%event-species% %event-bone-meal%\"\non creeper power:\n    broadcast \"%event-cause%\"\non aoe cloud effect:\n    set {_e::*} to event-affected-entities\non bell resonate:\n    broadcast \"%event-block%\"\non sign change:\n    broadcast \"%event-side%\"\non explode:\n    set {_b::*} to exploded blocks\n",
+    );
+    drop(e);
+}
+
+#[test]
+fn exploded_blocks_needs_an_explode_event() {
+    let mut e = Engine::default();
+    let (_, errs) = e.load(&[(
+        "t.carve".into(),
+        "on join:\n    set {_b::*} to exploded blocks\n".to_string(),
+    )]);
+    assert_eq!(errs.len(), 1);
+}
+
+#[test]
+fn exploded_blocks_fill_a_list_variable() {
+    let mut e = load(
+        "on explode:\n    set {_b::*} to exploded blocks\n    broadcast \"%size of {_b::*}%\"\n    set {out} to size of {_b::*}\n",
+    );
+    let mut h = Mock::default();
+    e.fire(
+        EventKind::Game(carve_core::events_game::Ev::Explode),
+        carve_core::events_game::make_ctx(carve_core::events_game::Ev::Explode, None, &[0.0; 5], &[], &[]),
+        &mut h,
+    );
+    assert_eq!(h.errors, Vec::<String>::new());
+    assert_eq!(h.sent, ["2"]);
+}
+
+#[test]
+fn affected_entities_fill_a_list_variable() {
+    let ev = carve_core::events_world_vehicles::ExtEvent::AreaCloudEffect;
+    let mut e = load(
+        "on aoe cloud effect:\n    set {_e::*} to event-affected-entities\n    broadcast \"%size of {_e::*}%\"\n",
+    );
+    let mut h = Mock::default();
+    let mut ctx = EventCtx::player(steve());
+    ctx.args = vec![
+        Value::Num(1.0),
+        Value::List(vec![Value::Num(2.0), Value::Num(3.0)]),
+    ];
+    e.fire(EventKind::WorldVehicles(ev), ctx, &mut h);
+    assert_eq!(h.sent, ["2"]);
+}
+
+#[test]
+fn server_and_block_facts_load() {
+    drop(load(
+        "on break:\n    broadcast \"%hardness of stone% %block hardness of dirt%\"\n    broadcast \"%break speed of event-block% %break speed of event-block for player%\"\n    broadcast \"%seed of player's world% %server tick rate% %server frozen state%\"\n    set {_p::*} to all permissions of player\n    loop permissions of player:\n        broadcast \"%loop-value%\"\n    if server is frozen:\n        stop\n    if the game isn't currently sprinting:\n        stop\n    if server is running normally:\n        stop\n    if chunk at player is a slime chunk:\n        stop\n",
+    ));
 }
