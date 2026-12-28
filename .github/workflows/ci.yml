@@ -39,12 +39,14 @@ jobs:
         run: cargo build -p carve-wasm --release --target wasm32-wasip3
       - name: Build carve-small.wasm
         env:
-          CARGO_PROFILE_RELEASE_OPT_LEVEL: s
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: z
         run: |
           mkdir dist
           cp target/wasm32-wasip3/release/carve.wasm dist/
           cargo build -p carve-wasm --release --target wasm32-wasip3
           cp target/wasm32-wasip3/release/carve.wasm dist/carve-small.wasm
+          # Hosts with a 5 MB upload limit need this one.
+          test "$(stat -c %s dist/carve-small.wasm)" -lt 5000000
           cp .github/release-notes.md dist/
       - uses: actions/upload-artifact@v4
         with:
