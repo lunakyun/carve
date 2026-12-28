@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 174 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 175 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1204,6 +1204,25 @@ give 16 oak logs to player
 ```
 
 Since **unreleased** · Guide: [types](../syntax/types.md)
+
+## Item tooltips and item flags {#item_tooltip}
+
+```carve
+%item% with[out] [entire|additional] (tooltip|tool tip)
+%item% with [the] [item] (flag|flags) <flags>
+%item% with all item flags
+(show|reveal|hide) [the] [entire|additional] (tooltip|tool tip) of %variable%
+```
+
+Hides or shows an item's tooltip, or lines of it. Flags: hide enchants, hide attributes, hide unbreakable, hide destroys, hide placed on, hide dye, hide armor trim, hide stored enchants, hide additional tooltip. The effect works on variables only.
+
+```carve
+set {_a} to diamond sword with item flags hide enchants and hide dye
+hide tooltip of {_a}
+give player {_a}
+```
+
+Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Item with component {#parse_item_with}
 

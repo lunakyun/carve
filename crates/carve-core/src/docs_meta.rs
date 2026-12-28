@@ -2509,8 +2509,9 @@ pub const DOCS: &[Doc] = &[
         "syntax/world-effects",
         &[
             "(play|show|draw|spawn|create|make) [%number%] <particle> particles at %location% [with spread %number%] [with speed %number%]",
+            "draw %number% [of] <particle> using (dustOption(color, size)|dustTransition(color, color, size)|<block or item>) at %location%",
         ],
-        "Shows particles. The name is the Minecraft particle id with spaces and is checked at load. Count defaults to 1, max 1000.",
+        "Shows particles. The name is the Minecraft particle id with spaces and is checked at load. Count defaults to 1, max 1000. Data particles take `with color`, `with to color`, `with size`, `with block <id>` or `with item <id>`.",
         "show 20 happy villager particles at player with spread 0.5",
     ),
     doc(
@@ -6202,6 +6203,21 @@ send \"%{q}%\"",
         ],
         "Does an inventory value or `event-inventory` hold at least that many of the item (all slots counted together)?",
         "set {_gui} to chest inventory\nif {_gui} contains 2 diamonds:\n    send \"yes\" to player",
+    ),
+    doc(
+        Ex,
+        "item_tooltip",
+        "Item tooltips and item flags",
+        NEXT,
+        "syntax/conditions-flags-metadata",
+        &[
+            "%item% with[out] [entire|additional] (tooltip|tool tip)",
+            "%item% with [the] [item] (flag|flags) <flags>",
+            "%item% with all item flags",
+            "(show|reveal|hide) [the] [entire|additional] (tooltip|tool tip) of %variable%",
+        ],
+        "Hides or shows an item's tooltip, or lines of it. Flags: hide enchants, hide attributes, hide unbreakable, hide destroys, hide placed on, hide dye, hide armor trim, hide stored enchants, hide additional tooltip. The effect works on variables only.",
+        "set {_a} to diamond sword with item flags hide enchants and hide dye\nhide tooltip of {_a}\ngive player {_a}",
     ),
     doc(
         Ef,

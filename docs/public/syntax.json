@@ -3856,13 +3856,14 @@
     },
     {
       "category": "effect",
-      "description": "Shows particles. The name is the Minecraft particle id with spaces and is checked at load. Count defaults to 1, max 1000.",
+      "description": "Shows particles. The name is the Minecraft particle id with spaces and is checked at load. Count defaults to 1, max 1000. Data particles take `with color`, `with to color`, `with size`, `with block <id>` or `with item <id>`.",
       "example": "show 20 happy villager particles at player with spread 0.5",
       "id": "particles",
       "name": "Particles",
       "page": "syntax/world-effects",
       "patterns": [
-        "(play|show|draw|spawn|create|make) [%number%] <particle> particles at %location% [with spread %number%] [with speed %number%]"
+        "(play|show|draw|spawn|create|make) [%number%] <particle> particles at %location% [with spread %number%] [with speed %number%]",
+        "draw %number% [of] <particle> using (dustOption(color, size)|dustTransition(color, color, size)|<block or item>) at %location%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -8689,6 +8690,22 @@
       "page": "syntax/types",
       "patterns": [
         "[%number%] <item name>"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "Hides or shows an item's tooltip, or lines of it. Flags: hide enchants, hide attributes, hide unbreakable, hide destroys, hide placed on, hide dye, hide armor trim, hide stored enchants, hide additional tooltip. The effect works on variables only.",
+      "example": "set {_a} to diamond sword with item flags hide enchants and hide dye\nhide tooltip of {_a}\ngive player {_a}",
+      "id": "item_tooltip",
+      "name": "Item tooltips and item flags",
+      "page": "syntax/conditions-flags-metadata",
+      "patterns": [
+        "%item% with[out] [entire|additional] (tooltip|tool tip)",
+        "%item% with [the] [item] (flag|flags) <flags>",
+        "%item% with all item flags",
+        "(show|reveal|hide) [the] [entire|additional] (tooltip|tool tip) of %variable%"
       ],
       "since": "unreleased",
       "source": "hand"

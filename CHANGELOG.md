@@ -14,6 +14,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - `walk speed`, `fly speed` and `flight mode` of a player.
 - `no damage ticks` and `no damage time`.
 - `hotbar button` in `on inventory click`.
+- Particles now carry their data: dust color and size, block, item and color.
+  SkBee's `draw 5 of dust using dustOption(red, 1)` wording works.
+- Item tooltips and item flags: `with[out] tooltip`, `with item flags ...`,
+  `hide tooltip of {_item}`.
 - Tab completion for script commands: a `suggestions:` section and
   `on tab complete of "/name"` now work.
 - A new `scripts` folder starts with example scripts. Their names begin with

@@ -371,7 +371,305 @@ pub struct MetaExpr {
     pub enchants: Vec<crate::expr::Expr>,
     /// `with all flags hidden`.
     pub hide_flags: bool,
+    /// `without tooltip`, `with item flags hide dye`, in the order written.
+    pub tooltip: Vec<TooltipOp>,
 }
+
+/// One tooltip change of an item.
+#[derive(Debug, Clone, PartialEq)]
+pub enum TooltipOp {
+    /// `with[out] [entire] tooltip`: the whole tooltip.
+    Entire { hide: bool },
+    /// `with[out] additional tooltip`: the lines the game adds.
+    Additional { hide: bool },
+    /// `with item flags <flags>`: the hidden components.
+    Flags(Vec<&'static str>),
+}
+
+/// The lines the game adds under an item's name and lore.
+const ADDITIONAL: &[&str] = &[
+    "banner_patterns",
+    "bees",
+    "block_entity_data",
+    "block_state",
+    "bundle_contents",
+    "charged_projectiles",
+    "container",
+    "container_loot",
+    "firework_explosion",
+    "fireworks",
+    "instrument",
+    "map_id",
+    "painting/variant",
+    "pot_decorations",
+    "potion_contents",
+    "tropical_fish/pattern",
+    "written_book_content",
+];
+
+/// The names of Bukkit's item flags and the component each one hides.
+const ITEM_FLAGS: &[(&str, &[&str])] = &[
+    ("hide enchants", &["enchantments"]),
+    ("hide attributes", &["attribute_modifiers"]),
+    ("hide unbreakable", &["unbreakable"]),
+    ("hide destroys", &["can_break"]),
+    ("hide placed on", &["can_place_on"]),
+    ("hide dye", &["dyed_color"]),
+    ("hide armor trim", &["trim"]),
+    ("hide stored enchants", &["stored_enchantments"]),
+    ("hide additional tooltip", ADDITIONAL),
+];
+
+/// The item flags written at `toks[at..]` (`hide dye and hide_enchants`), with
+/// the number of tokens read. Quoted names work too.
+fn flag_list(toks: &[Tok], at: usize) -> (Vec<&'static str>, usize) {
+    let mut out: Vec<&'static str> = Vec::new();
+    let mut used = 0;
+    loop {
+        let start = at + used;
+        let mut found = None;
+        for (name, comps) in ITEM_FLAGS {
+            let quoted = matches!(toks.get(start), Some(Tok::Str(s))
+                if s.to_ascii_lowercase().replace('_', " ") == *name);
+            let words: Vec<&str> = name.split(' ').collect();
+            let plain = words.iter().enumerate().all(|(i, w)| {
+                matches!(toks.get(start + i), Some(t) if t.is_lit(w))
+            });
+            let joined = matches!(toks.get(start), Some(t) if t.is_lit(&name.replace(' ', "_")));
+            let n = if quoted || joined {
+                1
+            } else if plain {
+                words.len()
+            } else {
+                continue;
+            };
+            found = Some((comps, n));
+            break;
+        }
+        let Some((comps, n)) = found else {
+            break;
+        };
+        for c in *comps {
+            if !out.contains(c) {
+                out.push(c);
+            }
+        }
+        used += n;
+        // `and` or `,` before another flag.
+        if matches!(toks.get(at + used), Some(t) if t.is_lit("and") || t.is_lit(","))
+            && !flag_list(toks, at + used + 1).0.is_empty()
+        {
+            used += 1;
+        } else {
+            break;
+        }
+    }
+    (out, used)
+}
+
+/// A tooltip or item flag change starting at `toks[at]` (`with` or `without`),
+/// with the number of tokens read.
+pub fn tooltip_op(toks: &[Tok], at: usize) -> Option<(TooltipOp, usize)> {
+    let lit = |i: usize, w: &str| matches!(toks.get(i), Some(t) if t.is_lit(w));
+    let hide = if lit(at, "without") {
+        true
+    } else if lit(at, "with") {
+        false
+    } else {
+        return None;
+    };
+    let mut i = at + 1;
+    let additional = lit(i, "additional");
+    if additional || lit(i, "entire") {
+        i += 1;
+    }
+    let tip = if lit(i, "tooltip") || lit(i, "tooltips") {
+        Some(1)
+    } else if lit(i, "tool") && (lit(i + 1, "tip") || lit(i + 1, "tips")) {
+        Some(2)
+    } else {
+        None
+    };
+    if let Some(n) = tip {
+        let op = if additional {
+            TooltipOp::Additional { hide }
+        } else {
+            TooltipOp::Entire { hide }
+        };
+        return Some((op, i + n - at));
+    }
+    if hide {
+        return None;
+    }
+    let mut i = at + 1;
+    if lit(i, "all") {
+        i += 1;
+        if lit(i, "item") {
+            i += 1;
+        }
+        // `with all flags hidden` is read by the caller.
+        if !lit(i, "flags") || lit(i + 1, "hidden") {
+            return None;
+        }
+        let all = ITEM_FLAGS.iter().flat_map(|(_, c)| c.iter().copied()).collect();
+        return Some((TooltipOp::Flags(all), i + 1 - at));
+    }
+    if lit(i, "the") {
+        i += 1;
+    }
+    if lit(i, "item") {
+        i += 1;
+    }
+    if !lit(i, "flag") && !lit(i, "flags") {
+        return None;
+    }
+    let (flags, n) = flag_list(toks, i + 1);
+    (n > 0).then_some((TooltipOp::Flags(flags), i + 1 + n - at))
+}
+
+/// Could more words make `toks[at..]` a tooltip or flag change? The caller
+/// tries longer and longer slices of a line, so it has to be told to go on.
+pub fn tooltip_may_follow(toks: &[Tok], at: usize) -> bool {
+    let lit = |i: usize, w: &str| matches!(toks.get(i), Some(t) if t.is_lit(w));
+    if lit(at, "and") {
+        // `hide dye and hide <more>`
+        return toks.len() <= at + 4;
+    }
+    (lit(at, "with") || lit(at, "without"))
+        && (toks.len() <= at + 5
+            || ["the", "all", "item", "flag", "flags"]
+                .iter()
+                .any(|w| lit(at + 1, w)))
+}
+
+/// The `tooltip_display` settings Carve wrote on an item: whole tooltip hidden,
+/// and the hidden components.
+fn tooltip_state(meta: Option<&ItemMeta>) -> (bool, Vec<&'static str>) {
+    let Some(s) = meta.and_then(|m| m.comps.iter().find(|(k, _)| k == "tooltip_display")) else {
+        return (false, Vec::new());
+    };
+    let known = ITEM_FLAGS.iter().flat_map(|(_, c)| c.iter().copied());
+    let mut hidden = Vec::new();
+    for c in known {
+        if s.1.contains(&format!("\"minecraft:{c}\"")) && !hidden.contains(&c) {
+            hidden.push(c);
+        }
+    }
+    (s.1.contains("hide_tooltip:true"), hidden)
+}
+
+/// Apply tooltip changes to an item value. Anything else passes through.
+pub fn with_tooltip(v: Value, ops: &[TooltipOp]) -> Value {
+    let Value::Item { id, count, meta } = v else {
+        return v;
+    };
+    let mut m = meta.map(|b| *b).unwrap_or_default();
+    let (mut entire, mut hidden) = tooltip_state(Some(&m));
+    for op in ops {
+        match op {
+            TooltipOp::Entire { hide } => entire = *hide,
+            TooltipOp::Additional { hide: true } => {
+                for c in ADDITIONAL {
+                    if !hidden.contains(c) {
+                        hidden.push(c);
+                    }
+                }
+            }
+            TooltipOp::Additional { hide: false } => hidden.retain(|c| !ADDITIONAL.contains(c)),
+            TooltipOp::Flags(f) => {
+                for c in f {
+                    if !hidden.contains(c) {
+                        hidden.push(c);
+                    }
+                }
+            }
+        }
+    }
+    m.comps.retain(|(k, _)| k != "tooltip_display");
+    if entire || !hidden.is_empty() {
+        let list: Vec<String> = hidden.iter().map(|c| format!("\"minecraft:{c}\"")).collect();
+        m.comps.push((
+            "tooltip_display".to_string(),
+            format!("{{hide_tooltip:{entire},hidden_components:[{}]}}", list.join(",")),
+        ));
+    }
+    Value::Item {
+        id,
+        count,
+        meta: (!m.is_empty()).then(|| Box::new(m)),
+    }
+}
+
+/// Is the item's tooltip (or its additional lines) shown?
+pub fn tooltip_shown(v: &Value, additional: bool) -> bool {
+    let meta = match v {
+        Value::Item { meta, .. } => meta.as_deref(),
+        _ => None,
+    };
+    let (entire, hidden) = tooltip_state(meta);
+    !entire && !(additional && ADDITIONAL.iter().any(|c| hidden.contains(c)))
+}
+
+/// `hide [the] [entire] tooltip of {_item}` as `set {_item} to {_item} without
+/// ... tooltip`. `Err` when the item is not a variable: rebuilding a held item
+/// would drop the data Carve does not read.
+pub fn rewrite_tooltip_effect(toks: &[Tok]) -> Option<Result<Vec<Tok>, String>> {
+    let (first, rest) = toks.split_first()?;
+    let without = if first.is_lit("hide") {
+        true
+    } else if first.is_lit("show") || first.is_lit("reveal") {
+        false
+    } else {
+        return None;
+    };
+    let n = rest.len();
+    let lit = |i: usize, w: &str| matches!(rest.get(i), Some(t) if t.is_lit(w));
+    let tip_at = |i: usize| -> Option<(usize, usize)> {
+        if lit(i, "tooltip") || lit(i, "tooltips") {
+            Some((i, i + 1))
+        } else if lit(i, "tool") && (lit(i + 1, "tip") || lit(i + 1, "tips")) {
+            Some((i, i + 2))
+        } else {
+            None
+        }
+    };
+    let (start, end) = (0..n).find_map(tip_at)?;
+    let kind = if start > 0 && (lit(start - 1, "additional") || lit(start - 1, "entire")) {
+        rest.get(start - 1).cloned()
+    } else {
+        None
+    };
+    let before = rest.get(..start - usize::from(kind.is_some()))?;
+    let target = if end == n {
+        // `<item>'s tooltip`
+        match before {
+            [t, Tok::Sym("'s")] | [t] => t,
+            _ => return Some(Err(TOOLTIP_TARGET.into())),
+        }
+    } else {
+        // `the tooltip of <item>`
+        match rest.get(end..) {
+            Some([of, t]) if of.is_lit("of") && before.iter().all(|t| t.is_lit("the")) => t,
+            _ => return None,
+        }
+    };
+    if !matches!(target, Tok::Var(_)) {
+        return Some(Err(TOOLTIP_TARGET.into()));
+    }
+    let mut out = vec![
+        Tok::Word("set".into()),
+        target.clone(),
+        Tok::Word("to".into()),
+        target.clone(),
+        Tok::Word(if without { "without" } else { "with" }.into()),
+    ];
+    out.extend(kind);
+    out.push(Tok::Word("tooltip".into()));
+    Some(Ok(out))
+}
+
+const TOOLTIP_TARGET: &str =
+    "tooltips can be changed on a variable: set {_i} to the item, hide tooltip of {_i}, then give or equip it";
 
 /// `with all flags hidden`: the item hides its enchantment, attribute and
 /// similar tooltip lines.

@@ -496,6 +496,7 @@ fn may_fail(e: &Effect) -> bool {
             | Effect::Sb(_)
             | Effect::Sbt(_)
             | Effect::Inv(_)
+            | Effect::World(_)
     )
 }
 
@@ -2324,10 +2325,15 @@ impl Engine {
                     specs.push(self.text(s, ex, host)?);
                 }
                 let v = crate::item_meta::with_meta(base, name, lore, &specs);
-                if m.hide_flags {
+                let v = if m.hide_flags {
                     crate::item_meta::hide_flags(v)
                 } else {
                     v
+                };
+                if m.tooltip.is_empty() {
+                    v
+                } else {
+                    crate::item_meta::with_tooltip(v, &m.tooltip)
                 }
             }
             Expr::ItemInfo(info, inner) => {

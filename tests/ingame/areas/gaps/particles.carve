@@ -1,0 +1,16 @@
+# Particles that carry data: color, block, item.
+
+command /gpart:
+    trigger:
+        play 3 dust particles at player with color rgb 10, 20, 30 with size 2
+        play 3 dust_color_transition particles at player with color red with to color blue
+        play 3 block particles at player with block oak planks
+        play 3 item particles at player with item diamond
+        play 3 entity_effect particles at player with color green
+        draw 3 of dust using dustOption(yellow, 1) at player
+        send "g:parts" to player
+
+command /gpartbad:
+    trigger:
+        play 3 block particles at player with block "nonsense_block"
+        send "g:partbad" to player

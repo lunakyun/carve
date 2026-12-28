@@ -7,7 +7,7 @@ const path = require('path')
 const { area } = require('../lib/area.js')
 const { startServer } = require('../lib/server.js')
 const { joinBot } = require('../lib/bot.js')
-const { Reader } = require('../lib/proto.js')
+const { Reader, nameOf, asset } = require('../lib/proto.js')
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const t = area('gaps', { port: 25730 })
@@ -99,6 +99,48 @@ t.run(async () => {
   t.check('many requests in a row leave the server running', (await run('gskb ok', 'g:skb')) === 'g:skb ok', `${replies} replies early`)
   srv.console('gwarp h')
   await tabs('and completion still answers', '/gwarp sh', 'shop')
+
+  // ---- particle data ----
+  // Raw packet: particle id, its data, then 50 bytes of flags and positions,
+  // the count (one byte here) and the randomization mode.
+  const parts = []
+  bot.on('packet', (p) => {
+    if (p.name !== 'level_particles') return
+    const r = new Reader(p.buffer)
+    r.varint()
+    parts.push({ particle: p.data.particle, data: p.buffer.subarray(r.o, p.buffer.length - 52).toString('hex') })
+  })
+  await run('gpart', 'g:parts')
+  await sleep(500)
+  const drawn = (name, n) => (parts.filter((p) => p.particle === name)[n || 0] || {}).data || 'none'
+  const part = (label, name, re, n) => t.check(label, re.test(drawn(name, n)), drawn(name, n))
+  part('dust carries its color and size', 'dust', /^ff0a141e40000000$/)
+  part('dustOption sends the same data', 'dust', /^ff[0-9a-f]{6}3f800000$/, 1)
+  part('dust transition carries two colors', 'dust_color_transition', /^ffff5555ff5555ff3f800000$/)
+  const state = drawn('block')
+  const stateId = state === 'none' ? -1 : new Reader(Buffer.from(state, 'hex')).varint()
+  t.check('block particle carries the block state', nameOf('block_state', stateId) === 'oak_planks', `${state} ${nameOf('block_state', stateId)}`)
+  const items = asset('items.json')
+  const itemHex = drawn('item')
+  const itemId = itemHex === 'none' ? -1 : new Reader(Buffer.from(itemHex, 'hex')).varint()
+  t.check('item particle carries the item', itemId === items.diamond.id && itemHex.endsWith('010000'), itemHex)
+  part('entity effect carries its color', 'entity_effect', /^ff[0-9a-f]{6}$/)
+  t.check('the server keeps the player online', (await run('gpart', 'g:parts')) === 'g:parts')
+  await run('gpartbad', 'g:partbad')
+  t.check('an unknown block names script and line', !!(await srv.waitLog(/particles\.carve:\d+.*unknown block or item/, 3000)))
+
+  // ---- item tooltips ----
+  // tooltip_display is component 18: split lines, whole-tooltip flag, then the hidden
+  // component ids (13 is enchantments).
+  const slots = []
+  bot.on('packet', (p) => {
+    if (['set_player_inventory', 'container_set_slot', 'container_set_content'].includes(p.name)) slots.push(p.buffer.toString('hex'))
+  })
+  await run('gtip', 'g:tip')
+  await sleep(1500)
+  t.check('an item given without tooltip hides it', slots.some((h) => h.includes('12010100')))
+  t.check('item flags hide the enchantments line', slots.some((h) => h.includes('120100010d')))
+  t.check('and the player stays online', (await run('gtip', 'g:tip')) === 'g:tip')
 
   // ---- entity clicks ----
   s = Date.now()

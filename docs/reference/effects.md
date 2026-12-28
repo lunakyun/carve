@@ -1588,9 +1588,10 @@ Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
 
 ```carve
 (play|show|draw|spawn|create|make) [%number%] <particle> particles at %location% [with spread %number%] [with speed %number%]
+draw %number% [of] <particle> using (dustOption(color, size)|dustTransition(color, color, size)|<block or item>) at %location%
 ```
 
-Shows particles. The name is the Minecraft particle id with spaces and is checked at load. Count defaults to 1, max 1000.
+Shows particles. The name is the Minecraft particle id with spaces and is checked at load. Count defaults to 1, max 1000. Data particles take `with color`, `with to color`, `with size`, `with block <id>` or `with item <id>`.
 
 ```carve
 show 20 happy villager particles at player with spread 0.5

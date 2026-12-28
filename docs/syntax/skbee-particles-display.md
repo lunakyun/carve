@@ -31,12 +31,20 @@ play 5 item particles at player with item diamond sword
 
 Defaults: dust is red, size 1. Block and item particles default to `stone`.
 
-### Limit: particle data
+### SkBee wording
 
-Pumpkin's plugin API and its `/particle` command cannot send particle data. That means these particles are not shown yet:
-`dust`, `dust_color_transition`, `block`, `block_marker`, `falling_dust`, `item`, `entity_effect`, `tinted_leaves`, `sculk_charge`, `shriek`, `vibration`, `trail`.
+```
+draw 5 of dust using dustOption(red, 1) at player
+draw 5 of dust_color_transition using dustTransition(red, blue, 1) at player
+draw 5 of item using diamond at player
+draw 5 of block using oak planks at player
+```
 
-Carve still compiles them and checks the options. At run time it logs one warning and skips the particle, because an empty payload can disconnect clients. A host that can send data returns `true` from `supports_particle_data` and reads `ParticleFx::data`.
+### Limits
+
+`sculk_charge`, `shriek`, `vibration` and `trail` need data that Carve cannot
+send. They log a warning and are skipped. A particle value drawn with
+`draw` uses the defaults (red dust, stone, white).
 
 ## Display entities
 

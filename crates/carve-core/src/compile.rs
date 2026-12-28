@@ -1890,6 +1890,11 @@ impl Cx<'_> {
             return;
         }
         let toks = crate::popular_syntax::rewrite_effect(&toks).unwrap_or(toks);
+        let toks = match crate::item_meta::rewrite_tooltip_effect(&toks) {
+            Some(Ok(t)) => t,
+            Some(Err(msg)) => return self.err(num, msg),
+            None => toks,
+        };
         if self.env.tab
             && let Some(r) = crate::tab::parse_effect(&toks, &self.env)
         {

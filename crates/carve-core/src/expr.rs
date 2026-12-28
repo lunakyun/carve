@@ -1048,13 +1048,19 @@ impl P<'_> {
                 w.eq_ignore_ascii_case("named")
                     || w.eq_ignore_ascii_case("with")
                     || w.eq_ignore_ascii_case("enchanted")
+                    || w.eq_ignore_ascii_case("without")
             }
             Some(_) => false,
             None => true,
         };
         let of_ench = matches!(self.toks.get(self.pos), Some(t) if t.is_lit("of"))
             && crate::item_meta::enchant_at(self.toks, self.pos + 1).is_some();
-        if (meta_next || of_ench) && e.ty(self.env) == Ty::Item {
+        // An item held in a variable or a slot takes a tooltip change too.
+        let tooltip = crate::item_meta::tooltip_op(self.toks, self.pos).is_some();
+        if !tooltip && crate::item_meta::tooltip_may_follow(self.toks, self.pos) {
+            self.hit_end.set(true);
+        }
+        if (meta_next || of_ench) && e.ty(self.env) == Ty::Item || tooltip && e.ty(self.env) == Ty::Object {
             e = self.item_meta_postfix(e)?;
         } else if e.ty(self.env) == Ty::Object
             && matches!(self.toks.get(self.pos), Some(Tok::Word(w))
@@ -1078,6 +1084,7 @@ impl P<'_> {
             lore: Vec::new(),
             enchants: Vec::new(),
             hide_flags: false,
+            tooltip: Vec::new(),
         };
         let mut any = false;
         loop {
@@ -1116,6 +1123,9 @@ impl P<'_> {
                 // `with all flags hidden`: no tooltip lines for enchantments and attributes.
                 self.pos += if next_is(self, 2, "item") { 5 } else { 4 };
                 meta.hide_flags = true;
+            } else if let Some((op, used)) = crate::item_meta::tooltip_op(self.toks, self.pos) {
+                self.pos += used;
+                meta.tooltip.push(op);
             } else if w == "of" && crate::item_meta::enchant_at(self.toks, self.pos + 1).is_some() {
                 // `diamond sword of sharpness 3 and unbreaking`, `gold block of mending`.
                 self.pos += 1;
@@ -1159,6 +1169,9 @@ impl P<'_> {
                     }
                 }
             } else {
+                if crate::item_meta::tooltip_may_follow(self.toks, self.pos) {
+                    self.hit_end.set(true);
+                }
                 break;
             }
             any = true;

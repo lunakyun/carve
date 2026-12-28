@@ -883,9 +883,14 @@ pub fn run_effect(op: EOp, vals: &[Value], host: &mut dyn Host) -> Result<(), St
                     a.type_name()
                 ));
             };
+            let mut data = crate::skbee_particles_display::ParticleData::None;
             if crate::skbee_particles_display::needs_data(&p.name) {
-                crate::skbee_particles_display::warn_no_data(host, &p.name);
-                return Ok(());
+                data = crate::skbee_particles_display::default_data(&p.name);
+                if data == crate::skbee_particles_display::ParticleData::None || !host.supports_particle_data()
+                {
+                    crate::skbee_particles_display::warn_no_data(host, &p.name);
+                    return Ok(());
+                }
             }
             let Some(at) = fx_pos(b, host) else {
                 return Ok(());
@@ -898,7 +903,7 @@ pub fn run_effect(op: EOp, vals: &[Value], host: &mut dyn Host) -> Result<(), St
                 speed: p.speed,
                 offset: Some(p.offset),
                 force: false,
-                data: crate::skbee_particles_display::ParticleData::None,
+                data,
             });
         }
         EOp::SetWeather => {

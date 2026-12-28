@@ -104,4 +104,5 @@ The same goes for `player has diamond sword named "x"`: it counts diamond swords
 
 - Only the main-hand item can be edited in place. Other slots: build the item
   with `named` / `with lore` and `set slot`.
-- Other item parts (flags, custom model data, tooltips, attributes) are not supported.
+- Tooltips and item flags: see conditions-flags-metadata.md.
+- Other item parts (custom model data, attributes) are not supported.

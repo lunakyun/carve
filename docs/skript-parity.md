@@ -322,7 +322,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Ignite/Extinguish — `ignite player for 5 seconds`, `set player on fire`, `extinguish player` (players only)
 - ⛔ Insert Entity Storage — not built yet; the API can do it: Add a bee compound ({entity_data:{id:"minecraft:bee"},ticks_in_hive,min_ticks_in_hive}) to the beehive block-entity `bees` NBT list via world.set-block-entity-nbt or `data merge block`
 - ⛔ Item Despawn — not built yet; the API can do it: Despawn now: entity_remove. Set despawn age: item.rs reads NBT Age (line 872), use `data merge entity <uuid> {Age:5999s}`
-- ⛔ Item Tooltips — Pumpkin's tooltip_display component keeps no data, so hidden tooltips never reach the client
+- 🟡 Item Tooltips — `hide/show [entire|additional] tooltip of {_item}`; variables only
 - ✅ Keep Inventory / Experience — `on death`; Carve turns keep_inventory on for that death only (inventory checked in game, experience in unit tests)
 - ✅ Kick ⭐ — `kick player due to "x"`
 - ✅ Kill — players, entities and lists of them
@@ -368,7 +368,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Persistent — mobs, through PersistenceRequired
 - ⛔ Play Dead — not built yet; the API can do it: player.as-java().send-entity-status(entity-id, death) (player.wit:1384, entity-status enum has death) to each viewer shows the death animation without killing
 - 🟡 Play Effect — particles only: `play 5 flame particles at player` (more options: syntax/skbee-particles-display.md); not built yet: Non-particle visual effects (smoke, ender signal, record, bone meal particles, potion break, click sounds) are world events: send-packet c-level-event (java-packets.wit:1436) or c-world-event
-- 🟡 Play or Draw an Effect — particles with `spread`, `offset x, y, z`, `speed`, `extra`, `force`; dust color, block and item data parse but the server cannot send them (see syntax/skbee-particles-display.md); not built yet: Particle data (dust colour, block, item) can be sent with player.as-java().send-packet c-particle which has a `data: list<u8>` field (java-packets.wit:1613)
+- 🟡 Play or Draw an Effect — particles with `spread`, `offset x, y, z`, `speed`, `extra`, `force`; dust color, block and item data (see syntax/skbee-particles-display.md)
 - 🟡 Play Sound ⭐ (volume, pitch, location, via `playsound`; no categories)
 - ⛔ Player Info Visibility — Skript hides the player names and count in the server list; Pumpkin 0.2.2 never sends names in the ping (empty sample) and the ping event only edits the counts, so there is nothing to hide (hiding a player in the tab list is another thing: `set-tab-list-listed`, not built)
 - ✅ Player Visibility — `hide %player% [from %player%]`, `reveal %player% [to %player%]`
@@ -472,7 +472,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Has Custom Model Data — read it with `custom model data of player's tool` (main-hand item only)
 - 🟡 Has Glowing Text — `<sign> has glowing text` reads the sign's data; only the plain case is checked in game (Pumpkin's `data merge block` doesn't change signs)
 - ✅ Has Item Cooldown — `player has cooldown on ender pearl`
-- 🟡 Has Item Tooltips — `tooltip of <item> is shown`; item values carry no tooltip settings, so it is always shown
+- 🟡 Has Item Tooltips — `tooltip of <item> is shown`/`hidden`; settings are not read back from inventory items
 - ✅ Has Line of Sight — `player has line of sight to {_loc}` (blocks on the way block it)
 - 🟡 Has Loot Table — blocks only (`LootTable` in the block data); only the no-table case is checked in game
 - ✅ Has Metadata — `player has metadata "key"`
@@ -845,16 +845,16 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Item Cooldown — `cooldown of <item> for <player>`, `set`/`reset cooldown of ...`
 - ⛔ Item Display Transform — not blocked by the API, only not built yet: display.wit v0.1 item-display-entity.get/set-item-display-mode (enum none, thirdperson-*, firstperson-*, head, gui, ground, fixed). Carve already spawns display entities (carve-wasm displays.rs, item_mode() at line 18); only the get/set expression on an existing entity is missing
 - ✅ Item Enchantments — `enchantments of x`
-- ⛔ Item Flags — item flags are the tooltip_display component, which Pumpkin 0.2.2 keeps as a unit struct (hidden components are discarded)
+- 🟡 Item Flags — set with `with item flags ...`; the flags of an item cannot be listed
 - 🟡 Item Model — the API only exposes raw component bytes, not typed access; note: ItemComp::ItemModel encodes and decodes the item_model component (skbee_nbt.rs on feat/gaps, lines 960-1130) and is wired in carve-wasm lib.rs:3100
 - ⛔ Item of an Entity — not blocked by the API, only not built yet: v0.2 world.wit:554-560 entity.get-item-stack, set-item-stack, get-pickup-delay and set-pickup-delay. v0.1 has none of them
 - 🟡 Item Rarity — get, set and reset on `player's tool` only (not done yet: ItemComp::Rarity already exists (skbee_nbt.rs:1062), and inventory slots are reachable through get-inventory-item and set-inventory-item (player.wit:1083-1088))
 - ✅ Item with Custom Model Data — `<item> with custom model data 5`; the client item carries custom_model_data
 - ✅ Item with Enchantment Glint — `<item> with enchantment glint true|false`; the client item carries enchantment_glint_override
-- ⛔ Item with Item Flags — item flags are the tooltip_display component, which Pumpkin 0.2.2 keeps as a unit struct (hidden components are discarded)
+- ✅ Item with Item Flags — `<item> with item flags hide enchants and hide dye`, `with all item flags`; checked in game
 - ✅ Item with Lore ⭐ — `x with lore "a" and "b"`
 - ✅ Item With Model — `<item> with item model "ns:key"`; the client item carries item_model
-- ⛔ Item with Tooltip — Pumpkin 0.2.2 stores the tooltip_display component as a unit struct (TooltipDisplayImpl), so hide_tooltip is read and thrown away; a given item always shows its tooltip
+- ✅ Item with Tooltip — `<item> with[out] [entire|additional] tooltip`; checked in game
 - 🟡 Items — wired: `items in <inventory>` / `items in player's inventory`; not re-checked in-game yet
 - ✅ Items In ⭐ — `items in {_gui}`, `items in player's inventory`, `items in event-inventory`
 - ✅ Join & Split ⭐
@@ -953,7 +953,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Particle Speed/Extra Value — of particle values; settable
 - ✅ Particle with Offset/Distribution/Velocity — velocity sends count 0 so the vector is the direction
 - ✅ Particle with Speed/Extra Value
-- ⛔ Particles with Data — Pumpkin's particle API and `/particle` take no particle data (dust colours, blocks, items); drawing one logs a warning
+- 🟡 Particles with Data — dust, dust transition, block, item and color particles; checked in game. Sculk charge, shriek, vibration and trail are not sent
 - 🟡 Passenger — `passengers of <player|entity>` is a list; read only, add passengers with the `ride` command (Carve has no add passenger effect yet)
 - ⛔ Pathfinding Target Entity — the mob API has `navigate-to-entity` but no getter for the navigator's current target, and Carve has no navigate effect to remember one from
 - ⛔ Pathfinding Target Location — v0.1 has no `navigate-to-position` call and no getter for the path target (only `navigate-to-entity`)

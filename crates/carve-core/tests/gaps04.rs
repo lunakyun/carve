@@ -234,3 +234,32 @@ fn suggestion_lists_are_bounded() {
     let got = e.suggest("many", player_recipient(), "", &mut h);
     assert_eq!(got.len(), carve_core::tab::MAX_VALUES);
 }
+
+#[test]
+fn item_tooltips_and_item_flags() {
+    use carve_core::item_meta::{TooltipOp, tooltip_shown, with_tooltip};
+    let item = |ops: &[TooltipOp]| {
+        with_tooltip(
+            Value::Item {
+                id: "diamond_sword".into(),
+                count: 1,
+                meta: None,
+            },
+            ops,
+        )
+    };
+    let hidden = item(&[TooltipOp::Entire { hide: true }]);
+    assert!(!tooltip_shown(&hidden, false));
+    let extra = item(&[TooltipOp::Additional { hide: true }]);
+    assert!(tooltip_shown(&extra, false));
+    assert!(!tooltip_shown(&extra, true));
+    let back = with_tooltip(hidden, &[TooltipOp::Entire { hide: false }]);
+    assert!(tooltip_shown(&back, true));
+    let mut e = load(
+        "command /tip:\n    trigger:\n        set {_a} to diamond sword without entire tool tip\n        set {_b} to diamond sword with item flags hide enchants and hide_dye\n        set {_c} to stick with all item flags\n        set {_d} to stick\n        hide tooltip of {_d}\n        if tooltip of {_a} is hidden:\n            send \"a\" to player\n        if tooltip of {_b} is shown:\n            send \"b\" to player\n        if additional tooltip of {_c} is hidden:\n            send \"c\" to player\n        if tooltip of {_d} is hidden:\n            send \"d\" to player\n        reveal {_d}'s tooltip\n        if tooltip of {_d} is shown:\n            send \"e\" to player\n        give player {_b}\n",
+    );
+    let mut h = Mock::default();
+    e.run_command("tip", player_recipient(), "", &mut h);
+    assert_eq!(h.sent, vec!["a", "b", "c", "d", "e"]);
+    assert!(h.errors.is_empty(), "{:?}", h.errors);
+}

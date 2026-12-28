@@ -1,0 +1,10 @@
+# Hidden tooltips on given items.
+
+command /gtip:
+    trigger:
+        clear inventory of player
+        set {_a} to stick
+        hide tooltip of {_a}
+        give player {_a}
+        give player diamond sword with item flags hide enchants
+        send "g:tip" to player

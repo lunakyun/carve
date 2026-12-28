@@ -988,10 +988,37 @@ impl WasmHost<'_> {
         })
     }
 
+    fn supports_particle_data(&mut self) -> bool {
+        true
+    }
+
     fn spawn_particle(&mut self, p: &ParticleFx) {
         let Some(kind) = fx::particle(&p.name) else {
             return;
         };
+        if p.data != carve_core::skbee_particles_display::ParticleData::None {
+            let block = |id: &str| {
+                let id = id.trim_start_matches("minecraft:");
+                pumpkin_plugin_api::Block::from_name(&format!("minecraft:{id}")).map(|b| b.default_state_id)
+            };
+            let Some(data) = p.data.wire(block) else {
+                self.fail(&format!("unknown block or item for the '{}' particle", p.name));
+                return;
+            };
+            if let Some(w) = self.fx_world(&p.at) {
+                let [dx, dy, dz] = p.offsets();
+                w.spawn_particle_raw(
+                    kind,
+                    p.force,
+                    (p.at.x, p.at.y, p.at.z),
+                    (dx, dy, dz),
+                    p.speed as f32,
+                    p.count as i32,
+                    &data,
+                );
+            }
+            return;
+        }
         // Only the command can force-show a particle to far away players.
         if p.force {
             self.execute_command(&carve_core::skbee_particles_display::particle_command(p));
@@ -1945,6 +1972,7 @@ impl Host for TickHost<'_, '_> {
         strike_lightning(at: &FxPos, effect_only: bool);
         explode(at: &FxPos, power: f64, fire: bool);
         spawn_particle(p: &ParticleFx);
+        supports_particle_data() -> bool;
         play_sound(p: &PlayerRef, sound: &str, volume: f64, pitch: f64, at: Option<(f64, f64, f64)>);
         stop_sound(p: &PlayerRef, sound: Option<&str>);
         kick(name: &str, reason: Option<&str>);

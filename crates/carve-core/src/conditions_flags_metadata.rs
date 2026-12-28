@@ -40,6 +40,8 @@ pub enum Kind {
     BarFlag(BarFlag),
     /// `tooltip of <item> is shown`.
     Tooltip,
+    /// `additional tooltip of <item> is shown`.
+    TooltipExtra,
     /// `<block> has loot table`.
     LootTable,
     /// `<thing> has metadata "key"`.
@@ -187,28 +189,52 @@ pub const CONDITION_PATTERNS: &[(&str, P)] = &[
         n(BarFlag(crate::scoreboards_bossbars::BarFlag::Dragon)),
     ),
     (
-        "[the] [(entire|additional)] (tooltip|tooltips) of %object% (is|are) shown",
+        "[the] [entire] (tooltip|tooltips|tool tip|tool tips) of %object% (is|are) shown",
         p(Tooltip),
     ),
     (
-        "[the] [(entire|additional)] (tooltip|tooltips) of %object% (is|are) hidden",
+        "[the] [entire] (tooltip|tooltips|tool tip|tool tips) of %object% (is|are) hidden",
         n(Tooltip),
     ),
     (
-        "%object%'s [(entire|additional)] (tooltip|tooltips) (is|are) shown",
+        "%object%'s [entire] (tooltip|tooltips|tool tip|tool tips) (is|are) shown",
         p(Tooltip),
     ),
     (
-        "%object%'s [(entire|additional)] (tooltip|tooltips) (is|are) hidden",
+        "%object%'s [entire] (tooltip|tooltips|tool tip|tool tips) (is|are) hidden",
         n(Tooltip),
     ),
     (
-        "%object% (has|have) [(a|an|the)] (entire|additional) tooltip",
+        "[the] additional (tooltip|tooltips|tool tip|tool tips) of %object% (is|are) shown",
+        p(TooltipExtra),
+    ),
+    (
+        "[the] additional (tooltip|tooltips|tool tip|tool tips) of %object% (is|are) hidden",
+        n(TooltipExtra),
+    ),
+    (
+        "%object%'s additional (tooltip|tooltips|tool tip|tool tips) (is|are) shown",
+        p(TooltipExtra),
+    ),
+    (
+        "%object%'s additional (tooltip|tooltips|tool tip|tool tips) (is|are) hidden",
+        n(TooltipExtra),
+    ),
+    (
+        "%object% (has|have) [(a|an|the)] entire tooltip",
         p(Tooltip),
     ),
     (
-        "%object% (doesn't|does not|don't|do not) have [(a|an|the)] (entire|additional) tooltip",
+        "%object% (doesn't|does not|don't|do not) have [(a|an|the)] entire tooltip",
         n(Tooltip),
+    ),
+    (
+        "%object% (has|have) [(a|an|the)] additional tooltip",
+        p(TooltipExtra),
+    ),
+    (
+        "%object% (doesn't|does not|don't|do not) have [(a|an|the)] additional tooltip",
+        n(TooltipExtra),
     ),
     ("%location% (has|have) [a] loot table", p(LootTable)),
     ("%location% (has|have) [a] loottable", p(LootTable)),
@@ -516,8 +542,8 @@ pub fn check(kind: Kind, a: &Value, b: Option<&Value>, host: &mut dyn Host) -> O
                 _ => None,
             }
         }
-        // Item values carry no tooltip settings, so a tooltip is always shown.
-        Tooltip => item_id(a).map(|_| true),
+        Tooltip => item_id(a).map(|_| crate::item_meta::tooltip_shown(a, false)),
+        TooltipExtra => item_id(a).map(|_| crate::item_meta::tooltip_shown(a, true)),
         LootTable => loot_table(a, host),
         PlayedBefore => {
             let Value::Player(pl) = a else { return None };
