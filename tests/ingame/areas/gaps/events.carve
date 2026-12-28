@@ -21,3 +21,8 @@ on aoe cloud effect:
 
 on bell resonate:
     send "g:bell %type of block at event-block%" to all players
+
+on pick up:
+    send "g:pickup %event-item%" to player
+    if event-item is emerald:
+        cancel event

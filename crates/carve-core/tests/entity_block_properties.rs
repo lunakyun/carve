@@ -127,6 +127,7 @@ impl Host for Mock {
     }
     fn property_get(&mut self, q: Get<'_>) -> Option<Value> {
         Some(match q {
+            Get::ExplodedBlocks => return None,
             Get::Scale(e) if e.kind == "text_display" => {
                 let (x, y, z) = self.display_scale.unwrap_or((1.0, 1.0, 1.0));
                 Value::Vector { x, y, z }

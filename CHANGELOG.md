@@ -47,6 +47,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- `on pick up` has `event-item` and can be cancelled on this server version
+  (the docs said otherwise).
+- `is sleeping` could be false while the player was in a bed.
 - `on rightclick on <entity>` never ran with a 26.x client. It does now.
 - `player is blocking` was always false. `is climbing` was a guess from the
   block at the feet; it now asks the server.

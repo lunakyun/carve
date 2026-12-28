@@ -16,7 +16,7 @@ event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, Va
 
 | Category | Total | ✅ | 🟡 | ⬜ | ⛔ |
 |---|--:|--:|--:|--:|--:|
-| Events | 186 | 132 | 34 | 5 | 15 |
+| Events | 186 | 133 | 33 | 5 | 15 |
 | Effects | 161 | 91 | 22 | 1 | 47 |
 | Conditions | 170 | 113 | 28 | 0 | 29 |
 | Expressions | 547 | 328 | 94 | 1 | 124 |
@@ -24,7 +24,7 @@ event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, Va
 | Structures | 8 | 8 | 0 | 0 | 0 |
 | Functions | 45 | 44 | 1 | 0 | 0 |
 | Types | 126 | 92 | 20 | 0 | 14 |
-| **All** | **1254** | **818** | **200** | **7** | **229** |
+| **All** | **1254** | **819** | **199** | **7** | **229** |
 
 Counting 🟡 as half, Carve covers about **73%** of core Skript by entry count.
 Leaving out the ⛔ entries that Pumpkin does not allow, it covers about **90%** of what can be done on Pumpkin.
@@ -180,7 +180,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Move On — `on step on <block>` (also `walk on`, `move on`): runs when the player moves onto a different block that is `<block>`; `event-block`, `event-location`; verified in-game; needs a restart after adding the first one (like `on move`)
 - ⛔ On Pathfind — Pumpkin has no pathfind event
 - ⬜ On Physics — possible: `block-physics-event-data` is fired by Pumpkin; register it only when a script uses `on physics` (very high volume); not started
-- 🟡 On Pick Up ⭐ — no `event-item` (Pumpkin 0.2.2 sends the entity type id, not the item); cancelling has no effect, the item is already in the inventory
+- ✅ On Pick Up ⭐ — `event-item` and `cancel event`; checked in game
 - ⛔ On Pig Zap — Pumpkin never fires its pig zap event
 - 🟡 On Piglin Barter — `on piglin barter` can be cancelled; `event-item` (input), `event-items` (drops), also `barter input` and `barter drops`; not verified in-game (needs a barter)
 - ✅ On Piston Extend — `event-text` is the direction and `event-location` the piston; verified in-game

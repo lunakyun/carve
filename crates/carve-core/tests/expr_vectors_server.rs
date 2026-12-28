@@ -77,6 +77,7 @@ impl Host for Mock {
                 }
                 .into(),
             ),
+            _ => return None,
         })
     }
 }

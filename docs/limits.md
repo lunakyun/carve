@@ -47,9 +47,6 @@ Carve itself. For the full feature-by-feature status, see the
   every small move or turn of the head.
 - **Consume:** `on consume` runs when the player starts eating or drinking,
   not when the item is used up. Pumpkin fires its event on the right click.
-- **Pick up:** `on pick up` has no `event-item` (Pumpkin 0.2.2 sends the
-  entity type id instead of the item), and `cancel event` doesn't stop the
-  pickup, because Pumpkin fires the event after the item is in the inventory.
 - **World names:** Pumpkin 0.2.2 gives every dimension the level folder's
   name, so Carve names the nether and the end by their dimension id
   (`minecraft:the_nether`, `minecraft:the_end`), not `world_nether` and

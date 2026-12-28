@@ -66,19 +66,20 @@ Checks per area (2026-11-15):
 | Area | Port | Checks | Skipped (Pumpkin limits) |
 |---|--:|--:|--:|
 | smoke | 25570 | 16 | 0 |
-| events | 25571 | 72 | 1 |
+| events | 25571 | 78 | 0 |
 | combat | 25572 | 58 | 1 |
 | items | 25573 | 90 | 3 |
 | world | 25574 | 114 | 1 |
-| player | 25575 | 162 | 2 |
+| player | 25575 | 162 | 1 |
 | language | 25576 | 218 | 0 |
 | freeze | 25660 | 81 | 0 |
 | first-run | 25700 | 13 | 0 |
 | case-chest | 25640 | 21 | 1 |
 | api-store | 25650 | 62 | 0 |
 | popular | 25680 | 26 | 0 |
+| gaps | 25730 | 86 | 0 |
 | `run.js` | 25565 | 68 | 0 |
-| **all** | | **900** | **9** |
+| **all** | | **992** | **7** |
 
 **Ports.** Area number `i` uses Java port `25570 + i` (smoke is 0, so
 25570). The harness turns off Bedrock, query, management and LAN broadcast

@@ -239,6 +239,20 @@ t.run(async () => {
   srv.console(`clear ${NAME}`)
   srv.console('kill @e[type=!player]')
 
+  // ---- pick up: the item and cancel ----
+  {
+    srv.console(`clear ${NAME}`)
+    await sleep(500)
+    const from = heard.length
+    const since = Date.now()
+    srv.console(`summon item ${bot.pos.x} ${ey} ${bot.pos.z} {Item:{id:"minecraft:emerald",count:1}}`)
+    await heardOne('pick up: event-item names the item', /^g:pickup .*emerald/i, 8000, from)
+    await sleep(1500)
+    const got = bot.packets.some((p) => p.t >= since && p.name === 'container_set_slot' && p.data && p.data.item && p.data.item.name === 'emerald')
+    t.check('pick up: cancel event keeps the item out of the inventory', !got)
+    srv.console('kill @e[type=!player]')
+  }
+
   // ---- server, world and block facts ----
   {
     const from = heard.length

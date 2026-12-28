@@ -384,3 +384,11 @@ command /p_sndstop:
 command /p_sndstopall:
     trigger:
         stop all sounds for player
+
+command /p_speed:
+    trigger:
+        set walk speed of player to 0.4
+        set player's flying speed to 0.3
+        send "p:speed %walk speed of player% %fly speed of player%" to player
+        reset walk speed of player
+        reset fly speed of player
