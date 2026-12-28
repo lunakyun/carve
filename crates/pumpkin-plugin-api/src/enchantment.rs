@@ -237,7 +237,6 @@ impl RegistrableEnchantment for EnchantmentBuilder {
         let enchantment = self.build()?;
         manager
             .register_enchantment(enchantment)
-            
             .map_err(EnchantmentError::RegistrationFailed)
     }
 }
@@ -246,7 +245,6 @@ impl RegistrableEnchantment for CustomEnchantment {
     fn register(self, manager: &EnchantmentManager) -> Result<(), EnchantmentError> {
         manager
             .register_enchantment(self)
-            
             .map_err(EnchantmentError::RegistrationFailed)
     }
 }
@@ -258,10 +256,7 @@ impl EnchantmentManager {
     ///
     /// # Errors
     /// Returns [`EnchantmentError`] if registration or validation fails.
-    pub fn register(
-        &self,
-        enchantment: impl RegistrableEnchantment,
-    ) -> Result<(), EnchantmentError> {
+    pub fn register(&self, enchantment: impl RegistrableEnchantment) -> Result<(), EnchantmentError> {
         enchantment.register(self)
     }
 

@@ -334,8 +334,7 @@ impl Villager<'_> {
     /// Gets the profession of this villager.
     #[must_use]
     pub fn get_profession(&self) -> VillagerProfession {
-        self.get_data()
-            .map_or(VillagerProfession::None, |d| d.profession)
+        self.get_data().map_or(VillagerProfession::None, |d| d.profession)
     }
 
     /// Sets the profession of this villager.
@@ -583,8 +582,7 @@ impl Shulker<'_> {
     /// Gets the attached block direction of this shulker.
     #[must_use]
     pub fn get_attached_face(&self) -> BlockDirection {
-        self.get_data()
-            .map_or(BlockDirection::Down, |d| d.attached_face)
+        self.get_data().map_or(BlockDirection::Down, |d| d.attached_face)
     }
 
     /// Sets the attached block direction of this shulker.
@@ -765,9 +763,6 @@ mod tests {
 
         data.update_age(20);
         data.update_baby(false);
-        assert_eq!(
-            (data.is_baby, data.age, data.in_love_ticks),
-            (false, 20, 20)
-        );
+        assert_eq!((data.is_baby, data.age, data.in_love_ticks), (false, 20, 20));
     }
 }

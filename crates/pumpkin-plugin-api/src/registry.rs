@@ -38,10 +38,7 @@ impl<T: ?Sized> Registry<T> {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
 
         let id = inner.next_id;
-        inner.next_id = inner
-            .next_id
-            .checked_add(1)
-            .expect("handler ID space exhausted");
+        inner.next_id = inner.next_id.checked_add(1).expect("handler ID space exhausted");
         inner.entries.insert(id, handler);
         id
     }

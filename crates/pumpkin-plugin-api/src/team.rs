@@ -1,8 +1,6 @@
 use crate::wit::pumpkin::plugin::common::NamedColor;
 use crate::wit::pumpkin::plugin::player::Player;
-use crate::wit::pumpkin::plugin::scoreboard::{
-    CollisionRule, NametagVisibility, Scoreboard, TeamSettings,
-};
+use crate::wit::pumpkin::plugin::scoreboard::{CollisionRule, NametagVisibility, Scoreboard, TeamSettings};
 use crate::wit::pumpkin::plugin::text::TextComponent;
 
 /// Builder for constructing [`TeamSettings`].
@@ -217,8 +215,7 @@ impl<'a> Team<'a> {
     /// Gets whether teammates can see friendly invisible players.
     #[must_use]
     pub fn can_see_friendly_invisibles(&self) -> bool {
-        self.get_settings()
-            .is_some_and(|s| s.see_friendly_invisibles)
+        self.get_settings().is_some_and(|s| s.see_friendly_invisibles)
     }
 
     /// Sets whether teammates can see friendly invisible players.
@@ -270,8 +267,7 @@ impl<'a> Team<'a> {
 
     /// Removes a player or entity name from this team.
     pub fn remove_player(&self, player_name: &str) {
-        self.scoreboard
-            .remove_player_from_team(&self.name, player_name);
+        self.scoreboard.remove_player_from_team(&self.name, player_name);
     }
 
     /// Checks if a player or entity name is in this team.
@@ -354,10 +350,7 @@ mod tests {
         assert!(!settings.friendly_fire);
         assert!(settings.see_friendly_invisibles);
         assert_eq!(settings.color, NamedColor::Red);
-        assert_eq!(
-            settings.nametag_visibility,
-            NametagVisibility::HideForOtherTeams
-        );
+        assert_eq!(settings.nametag_visibility, NametagVisibility::HideForOtherTeams);
         assert_eq!(settings.collision_rule, CollisionRule::PushOwnTeam);
     }
 }
