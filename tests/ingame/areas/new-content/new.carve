@@ -1,0 +1,282 @@
+# New mobs, weapons, jukebox and sounds. Results go to chat as n:<key> <value>.
+
+on load:
+    set {n::kills} to 0
+
+command /narena:
+    trigger:
+        execute console command "fill -6 99 -6 6 99 12 stone"
+        execute console command "tp %player% 0.5 100 0.5"
+        send "n:arena" to player
+
+command /nm0:
+    trigger:
+        spawn a happy ghast at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a happy ghast:
+            send "n:is happy ghast" to player
+        send "n:count happy ghast %size of all happy ghasts%" to player
+        despawn last spawned entity
+
+command /nm1:
+    trigger:
+        spawn a copper golem at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a copper golem:
+            send "n:is copper golem" to player
+        send "n:count copper golem %size of all copper golems%" to player
+        despawn last spawned entity
+
+command /nm2:
+    trigger:
+        spawn a nautilus at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a nautilus:
+            send "n:is nautilus" to player
+        send "n:count nautilus %size of all nautiluses%" to player
+        despawn last spawned entity
+
+command /nm3:
+    trigger:
+        spawn a zombie nautilus at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a zombie nautilus:
+            send "n:is zombie nautilus" to player
+        send "n:count zombie nautilus %size of all zombie nautiluses%" to player
+        despawn last spawned entity
+
+command /nm4:
+    trigger:
+        spawn a creaking at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a creaking:
+            send "n:is creaking" to player
+        send "n:count creaking %size of all creakings%" to player
+        despawn last spawned entity
+
+command /nm5:
+    trigger:
+        spawn a breeze at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a breeze:
+            send "n:is breeze" to player
+        send "n:count breeze %size of all breezes%" to player
+        despawn last spawned entity
+
+on spawn of breeze:
+    broadcast "n:spawned breeze"
+
+command /nm6:
+    trigger:
+        spawn a sulfur cube at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a sulfur cube:
+            send "n:is sulfur cube" to player
+        send "n:count sulfur cube %size of all sulfur cubes%" to player
+        despawn last spawned entity
+
+command /nm7:
+    trigger:
+        spawn a camel husk at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a camel husk:
+            send "n:is camel husk" to player
+        send "n:count camel husk %size of all camel husks%" to player
+        despawn last spawned entity
+
+command /nm8:
+    trigger:
+        spawn a parched at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a parched:
+            send "n:is parched" to player
+        send "n:count parched %size of all parched%" to player
+        despawn last spawned entity
+
+command /nm9:
+    trigger:
+        spawn an armadillo at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is an armadillo:
+            send "n:is armadillo" to player
+        send "n:count armadillo %size of all armadillos%" to player
+        despawn last spawned entity
+
+command /nm10:
+    trigger:
+        spawn a sniffer at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a sniffer:
+            send "n:is sniffer" to player
+        send "n:count sniffer %size of all sniffers%" to player
+        despawn last spawned entity
+
+command /nm11:
+    trigger:
+        spawn a bogged at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a bogged:
+            send "n:is bogged" to player
+        send "n:count bogged %size of all bogged%" to player
+        despawn last spawned entity
+
+command /nm12:
+    trigger:
+        spawn a frostbite at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a frostbite:
+            send "n:is frostbite" to player
+        send "n:count frostbite %size of all frostbites%" to player
+        despawn last spawned entity
+
+command /nm13:
+    trigger:
+        spawn a mannequin at (location of player) offset by vector(0, 1, 6)
+        if last spawned entity is a mannequin:
+            send "n:is mannequin" to player
+        send "n:count mannequin %size of all mannequins%" to player
+        despawn last spawned entity
+
+on damage of sniffer:
+    broadcast "n:hurt sniffer"
+
+on spawn of armadillo:
+    broadcast "n:spawned armadillo"
+
+on death of breeze:
+    broadcast "n:died breeze"
+
+on rightclick on a chicken:
+    broadcast "n:clicked chicken"
+
+command /nbreeze:
+    trigger:
+        spawn a breeze at (location of player) offset by vector(0, 0, 3)
+        kill last spawned entity
+
+command /ncreaking:
+    trigger:
+        spawn a sniffer at (location of player) offset by vector(0, 0, 3)
+        damage last spawned entity by 1
+
+command /nchicken:
+    trigger:
+        spawn a chicken at (location of player) offset by vector(0, 0, 2)
+
+command /nclear:
+    trigger:
+        execute console command "kill @e[type=!player]"
+        send "n:clear" to player
+
+# ---- weapons ----
+
+on damage:
+    broadcast "n:dmg v=%victim% a=%attacker% d=%damage% c=%damage cause%"
+    if attacker is set:
+        broadcast "n:fall %fall distance of attacker%"
+
+on projectile hit:
+    broadcast "n:phit at=%event-location%"
+
+command /npig:
+    trigger:
+        spawn a pig at (location of player) offset by vector(0, 0, 3)
+        set {n::pig} to last spawned entity
+        send "n:pig" to player
+
+command /nfallpig:
+    trigger:
+        set fall distance of {n::pig} to 7
+        send "n:pigfall %fall distance of {n::pig}%" to player
+
+command /nfallme:
+    trigger:
+        set fall distance of player to 12
+        send "n:myfall %fall distance of player%" to player
+
+command /nshoot:
+    trigger:
+        shoot wind charge from player
+        send "n:shot %type of last spawned entity%" to player
+
+command /nwind:
+    trigger:
+        spawn a wind charge at (location of player) offset by vector(0, 3, 3)
+        send "n:wind %type of last spawned entity% %size of all wind charges%" to player
+
+command /ngive <text>:
+    trigger:
+        clear inventory of player
+        if arg-1 is "mace":
+            give a mace to player
+        if arg-1 is "spear":
+            give a netherite spear to player
+        if arg-1 is "charge":
+            give 4 wind charges to player
+        if arg-1 is "disc":
+            give a music disc 5 to player
+        if arg-1 is "egg":
+            give an armadillo spawn egg to player
+        if arg-1 is "chicken":
+            give a stick to player
+        send "n:gave %player's tool%" to player
+
+command /nitems:
+    trigger:
+        clear inventory of player
+        give a wooden spear to player
+        give a stone spear to player
+        give a copper spear to player
+        give an iron spear to player
+        give a golden spear to player
+        give a diamond spear to player
+        give a netherite spear to player
+        give a breeze rod to player
+        give a heavy core to player
+        give a music disc creator music box to player
+        give a calcite slab to player
+        send "n:items ok" to player
+        if player has a heavy core:
+            send "n:has heavy core" to player
+        if player has a diamond spear:
+            send "n:has diamond spear" to player
+
+command /nblocks:
+    trigger:
+        set block at (location of player) offset by vector(3, 0, 0) to heavy core
+        set block at (location of player) offset by vector(4, 0, 0) to polished calcite
+        wait 2 ticks
+        send "n:blocks %type of block at (location of player) offset by vector(3, 0, 0)%, %type of block at (location of player) offset by vector(4, 0, 0)%" to player
+
+# ---- jukebox ----
+
+command /njuke:
+    trigger:
+        set {n::j} to (location of player) offset by vector(2, 0, 0)
+        set block at {n::j} to jukebox
+        play music disc "cat" at {n::j}
+        send "n:queued disc=%disc in {n::j}%" to player
+        if jukebox at {n::j} is playing:
+            send "n:queued playing" to player
+
+command /njstate:
+    trigger:
+        send "n:state disc=%music disc in jukebox at {n::j}%" to player
+        if {n::j} is playing a disc:
+            send "n:state playing" to player
+        if jukebox at {n::j} isn't playing:
+            send "n:state silent" to player
+
+command /njswap:
+    trigger:
+        set {d} to "pigstep"
+        insert music disc {d} into jukebox at {n::j}
+        send "n:swapped" to player
+
+command /njvar:
+    trigger:
+        insert music disc creator music box into {n::j}
+        send "n:inserted" to player
+
+command /njeject:
+    trigger:
+        eject disc from {n::j}
+        send "n:ejected disc=%disc in {n::j}%" to player
+
+command /njempty:
+    trigger:
+        set {_b} to (location of player) offset by vector(0, 0, -3)
+        play music disc "cat" at {_b}
+        send "n:empty done" to player
+
+command /nsound:
+    trigger:
+        play sound "music_disc.cat" to player
+        send "n:sound" to player
