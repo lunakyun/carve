@@ -12,6 +12,7 @@ players and from the server console. Every reply starts with `[Carve]`.
 | `/carve disable <script\|all>` | `carve:enable` | Disables a script and stops its triggers right away. |
 | `/carve list [enabled\|disabled]` | `carve:admin` | Scripts with their trigger and error counts. |
 | `/carve info` | `carve:admin` | Versions and counts: scripts, triggers, commands, functions, variables, data folder. |
+| `/carve addons` | `carve:admin` | Installed [addons](addons.md), their version and how much syntax they add. |
 | `/carve info <script>` | `carve:admin` | A script's triggers, commands, functions and options. |
 | `/carve errors [<script>]` | `carve:admin` | Errors of the last load or reload, in Skript's layout, with "did you mean". |
 | `/carve vars list [<prefix>]` | `carve:vars` | Variables (the first 20), optionally only those starting with a prefix. |

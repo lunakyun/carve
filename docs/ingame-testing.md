@@ -83,8 +83,9 @@ Checks per area (2026-11-15):
 | custom-items | 25620 | 58 | 1 |
 | gaps | 25730 | 86 | 0 |
 | new-content | 25780 | 43 | 0 |
+| addons | 25790 | 45 | 0 |
 | `run.js` | 25565 | 68 | 0 |
-| **all** | | **1264** | **8** |
+| **all** | | **1309** | **8** |
 
 **Ports.** Area number `i` uses Java port `25570 + i` (smoke is 0, so
 25570). The harness turns off Bedrock, query, management and LAN broadcast
@@ -100,6 +101,11 @@ ports, `ops.json`, `carve.wasm` and the scripts, and deletes Carve's saved
 state (`carve.redb`, the old `variables.json`, `bounds.json` and `first_join.txt`)
 and the world unless you pass `keepVariables` or `keepWorld`. The server log
 is saved to `.test/areas/<name>/last-run.log`.
+
+The `addons` area (port 25790) builds the example addon and a test addon and
+installs them as real plugins. It needs the Pumpkin source next to the
+reference assets, or in `PUMPKIN_SRC`, because it builds the addons against it
+instead of downloading Pumpkin.
 
 A minimal area:
 
