@@ -1760,11 +1760,16 @@ impl P<'_> {
         let start = self.pos - 1;
         let mut words = vec![lower];
         let mut i = self.pos;
-        while let Some(Tok::Word(w)) = self.toks.get(i) {
-            if words.len() >= 5 {
-                break;
+        while words.len() < 5 {
+            match self.toks.get(i) {
+                Some(Tok::Word(w)) => words.push(w.to_ascii_lowercase()),
+                // `music disc 11`, `disc fragment 5`: only kept when the
+                // whole run is an item name.
+                Some(Tok::Num(v)) if v.fract() == 0.0 && *v > 0.0 && *v < 100.0 => {
+                    words.push(format!("{v}"));
+                }
+                _ => break,
             }
-            words.push(w.to_ascii_lowercase());
             i += 1;
         }
         // More words after the end could make a longer item name.
@@ -2249,7 +2254,10 @@ impl P<'_> {
                             count: 1,
                         })
                     }
-                    "player" | "event-player" => Ok(Expr::Player),
+                    // `player head` and `player wall head` are items.
+                    "player" | "event-player" if !matches!(self.peek(), Some(t) if t.is_lit("head") || t.is_lit("wall")) => {
+                        Ok(Expr::Player)
+                    }
                     "victim" if self.env.has_attacker && !self.env.in_function => {
                         Ok(Self::textdir_op(TextOp::Victim, Vec::new()))
                     }
@@ -2730,7 +2738,8 @@ impl P<'_> {
                         self.pos = np;
                         self.prop_of(prop)
                     }
-                    "name" => {
+                    // `name tag` is an item.
+                    "name" if !matches!(self.peek(), Some(t) if t.is_lit("tag")) => {
                         if !matches!(self.peek(), Some(t) if t.is_lit("of")) {
                             return Err("expected 'name of <player>'".into());
                         }

@@ -163,7 +163,9 @@ pub fn is_entity_click_filter(text: &str) -> bool {
     entity_parts(text).iter().all(|p| {
         let id = p.replace(' ', "_");
         GENERIC_ENTITY.contains(p)
-            || (crate::entities::kind_of(&id).is_some() && !crate::items::is_known(&id))
+            // `tnt` is a block too, and a click on the block wins. Other names that
+            // are items as well (chicken, minecart) can only be clicked as entities.
+            || crate::entities::kind_of(&id).is_some_and(|k| k != "tnt")
     })
 }
 

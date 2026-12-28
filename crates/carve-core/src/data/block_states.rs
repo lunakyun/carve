@@ -1,5 +1,5 @@
 //! Block state properties of every vanilla block that has any, generated from
-//! Pumpkin's `assets/blocks.json` and `assets/properties.json` (26.3).
+//! Pumpkin's `assets/blocks.json` and `assets/properties.json` (26.4).
 //! A state id is the block's first state id plus a mixed-radix number of the
 //! property value indexes, the last property changing fastest.
 
@@ -254,6 +254,7 @@ pub static PROPS: &[(&str, &[&str])] = &[
         "potent_sulfur_state",
         &["dry", "wet", "dormant", "erupting", "continuous"],
     ),
+    ("playlist_mode", &["true", "false"]),
 ];
 
 /// Block id (no `minecraft:`) and its properties (indexes into [`PROPS`]), sorted by id.
@@ -363,6 +364,7 @@ pub static BLOCKS: &[(&str, &[u8])] = &[
     ("brick_slab", &[99, 34]),
     ("brick_stairs", &[45, 60, 100, 34]),
     ("brick_wall", &[51, 52, 53, 37, 34, 54]),
+    ("brittle_ice", &[66]),
     ("brown_banner", &[92]),
     ("brown_bed", &[45, 23, 93]),
     ("brown_candle", &[73, 20, 34]),
@@ -382,6 +384,10 @@ pub static BLOCKS: &[(&str, &[u8])] = &[
     ("bubble_coral_wall_fan", &[45, 34]),
     ("cactus", &[70]),
     ("cake", &[72]),
+    ("calcite_pillar", &[36]),
+    ("calcite_slab", &[99, 34]),
+    ("calcite_stairs", &[45, 60, 100, 34]),
+    ("calcite_wall", &[51, 52, 53, 37, 34, 54]),
     ("calibrated_sculk_sensor", &[45, 87, 106, 34]),
     ("campfire", &[45, 20, 29, 34]),
     ("candle", &[73, 20, 34]),
@@ -594,6 +600,8 @@ pub static BLOCKS: &[(&str, &[u8])] = &[
     ("horn_coral", &[34]),
     ("horn_coral_fan", &[34]),
     ("horn_coral_wall_fan", &[45, 34]),
+    ("ice_crystal", &[43, 34]),
+    ("icicle", &[0, 105, 104, 34]),
     ("infested_deepslate", &[36]),
     ("iron_bars", &[40, 39, 41, 34, 42]),
     ("iron_chain", &[36, 34]),
@@ -601,7 +609,7 @@ pub static BLOCKS: &[(&str, &[u8])] = &[
     ("iron_trapdoor", &[45, 60, 24, 26, 34]),
     ("jack_o_lantern", &[45]),
     ("jigsaw", &[48]),
-    ("jukebox", &[16]),
+    ("jukebox", &[16, 124]),
     ("jungle_button", &[49, 45, 26]),
     ("jungle_door", &[45, 59, 96, 24, 26]),
     ("jungle_fence", &[40, 39, 41, 34, 42]),
@@ -765,6 +773,9 @@ pub static BLOCKS: &[(&str, &[u8])] = &[
     ("oxidized_cut_copper_slab", &[99, 34]),
     ("oxidized_cut_copper_stairs", &[45, 60, 100, 34]),
     ("oxidized_lightning_rod", &[43, 26, 34]),
+    ("packed_ice_brick_slab", &[99, 34]),
+    ("packed_ice_brick_stairs", &[45, 60, 100, 34]),
+    ("packed_ice_brick_wall", &[51, 52, 53, 37, 34, 54]),
     ("pale_hanging_moss", &[31]),
     ("pale_moss_carpet", &[3, 51, 52, 53, 54]),
     ("pale_oak_button", &[49, 45, 26]),
@@ -821,6 +832,12 @@ pub static BLOCKS: &[(&str, &[u8])] = &[
     ("polished_blackstone_slab", &[99, 34]),
     ("polished_blackstone_stairs", &[45, 60, 100, 34]),
     ("polished_blackstone_wall", &[51, 52, 53, 37, 34, 54]),
+    ("polished_calcite_brick_slab", &[99, 34]),
+    ("polished_calcite_brick_stairs", &[45, 60, 100, 34]),
+    ("polished_calcite_brick_wall", &[51, 52, 53, 37, 34, 54]),
+    ("polished_calcite_slab", &[99, 34]),
+    ("polished_calcite_stairs", &[45, 60, 100, 34]),
+    ("polished_calcite_wall", &[51, 52, 53, 37, 34, 54]),
     ("polished_cinnabar_slab", &[99, 34]),
     ("polished_cinnabar_stairs", &[45, 60, 100, 34]),
     ("polished_cinnabar_wall", &[51, 52, 53, 37, 34, 54]),
@@ -940,6 +957,9 @@ pub static BLOCKS: &[(&str, &[u8])] = &[
     ("smooth_stone_slab", &[99, 34]),
     ("sniffer_egg", &[77]),
     ("snow", &[78]),
+    ("snow_brick_slab", &[99, 34]),
+    ("snow_brick_stairs", &[45, 60, 100, 34]),
+    ("snow_brick_wall", &[51, 52, 53, 37, 34, 54]),
     ("soul_campfire", &[45, 20, 29, 34]),
     ("soul_lantern", &[12, 34]),
     ("soul_wall_torch", &[45]),

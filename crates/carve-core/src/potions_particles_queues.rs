@@ -1291,7 +1291,10 @@ impl P<'_> {
                 let p = self.c_of(0)?;
                 node(Op::Skull, vec![p], Ty::Item)
             }
-            "splash" | "lingering" if self.c_lit(0, "potion") => {
+            // Without `of <effect>`, `splash potion` is the item.
+            "splash" | "lingering"
+                if self.c_lit(0, "potion") && (self.c_lit(1, "of") || self.c_lit(1, "item")) =>
+            {
                 self.pos += 1;
                 if self.c_lit(0, "item") {
                     self.pos += 1;

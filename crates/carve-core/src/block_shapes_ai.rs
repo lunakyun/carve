@@ -411,6 +411,7 @@ impl P<'_> {
                 node(op, vec![it], Ty::Number)
             }
             "ender" | "enderchest" => {
+                let before = self.pos;
                 if lw == "ender" {
                     if !self.c4(0, "chest") {
                         return Ok(None);
@@ -419,6 +420,10 @@ impl P<'_> {
                 }
                 if self.c4(0, "inventory") {
                     self.pos += 1;
+                } else if !(self.c4(0, "of") || self.c4(0, "in")) {
+                    // The `ender chest` block or item.
+                    self.pos = before;
+                    return Ok(None);
                 }
                 let p = self.shape_of("ender chest")?;
                 if !matches!(p.ty(self.env), Ty::Player | Ty::Object) {

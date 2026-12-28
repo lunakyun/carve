@@ -101,6 +101,7 @@ pub fn kind_of(name: &str) -> Option<&'static str> {
     let name = match name {
         "primed_tnt" | "tnt_primed" | "primed_tnts" => "tnt",
         "fire_ball" => "fireball",
+        "endermen" => "enderman",
         n => n,
     };
     find(name)
