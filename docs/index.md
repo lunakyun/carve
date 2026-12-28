@@ -25,6 +25,7 @@ lastUpdated: false
 
 - Runs on Pumpkin 0.3.1 (Minecraft 26.4.1). It no longer loads on Pumpkin 0.2.2. [Getting started](/getting-started)
 - Money is built in: `add 50 to player's balance`, saved for offline players too. [Economy](/syntax/economy)
+- [Dialogs](/syntax/dialogs), [custom items](/syntax/custom-items) and [addons](/addons), new in 0.4.2.
 - New installs start with example scripts, turned off until you want them.
 - Scripts can end in `.sk` as well as `.carve`.
 
