@@ -7,7 +7,7 @@ editLink: false
 
 # Conditions
 
-Conditions go after `if`, `else if` and `while`, or on a line of their own. 185 entries. Search all of them on the [reference home](./index.md).
+Conditions go after `if`, `else if` and `while`, or on a line of their own. 186 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -2309,6 +2309,22 @@ if tooltip of diamond sword is shown:
 ```
 
 Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+
+## Jukebox is playing {#jukebox_playing}
+
+```carve
+[the] jukebox at %location% (is|is not|isn't) playing
+%location% (is|is not|isn't) playing [a] [music] disc
+```
+
+Checks if a jukebox is playing a disc.
+
+```carve
+if jukebox at targeted block of player is playing:
+    send "music!" to player
+```
+
+Since **unreleased** · Guide: [jukebox](../syntax/jukebox.md)
 
 ## Lid is open/closed {#mobitem_lid}
 

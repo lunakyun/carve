@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 189 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 190 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -795,6 +795,20 @@ on dialog click:
 ```
 
 Since **unreleased** · Guide: [dialogs](../syntax/dialogs.md)
+
+## Disc in a jukebox {#jukebox_disc}
+
+```carve
+[the] [music] disc (in|of) %location%
+```
+
+The disc inside a jukebox, or nothing.
+
+```carve
+send "%disc in targeted block of player%" to player
+```
+
+Since **unreleased** · Guide: [jukebox](../syntax/jukebox.md)
 
 ## Display and tab list name {#display_name}
 

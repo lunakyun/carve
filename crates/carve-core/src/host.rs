@@ -336,6 +336,15 @@ pub trait Host {
     }
 
     /// Write one of those states. The core has already clamped it.
+    /// `fall distance` of an entity that is not a player: read it, or set it
+    /// first. `None` when the entity is gone.
+    fn entity_fall_distance(&mut self, _entity: &crate::value::EntityRef, _set: Option<f64>) -> Option<f64> {
+        None
+    }
+
+    /// `damage <mob> by <n>`: hurt a living entity, so damage events run.
+    fn entity_damage(&mut self, _entity: &crate::value::EntityRef, _amount: f64) {}
+
     fn set_pstat(&mut self, _player: &PlayerRef, _stat: crate::expr_player_state::PStat, _value: f64) {}
 
     /// Eye position and world name. The default is the feet position plus 1.62.
@@ -1360,6 +1369,18 @@ pub trait Host {
     /// Block id, state id and the block's first state id at a position.
     fn block_state_prop(&mut self, _at: &BlockPos) -> Option<crate::entity_block_properties::BlockState> {
         None
+    }
+
+    /// The jukebox at a block. `Err` when there is no jukebox there.
+    fn jukebox(
+        &mut self,
+        _op: &crate::jukebox::JukeOp,
+        _world: Option<&str>,
+        _x: i32,
+        _y: i32,
+        _z: i32,
+    ) -> Result<crate::value::Value, String> {
+        Err("jukeboxes are not supported here".into())
     }
 
     /// Mob, sign and potion changes of `drops_border_leashes` (creepers, babies,

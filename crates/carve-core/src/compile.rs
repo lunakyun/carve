@@ -287,6 +287,8 @@ pub enum Cond {
     MobBlockState(Box<crate::conditions_mob_block_state::MobBlockCond>),
     /// `can age` (`drops_border_leashes`).
     CanAge(Box<crate::drops_border_leashes::CanAge>),
+    /// `jukebox at <block> is playing` (`jukebox`).
+    Jukebox(Box<crate::jukebox::Playing>),
     /// `{_gui} contains diamond` (see `gaps`).
     Gap(Box<crate::gaps::GapCond>),
     HasPerm {
@@ -419,6 +421,8 @@ pub enum Effect {
     Quaternions(Box<crate::quaternions_protocol::QuatEffect>),
     /// Effects of `drops_border_leashes` (cooldowns, drops, creepers, leashes, ...).
     DropsBorder(Box<crate::drops_border_leashes::Fx>),
+    /// Putting a music disc in a jukebox or taking it out (`jukebox`).
+    Jukebox(Box<crate::jukebox::Fx>),
     /// Effects of `effects_entity_commands` (horns, silence, trees, script switching, ...).
     EntityCommands(Box<crate::effects_entity_commands::Fx>),
     SetHealth(Expr, Expr),
@@ -1791,6 +1795,9 @@ impl Cx<'_> {
         if let Some(c) = crate::conditions_flags_metadata::parse_cond(toks, &self.env) {
             return Some(c);
         }
+        if let Some(c) = crate::jukebox::parse_cond(toks, &self.env) {
+            return Some(c);
+        }
         if let Some(c) = crate::drops_border_leashes::parse_cond(toks, &self.env) {
             return Some(c);
         }
@@ -1985,6 +1992,17 @@ impl Cx<'_> {
             }
         }
         match crate::block_shapes_ai::parse_effect(&toks, &self.env) {
+            Ok(Some(eff)) => {
+                self.emit(Instr::Eff(eff), num);
+                return;
+            }
+            Ok(None) => {}
+            Err(msg) => {
+                self.err(num, msg);
+                return;
+            }
+        }
+        match crate::jukebox::parse_effect(&toks, &self.env) {
             Ok(Some(eff)) => {
                 self.emit(Instr::Eff(eff), num);
                 return;

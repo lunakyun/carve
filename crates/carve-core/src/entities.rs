@@ -1156,6 +1156,10 @@ impl Engine {
             }
             return Ok(());
         };
+        if h.op == HfOp::Damage {
+            host.entity_damage(r, amount.max(0.0));
+            return Ok(());
+        }
         let cur = host.entity_health(r);
         let target = match (h.op, cur) {
             (HfOp::Set(Vital::Health), _) => amount,

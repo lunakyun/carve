@@ -13,7 +13,7 @@ use pumpkin_plugin_api::events::{
 };
 use pumpkin_plugin_api::{DamageType, Server};
 
-use super::{EventAccess, State, TickHost, WasmHost, text, with_state};
+use super::{EventAccess, State, TickHost, WasmHost, text, uuid, with_state};
 
 /// How long a hit counts as the cause of a death (5 seconds, like Skript).
 const KILL_CREDIT_TICKS: u64 = 100;
@@ -103,6 +103,8 @@ impl State {
         victim: i32,
         damage: f32,
         attacker: Option<i32>,
+        // The attacker hit in person, not with a projectile.
+        melee: bool,
         cause: String,
     ) -> FireOutcome {
         let mut ctx = self.victim_ctx(host, victim);
@@ -111,7 +113,8 @@ impl State {
         if let Some(a) = attacker {
             self.set_attacker(host, &mut ctx, a);
         }
-        if carve_core::custom_items::wants(carve_core::custom_items::ItemEv::Hit)
+        if melee
+            && carve_core::custom_items::wants(carve_core::custom_items::ItemEv::Hit)
             && let Some(p) = ctx.attacker.clone()
             && let Some(pl) = host.own_player(&p)
         {
@@ -129,7 +132,7 @@ impl State {
     #[cold]
     fn run_late(&mut self, host: &mut WasmHost, l: LateHit) {
         if self.engine.table().has_event(EventKind::Damage) {
-            self.fire_damage(host, l.victim, l.damage, None, l.cause);
+            self.fire_damage(host, l.victim, l.damage, None, false, l.cause);
         }
     }
 
@@ -150,6 +153,8 @@ impl EventHandler<EntityDamageEvent> for OnDamage {
         let out = with_state(&server, None, |st, host| {
             st.flush_late(host, None);
             st.track_hit(host, data.entity_id, data.damage, Some(data.damage_type), None);
+            st.wind_hit =
+                (data.damage_type == DamageType::WindCharge).then_some((data.entity_id, st.hs.tick));
             if !st.engine.table().has_event(EventKind::Damage) {
                 return None;
             }
@@ -165,7 +170,7 @@ impl EventHandler<EntityDamageEvent> for OnDamage {
                 return None;
             }
             st.damage_pending = Some((data.entity_id, true, st.hs.tick));
-            Some(st.fire_damage(host, data.entity_id, data.damage, None, cause))
+            Some(st.fire_damage(host, data.entity_id, data.damage, None, false, cause))
         });
         if let Some(Some(o)) = out {
             if o.cancelled {
@@ -195,7 +200,23 @@ impl EventHandler<EntityDamageByEntityEvent> for OnDamageByEntity {
                 _ => None,
             };
             st.flush_late(host, Some(data.entity_id));
-            st.track_hit(host, data.entity_id, data.damage, None, Some(data.damager_id));
+            // Like Skript, the attacker of a projectile hit is who shot it.
+            let attacker = data
+                .shooter_uuid
+                .and_then(|u| host.entity_id_of(&uuid::to_string(u)))
+                .unwrap_or(data.damager_id);
+            st.track_hit(host, data.entity_id, data.damage, None, Some(attacker));
+            // Pumpkin fires no projectile hit event for wind charges, so a hit
+            // on an entity is reported from its damage event.
+            let wind = st.wind_hit.take() == Some((data.entity_id, st.hs.tick));
+            if wind && st.engine.table().has_event(EventKind::ProjectileHit) {
+                let hit_player = st.player_by_entity(host, data.entity_id);
+                let location = host.location_of_id(data.entity_id);
+                if super::events_items::fire_projectile_hit(st, host, location, hit_player) {
+                    data.cancelled = true;
+                    return None;
+                }
+            }
             if !st.engine.table().has_event(EventKind::Damage) {
                 return None;
             }
@@ -208,7 +229,8 @@ impl EventHandler<EntityDamageByEntityEvent> for OnDamageByEntity {
             }
             st.damage_pending = None;
             let cause = plain.unwrap_or_else(|| cause_text(&data.cause));
-            Some(st.fire_damage(host, data.entity_id, data.damage, Some(data.damager_id), cause))
+            let melee = attacker == data.damager_id;
+            Some(st.fire_damage(host, data.entity_id, data.damage, Some(attacker), melee, cause))
         });
         if let Some(Some(o)) = out {
             if o.cancelled {

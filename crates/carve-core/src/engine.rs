@@ -522,6 +522,7 @@ fn may_fail(e: &Effect) -> bool {
             | Effect::PlayerState(_)
             | Effect::EntityCommands(_)
             | Effect::DropsBorder(_)
+            | Effect::Jukebox(_)
             | Effect::Sb(_)
             | Effect::Sbt(_)
             | Effect::Inv(_)
@@ -1878,6 +1879,7 @@ impl Engine {
             Cond::Block(b) => self.block_cond(b, ex, host),
             Cond::Bound(b) => self.bound_cond(b, ex, host),
             Cond::Wt(w) => self.wt_cond(w, ex, host),
+            Cond::Jukebox(c) => self.jukebox_cond(c, ex, host),
             Cond::Sb(c, negate) => Ok(self.sb_cond(c, ex, host)? != *negate),
             Cond::Nbt(n) => self.nbt_cond(n, ex, host),
             Cond::Ent(c) => self.ent_cond(c, ex, host),
@@ -2476,6 +2478,7 @@ impl Engine {
             Expr::Nbt(n) => self.nbt_expr(n, ex, host)?,
             Expr::Date(op, args) => self.eval_date(*op, args, ex, host)?,
             Expr::Wt(w) => self.wt_eval(w, ex, host)?,
+            Expr::JukeboxDisc(at) => self.jukebox_disc(at, ex, host)?,
             Expr::Skb(s) => self.skb_eval(s, ex, host)?,
             Expr::TextDirections(w) => self.eval_text_directions(w, ex, host)?,
             Expr::Color(on, e) => {
@@ -3100,7 +3103,18 @@ impl Engine {
             Effect::PlayerVisibility(w) => self.run_player_visibility(w, ex, host)?,
             Effect::PlayerStat(w) => {
                 let v = self.eval(&w.value, ex, host)?;
-                if let Some(p) = self.player(&w.player, ex, host)? {
+                let mob = match w.stat {
+                    crate::expr_player_state::PStat::FallDistance if !matches!(w.player, Expr::Player) => {
+                        match self.eval(&w.player, ex, host)? {
+                            Value::Entity(e) => Some(e),
+                            _ => None,
+                        }
+                    }
+                    _ => None,
+                };
+                if let Some(e) = mob {
+                    crate::expr_player_state::run_mob(w, &v, &e, host);
+                } else if let Some(p) = self.player(&w.player, ex, host)? {
                     crate::expr_player_state::run(w, &v, &p, host);
                 }
             }
@@ -3253,6 +3267,7 @@ impl Engine {
             Effect::BlockShapes(c) => self.shape_effect(c, ex, host)?,
             Effect::Bound(b) => self.bound_effect(b, ex, host)?,
             Effect::Wt(w) => self.wt_effect(w, ex, host)?,
+            Effect::Jukebox(f) => self.jukebox_effect(f, ex, host)?,
             Effect::Sb(s) => self.sb_effect(s, ex, host)?,
             Effect::Sbt(s) => self.sbt_effect(s, ex, host)?,
             Effect::Nbt(n) => self.nbt_effect(n, ex, host)?,

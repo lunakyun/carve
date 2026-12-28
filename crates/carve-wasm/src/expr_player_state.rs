@@ -60,6 +60,14 @@ impl WasmHost<'_> {
         })
     }
 
+    pub(crate) fn entity_fall_impl(&mut self, e: &carve_core::EntityRef, set: Option<f64>) -> Option<f64> {
+        let entity = self.find_entity(&e.uuid)?;
+        if let Some(v) = set {
+            entity.set_fall_distance(v as f32);
+        }
+        Some(f64::from(entity.get_fall_distance()))
+    }
+
     pub(crate) fn set_pstat_impl(&mut self, p: &PlayerRef, s: PStat, v: f64) {
         let Some(pl) = self.get(p) else { return };
         let e = pl.as_entity();

@@ -57,6 +57,7 @@ pub mod host;
 pub mod inventories;
 pub mod item_meta;
 pub mod items;
+pub mod jukebox;
 pub mod lexer;
 pub mod list_literals;
 pub mod list_ops;

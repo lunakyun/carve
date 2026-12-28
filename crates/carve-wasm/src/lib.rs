@@ -84,6 +84,7 @@ mod events_items;
 mod fx;
 mod gaps;
 mod inv;
+mod jukebox;
 mod live_props;
 mod modern;
 mod raw;
@@ -139,6 +140,8 @@ struct State {
     damage_pending: Option<(i32, bool, u64)>,
     /// A hit whose by-entity event may still follow (see `combat`).
     late_hit: Option<combat::LateHit>,
+    /// Victim and tick of a wind charge hit, for `on projectile hit`.
+    wind_hit: Option<(i32, u64)>,
     /// Extra events (`events_blocks_players`) that have a listener on the server.
     ext_registered: Vec<carve_core::events_blocks_players::ExtEvent>,
     /// World time of the previous tick, for `at <time>:` triggers.
@@ -325,6 +328,7 @@ fn with_state<R>(
         reply,
         deferred: Vec::new(),
         pending_blocks: Vec::new(),
+        pending_discs: Vec::new(),
         pending_entities: Vec::new(),
         origin: None,
         failures: Vec::new(),
@@ -455,6 +459,8 @@ struct WasmHost<'a> {
     /// Blocks set by queued calls that have not run yet, so a read in the same
     /// effect (block data) sees the new block.
     pending_blocks: Vec<(BlockPos, String)>,
+    /// Discs put in or taken out by queued calls that have not run yet.
+    pending_discs: Vec<(BlockPos, Option<String>)>,
     /// Entities queued to spawn in this run: calls on them wait for the spawn.
     pending_entities: Vec<String>,
     /// The script line of the effect that runs now.
@@ -1844,6 +1850,30 @@ impl WasmHost<'_> {
         self.drops_query_impl(op)
     }
 
+    fn entity_damage(&mut self, e: &carve_core::EntityRef, amount: f64) {
+        let Some(living) = self.find_entity(&e.uuid).and_then(|e| e.as_living()) else {
+            return;
+        };
+        defer(move || async move {
+            living.damage(amount as f32, DamageType::Generic).await;
+        });
+    }
+
+    fn entity_fall_distance(&mut self, e: &carve_core::EntityRef, set: Option<f64>) -> Option<f64> {
+        self.entity_fall_impl(e, set)
+    }
+
+    fn jukebox(
+        &mut self,
+        op: &carve_core::jukebox::JukeOp,
+        world: Option<&str>,
+        x: i32,
+        y: i32,
+        z: i32,
+    ) -> Result<Value, String> {
+        self.jukebox_impl(op, world, x, y, z)
+    }
+
     fn entity_command(&mut self, op: carve_core::effects_entity_commands::HostOp<'_>) -> Option<bool> {
         self.entity_command_impl(op)
     }
@@ -2270,6 +2300,9 @@ impl Host for TickHost<'_, '_> {
     }
 
     delegate! {
+        entity_fall_distance(entity: &carve_core::EntityRef, set: Option<f64>) -> Option<f64>;
+        entity_damage(entity: &carve_core::EntityRef, amount: f64);
+        jukebox(op: &carve_core::jukebox::JukeOp, world: Option<&str>, x: i32, y: i32, z: i32) -> Result<Value, String>;
         item_cooldown(p: &PlayerRef, item: &str) -> Option<i64>;
         set_item_cooldown(p: &PlayerRef, item: &str, ticks: i64);
         solid_block_y(world: &str, x: i32, z: i32, highest: bool) -> Option<i32>;
@@ -4066,6 +4099,7 @@ impl Plugin for Carve {
                 last_minute: 0,
                 damage_pending: None,
                 late_hit: None,
+                wind_hit: None,
             });
         }
         schedule_repeating_task(1, 1, |server| async move { tick(server) });

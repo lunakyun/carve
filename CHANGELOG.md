@@ -9,6 +9,27 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- Jukeboxes: `play music disc "cat" at {_loc}`, `insert music disc pigstep into
+  {_block}`, `eject disc from {_block}`, `disc in {_block}` and `jukebox at
+  {_loc} is playing` (page: `syntax/jukebox`).
+- `fall distance` of mobs can be read and set, not only of players.
+- `on projectile hit` also runs when a wind charge hits an entity.
+
+### Fixed
+
+- Entity types `frostbite` and `ice_ball`, the newest calcite, snow brick and
+  packed ice blocks and items, `music disc flurry` and 59 new sounds now load.
+- `music disc 5`, `music disc 11`, `music disc 13`, `disc fragment 5`, `name
+  tag`, `splash potion`, `lingering potion`, `ender chest` and `player head`
+  can be written as items.
+- `on rightclick on a chicken` (and a cod, a minecart, a boat and other names
+  that are also items) is now a click on the entity. It never ran before.
+- `all endermen` loads.
+- `damage <mob> by <number>` did nothing. It now hurts the mob.
+- In `on damage` and `on death`, the attacker of a projectile hit is who shot
+  it, like Skript.
+- Block states of the jukebox match Minecraft 26.4.
+
 - Server links (`add server link "Discord" to "https://..."`), `transfer player
   to "host"`, `on player transfer`, and cookies (page: `syntax/server-links`).
 - Locator bar waypoints: `show waypoint "home" at {_loc} to player` (page:

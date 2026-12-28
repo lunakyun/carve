@@ -33,6 +33,27 @@ impl WasmHost<'_> {
     }
 
     /// The live entity (or player) with this uuid.
+    /// The entity id of a player or entity, by UUID.
+    pub(super) fn entity_id_of(&mut self, id: &str) -> Option<i32> {
+        Some(self.find_entity(id)?.get_id() as i32)
+    }
+
+    /// Where the entity with this id is.
+    pub(super) fn location_of_id(&mut self, id: i32) -> Option<carve_core::EvPos> {
+        let (world, e) = self
+            .server
+            .get_all_worlds()
+            .into_iter()
+            .find_map(|w| w.get_entity_by_id(id).map(|e| (w, e)))?;
+        let (x, y, z) = e.get_position();
+        Some(carve_core::EvPos {
+            x,
+            y,
+            z,
+            world: Some(crate::world_name(&world)),
+        })
+    }
+
     pub(super) fn find_entity(&mut self, id: &str) -> Option<Entity> {
         if let Some(p) = self.get_by_uuid(id) {
             return Some(p.as_entity());

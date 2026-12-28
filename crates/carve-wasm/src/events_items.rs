@@ -269,6 +269,31 @@ impl EventHandler<PlayerInteractEntityEvent> for OnEntityClick {
     }
 }
 
+/// Run `on projectile hit`; true when a script cancelled it.
+pub(super) fn fire_projectile_hit(
+    st: &mut State,
+    host: &mut WasmHost,
+    location: Option<EvPos>,
+    hit_player: Option<PlayerRef>,
+) -> bool {
+    let extra = EventExtra {
+        location,
+        hit_player,
+        ..Default::default()
+    };
+    let mut th = TickHost {
+        inner: host,
+        hs: &mut st.hs,
+    };
+    st.engine
+        .fire(
+            EventKind::ProjectileHit,
+            EventCtx::console_with_extra(extra),
+            &mut th,
+        )
+        .cancelled
+}
+
 /// A projectile landed. `hit player` is set when it hit a player.
 struct OnProjectileHit;
 
@@ -287,22 +312,8 @@ impl EventHandler<ProjectileHitEvent> for OnProjectileHit {
                 None => None,
             };
             let (x, y, z) = data.hit_position;
-            let extra = EventExtra {
-                location: Some(EvPos { x, y, z, world: None }),
-                hit_player,
-                ..Default::default()
-            };
-            let mut th = TickHost {
-                inner: host,
-                hs: &mut st.hs,
-            };
-            st.engine
-                .fire(
-                    EventKind::ProjectileHit,
-                    EventCtx::console_with_extra(extra),
-                    &mut th,
-                )
-                .cancelled
+            let at = Some(EvPos { x, y, z, world: None });
+            fire_projectile_hit(st, host, at, hit_player)
         });
         if cancelled == Some(true) {
             data.cancelled = true;

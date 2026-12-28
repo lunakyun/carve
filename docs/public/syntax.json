@@ -3209,6 +3209,19 @@
     },
     {
       "category": "effect",
+      "description": "Takes the disc out of a jukebox and drops it on top.",
+      "example": "eject disc from targeted block of player",
+      "id": "jukebox_eject",
+      "name": "Eject a music disc",
+      "page": "syntax/jukebox",
+      "patterns": [
+        "eject [the] [music] disc (from|of) %location%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Runs `/carve enable`, `/carve reload` or `/carve disable` for a script file. `unload` disables the script (the file is renamed with a `-`).",
       "example": "reload script \"homes\"",
       "id": "script_switch",
@@ -4121,6 +4134,19 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "effect",
+      "description": "Puts a disc into the jukebox at a block and plays it. A disc already inside drops out.",
+      "example": "play music disc \"cat\" at targeted block of player",
+      "id": "jukebox_play",
+      "name": "Play a music disc",
+      "page": "syntax/jukebox",
+      "patterns": [
+        "(play|insert) [the] [music] disc <disc> (at|in|into) [jukebox at] %location%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "effect",
@@ -7671,6 +7697,20 @@
     },
     {
       "category": "condition",
+      "description": "Checks if a jukebox is playing a disc.",
+      "example": "if jukebox at targeted block of player is playing:\n    send \"music!\" to player",
+      "id": "jukebox_playing",
+      "name": "Jukebox is playing",
+      "page": "syntax/jukebox",
+      "patterns": [
+        "[the] jukebox at %location% (is|is not|isn't) playing",
+        "%location% (is|is not|isn't) playing [a] [music] disc"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "condition",
       "description": "Whether a chest or trapped chest has viewers, or a barrel is open. Ender chests and shulker boxes (no viewer count in Pumpkin) and other blocks are neither open nor closed.",
       "example": "if lid of location(0, 64, 0, world \"world\") is open:\n    send \"someone is looking\"",
       "id": "mobitem_lid",
@@ -8603,6 +8643,19 @@
         "answer %text%",
         "dialog button",
         "dialog click id"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The disc inside a jukebox, or nothing.",
+      "example": "send \"%disc in targeted block of player%\" to player",
+      "id": "jukebox_disc",
+      "name": "Disc in a jukebox",
+      "page": "syntax/jukebox",
+      "patterns": [
+        "[the] [music] disc (in|of) %location%"
       ],
       "since": "unreleased",
       "source": "hand"

@@ -82,8 +82,9 @@ Checks per area (2026-11-15):
 | popular | 25680 | 26 | 0 |
 | custom-items | 25620 | 58 | 1 |
 | gaps | 25730 | 86 | 0 |
+| new-content | 25780 | 43 | 0 |
 | `run.js` | 25565 | 68 | 0 |
-| **all** | | **1221** | **8** |
+| **all** | | **1264** | **8** |
 
 **Ports.** Area number `i` uses Java port `25570 + i` (smoke is 0, so
 25570). The harness turns off Bedrock, query, management and LAN broadcast

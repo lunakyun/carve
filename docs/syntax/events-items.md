@@ -78,6 +78,11 @@ on mob spawn:
 - `on consume` runs when the player starts eating or drinking (food, potions,
   milk, honey), not when they finish. `cancel event` stops the eating.
 - `on projectile hit` has no projectile type, because the API only gives an id.
+- The server runs `on projectile hit` for arrows and tridents. Carve also runs
+  it when a wind charge hits an entity. A wind charge that hits a block, a
+  snowball or an egg runs nothing.
+- The server runs `on spawn` for spawn eggs, buckets and dispensers. Natural
+  spawns and `spawn` in a script do not run it.
 - `on craft` only gets the recipe id. `event-item` is filled from that id,
   which is right for recipes named after their result (like `stick`) and
   wrong for the others.

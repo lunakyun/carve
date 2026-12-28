@@ -3,7 +3,7 @@
 
 use super::{Engine, Exec, online};
 use crate::expr::Expr;
-use crate::expr_player_state::{ExtFn, IndexSel, apply, key_value, takes_player};
+use crate::expr_player_state::{ExtFn, IndexSel, PStat, apply, key_value, takes_player};
 use crate::host::Host;
 use crate::value::Value;
 
@@ -22,6 +22,10 @@ impl Engine {
         let mut vals = Vec::with_capacity(args.len());
         for a in args {
             vals.push(self.eval(a, ex, host)?);
+        }
+        // `fall distance` also reads on mobs (mace scripts need it).
+        if let (ExtFn::Stat(PStat::FallDistance), Some(Value::Entity(e))) = (f, vals.first()) {
+            return Ok(host.entity_fall_distance(e, None).map_or(Value::None, Value::Num));
         }
         if takes_player(f) {
             match vals.first().and_then(|v| online(v, &mut ex.seen, host)) {

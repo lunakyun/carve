@@ -207,6 +207,8 @@ pub enum Expr {
     Bound(Box<crate::skbee_bound::BoundExpr>),
     /// `time in world "w"`, `weather`, `difficulty`, `gamerule keepInventory`.
     Wt(Box<crate::weather_time::WtExpr>),
+    /// `music disc in <jukebox block>`.
+    JukeboxDisc(Box<Expr>),
     /// Scoreboard scores, teams and objectives (SkBee style).
     Sb(Box<crate::skbee_scoreboard_teams::SbExpr>),
     /// SkBee-style NBT and item component expressions.
@@ -467,6 +469,7 @@ impl Expr {
             Expr::Loc(..) => Ty::Location,
             Expr::WorldNamed(_) => Ty::World,
             Expr::Blk(b) => b.ty(),
+            Expr::JukeboxDisc(_) => Ty::Item,
             Expr::Wt(w) => match w.kind {
                 crate::weather_time::WtKind::Time => Ty::Number,
                 crate::weather_time::WtKind::Weather | crate::weather_time::WtKind::Difficulty => Ty::Text,
@@ -2268,6 +2271,24 @@ impl P<'_> {
                     "event-text" if self.env.has_message && !self.env.in_function => Ok(Expr::Message),
                     "attacker" | "damager" if self.env.has_attacker && !self.env.in_function => {
                         Ok(Expr::Attacker)
+                    }
+                    // `disc in X`, `music disc of jukebox at X`.
+                    w @ ("disc" | "music")
+                        if w == "disc"
+                            && matches!(self.peek(), Some(t) if t.is_lit("in") || t.is_lit("of"))
+                            || w == "music"
+                                && matches!(self.toks.get(self.pos..).unwrap_or_default(),
+                                    [d, p, ..] if d.is_lit("disc") && (p.is_lit("in") || p.is_lit("of"))) =>
+                    {
+                        self.pos += if w == "music" { 2 } else { 1 };
+                        if matches!(self.peek(), Some(t) if t.is_lit("jukebox")) {
+                            self.pos += 1;
+                            if matches!(self.peek(), Some(t) if t.is_lit("at") || t.is_lit("in")) {
+                                self.pos += 1;
+                            }
+                        }
+                        let at = self.primary()?;
+                        Ok(Expr::JukeboxDisc(Box::new(at)))
                     }
                     w if crate::modern::is_expr_start(
                         w,

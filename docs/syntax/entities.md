@@ -136,3 +136,16 @@ On a player, this sets the display name.
 - On a server with only console commands, `last spawned entity`, `nearest`,
   `all ... in radius`, names and velocity do nothing. Spawn, kill and teleport still run
   as `/summon`, `/kill` and `/teleport`.
+
+## Mobs in combat
+
+```
+damage last spawned entity by 4
+set fall distance of last spawned entity to 7
+send "%fall distance of attacker%" to player
+```
+
+Special state of new mobs: the plugin API has none for copper golem
+weathering, a rolled up armadillo, an active creaking or a happy ghast
+harness. `shoot wind charge from player` has no owner, so `attacker` is the
+wind charge. A wind charge thrown by hand has the player as `attacker`.

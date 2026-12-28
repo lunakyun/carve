@@ -379,6 +379,8 @@ class TestBot extends Bot {
       await sleep(50)
     }
   }
+  // Left-click with a spear held: the client sends a jab, not an attack.
+  jab () { this.send('player_action', varint(9), blockPos(0, 0, 0), [0], varint(0)) } // 26.4 wire id
   setHotbar (slot) { this.send('set_carried_item', i16(slot)) }
   swapHands () { this.send('player_action', varint(8), blockPos(0, 0, 0), [0], varint(0)) }
   _input (bit, on) { this.input = on ? this.input | bit : this.input & ~bit; this.send('player_input', [this.input]) }

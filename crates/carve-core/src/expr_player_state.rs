@@ -497,6 +497,19 @@ pub fn build(stat: PStat, mode: Mode, caps: &mut [Option<Capture>]) -> Option<St
     })
 }
 
+/// Set, add to or remove from a mob's fall distance.
+pub fn run_mob(eff: &StatEffect, v: &Value, e: &crate::value::EntityRef, host: &mut dyn Host) {
+    let Value::Num(n) = v else { return };
+    let new = match eff.mode {
+        Mode::Set => *n,
+        Mode::Add => host.entity_fall_distance(e, None).unwrap_or(0.0) + n,
+        Mode::Remove => host.entity_fall_distance(e, None).unwrap_or(0.0) - n,
+    };
+    if new.is_finite() {
+        host.entity_fall_distance(e, Some(new.max(0.0)));
+    }
+}
+
 /// Apply one effect to an online player.
 pub fn run(eff: &StatEffect, v: &Value, p: &PlayerRef, host: &mut dyn Host) {
     let s = eff.stat;

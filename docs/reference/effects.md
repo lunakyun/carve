@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 201 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 203 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -833,6 +833,20 @@ enchant player's tool with sharpness 5 and unbreaking 3
 ```
 
 Since **unreleased** · Guide: [item-meta](../syntax/item-meta.md)
+
+## Eject a music disc {#jukebox_eject}
+
+```carve
+eject [the] [music] disc (from|of) %location%
+```
+
+Takes the disc out of a jukebox and drops it on top.
+
+```carve
+eject disc from targeted block of player
+```
+
+Since **unreleased** · Guide: [jukebox](../syntax/jukebox.md)
 
 ## Enable, disable and reload script {#script_switch}
 
@@ -1758,6 +1772,20 @@ play [the] (sound|sounds) %text% [(at|with) volume %number%] [(and|and at|and wi
 _No description yet._
 
 Since **unreleased**
+
+## Play a music disc {#jukebox_play}
+
+```carve
+(play|insert) [the] [music] disc <disc> (at|in|into) [jukebox at] %location%
+```
+
+Puts a disc into the jukebox at a block and plays it. A disc already inside drops out.
+
+```carve
+play music disc "cat" at targeted block of player
+```
+
+Since **unreleased** · Guide: [jukebox](../syntax/jukebox.md)
 
 ## Play sound {#play_sound}
 
