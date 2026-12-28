@@ -327,7 +327,36 @@ fn events_run_their_triggers_and_can_be_cancelled() {
 }
 
 #[test]
-fn the_first_registration_of_a_pattern_wins() {
+fn the_first_name_wins_a_pattern_in_either_order() {
+    let cast = || [syn("c", "effect", &["cast %text% [(on|at) %player%]"])];
+    for order in [["apple", "zebra"], ["zebra", "apple"]] {
+        let mut e = Engine::new(Variables::default());
+        let mut log = Vec::new();
+        for name in order {
+            log.extend(register(&mut e, name, &cast()).unwrap().log);
+        }
+        assert!(
+            log.iter()
+                .any(|(_, l)| l.contains("addon zebra: ") && l.contains("taken by addon apple")),
+            "{order:?}: {log:?}"
+        );
+        let saved = e.addons.save();
+        let (loaded, problems) = Registry::load(&saved);
+        assert!(problems.is_empty(), "{problems:?}");
+        assert_eq!(loaded.save(), saved);
+        for reg in [None, Some(loaded)] {
+            if let Some(reg) = reg {
+                e.addons = reg;
+            }
+            let mut h = host();
+            run(&mut e, &mut h, "cast \"a\"");
+            assert_eq!(h.sent[0].0, "apple", "{order:?}");
+        }
+    }
+}
+
+#[test]
+fn a_later_name_does_not_take_a_pattern() {
     let mut e = engine();
     let out = register(
         &mut e,
@@ -336,9 +365,7 @@ fn the_first_registration_of_a_pattern_wins() {
     )
     .unwrap();
     assert!(
-        out.log
-            .iter()
-            .any(|(_, l)| l.contains("already taken by addon magic")),
+        out.log.iter().any(|(_, l)| l.contains("taken by addon magic")),
         "{:?}",
         out.log
     );

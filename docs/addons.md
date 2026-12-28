@@ -176,8 +176,8 @@ in `on_load` and `carve_addon::handle(sender, message).await` in
 
 - **Built-in syntax always wins.** Addon patterns are only tried for lines that
   Carve can't read itself.
-- If two addons have the same pattern, the one that registered first wins. The
-  console says so.
+- If two addons have the same pattern, the one whose name comes first in the
+  alphabet wins, on every start. The console names both.
 - A run waits at an addon effect, like at a command: `cancel event` must come
   before it.
 - Inside a function that returns a value, an addon effect runs after the script

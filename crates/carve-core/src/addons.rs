@@ -312,8 +312,8 @@ struct Entry {
     gone: bool,
 }
 
-/// The patterns of every registered addon, in registration order. Gone addons
-/// come last, so a live one wins and their lines still get a useful error.
+/// The patterns of every registered addon, in name order. Gone addons come
+/// last, so a live one wins and their lines still get a useful error.
 #[derive(Default)]
 pub struct Set {
     effects: Vec<Entry>,
@@ -322,7 +322,8 @@ pub struct Set {
     events: Vec<Entry>,
 }
 
-/// The registered addons. The order is the order they first said hello.
+/// The registered addons, sorted by name. Where two have the same pattern the
+/// first name wins, whichever of them said hello first.
 #[derive(Default)]
 pub struct Registry {
     pub addons: Vec<Addon>,
@@ -370,7 +371,8 @@ impl Registry {
                     };
                     self.addons.remove(i);
                 }
-                self.addons.push(new);
+                let i = self.addons.partition_point(|a| a.name.as_str() < sender);
+                self.addons.insert(i, new);
                 true
             }
         };
@@ -378,26 +380,35 @@ impl Registry {
         Ok(Registered { changed, warnings })
     }
 
-    /// Patterns of `name` that another addon registered first.
+    /// The patterns `name` shares with other addons, saying who gets each.
     fn clashes(&self, name: &str) -> Vec<String> {
         let norm = |p: &str, k: Kind| translate(p, k).map(|(t, _)| t.to_ascii_lowercase()).ok();
         let mut out = Vec::new();
-        let Some(me) = self.addons.iter().position(|a| a.name == name) else {
+        let Some(me) = self.addons.iter().find(|a| a.name == name) else {
             return out;
         };
-        for s in &self.addons[me].syntax {
+        for s in &me.syntax {
             for p in &s.patterns {
                 let mine = norm(p, s.kind);
-                let first = self.addons[..me].iter().filter(|a| !a.gone).find(|a| {
-                    a.syntax
-                        .iter()
-                        .any(|o| o.kind == s.kind && o.patterns.iter().any(|q| norm(q, o.kind) == mine))
-                });
-                if let Some(first) = first {
+                let others = self
+                    .addons
+                    .iter()
+                    .filter(|a| !a.gone && a.name != name)
+                    .filter(|a| {
+                        a.syntax
+                            .iter()
+                            .any(|o| o.kind == s.kind && o.patterns.iter().any(|q| norm(q, o.kind) == mine))
+                    });
+                for other in others {
+                    // The list is sorted by name, and so is the winner.
+                    let (winner, loser) = if other.name.as_str() < name {
+                        (other.name.as_str(), name)
+                    } else {
+                        (name, other.name.as_str())
+                    };
                     out.push(format!(
-                        "addon {name}: the {} pattern '{p}' is already taken by addon {}, which registered first",
+                        "addon {loser}: the {} pattern '{p}' is taken by addon {winner}, which comes first by name",
                         s.kind.name(),
-                        first.name
                     ));
                 }
             }

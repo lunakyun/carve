@@ -91,7 +91,7 @@ t.run(async () => {
   t.check('first start: unknown syntax is an ordinary load error', !!await srv.waitLog(/can't understand/i, 3000))
   t.check('both addons register', !!await srv.waitLog(/addon addon-hello .* registered 4 pieces/, 5000) &&
     !!await srv.waitLog(/addon test-addon .* registered/, 5000))
-  t.check('the pattern clash is logged, the first one wins', !!await srv.waitLog(/already taken by addon addon-hello/, 3000))
+  t.check('the pattern clash is logged, the first name wins', !!await srv.waitLog(/addon test-addon: the effect pattern .* is taken by addon addon-hello/, 3000))
   await sleep(2500)
   t.check('one reload for both addons', count(/\[Carve\] Loaded 2 scripts/) === 2, `${count(/\[Carve\] Loaded 2 scripts/)} loads`)
   const lastLoad = srv.lines.map((l, i) => [l, i]).filter(([l]) => /registered/.test(l)).pop()[1]
