@@ -56,8 +56,8 @@ The bench runs the native build only. It does not time the plugin as wasm.
 ### Plugin build
 
 The release profile uses `opt-level = 3` and LTO. `carve.wasm` on the release
-page is that build (about 5.5 MB). `carve-small.wasm` is the same code built
-for size (about 4.5 MB) and a little slower, for hosts that limit uploads to
+page is that build (about 6.6 MB). `carve-small.wasm` is the same code built
+for size (about 4.6 MB) and a little slower, for hosts that limit uploads to
 5 MB.
 
 ## What changed
