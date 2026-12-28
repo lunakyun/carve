@@ -998,6 +998,12 @@ impl Engine {
                 let Some(pos) = pos else { return Ok(()) };
                 let motion = if *still { ",Motion:[0.0d,0.0d,0.0d]" } else { "" };
                 for v in each(self.eval(what, ex, host)?) {
+                    if crate::custom_items::id_of(&v).is_some() {
+                        if !host.custom_drop(&v, (pos.x, pos.y, pos.z), pos.world.as_deref(), *still) {
+                            return Err("this server can't drop a custom item".into());
+                        }
+                        continue;
+                    }
                     let (id, count) = match &v {
                         Value::Item { id, count, .. } => (id.clone(), *count),
                         Value::Text(t) => (crate::conditions_entity_block::norm_id(t), 1),

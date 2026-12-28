@@ -14,6 +14,7 @@ examples!(
     "chat-filter",
     "chat-games",
     "dialog",
+    "custom-items",
     "economy",
     "heal",
     "homes",

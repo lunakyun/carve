@@ -94,7 +94,7 @@ function titleOf(file: string): string {
 }
 
 /** Pages under docs/syntax that have a fixed place in the Language group. */
-const fixedSyntax = ['triggers', 'effects', 'conditions', 'expressions', 'loops', 'functions', 'types']
+const fixedSyntax = ['triggers', 'effects', 'conditions', 'expressions', 'loops', 'functions', 'types', 'custom-items']
 
 /** Every other docs/syntax/*.md page, found at build time so new ones show up. */
 function moreSyntax(): DefaultTheme.SidebarItem[] {
@@ -137,6 +137,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Dialogs', link: '/syntax/dialogs' },
       { text: 'Functions', link: '/syntax/functions' },
       { text: 'Types', link: '/syntax/types' },
+      { text: 'Custom items', link: '/syntax/custom-items' },
       { text: 'Options', link: '/syntax/functions#options' },
       { text: 'Variables', link: '/variables' },
       { text: 'More syntax', collapsed: true, items: moreSyntax() },

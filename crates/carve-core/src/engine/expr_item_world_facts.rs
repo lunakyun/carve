@@ -41,8 +41,12 @@ impl Engine {
                         .to_ascii_lowercase(),
                     _ => return Ok(Value::None),
                 };
+                let custom = crate::custom_items::id_of(&item);
                 match online(&p, &mut ex.seen, host) {
-                    Some(p) => Value::Num(f64::from(host.count_item(&p, &id))),
+                    Some(p) => Value::Num(f64::from(match custom {
+                        Some(c) => crate::custom_items::count(host, &p, c),
+                        None => host.count_item(&p, &id),
+                    })),
                     None => Value::None,
                 }
             }
@@ -57,12 +61,24 @@ impl Engine {
             }
             WorldFact::Armor(slot, e) => {
                 let v = self.eval(e, ex, host)?;
-                match online(&v, &mut ex.seen, host).and_then(|p| host.armor_item(&p, *slot)) {
-                    Some((id, count)) => Value::Item {
-                        id,
-                        count,
-                        meta: None,
-                    },
+                match online(&v, &mut ex.seen, host) {
+                    Some(p) if crate::custom_items::any() => {
+                        use crate::expr_item_world_facts::ArmorSlot;
+                        let index = match slot {
+                            ArmorSlot::Boots => 36,
+                            ArmorSlot::Leggings => 37,
+                            ArmorSlot::Chestplate => 38,
+                            ArmorSlot::Helmet => 39,
+                        };
+                        host.inv_item(&p, false, index).unwrap_or(Value::None)
+                    }
+                    Some(p) => host
+                        .armor_item(&p, *slot)
+                        .map_or(Value::None, |(id, count)| Value::Item {
+                            id,
+                            count,
+                            meta: None,
+                        }),
                     None => Value::None,
                 }
             }

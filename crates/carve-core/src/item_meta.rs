@@ -22,6 +22,10 @@ pub struct ItemMeta {
     pub comps: Vec<(String, String)>,
     /// Used-up durability (the `damage` component), when the item has any.
     pub damage: Option<u32>,
+    /// Id of the `custom item` this is (see `custom_items`).
+    pub custom: Option<String>,
+    /// Written as `custom item "id"` in a script, not taken from the game.
+    pub literal: bool,
 }
 
 impl ItemMeta {
@@ -31,6 +35,7 @@ impl ItemMeta {
             && self.enchants.is_empty()
             && self.comps.is_empty()
             && self.damage.is_none()
+            && self.custom.is_none()
     }
 
     /// Add an enchantment, replacing the level when it is already there.
@@ -65,6 +70,12 @@ impl ItemMeta {
         if let Some(d) = self.damage {
             o.insert("damage".into(), json!(d));
         }
+        if let Some(c) = &self.custom {
+            o.insert("custom".into(), json!(c));
+            if self.literal {
+                o.insert("literal".into(), json!(true));
+            }
+        }
         Json::Object(o)
     }
 
@@ -96,6 +107,8 @@ impl ItemMeta {
             .get("damage")
             .and_then(Json::as_u64)
             .and_then(|n| u32::try_from(n).ok());
+        m.custom = o.get("custom").and_then(Json::as_str).map(str::to_string);
+        m.literal = o.get("literal").and_then(Json::as_bool).unwrap_or(false);
         (!m.is_empty()).then(|| Box::new(m))
     }
 }

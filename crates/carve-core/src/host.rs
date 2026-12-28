@@ -1226,6 +1226,39 @@ pub trait Host {
         self.inv_set(player, true, i64::from(slot), it);
     }
 
+    /// The whole item in a slot (`None`: empty), with its meta and custom id.
+    fn inv_item(&mut self, player: &PlayerRef, current: bool, slot: i64) -> Option<crate::value::Value> {
+        self.inv_get(player, current, slot)
+            .map(|(id, count)| crate::value::Value::Item {
+                id,
+                count,
+                meta: None,
+            })
+    }
+
+    /// Take up to `count` of a custom item out of the player's inventory.
+    /// Returns how many were taken.
+    fn custom_remove(&mut self, _player: &PlayerRef, _id: &str, _count: u32) -> u32 {
+        0
+    }
+
+    /// Put the loaded look and stats on the custom items the player carries.
+    /// Returns how many stacks changed.
+    fn custom_refresh(&mut self, _player: &PlayerRef) -> u32 {
+        0
+    }
+
+    /// Drop a custom item on the ground. False when this server can't.
+    fn custom_drop(
+        &mut self,
+        _item: &crate::value::Value,
+        _at: (f64, f64, f64),
+        _world: Option<&str>,
+        _still: bool,
+    ) -> bool {
+        false
+    }
+
     /// Replace the name, lore and enchantments of the item in the player's
     /// main hand. False when this server can't.
     fn set_held_item_meta(&mut self, _player: &PlayerRef, _meta: &crate::item_meta::ItemMeta) -> bool {

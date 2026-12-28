@@ -26,6 +26,8 @@ pub struct EvPos {
 pub struct EventExtra {
     /// Item id without `minecraft:`, and the amount.
     pub item: Option<(String, u32)>,
+    /// The custom item id of `item`, when it has one.
+    pub custom: Option<String>,
     /// Entity type id without `minecraft:` (`zombie`).
     pub entity: Option<String>,
     /// Server entity id of the entity (spawn and entity click events).
@@ -324,7 +326,7 @@ pub fn eval(v: EventVal, ctx: &EventCtx) -> Value {
             Some((id, count)) => Value::Item {
                 id: id.clone(),
                 count: *count,
-                meta: None,
+                meta: custom_meta(x.custom.as_deref()),
             },
             None => Value::None,
         },
@@ -346,6 +348,16 @@ pub fn eval(v: EventVal, ctx: &EventCtx) -> Value {
         EventVal::Recipe => text(&x.recipe),
         EventVal::HitPlayer => x.hit_player.clone().map(Value::Player).unwrap_or(Value::None),
     }
+}
+
+/// Meta that only names the custom item, for items known by id and amount.
+pub(crate) fn custom_meta(id: Option<&str>) -> Option<Box<crate::item_meta::ItemMeta>> {
+    id.map(|id| {
+        Box::new(crate::item_meta::ItemMeta {
+            custom: Some(id.to_string()),
+            ..Default::default()
+        })
+    })
 }
 
 impl EventCtx {

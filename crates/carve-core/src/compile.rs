@@ -477,6 +477,8 @@ pub enum Effect {
     Server(Box<crate::server_misc::ServerFx>),
     /// `set damage to`, `set death message to` (see `combat`).
     Combat(Box<crate::combat::CombatFx>),
+    /// `refresh custom items of <player>`.
+    CustomRefresh(Box<Expr>),
 }
 
 /// What a `loop` goes over.
@@ -550,6 +552,8 @@ pub struct Trigger {
     /// `with priority ...` of an event: 0 lowest ... 2 normal ... 4 highest, 5 monitor.
     pub prio: u8,
     pub code: Arc<Code>,
+    /// Set for a trigger inside a `custom item` block.
+    pub item: Option<crate::custom_items::ItemTrigger>,
 }
 
 #[derive(Debug, Clone)]
@@ -568,6 +572,8 @@ pub struct Compiled {
     /// By function id; `None` when the function's header had errors.
     pub functions: Vec<Option<Arc<Function>>>,
     pub errors: Vec<ScriptError>,
+    /// `custom item` definitions: (file, line, definition).
+    pub items: Vec<(Arc<str>, usize, Arc<crate::custom_items::CustomItem>)>,
     /// `variables:` defaults: (applies per player, code). See `structures`.
     pub var_defaults: Vec<(bool, Trigger)>,
 }
@@ -629,6 +635,8 @@ pub enum EffKind {
     StopSound,
     StopAllSounds,
     Admin(AdminEff),
+    /// `refresh custom items of <player>`.
+    CustomRefresh,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -777,6 +785,7 @@ fn registry() -> &'static Registry {
         // The pattern strings are constants covered by tests; a bad one is skipped.
         effects: crate::skript_compat::EFFECT_PATTERNS
             .iter()
+            .chain(crate::custom_items::EFFECT_PATTERNS)
             .chain(crate::skbee_text::EFFECT_PATTERNS)
             .chain(crate::op_kick_ban::EFFECT_PATTERNS)
             .filter_map(|(s, k)| Pattern::new(s, *k).ok())
@@ -1576,7 +1585,7 @@ impl Cx<'_> {
             return Some((LoopSrc::Items(ListSrc::One(e)), LoopKind::List));
         }
         // `loop blocks in radius 3 of player:`, `loop ender chest of player:`
-        if let Ok(e @ Expr::BlockShapes(_)) = parse_expr(&toks, &self.env)
+        if let Ok(e @ (Expr::BlockShapes(_) | Expr::Custom(_))) = parse_expr(&toks, &self.env)
             && e.ty(&self.env) == Ty::List
         {
             return Some((LoopSrc::Items(ListSrc::One(e)), LoopKind::List));
@@ -2672,6 +2681,7 @@ fn build_effect(kind: EffKind, mut c: Vec<Option<Capture>>) -> Option<Effect> {
         }
         EffKind::Delete => Effect::Delete(take_var(c, 0)?),
         EffKind::Admin(k) => Effect::Admin(k, take_expr(c, 0)?, take_expr(c, 1)),
+        EffKind::CustomRefresh => Effect::CustomRefresh(Box::new(take_expr(c, 0)?)),
     })
 }
 
@@ -2909,7 +2919,7 @@ pub fn compile_all(files: &[(String, String)]) -> Compiled {
     // Pass 3: triggers.
     for (pi, p) in parsed.iter().enumerate() {
         let Some(view) = views.get(pi) else { continue };
-        let (trigs, mut errs) = compile_triggers(&p.name, &p.tree, view);
+        let (trigs, mut errs) = compile_triggers(&p.name, &p.tree, view, &mut out.items);
         let defaults = crate::structures::compile_defaults(&p.name, &p.structs, view, &mut errs);
         out.errors.extend(errs);
         out.var_defaults.extend(defaults);
@@ -3158,7 +3168,12 @@ fn parse_every(s: &str) -> Option<u64> {
     (ticks >= 1.0 && ticks.is_finite()).then_some(ticks as u64)
 }
 
-fn compile_triggers(file: &str, tree: &[Line], sigs: &Arc<Vec<Sig>>) -> (Vec<Trigger>, Vec<ScriptError>) {
+pub(crate) fn compile_triggers(
+    file: &str,
+    tree: &[Line],
+    sigs: &Arc<Vec<Sig>>,
+    items: &mut Vec<(Arc<str>, usize, Arc<crate::custom_items::CustomItem>)>,
+) -> (Vec<Trigger>, Vec<ScriptError>) {
     let file_arc: Arc<str> = Arc::from(file);
     let mut triggers = Vec::new();
     let mut errors = Vec::new();
@@ -3167,6 +3182,10 @@ fn compile_triggers(file: &str, tree: &[Line], sigs: &Arc<Vec<Sig>>) -> (Vec<Tri
         click_filters.clear();
         let lower = top.head().to_ascii_lowercase();
         if crate::structures::function_head(top.head()).is_some() {
+            continue;
+        }
+        if lower.starts_with("custom item ") && top.opens_block() {
+            crate::custom_items::block(file, top, sigs, &mut triggers, &mut errors, items);
             continue;
         }
         if !top.opens_block() {
@@ -3637,6 +3656,7 @@ fn compile_triggers(file: &str, tree: &[Line], sigs: &Arc<Vec<Sig>>) -> (Vec<Tri
             line: top.num,
             kind,
             prio,
+            item: None,
             code: Arc::new(Code {
                 file: file_arc.clone(),
                 line: top.num,

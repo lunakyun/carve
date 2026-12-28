@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 193 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 194 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1772,6 +1772,20 @@ push player away from location(0, 64, 0)
 ```
 
 Since **unreleased** · Guide: [entities](../syntax/entities.md)
+
+## Refresh custom items {#refresh-custom-items}
+
+```carve
+refresh [the] custom items of %player%
+```
+
+Put the look and stats of the loaded definitions on the custom items a player carries. Amount, damage and other data stay.
+
+```carve
+refresh custom items of player
+```
+
+Since **unreleased** · Guide: [custom-items](../syntax/custom-items.md)
 
 ## Regex replace {#regex_replace}
 

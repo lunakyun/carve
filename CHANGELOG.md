@@ -14,6 +14,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   inputs, buttons with code and link buttons; `close dialog of player`,
   `on dialog click` and `dialog answer "key"`. A click only counts once, for the
   player the dialog was opened for. New example: `dialog`.
+- Custom items: `custom item "id":` blocks with look, stats, food, armor, tool
+  and their own events; `custom item "id"` as an item value, `custom item id
+  of`, `all custom items` and `refresh custom items of player` (page:
+  `syntax/custom-items`; example: `custom-items.carve`).
 
 ## [0.4.0] - 2026-12-27
 

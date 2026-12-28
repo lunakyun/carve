@@ -4046,6 +4046,19 @@
     },
     {
       "category": "effect",
+      "description": "Put the look and stats of the loaded definitions on the custom items a player carries. Amount, damage and other data stay.",
+      "example": "refresh custom items of player",
+      "id": "refresh-custom-items",
+      "name": "Refresh custom items",
+      "page": "syntax/custom-items",
+      "patterns": [
+        "refresh [the] custom items of %player%"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "effect",
       "description": "Replaces every (or the first) match of a regular expression in a variable. The replacement is plain text: Carve's regex has no groups, so `$1` is not filled in.",
       "example": "set {_x} to \"a1b22\"\nreplace all regex \"[0-9]+\" in {_x} with \"#\"",
       "id": "regex_replace",
@@ -7731,6 +7744,19 @@
     },
     {
       "category": "expression",
+      "description": "One of every custom item the loaded scripts define, sorted by id.",
+      "example": "loop all custom items:\n    give loop-value to player",
+      "id": "all-custom-items",
+      "name": "All custom items",
+      "page": "syntax/custom-items",
+      "patterns": [
+        "all custom items"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Every operator in `ops.json`, online or not.",
       "example": "send \"%all operators%\"",
       "id": "mobitem_operators",
@@ -8210,6 +8236,33 @@
       "page": "syntax/block-shapes-ai",
       "patterns": [
         "[the] cursor slot [of %player%]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "An item defined by a `custom item \"id\":` block. Works everywhere an item does, except in recipes.",
+      "example": "on join:\n    give custom item \"ruby_sword\" to player\n\ncustom item \"ruby_sword\":\n    item: diamond sword named \"&cRuby Sword\"",
+      "id": "custom-item",
+      "name": "Custom item",
+      "page": "syntax/custom-items",
+      "patterns": [
+        "custom item %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The id of a custom item, or nothing for any other item.",
+      "example": "if custom item id of player's tool is set:\n    send \"%custom id of player's tool%\" to player",
+      "id": "custom-item-id",
+      "name": "Custom item id",
+      "page": "syntax/custom-items",
+      "patterns": [
+        "custom item id of %item%",
+        "custom id of %item%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -10532,5 +10585,5 @@
       "source": "hand"
     }
   ],
-  "version": "0.3.3"
+  "version": "0.4.0"
 }

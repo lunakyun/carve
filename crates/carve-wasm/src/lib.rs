@@ -90,6 +90,7 @@ mod conditions_entity_checks;
 mod conditions_flags_metadata;
 mod conditions_mob_block_state;
 mod conditions_mobs_items;
+mod custom_items;
 mod drops_border_leashes;
 mod effects_entity_commands;
 mod entity_block_properties;
@@ -708,6 +709,7 @@ impl WasmHost<'_> {
                 .map(|e| (enchant_id(&format!("{:?}", e.enchantment)), e.level))
                 .collect(),
             damage: block_shapes_ai::damage_of(&stack),
+            custom: custom_items::read_id(&stack),
             ..ItemMeta::default()
         };
         (!meta.is_empty()).then_some(meta)
@@ -2041,6 +2043,10 @@ impl Host for TickHost<'_, '_> {
         menu_set(p: &PlayerRef, slot: u32, item: &Value);
         set_held_item_meta(p: &PlayerRef, m: &carve_core::item_meta::ItemMeta) -> bool;
         inv_items(p: &PlayerRef) -> Vec<Value>;
+        inv_item(p: &PlayerRef, current: bool, slot: i64) -> Option<Value>;
+        custom_remove(p: &PlayerRef, id: &str, count: u32) -> u32;
+        custom_refresh(p: &PlayerRef) -> u32;
+        custom_drop(item: &Value, at: (f64, f64, f64), world: Option<&str>, still: bool) -> bool;
         entity_rotation(e: &carve_core::EntityRef) -> Option<(f64, f64)>;
         advancement(p: &PlayerRef, id: &str, criterion: Option<&str>, grant: bool) -> bool;
         has_advancement(p: &PlayerRef, id: &str) -> bool;
@@ -2475,6 +2481,10 @@ impl EventAccess for BlockBreakEvent {
             None => EventCtx::console(),
         };
         ctx.block = Some(d.block.strip_prefix("minecraft:").unwrap_or(&d.block).to_string());
+        ctx.item_hit = d
+            .player
+            .as_ref()
+            .and_then(|p| custom_items::held_hit(p, carve_core::custom_items::ItemEv::Break));
         ctx.block_at = Some((
             f64::from(d.block_pos.x),
             f64::from(d.block_pos.y),
@@ -2589,6 +2599,11 @@ impl EventAccess for InventoryClickEvent {
         c.inv = Some(Box::new(InvClick {
             slot: i32::from(d.slot),
             item: d.clicked_item.as_ref().map(inv::pair),
+            custom: d
+                .clicked_item
+                .as_ref()
+                .filter(|_| carve_core::custom_items::any())
+                .and_then(custom_items::read_id),
             click: inv::click_name(d.click_type).to_string(),
             menu: inv::menu_info(&uuid::to_string(d.player.get_id())),
             cursor: d.cursor.as_ref().map(inv::pair),
@@ -2682,11 +2697,13 @@ impl EventHandler<PlayerInteractEvent> for OnInteract {
             InteractAction::LeftClickAir | InteractAction::LeftClickBlock => EventKind::LeftClick,
         };
         let cancelled = with_state(&server, None, |st, host| {
+            let item_hit = custom_items::on_interact(st, &data);
             let t = st.engine.table();
             if !t.has_event(EventKind::Click) && !t.has_event(specific) {
                 return false;
             }
             let mut ctx = EventCtx::player(player_ref(&data.player));
+            ctx.item_hit = item_hit;
             let block = data.block.strip_prefix("minecraft:").unwrap_or(&data.block);
             ctx.block = Some(if block.is_empty() {
                 "air".to_string()
@@ -3464,6 +3481,7 @@ fn tick(server: Server) {
         st.flush_late(host, None);
         host.drops_tick();
         st.hs.tick += 1;
+        custom_items::tick(&server, st, host);
         let now = st.hs.tick;
         let mut due = Vec::new();
         st.hs.pending.retain(|(at, tok)| {

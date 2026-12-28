@@ -283,8 +283,19 @@ impl WasmHost<'_> {
     fn insert_item(pl: &Player, id: &str, count: u32, meta: Option<&ItemMeta>) -> u32 {
         let inv = pl.get_inventory().as_inventory();
         let key = format!("minecraft:{id}");
-        let max = u32::from(ItemStack::new(&key, 1).get_max_count()).max(1);
         let wanted = meta.filter(|m| !m.is_empty());
+        let custom = wanted.filter(|m| m.custom.is_some()).and_then(|m| {
+            gaps::stack_of(&Value::Item {
+                id: id.to_string(),
+                count: 1,
+                meta: Some(Box::new(m.clone())),
+            })
+        });
+        let max = match &custom {
+            Some(s) => u32::from(s.get_max_count()),
+            None => u32::from(ItemStack::new(&key, 1).get_max_count()),
+        }
+        .max(1);
         let mut left = count;
         for slot in 0..inv.get_size() {
             if left == 0 {
@@ -296,9 +307,12 @@ impl WasmHost<'_> {
             if sid != id || have >= max {
                 continue;
             }
-            let same = match gaps::value_of(&s) {
-                Value::Item { meta: m, .. } => m.as_deref() == wanted,
-                _ => false,
+            let same = match &custom {
+                Some(c) => s.is_similar(c.with_count(1)),
+                None => match gaps::value_of(&s) {
+                    Value::Item { meta: m, .. } => m.as_deref() == wanted,
+                    _ => false,
+                },
             };
             if !same {
                 continue;
@@ -316,10 +330,16 @@ impl WasmHost<'_> {
                 continue;
             }
             let take = max.min(left);
-            let s = ItemStack::new(&key, take as u8);
-            if let Some(m) = wanted {
-                apply_given_meta(&s, m);
-            }
+            let s = match &custom {
+                Some(c) => c.with_count(take as u8),
+                None => {
+                    let s = ItemStack::new(&key, take as u8);
+                    if let Some(m) = wanted {
+                        apply_given_meta(&s, m);
+                    }
+                    s
+                }
+            };
             inv.set_item(slot, Some(s));
             left -= take;
         }
@@ -357,6 +377,17 @@ impl WasmHost<'_> {
             return;
         };
         let left = Self::insert_item(pl, id, count, meta);
+        if left > 0 && meta.is_some_and(|m| m.custom.is_some()) {
+            let at = pl.get_position();
+            let world = pl.get_world().get_name();
+            let item = Value::Item {
+                id: id.to_string(),
+                count: left,
+                meta: meta.map(|m| Box::new(m.clone())),
+            };
+            super::custom_items::drop_at(self.server, &item, at, Some(&world));
+            return;
+        }
         if left > 0 {
             // A full inventory drops the rest at the player's feet, which only the command does (no call
             // in the plugin API v0.1 drops an item stack).

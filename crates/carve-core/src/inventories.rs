@@ -27,6 +27,8 @@ pub struct InvClick {
     pub menu: Option<(u64, String, u8)>,
     /// The item on the cursor, `None` when it is empty.
     pub cursor: Option<(String, u32)>,
+    /// Custom item id of the clicked item.
+    pub custom: Option<String>,
 }
 
 /// Which inventory a line talks about.
@@ -368,15 +370,26 @@ impl Engine {
                 }
             }
             InvEff::Remove { item, who } => {
-                let item = item_of(self.eval(item, ex, host)?)?;
-                if let (Some((id, count)), Some(p)) = (item, self.player(who, ex, host)?) {
-                    host.inv_remove(&p, &id, count);
+                let value = self.eval(item, ex, host)?;
+                let custom = crate::custom_items::id_of(&value).map(str::to_string);
+                if let (Some((id, count)), Some(p)) = (item_of(value)?, self.player(who, ex, host)?) {
+                    match custom {
+                        Some(c) => host.custom_remove(&p, &c, count),
+                        None => host.inv_remove(&p, &id, count),
+                    };
                 }
             }
             InvEff::Add { item, who } => {
-                let item = item_of(self.eval(item, ex, host)?)?;
-                if let (Some((id, count)), Some(p)) = (item, self.player(who, ex, host)?) {
-                    host.give_item(&p, &id, count);
+                let value = self.eval(item, ex, host)?;
+                let meta = match &value {
+                    Value::Item { meta, .. } if crate::custom_items::id_of(&value).is_some() => meta.clone(),
+                    _ => None,
+                };
+                if let (Some((id, count)), Some(p)) = (item_of(value)?, self.player(who, ex, host)?) {
+                    match meta {
+                        Some(m) => host.give_item_meta(&p, &id, count, &m),
+                        None => host.give_item(&p, &id, count),
+                    }
                 }
             }
         }
@@ -394,13 +407,7 @@ impl Engine {
             InvExpr::Slot { slot, inv } => {
                 let slot = slot_index(self.num(slot, ex, host)?)?;
                 match self.player(&inv.who, ex, host)? {
-                    Some(p) => host
-                        .inv_get(&p, inv.current, slot)
-                        .map_or(Value::None, |(id, count)| Value::Item {
-                            id,
-                            count,
-                            meta: None,
-                        }),
+                    Some(p) => host.inv_item(&p, inv.current, slot).unwrap_or(Value::None),
                     None => Value::None,
                 }
             }
@@ -409,17 +416,15 @@ impl Engine {
                 .inv
                 .as_ref()
                 .map_or(Value::None, |c| Value::Num(f64::from(c.slot))),
-            InvExpr::ClickedItem => {
-                ex.ctx
-                    .inv
-                    .as_ref()
-                    .and_then(|c| c.item.clone())
-                    .map_or(Value::None, |(id, count)| Value::Item {
-                        id,
-                        count,
-                        meta: None,
-                    })
-            }
+            InvExpr::ClickedItem => ex
+                .ctx
+                .inv
+                .as_ref()
+                .and_then(|c| {
+                    let meta = crate::events_items::custom_meta(c.custom.as_deref());
+                    c.item.clone().map(|(id, count)| Value::Item { id, count, meta })
+                })
+                .unwrap_or(Value::None),
             InvExpr::ClickType => ex
                 .ctx
                 .inv

@@ -240,6 +240,8 @@ pub enum Expr {
     /// `region at`, `player's prefix`, `offhand tool` (see `skript_compat`).
     Compat(Box<crate::skript_compat::Node>),
     /// Inventory values, `items in`, regex replace (see `gaps`).
+    /// `custom item "id"` and friends (see `custom_items`).
+    Custom(Box<crate::custom_items::CustomExpr>),
     Gap(Box<crate::gaps::GapExpr>),
     /// Potion effects, particles, queues and more (see `potions_particles_queues`).
     PotionsParticles(Box<crate::potions_particles_queues::Node>),
@@ -500,6 +502,7 @@ impl Expr {
             Expr::BlockStateLists(n) => n.ty,
             Expr::Quaternions(n) => n.ty,
             Expr::Gap(g) => g.ty(),
+            Expr::Custom(c) => c.ty(),
             Expr::BlockShapes(n) => n.ty,
             Expr::Items(_) => Ty::List,
             Expr::Bound(b) => b.ty(),
@@ -1945,6 +1948,9 @@ impl P<'_> {
             }
             Tok::Word(w) => {
                 let lw = w.to_ascii_lowercase();
+                if let Some(e) = self.custom_head(&lw)? {
+                    return Ok(e);
+                }
                 if let Some(e) = self.popular_head(&lw)? {
                     return Ok(e);
                 }

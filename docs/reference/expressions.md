@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 172 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 175 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -73,6 +73,21 @@ loop all banned players:
 ```
 
 Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+
+## All custom items {#all-custom-items}
+
+```carve
+all custom items
+```
+
+One of every custom item the loaded scripts define, sorted by id.
+
+```carve
+loop all custom items:
+    give loop-value to player
+```
+
+Since **unreleased** · Guide: [custom-items](../syntax/custom-items.md)
 
 ## All operators {#mobitem_operators}
 
@@ -621,6 +636,40 @@ on inventory click:
 ```
 
 Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+
+## Custom item {#custom-item}
+
+```carve
+custom item %text%
+```
+
+An item defined by a `custom item "id":` block. Works everywhere an item does, except in recipes.
+
+```carve
+on join:
+    give custom item "ruby_sword" to player
+
+custom item "ruby_sword":
+    item: diamond sword named "&cRuby Sword"
+```
+
+Since **unreleased** · Guide: [custom-items](../syntax/custom-items.md)
+
+## Custom item id {#custom-item-id}
+
+```carve
+custom item id of %item%
+custom id of %item%
+```
+
+The id of a custom item, or nothing for any other item.
+
+```carve
+if custom item id of player's tool is set:
+    send "%custom id of player's tool%" to player
+```
+
+Since **unreleased** · Guide: [custom-items](../syntax/custom-items.md)
 
 ## Damage value and durability {#item_damage_value}
 

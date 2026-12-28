@@ -1,0 +1,39 @@
+# Custom items: a sword that sets things on fire, a pie and a helmet.
+# /customitems gives you one of each. A new look ("model:") needs a resource
+# pack; without one the items look like their vanilla item.
+custom item "ruby_sword":
+    item: diamond sword named "&cRuby Sword"
+    lore: "&7Burns whoever it hits", "&7Made of ruby"
+    rarity: epic
+    glint: true
+    durability: 500
+    attack damage: 9
+    attack speed: 1.6
+    cooldown: 2 seconds
+    on hit:
+        set victim on fire for 3 seconds
+    on right click:
+        send "&cThe ruby glows"
+
+custom item "apple_pie":
+    item: paper named "&6Apple Pie"
+    food:
+        hunger: 6
+        saturation: 8
+        always edible: true
+        eat time: 1 second
+        effects: regeneration 2 for 5 seconds
+    on eat:
+        broadcast "%player% ate a pie"
+
+custom item "ruby_helmet":
+    item: paper named "&cRuby Helmet"
+    wear: head
+    armor: 4
+    max health: 4
+
+command /customitems:
+    trigger:
+        give custom item "ruby_sword" to player
+        give 3 of custom item "apple_pie" to player
+        give custom item "ruby_helmet" to player

@@ -150,7 +150,9 @@ impl Value {
                 .parse::<f64>()
                 .map(|v| (v - n).abs() < 1e-9)
                 .unwrap_or(false),
-            (Value::Item { id: a, .. }, Value::Item { id: b, .. }) => crate::items::same_kind(a, b),
+            (Value::Item { id: a, meta: am, .. }, Value::Item { id: b, meta: bm, .. }) => {
+                crate::custom_items::items_eq(a, am.as_deref(), b, bm.as_deref())
+            }
             (Value::Item { id, .. }, Value::Text(t)) | (Value::Text(t), Value::Item { id, .. }) => {
                 let t = t.trim().to_ascii_lowercase();
                 let t = t.strip_prefix("minecraft:").unwrap_or(&t);

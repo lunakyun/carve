@@ -317,6 +317,7 @@ fn click(slot: i32, menu: Option<(u64, &str, u8)>) -> EventCtx {
         click: "left".into(),
         menu: menu.map(|(i, t, r)| (i, t.to_string(), r)),
         cursor: None,
+        custom: None,
     }));
     c
 }
