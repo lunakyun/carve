@@ -143,7 +143,7 @@ Syntax and examples: [syntax/skbee-nbt.md](syntax/skbee-nbt.md).
 | `rarity` | ✅ | main-hand item |
 | `enchantment glint override` | ✅ | main-hand item |
 | `item model` | ✅ | main-hand item |
-| Other components (food, tool, equippable, ...) | ⛔ | their byte formats are not built; the WIT exposes them as raw bytes |
+| Other components (food, tool, equippable, ...) | 🟡 | food, consumable, tool, equippable, glider, use cooldown and durability are set by [custom items](syntax/custom-items.md); no expression reads or changes them on an existing item |
 | Persistent data containers | ⛔ | not part of this area |
 | NBT events and `nbt` of projectiles | ⛔ | no plugin API |
 

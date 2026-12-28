@@ -9,6 +9,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- Custom items: `custom item "id":` blocks with look, stats, food, armor, tool
+  and their own events; `custom item "id"` as an item value, `custom item id
+  of`, `all custom items` and `refresh custom items of player` (page:
+  `syntax/custom-items`; example: `custom-items.carve`).
 - A new `scripts` folder starts with example scripts. Their names begin with
   `-`, so they are off until you run `/carve enable <name>`. Existing folders
   are left alone.

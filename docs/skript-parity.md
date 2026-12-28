@@ -300,11 +300,11 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Entity Despawn — `despawn`, `remove` or `delete` an entity
 - 🟡 Entity Visibility (players only: `hide p from q`, `reveal p to q`)
 - 🟡 Equip — `equip <entity> with <up to 4 items>`, `make <entity> wear ...` for players and mobs; no `unequip`
-- ⛔ Equippable Component - Dispense (no equippable component events)
-- ⛔ Equippable Component - Equip On Entities (no equippable component events)
-- ⛔ Equippable Component - Lose Durability (no equippable component events)
-- ⛔ Equippable Component - Shear Off (no equippable component events)
-- ⛔ Equippable Component - Swap Equipment (no equippable component events)
+- ⛔ Equippable Component - Dispense (no equippable component events) — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ⛔ Equippable Component - Equip On Entities (no equippable component events) — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ⛔ Equippable Component - Lose Durability (no equippable component events) — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ⛔ Equippable Component - Shear Off (no equippable component events) — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ⛔ Equippable Component - Swap Equipment (no equippable component events) — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
 - ✅ Exit — `exit loop`, `exit trigger`, `exit 2 loops`, `exit 2 sections` (`if` and loop sections), `exit all sections`, `stop`
 - ✅ Expand/Shrink World Border — diameter or radius, `by`/`to`, `over <time>`
 - ✅ Explode Creeper — ignite, stop ignition, instantly explode
@@ -647,7 +647,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Beehive Honey Level — `[max] [beehive] honey level of <block>` (set, add, remove, reset, clamped to 0 to 5; read from the block-state property)
 - ⛔ Beehive Target Flower — the plugin API has no beehive flower data
 - ✅ Biome — `biome at {loc}`, `biome of player`: a text like `birch_forest`
-- ⛔ Blank Equippable Component — no item component builder in the plugin API
+- ⛔ Blank Equippable Component — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) makes an item wearable
 - ✅ Block ⭐ — `block at <loc>`, `block below player`
 - ⛔ Block Break Speed — no block hardness data in the plugin API
 - ✅ Block Data — `block data of <block>` as text like `oak_log[axis=z]`; set it to change the block state
@@ -761,13 +761,13 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Entity Sound — the plugin API cannot read an entity's sounds
 - ⛔ Entity Storage Entity Count — bee hives and nests are not in the plugin API
 - 🟡 Entity/Player/World from UUID — `player from uuid "..."` for online players; worlds and other entities cannot be looked up by UUID
-- ⛔ Equippable Component — item components are not reachable from scripts
-- ⛔ Equippable Component - Allowed Entities — item components are not reachable from scripts
-- ⛔ Equippable Component - Camera Overlay — item components are not reachable from scripts
-- ⛔ Equippable Component - Equip Sound — item components are not reachable from scripts
-- ⛔ Equippable Component - Equipment Slot — item components are not reachable from scripts
-- ⛔ Equippable Component - Model — item components are not reachable from scripts
-- ⛔ Equippable Component - Shear Sound — item components are not reachable from scripts
+- ⛔ Equippable Component — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ⛔ Equippable Component - Allowed Entities — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ⛔ Equippable Component - Camera Overlay — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ⛔ Equippable Component - Equip Sound — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ⛔ Equippable Component - Equipment Slot — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ⛔ Equippable Component - Model — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ⛔ Equippable Component - Shear Sound — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
 - 🟡 Exact Item — `exact item of <item>`; items carry no metadata here, so it returns the item as is
 - ✅ Except — `{a::*} except {b::*}`, also `except "x"`
 - ✅ Exhaustion — `exhaustion of player`; set, add, remove
@@ -1132,7 +1132,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Weather ⭐ — `weather in world "w"`, `set weather to rain for 5 minutes`
 - 🟡 Whether — `whether a is b` with is, is not, is set, is not set, greater, less, at least, at most
 - ✅ Whitelist — `add player to the whitelist`, `whitelist player`, `unwhitelist player`, `whitelist enabled`, `set whitelist to true|false|on|off`, `whitelisted players`
-- ⛔ With Fire Resistance — item components are not reachable from the plugin API
+- ⛔ With Fire Resistance — not built: Carve does not set the damage resistant component, and Pumpkin 0.3.1 does not act on it
 - ✅ World — `world of`
 - ✅ World Border — `world border [of <world|player|location>]`, `<x>'s world border`
 - ✅ World Environment — `environment of world "x"` (normal, nether, the end)
@@ -1263,7 +1263,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Entity Type — a named value: plain words or `"text" parsed as entity type`; compares with text; usable as a function parameter type
 - 🟡 Entity Type with Amount — a function parameter type; written in place as `spawn 3 zombies`, no value of its own
 - ✅ Equipment Slot — a named value: plain words or `"text" parsed as equipment slot`; compares with text; usable as a function parameter type
-- ⛔ Equippable Components — item components are raw bytes only
+- ⛔ Equippable Components — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
 - 🟡 Executable — a function parameter type only; functions are called by name, there is no function value
 - 🟡 Experience ⭐ — works as a function parameter type (no extra checks); no value of its own
 - ⛔ Firework Effect — firework effects are not in the plugin API
