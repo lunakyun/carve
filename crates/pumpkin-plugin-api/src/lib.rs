@@ -133,7 +133,7 @@ pub mod wit {
             "import:pumpkin:plugin/inventory@0.2.1#[method]player-inventory.clear-armor",
             "import:pumpkin:plugin/inventory@0.2.1#[method]player-inventory.clear-main",
             "import:pumpkin:plugin/inventory@0.2.1#[method]player-inventory.clear-all",
-            "import:pumpkin:plugin/ipc@0.2.1#send-ipc-message",
+
             "import:pumpkin:plugin/item-stack@0.2.1#[method]item-stack.get-registry-key",
             "import:pumpkin:plugin/item-stack@0.2.1#[method]item-stack.get-count",
             "import:pumpkin:plugin/item-stack@0.2.1#[method]item-stack.set-count",

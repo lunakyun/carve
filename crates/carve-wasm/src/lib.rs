@@ -73,6 +73,7 @@ use pumpkin_plugin_api::{
     Context, IpcMessage, Player, Plugin, PluginId, PluginMetadata, Server, permissions, register_plugin, uuid,
 };
 
+mod addons;
 mod combat;
 mod custom_stats;
 mod dialogs;
@@ -144,6 +145,8 @@ struct State {
     wind_hit: Option<(i32, u64)>,
     /// Extra events (`events_blocks_players`) that have a listener on the server.
     ext_registered: Vec<carve_core::events_blocks_players::ExtEvent>,
+    /// Tick at which an addon's new syntax is compiled in.
+    addon_reload_at: Option<u64>,
     /// World time of the previous tick, for `at <time>:` triggers.
     at_prev: Option<i64>,
 }
@@ -2429,6 +2432,18 @@ impl Host for TickHost<'_, '_> {
 
     sb::sb_host_methods!();
 
+    fn addon_call(&mut self, addon: &str, message: &[u8]) -> Result<Vec<u8>, String> {
+        self.inner.addon_call_now(addon, message)
+    }
+
+    fn addon_start(&mut self, addon: &str, message: Vec<u8>, can_wait: bool) -> carve_core::AddonStart {
+        self.inner.addon_queue(addon, message, can_wait)
+    }
+
+    fn addon_result(&mut self, ticket: u64) -> Option<Result<Vec<u8>, String>> {
+        addons::take_reply(ticket)
+    }
+
     fn effect_at(&mut self, file: &Arc<str>, line: usize) {
         self.inner.origin = Some((file.clone(), line));
     }
@@ -3666,12 +3681,51 @@ impl CommandHandler for AdminCommand {
 
 // ---------- plugin ----------
 
+/// Compile the scripts again with the addons' new syntax.
+fn reload_for_addons(server: &Server) {
+    let done = with_state(server, None, |st, host| {
+        let files = match read_scripts(&st.scripts_dir()) {
+            Ok(files) => files,
+            Err(e) => {
+                plog(ApiLevel::Error, &e);
+                return;
+            }
+        };
+        persist_now(st);
+        events_step_jump::fire_unload_here(st, host, false);
+        let t0 = std::time::Instant::now();
+        let (sum, errors) = st.engine.reload(&files);
+        for line in carve_core::admin::warning_report(&st.engine.warnings) {
+            plog(ApiLevel::Warn, &line);
+        }
+        for (is_err, line) in carve_core::admin::load_report(&sum, &errors, t0.elapsed().as_secs_f64()) {
+            plog(if is_err { ApiLevel::Error } else { ApiLevel::Info }, &line);
+        }
+        let new: Vec<&String> = sum
+            .commands
+            .iter()
+            .filter(|c| !st.registered.contains(*c))
+            .collect();
+        if !new.is_empty() {
+            plog(
+                ApiLevel::Warn,
+                &format!("Restart the server to use the new commands: {new:?}"),
+            );
+        }
+    });
+    if done.is_some() {
+        fire_load(server);
+    }
+}
+
 fn tick(server: Server) {
+    let mut addons_changed = false;
     let reloaded = with_state(&server, None, |st, host| {
         st.flush_late(host, None);
         host.drops_tick();
         st.hs.tick += 1;
         custom_items::tick(&server, st, host);
+        addons_changed = addons::tick(st);
         let now = st.hs.tick;
         let mut due = Vec::new();
         st.hs.pending.retain(|(at, tok)| {
@@ -3710,6 +3764,9 @@ fn tick(server: Server) {
     });
     if reloaded == Some(true) {
         fire_load(&server);
+    }
+    if addons_changed {
+        reload_for_addons(&server);
     }
 }
 
@@ -3859,6 +3916,7 @@ impl Plugin for Carve {
         });
         let t0 = std::time::Instant::now();
         engine.set_unsupported(unsupported());
+        engine.addons = addons::load(&data_dir);
         let (sum, errors) = engine.load(&files);
         for line in carve_core::admin::warning_report(&engine.warnings) {
             plog(ApiLevel::Warn, &line);
@@ -4084,6 +4142,7 @@ impl Plugin for Carve {
         modern::load(&mut engine, &data_dir);
         if let Ok(mut g) = STATE.try_lock() {
             *g = Some(State {
+                addon_reload_at: None,
                 ext_registered,
                 at_prev: None,
                 engine,
@@ -4114,11 +4173,15 @@ impl Plugin for Carve {
     }
 
     /// Other plugins ask for placeholders here (protocol: docs/placeholders.md).
-    async fn handle_ipc_message(&self, _sender: PluginId, message: IpcMessage) -> Result<IpcMessage, String> {
+    async fn handle_ipc_message(&self, sender: PluginId, message: IpcMessage) -> Result<IpcMessage, String> {
         PH_SERVER.with(|s| {
             let guard = s.borrow();
             let server = guard.as_ref().ok_or("Carve is not loaded yet")?;
             with_state(server, None, |st, host| {
+                // Addons speak JSON, placeholder requests are plain lines.
+                if message.first() == Some(&b'{') {
+                    return addons::message(st, host, &sender, &message);
+                }
                 let mut th = TickHost {
                     inner: host,
                     hs: &mut st.hs,

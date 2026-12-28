@@ -258,7 +258,11 @@ impl WasmHost<'_> {
                 }
                 // The IPC call fails with an outer error when no plugin has that name.
                 Some(Value::Bool(
-                    pumpkin_plugin_api::ipc::send_ipc_message(name, &[]).is_ok(),
+                    pumpkin_plugin_api::deferred::wait_for(pumpkin_plugin_api::ipc::send_ipc_message(
+                        name.to_string(),
+                        vec![],
+                    ))
+                    .is_ok(),
                 ))
             }
             Q::Feature(name) => self.mobstate_feature(name),

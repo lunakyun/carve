@@ -8,6 +8,8 @@
 #   match the synchronous imports.
 # - deferred.rs (added): host calls that fire events run after the script, so a
 #   script cannot hang the server by triggering its own handlers.
+# - ipc send-ipc-message stays async, so that a queued call to another plugin
+#   can be answered while that plugin calls back (`wait_for` blocks instead).
 # - persistent_data.rs is left out: Carve does not use it.
 # - src/generated/ has only event_bindings.rs, the one generated file used here.
 

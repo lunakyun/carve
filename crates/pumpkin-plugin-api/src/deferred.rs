@@ -23,6 +23,12 @@ thread_local! {
 /// Shared by every task: thread-locals are per task here.
 static HOOK: Mutex<Option<fn() -> bool>> = Mutex::new(None);
 
+/// Wait for an async host call right here. Nothing can enter the plugin until
+/// it returns, so only for calls that can't lead back into it.
+pub fn wait_for<T>(call: impl Future<Output = T>) -> T {
+    wit_bindgen::block_on(call)
+}
+
 /// Queue a host call. It runs, in order, before the current export returns.
 pub fn defer<F, Fut>(call: F)
 where
