@@ -558,7 +558,13 @@ impl WasmHost<'_> {
 /// as `§` codes, which the client draws (what the `give` command did, without
 /// its chat message).
 fn apply_given_meta(stack: &ItemStack, m: &ItemMeta) {
-    let coded = |s: &str| TextComponent::text(&carve_core::colors::colorize(s));
+    let coded = |s: &str| {
+        if carve_core::modern::icons::may_have_icons(s) {
+            crate::text(s)
+        } else {
+            TextComponent::text(&carve_core::colors::colorize(s))
+        }
+    };
     stack.set_custom_name(m.name.as_deref().map(coded));
     stack.set_lore(m.lore.iter().map(|l| coded(l)).collect());
     for (id, level) in &m.enchants {

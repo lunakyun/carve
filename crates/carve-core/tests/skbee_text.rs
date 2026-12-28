@@ -66,6 +66,8 @@ fn text_of(p: &Part) -> String {
         Kind::Text(t) => t.clone(),
         Kind::Key(k) => format!("key:{k}"),
         Kind::Lang(k, _) => format!("lang:{k}"),
+        Kind::Head(n) => format!("head:{n}"),
+        Kind::Sprite(s) => format!("sprite:{s}"),
     }
 }
 

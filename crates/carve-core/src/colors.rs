@@ -264,6 +264,11 @@ pub fn parse(s: &str) -> Vec<Span> {
     let mut buf = String::new();
     let mut i = 0;
     while i < c.len() {
+        // Heads and sprites have no plain or legacy form.
+        if let Some((_, next)) = crate::modern::icons::at(&c, i) {
+            i = next;
+            continue;
+        }
         let Some((change, next, legacy)) = next_change(&c, i) else {
             buf.push(c[i]);
             i += 1;

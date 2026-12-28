@@ -30,6 +30,38 @@ pub trait Host {
     /// Find an online player by name.
     fn find_player(&mut self, name: &str) -> Option<PlayerRef>;
     fn has_permission(&mut self, player: &PlayerRef, node: &str) -> bool;
+    /// Replace the server links a player sees.
+    fn set_server_links(
+        &mut self,
+        _player: &PlayerRef,
+        _links: &[crate::modern::Link],
+    ) -> Result<(), String> {
+        Err("this server can't send server links".into())
+    }
+    /// Send one raw play packet. `Err` when the player's client can't get it.
+    fn play_packet(
+        &mut self,
+        _player: &PlayerRef,
+        _packet: crate::modern::PlayPacket,
+        _data: Vec<u8>,
+    ) -> Result<(), String> {
+        Err("this server can't send that".into())
+    }
+    /// The network id and world of an entity that is loaded.
+    fn entity_network(&mut self, _entity: &crate::value::EntityRef) -> Option<(i32, String)> {
+        None
+    }
+    /// The `textures` property of a player's skin, and its signature.
+    fn player_skin(&mut self, _player: &PlayerRef) -> Option<(String, Option<String>)> {
+        None
+    }
+    fn set_entity_pose(&mut self, _entity: &crate::value::EntityRef, _pose: &str) {}
+    fn tick_info(&mut self) -> Option<crate::modern::TickInfo> {
+        None
+    }
+    fn set_tick_rate(&mut self, _rate: f32) {}
+    fn set_tick_frozen(&mut self, _frozen: bool) {}
+
     /// Show a dialog, given as network NBT (see `dialogs`). `Err` says why
     /// this player can't see it; nothing was sent then.
     ///

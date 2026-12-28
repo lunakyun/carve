@@ -75,6 +75,8 @@ pub struct EventCtx {
     pub combat: Option<Box<crate::combat::Combat>>,
     /// Button and answers in `on dialog click` and button code (see `dialogs`).
     pub dialog: Option<Box<crate::dialogs::Click>>,
+    /// The values of a transfer or cookie event.
+    pub modern: Option<Box<crate::modern::EvData>>,
 }
 
 impl EventCtx {
@@ -97,6 +99,7 @@ impl EventCtx {
             recipients: None,
             combat: None,
             dialog: None,
+            modern: None,
         }
     }
 
@@ -120,6 +123,7 @@ impl EventCtx {
             recipients: None,
             combat: None,
             dialog: None,
+            modern: None,
         }
     }
 
@@ -513,6 +517,7 @@ fn may_fail(e: &Effect) -> bool {
             | Effect::Sbt(_)
             | Effect::Inv(_)
             | Effect::Dialog(_)
+            | Effect::Modern(_)
     )
 }
 
@@ -533,7 +538,8 @@ fn heavy_cost(e: &Effect) -> usize {
         | Effect::ExecAs(..)
         | Effect::Give(..)
         | Effect::Admin(..)
-        | Effect::Dialog(_) => HEAVY_EFFECT_COST,
+        | Effect::Dialog(_)
+        | Effect::Modern(_) => HEAVY_EFFECT_COST,
         _ => 0,
     }
 }
@@ -605,6 +611,8 @@ pub struct Engine {
     pub(crate) boards: crate::skbee_scoreboard_teams::Boards,
     /// The dialog open for each player (see `dialogs`).
     pub(crate) dialogs: crate::dialogs::Opens,
+    /// Links, waypoints and mannequins (see `modern`).
+    pub modern: crate::modern::State,
     /// Event values changed by the run in progress (`events_world_vehicles`).
     pub(crate) ext_out: Vec<(u8, Value)>,
     numbers: crate::expr_numbers_metadata::State,
@@ -726,6 +734,7 @@ impl Engine {
             balances: crate::economy::Balances::default(),
             boards: Default::default(),
             dialogs: Default::default(),
+            modern: Default::default(),
             ext_out: Vec::new(),
             numbers: Default::default(),
             drops_query: Default::default(),
@@ -1583,6 +1592,7 @@ impl Engine {
                     }
                 })
             }
+            Cond::Modern(c) => Ok(self.modern_check(c, host)),
             Cond::Chance(p) => {
                 let p = self.num(p, ex, host)?;
                 Ok(self.next_random(host) * 100.0 < p)
@@ -2245,6 +2255,7 @@ impl Engine {
             },
             Expr::Inv(i) => self.inv_expr(i, ex, host)?,
             Expr::Dialog(d) => self.dialog_value(d, ex, host)?,
+            Expr::Modern(q) => self.modern_value(q, ex, host)?,
             Expr::Gap(g) => self.gap_expr(g, ex, host)?,
             Expr::BlockShapes(n) => self.shape_expr(n, ex, host)?,
             Expr::ExtVal(i) => ex.ctx.ev.get(usize::from(*i)).cloned().unwrap_or(Value::None),
@@ -3109,6 +3120,7 @@ impl Engine {
             Effect::Block(b) => self.block_effect(b, ex, host)?,
             Effect::Inv(i) => self.inv_effect(i, ex, host)?,
             Effect::Dialog(d) => self.dialog_effect(d, ex, host)?,
+            Effect::Modern(m) => self.modern_effect(m, ex, host)?,
             Effect::Gap(g) => self.gap_effect(g, ex, host)?,
             Effect::EntityBlockProps(c) => self.exec_entity_props(c, ex, host)?,
             Effect::BlockStateLists(c) => self.state_effect(c, ex, host)?,
