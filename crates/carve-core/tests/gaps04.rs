@@ -130,7 +130,11 @@ fn flight_mode_and_no_damage() {
 
 #[test]
 fn live_values_are_checked() {
-    assert!(Lp::FlightMode.next(Some(Step::Add), None, &Value::Bool(true)).is_err());
+    assert!(
+        Lp::FlightMode
+            .next(Some(Step::Add), None, &Value::Bool(true))
+            .is_err()
+    );
     assert!(
         Lp::WalkSpeed
             .next(Some(Step::Set), None, &Value::Text("fast".into()))
@@ -221,7 +225,10 @@ fn several_word_suggestions_continue_what_is_typed() {
         "command /bots [<text>] [<text>]:\n    suggestions:\n        set arg-1's suggestions to \"alone on\", \"alone off\" and \"auto\"\n    trigger:\n        stop\n",
     );
     let mut h = Mock::default();
-    assert_eq!(e.suggest("bots", player_recipient(), "alone o", &mut h), ["on", "off"]);
+    assert_eq!(
+        e.suggest("bots", player_recipient(), "alone o", &mut h),
+        ["on", "off"]
+    );
     assert!(e.suggest("bots", player_recipient(), "auto ", &mut h).is_empty());
 }
 
@@ -262,4 +269,38 @@ fn item_tooltips_and_item_flags() {
     e.run_command("tip", player_recipient(), "", &mut h);
     assert_eq!(h.sent, vec!["a", "b", "c", "d", "e"]);
     assert!(h.errors.is_empty(), "{:?}", h.errors);
+}
+
+#[test]
+fn entity_values_are_checked() {
+    use carve_core::live_props::Step;
+    let set = |lp: Lp, v: Value| lp.next(Some(Step::Set), None, &v);
+    assert_eq!(set(Lp::SlimeSize, Value::Num(500.0)), Ok(Value::Num(127.0)));
+    assert_eq!(
+        set(Lp::PickupDelay, Value::Timespan { millis: 1_000_000 }),
+        Ok(Value::Timespan { millis: 12_750 })
+    );
+    assert_eq!(
+        set(Lp::Billboard, Value::Text("CENTER".into())),
+        Ok(Value::Text("center".into()))
+    );
+    assert!(set(Lp::Billboard, Value::Text("up".into())).is_err());
+    assert_eq!(set(Lp::BlockLight, Value::Num(99.0)), Ok(Value::Num(15.0)));
+    assert_eq!(
+        Lp::Brightness.next(None, None, &Value::None),
+        Ok(Value::Num(-1.0))
+    );
+    assert!(Lp::SlimeSize.next(None, None, &Value::None).is_err());
+    assert!(
+        Lp::Charged
+            .next(Some(Step::Add), None, &Value::Bool(true))
+            .is_err()
+    );
+}
+
+#[test]
+fn entity_value_syntax_loads() {
+    load(
+        "command /e:\n    trigger:\n        set {_e} to last spawned entity\n        set age of {_e} to -24000\n        set {_e}'s entity size to 3\n        make {_e} charged\n        make {_e} not powered\n        set tamer of {_e} to player\n        delete owner of {_e}\n        set pickup delay of {_e} to 2 seconds\n        set item inside of {_e} to emerald\n        set billboard of {_e} to center\n        set glow color override of {_e} to \"red\"\n        set block light override of {_e} to 4\n        reset view range of {_e}\n        send \"%age of {_e}% %item inside of {_e}%\" to player\n",
+    );
 }

@@ -1018,13 +1018,12 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Option<Result<Effect, String>> {
         None => None,
     };
     let ok = match (n.op, change) {
+        (Op::Live(lp), Change::Reset) => lp.resets(),
         (_, Change::Reset) => !matches!(n.op, Op::Title | Op::SpawnEgg | Op::BlockData),
         (Op::Viewers | Op::BarViewers, Change::Add | Change::Remove) => true,
         (Op::Viewers | Op::BarViewers, _) => false,
         (Op::Pickles(_) | Op::Scale | Op::Warning(_), _) => true,
-        (Op::Live(lp), _) => {
-            matches!(change, Change::Set | Change::Reset) || lp != Lp::FlightMode
-        }
+        (Op::Live(lp), _) => matches!(change, Change::Set) || lp.counts(),
         (Op::Text(TextField::Alignment), Change::Set) => true,
         (Op::Text(TextField::Alignment), _) => false,
         (Op::Text(_), _) => true,

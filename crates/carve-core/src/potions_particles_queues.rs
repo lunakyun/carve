@@ -886,7 +886,8 @@ pub fn run_effect(op: EOp, vals: &[Value], host: &mut dyn Host) -> Result<(), St
             let mut data = crate::skbee_particles_display::ParticleData::None;
             if crate::skbee_particles_display::needs_data(&p.name) {
                 data = crate::skbee_particles_display::default_data(&p.name);
-                if data == crate::skbee_particles_display::ParticleData::None || !host.supports_particle_data()
+                if data == crate::skbee_particles_display::ParticleData::None
+                    || !host.supports_particle_data()
                 {
                     crate::skbee_particles_display::warn_no_data(host, &p.name);
                     return Ok(());

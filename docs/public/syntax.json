@@ -8260,6 +8260,21 @@
     },
     {
       "category": "expression",
+      "description": "Reads and changes a display entity after it is spawned. Billboard is fixed, vertical, horizontal or center. Light levels are 0 to 15.",
+      "example": "set {_d} to last spawned entity\nset billboard of {_d} to center",
+      "id": "display_values",
+      "name": "Display values",
+      "page": "syntax/entity-values",
+      "patterns": [
+        "[the] (billboard|view range|shadow radius|shadow strength|glow color override) of %entity%",
+        "[the] (interpolation delay|interpolation duration|teleport duration) of %entity%",
+        "[the] (brightness override|block light override|sky light override|display translation) of %entity%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The distance between two locations or players.",
       "example": "set {_d} to distance between player and location(0, 64, 0)",
       "id": "distance",
@@ -8380,6 +8395,21 @@
       "page": "syntax/block-shapes-ai",
       "patterns": [
         "[the] %attribute type% [(total|final|modified)] attribute [value] of %entity%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "Values of live entities. Age and pickup delay work with `set`, `add` and `remove`. Entity size is for slimes and magma cubes. Owner and tamer are for wolves and cats; `delete` untames. `item inside` is for dropped items and item displays.",
+      "example": "set {_e} to last spawned entity\nset entity size of {_e} to 3",
+      "id": "entity_values",
+      "name": "Entity values",
+      "page": "syntax/entity-values",
+      "patterns": [
+        "[the] (age|entity size|owner|tamer) of %entity%",
+        "[the] (pickup delay|item inside) of %entity%",
+        "make %entity% [not] (charged|powered)"
       ],
       "since": "unreleased",
       "source": "hand"

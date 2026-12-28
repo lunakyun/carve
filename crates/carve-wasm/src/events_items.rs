@@ -174,9 +174,7 @@ impl EventHandler<PlayerInteractEntityEvent> for OnEntityClick {
         // A 26.x client's right click arrives as `InteractAt`, older ones as
         // `Interact`. The server does not say which hand it was.
         let kind = match data.action {
-            EntityInteractionAction::Interact | EntityInteractionAction::InteractAt => {
-                EventKind::EntityClick
-            }
+            EntityInteractionAction::Interact | EntityInteractionAction::InteractAt => EventKind::EntityClick,
             EntityInteractionAction::Attack => EventKind::EntityAttack,
         };
         let cancelled = with_state(&server, None, |st, host| {

@@ -497,6 +497,8 @@ fn may_fail(e: &Effect) -> bool {
             | Effect::Sbt(_)
             | Effect::Inv(_)
             | Effect::World(_)
+            | Effect::EntityBlockProps(_)
+            | Effect::BlockStateLists(_)
     )
 }
 
@@ -891,17 +893,18 @@ impl Engine {
     /// Does anything answer tab completion for this command?
     pub fn has_suggestions(&self, name: &str) -> bool {
         let tab = EventKind::Mv(crate::events_movement::MvEvent::TabComplete);
-        self.table.has_event(tab)
-            || self
-                .table
-                .commands
-                .get(name)
-                .is_some_and(|t| t.suggest.is_some())
+        self.table.has_event(tab) || self.table.commands.get(name).is_some_and(|t| t.suggest.is_some())
     }
 
     /// The completions for a command: `typed` is what follows the command's
     /// name, and the word being typed is its last one.
-    pub fn suggest(&mut self, name: &str, sender: Recipient, typed: &str, host: &mut dyn Host) -> Vec<String> {
+    pub fn suggest(
+        &mut self,
+        name: &str,
+        sender: Recipient,
+        typed: &str,
+        host: &mut dyn Host,
+    ) -> Vec<String> {
         let name = name.trim_start_matches('/').to_ascii_lowercase();
         let Some(trig) = self.table.commands.get(&name).cloned() else {
             return Vec::new();
@@ -949,7 +952,11 @@ impl Engine {
             self.start(Exec::new(&section, c), host);
         }
         ctx.args = (0..8).map(arg).collect();
-        self.fire(EventKind::Mv(crate::events_movement::MvEvent::TabComplete), ctx, host);
+        self.fire(
+            EventKind::Mv(crate::events_movement::MvEvent::TabComplete),
+            ctx,
+            host,
+        );
         let partial = partial.to_lowercase();
         let mut out = self.tab.take().map(|t| t.values).unwrap_or_default();
         out.retain(|v| v.to_lowercase().starts_with(&partial));

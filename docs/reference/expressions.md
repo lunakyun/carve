@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 175 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 177 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -715,6 +715,23 @@ send "Hi %display name of player%" to player
 
 Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
+## Display values {#display_values}
+
+```carve
+[the] (billboard|view range|shadow radius|shadow strength|glow color override) of %entity%
+[the] (interpolation delay|interpolation duration|teleport duration) of %entity%
+[the] (brightness override|block light override|sky light override|display translation) of %entity%
+```
+
+Reads and changes a display entity after it is spawned. Billboard is fixed, vertical, horizontal or center. Light levels are 0 to 15.
+
+```carve
+set {_d} to last spawned entity
+set billboard of {_d} to center
+```
+
+Since **unreleased** · Guide: [entity-values](../syntax/entity-values.md)
+
 ## Distance {#distance}
 
 ```carve
@@ -856,6 +873,23 @@ reset scale attribute of player
 ```
 
 Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+
+## Entity values {#entity_values}
+
+```carve
+[the] (age|entity size|owner|tamer) of %entity%
+[the] (pickup delay|item inside) of %entity%
+make %entity% [not] (charged|powered)
+```
+
+Values of live entities. Age and pickup delay work with `set`, `add` and `remove`. Entity size is for slimes and magma cubes. Owner and tamer are for wolves and cats; `delete` untames. `item inside` is for dropped items and item displays.
+
+```carve
+set {_e} to last spawned entity
+set entity size of {_e} to 3
+```
+
+Since **unreleased** · Guide: [entity-values](../syntax/entity-values.md)
 
 ## Event entity {#event_entity}
 

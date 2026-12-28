@@ -7,8 +7,8 @@ use pumpkin_plugin_api::world::Entity;
 use pumpkin_plugin_api::{DamageType, uuid};
 
 use super::{WasmHost, text, world_name};
-use pumpkin_plugin_api::deferred::defer;
 use crate::ents;
+use pumpkin_plugin_api::deferred::defer;
 
 pub(super) fn uuid_of(e: &Entity) -> String {
     uuid::to_string(e.get_uuid())
@@ -35,7 +35,9 @@ impl WasmHost<'_> {
     pub(super) fn entity_kill(&mut self, r: &EntityRef) {
         if let Some(e) = self.find_entity(&r.uuid) {
             match e.as_living() {
-                Some(l) => defer(move || async move { l.damage(1.0e9, DamageType::GenericKill).await; }),
+                Some(l) => defer(move || async move {
+                    l.damage(1.0e9, DamageType::GenericKill).await;
+                }),
                 None => e.remove(),
             }
         }
@@ -125,7 +127,9 @@ impl WasmHost<'_> {
         let target = world.and_then(|w| self.server.get_world_by_name(w));
         if let Some(e) = self.find_entity(&r.uuid) {
             let w = target.unwrap_or_else(|| e.get_world());
-            defer(move || async move { e.teleport((x, y, z), w).await; });
+            defer(move || async move {
+                e.teleport((x, y, z), w).await;
+            });
         }
     }
 }
@@ -134,5 +138,9 @@ impl WasmHost<'_> {
 fn find_entity_late(id: &str) -> Option<Entity> {
     let server = crate::SERVER.get()?;
     let parsed = uuid::parse(id)?;
-    server.0.get_all_worlds().into_iter().find_map(|w| w.get_entity_by_uuid(parsed))
+    server
+        .0
+        .get_all_worlds()
+        .into_iter()
+        .find_map(|w| w.get_entity_by_uuid(parsed))
 }

@@ -8,7 +8,6 @@
 //! core (swing, recipe book, stop, difficulty, weather length, entity NBT); each
 //! of those has a comment naming the missing call.
 
-use pumpkin_plugin_api::deferred::defer;
 use carve_core::item_meta::ItemMeta;
 use carve_core::skbee_scoreboard_teams::{SbEdit, TeamProp};
 use carve_core::sounds::{self, SoundKind};
@@ -16,6 +15,7 @@ use carve_core::world_effects::FxPos;
 use carve_core::xp_level::XpField;
 use carve_core::{PlayerRef, Value};
 use pumpkin_plugin_api::common::NamedColor;
+use pumpkin_plugin_api::deferred::defer;
 use pumpkin_plugin_api::item_stack::ItemStack;
 use pumpkin_plugin_api::permission::PermissionLevel;
 use pumpkin_plugin_api::player::{
@@ -98,10 +98,14 @@ impl WasmHost<'_> {
         let msg = reason.unwrap_or("Kicked by an operator");
         if let Some(java) = pl.as_java() {
             let opts = JavaKickOptions::new(text(msg));
-            defer(move || async move { java.kick(opts).await; });
+            defer(move || async move {
+                java.kick(opts).await;
+            });
         } else if let Some(bedrock) = pl.as_bedrock() {
             let opts = BedrockKickOptions::new(BedrockDisconnectReason::Kicked, msg);
-            defer(move || async move { bedrock.kick(opts).await; });
+            defer(move || async move {
+                bedrock.kick(opts).await;
+            });
         }
     }
 
@@ -170,7 +174,9 @@ impl WasmHost<'_> {
                 log_to_console: true,
             };
             // The ban kicks players, which fires events the plugin hears.
-            defer(move || async move { bans.ban_ip(addr, opts).await; });
+            defer(move || async move {
+                bans.ban_ip(addr, opts).await;
+            });
             return Ban::Done;
         }
         let options = BanPlayerOptions {
@@ -186,7 +192,9 @@ impl WasmHost<'_> {
         };
         let bans = self.server.get_ban_manager();
         let name = name.to_string();
-        defer(move || async move { bans.ban_player(name, id, options).await; });
+        defer(move || async move {
+            bans.ban_player(name, id, options).await;
+        });
         Ban::Done
     }
 
@@ -256,11 +264,15 @@ impl WasmHost<'_> {
             // `op` gives the level the server config says; Pumpkin's default is the top one.
             let level = ops.get_op(id).map_or(PermissionLevel::Four, |e| e.level);
             let name = name.to_string();
-            defer(move || async move { ops.op_player(name, id, level, false).await; });
+            defer(move || async move {
+                ops.op_player(name, id, level, false).await;
+            });
         } else if !ops.is_op(id) {
             self.fail(&format!("deop: {name} is not an operator"));
         } else {
-            defer(move || async move { ops.deop_player(id).await; });
+            defer(move || async move {
+                ops.deop_player(id).await;
+            });
         }
     }
 
@@ -369,8 +381,12 @@ impl WasmHost<'_> {
             return;
         };
         match field {
-            XpField::Level => defer(move || async move { pl.add_experience_levels(amount as i32).await; }),
-            XpField::Points => defer(move || async move { pl.add_experience_points(amount as i32).await; }),
+            XpField::Level => defer(move || async move {
+                pl.add_experience_levels(amount as i32).await;
+            }),
+            XpField::Points => defer(move || async move {
+                pl.add_experience_points(amount as i32).await;
+            }),
             XpField::Progress => {}
         }
     }
@@ -382,14 +398,17 @@ impl WasmHost<'_> {
             return;
         };
         match seconds {
-            Some(s) => defer(move || async move { pl.add_effect(StatusEffectInstance {
-                effect_type: kind,
-                duration: u32::try_from(s.saturating_mul(20)).unwrap_or(u32::MAX),
-                amplifier: 0,
-                ambient: false,
-                show_particles: false,
-                show_icon: true,
-            }).await; }),
+            Some(s) => defer(move || async move {
+                pl.add_effect(StatusEffectInstance {
+                    effect_type: kind,
+                    duration: u32::try_from(s.saturating_mul(20)).unwrap_or(u32::MAX),
+                    amplifier: 0,
+                    ambient: false,
+                    show_particles: false,
+                    show_icon: true,
+                })
+                .await;
+            }),
             None => pl.remove_effect(kind),
         }
     }
@@ -425,13 +444,17 @@ impl WasmHost<'_> {
                 let (Some(rider), Some(vehicle)) = (rider, vehicle) else {
                     return Some(false);
                 };
-                defer(move || async move { vehicle.add_passenger(rider).await; });
+                defer(move || async move {
+                    vehicle.add_passenger(rider).await;
+                });
             }
             None => {
                 let Some(rider) = rider else { return Some(false) };
                 let current = rider.get_vehicle();
                 if let Some(v) = current {
-                    defer(move || async move { v.remove_passenger(rider).await; });
+                    defer(move || async move {
+                        v.remove_passenger(rider).await;
+                    });
                 }
             }
         }

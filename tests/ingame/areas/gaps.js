@@ -142,6 +142,32 @@ t.run(async () => {
   t.check('item flags hide the enchantments line', slots.some((h) => h.includes('120100010d')))
   t.check('and the player stays online', (await run('gtip', 'g:tip')) === 'g:tip')
 
+  // ---- entity values ----
+  // Each command sends what it reads back from the server.
+  const seen = []
+  bot.on('packet', (p) => {
+    if (p.name === 'system_chat' && String(p.data.text || '').startsWith('g:')) seen.push(p.data.text)
+  })
+  const values = async (command, wants) => {
+    const from = seen.length
+    bot.command(command)
+    for (let i = 0; i < 80 && seen.length < from + wants.length; i++) await sleep(50)
+    for (let i = 0; i < wants.length; i++) t.check(`${command}: ${wants[i]}`, seen[from + i] === wants[i], seen[from + i])
+  }
+  await values('gage', ['g:age -24000', 'g:age2 -23000'])
+  await values('gsize', ['g:size 3', 'g:size2 5'])
+  await values('gcharge', ['g:charged yes', 'g:uncharged yes'])
+  await values('gowner', [`g:owner ${NAME}`, 'g:noowner <none>'])
+  await values('gitem', ['g:delay 10 seconds', 'g:item diamond', 'g:item2 emerald'])
+  await values('gdisplay', [
+    'g:disp center 2.5 1.5 0.5',
+    'g:disp2 0.1 seconds | 0.2 seconds | 0.05 seconds',
+    'g:disp3 #ff5555 7 3 x: 1, y: 2, z: 3',
+    'g:disp4 fixed'
+  ])
+  await values('gwrong', ['g:wrong'])
+  t.check('a value an entity does not have names script and line', !!(await srv.waitLog(/entities\.carve:\d+.*entity size/, 3000)))
+
   // ---- entity clicks ----
   s = Date.now()
   await run('gzombie', 'g:zombie')

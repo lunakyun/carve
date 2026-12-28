@@ -237,7 +237,9 @@ fn prefix_and_yield_warn_but_tab_complete_does_not() {
     assert!(msgs.iter().any(|m| m.contains("explosive yield")), "{msgs:?}");
     // Tab completion runs now.
     assert!(
-        !msgs.iter().any(|m| m.contains("tab complete") || m.contains("suggestions")),
+        !msgs
+            .iter()
+            .any(|m| m.contains("tab complete") || m.contains("suggestions")),
         "{msgs:?}"
     );
 }

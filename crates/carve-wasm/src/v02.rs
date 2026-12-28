@@ -26,7 +26,9 @@ fn handle(e: &Entity) -> EntityRef {
 impl WasmHost<'_> {
     pub(super) fn close_inventory(&mut self, p: &PlayerRef) {
         if let Some(pl) = self.own_player(p) {
-            pumpkin_plugin_api::deferred::defer(move || async move { pl.close_inventory().await; });
+            pumpkin_plugin_api::deferred::defer(move || async move {
+                pl.close_inventory().await;
+            });
         }
     }
 

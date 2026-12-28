@@ -276,7 +276,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Cancel Drops — `on break` and `on death`; items, xp or both
 - ✅ Cancel Event — before the first wait
 - 🟡 Change: Set/Add/Remove/Remove All/Delete/Reset — set/add/remove/remove all/delete/reset on variables and lists, including list literals like `set {x::*} to 1, 2 and 3`; `reset` of other expressions only where they have a reset of their own (display name, tab list name, spectator target, ...)
-- ⛔ Charge Creeper (creeper state is not exposed)
+- ✅ Charge Creeper — `make <creeper> [un|not ]charged`/`powered`; checked in game
 - ⛔ Charge Entity (creeper state is not exposed)
 - ⛔ Clear Entity Storage (no bee or entity storage in Pumpkin)
 - ✅ Color Items — the held item (`dye player's tool red`)
@@ -601,7 +601,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Active Item — the plugin API cannot see the item being used
 - ⛔ Active Item Use Time — the plugin API cannot see item use time
 - ⛔ Affected Entities — Pumpkin 0.2.2 never fires the area effect cloud event
-- 🟡 Age of Block/Entity — `age of <block>`, `max age of <block>` (set, add, remove, reset; clamped to the block's max age, from the block-state `age` property); entities not done yet (the API has living-entity get-age/set-age but it is not wired)
+- 🟡 Age of Block/Entity — `age of <block>` and `max age of <block>` (from the block-state `age` property); `age of <entity>` with set/add/remove, checked in game. No max age of entities
 - ✅ All Banned Players/IPs — `all banned players`, `banned ips`
 - ⛔ All Commands — the plugin API cannot list commands
 - ⛔ All Groups — needs a permissions plugin
@@ -724,17 +724,17 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Difference — `difference between 3 and 10`, also dates and timespans
 - ✅ Difficulty — `difficulty`, `difficulty of world "w"`, `set difficulty to hard`; one server-wide difficulty, set through the command
 - 🟡 Direction — `3 blocks above/below/north/south/east/west [of] loc`; no direction type
-- ⛔ Display Billboard — needs entity values, which Carve does not have yet
-- ⛔ Display Brightness — needs entity values, which Carve does not have yet
-- ⛔ Display Glow Color Override — needs entity values, which Carve does not have yet
+- ✅ Display Billboard — `billboard of <display>`; checked in game
+- 🟡 Display Brightness — `brightness override`, `block light override`, `sky light override`; the combined value reads the block half; checked in game
+- ✅ Display Glow Color Override — `glow color override of <display>`; reads as `#rrggbb`; checked in game
 - ⛔ Display Height/Width — needs entity values, which Carve does not have yet
-- ⛔ Display Interpolation Delay/Duration — needs entity values, which Carve does not have yet
+- ✅ Display Interpolation Delay/Duration — `interpolation delay/duration of <display>`; checked in game
 - ✅ Display Name ⭐ — get and set, `display name`, `nickname`
-- ⛔ Display Shadow Radius/Strength — needs entity values, which Carve does not have yet
-- ⛔ Display Teleport Duration — needs entity values, which Carve does not have yet
-- ⛔ Display Transformation Rotation — needs entity values, which Carve does not have yet
-- ⛔ Display Transformation Scale/Translation — needs entity values, which Carve does not have yet
-- ⛔ Display View Range — needs entity values, which Carve does not have yet
+- ✅ Display Shadow Radius/Strength — checked in game
+- ✅ Display Teleport Duration — checked in game
+- ⛔ Display Transformation Rotation — not built yet
+- ✅ Display Transformation Scale/Translation — `scale of <display>`, `display translation of <display>`; checked in game
+- ✅ Display View Range — checked in game
 - ✅ Distance
 - ⛔ Dropped Item Owner — the plugin API has no item entity owner
 - ⛔ Dropped Item Thrower — the plugin API has no item entity thrower
@@ -754,8 +754,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Entity AI — `ai of <mob>` (get, set)
 - ✅ Entity Attribute — `movement speed attribute of player`, `total` value, set, add, remove, reset
 - 🟡 Entity Fire Burn Duration — `burn duration of player` (read, set, add, remove); no combust-event value
-- ⛔ Entity Owner — scripts have no entity values, so there is no tamed-owner lookup
-- ⛔ Entity Size — slime and phantom size is not in the plugin API
+- 🟡 Entity Owner — `owner`/`tamer of <entity>` for wolves and cats: get, set, delete; checked in game with a wolf
+- 🟡 Entity Size — `entity size of <slime>` (also magma cubes): set, add, remove; phantoms not done; checked in game with a slime
 - ⛔ Entity Snapshot — the plugin API has no entity snapshots
 - ⛔ Entity Sound — the plugin API cannot read an entity's sounds
 - ⛔ Entity Storage Entity Count — bee hives and nests are not in the plugin API
@@ -847,7 +847,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Item Enchantments — `enchantments of x`
 - 🟡 Item Flags — set with `with item flags ...`; the flags of an item cannot be listed
 - 🟡 Item Model — the API only exposes raw component bytes, not typed access; note: ItemComp::ItemModel encodes and decodes the item_model component (skbee_nbt.rs on feat/gaps, lines 960-1130) and is wired in carve-wasm lib.rs:3100
-- ⛔ Item of an Entity — not blocked by the API, only not built yet: v0.2 world.wit:554-560 entity.get-item-stack, set-item-stack, get-pickup-delay and set-pickup-delay. v0.1 has none of them
+- 🟡 Item of an Entity — `item inside of <dropped item or item display>`; plain `item of` is not read; item frames and projectiles not done; dropped items checked in game
 - 🟡 Item Rarity — get, set and reset on `player's tool` only (not done yet: ItemComp::Rarity already exists (skbee_nbt.rs:1062), and inventory slots are reachable through get-inventory-item and set-inventory-item (player.wit:1083-1088))
 - ✅ Item with Custom Model Data — `<item> with custom model data 5`; the client item carries custom_model_data
 - ✅ Item with Enchantment Glint — `<item> with enchantment glint true|false`; the client item carries enchantment_glint_override
@@ -961,7 +961,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Persistent Data Value — `persistent data value "key" of <player|world|item>`; saved with the variables file, not in the entity
 - ✅ Pi — `pi`
 - ⛔ Picked Item/Block/Entity — Pumpkin handles the pick-item packet but fires no plugin event for it (nothing in event.wit)
-- ⛔ Pickup Delay — `get-pickup-delay` / `set-pickup-delay` exist only in plugin API v0.2, not v0.1
+- ✅ Pickup Delay — `pickup delay of <dropped item>`, up to 255 ticks; checked in game
 - ✅ Ping ⭐ — `ping of player`
 - ✅ Plain Item — `plain <item>` drops the name, lore and enchantments and keeps the type and amount
 - ⛔ Player Chat Completions — the plugin API cannot change chat completions

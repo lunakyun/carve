@@ -65,7 +65,10 @@ pub enum InvEff {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum InvExpr {
-    Slot { slot: Expr, inv: InvTarget },
+    Slot {
+        slot: Expr,
+        inv: InvTarget,
+    },
     ClickedSlot,
     ClickedItem,
     ClickType,

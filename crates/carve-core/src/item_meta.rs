@@ -432,9 +432,10 @@ fn flag_list(toks: &[Tok], at: usize) -> (Vec<&'static str>, usize) {
             let quoted = matches!(toks.get(start), Some(Tok::Str(s))
                 if s.to_ascii_lowercase().replace('_', " ") == *name);
             let words: Vec<&str> = name.split(' ').collect();
-            let plain = words.iter().enumerate().all(|(i, w)| {
-                matches!(toks.get(start + i), Some(t) if t.is_lit(w))
-            });
+            let plain = words
+                .iter()
+                .enumerate()
+                .all(|(i, w)| matches!(toks.get(start + i), Some(t) if t.is_lit(w)));
             let joined = matches!(toks.get(start), Some(t) if t.is_lit(&name.replace(' ', "_")));
             let n = if quoted || joined {
                 1
@@ -668,8 +669,7 @@ pub fn rewrite_tooltip_effect(toks: &[Tok]) -> Option<Result<Vec<Tok>, String>> 
     Some(Ok(out))
 }
 
-const TOOLTIP_TARGET: &str =
-    "tooltips can be changed on a variable: set {_i} to the item, hide tooltip of {_i}, then give or equip it";
+const TOOLTIP_TARGET: &str = "tooltips can be changed on a variable: set {_i} to the item, hide tooltip of {_i}, then give or equip it";
 
 /// `with all flags hidden`: the item hides its enchantment, attribute and
 /// similar tooltip lines.

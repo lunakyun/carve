@@ -144,7 +144,8 @@ pub fn using_opt(toks: &[Tok], env: &Env, o: &mut ParticleOpts) -> Result<(), St
             }
         }
         args.push(mid.get(start..).unwrap_or_default());
-        let color = |t: &[Tok]| color_src(t, env).ok_or("dust colors must be color names, #hex or rgb(r, g, b)");
+        let color =
+            |t: &[Tok]| color_src(t, env).ok_or("dust colors must be color names, #hex or rgb(r, g, b)");
         let size = |t: &[Tok]| number(t, env).ok_or("dust size must be a number");
         match (name.as_str(), args.as_slice()) {
             ("dustoption", [c, s]) => {
@@ -323,7 +324,7 @@ pub fn particle_opt(seg: &[Tok], env: &Env, o: &mut ParticleOpts) -> Result<bool
 
 const DEFAULT_DUST: [u8; 3] = [255, 0, 0];
 
-fn rgb_of_text(s: &str) -> Result<[u8; 3], String> {
+pub(crate) fn rgb_of_text(s: &str) -> Result<[u8; 3], String> {
     let mut t = s.trim().to_ascii_lowercase().replace(' ', "_");
     if t.len() == 6 && t.chars().all(|c| c.is_ascii_hexdigit()) {
         t.insert(0, '#');

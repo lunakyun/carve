@@ -12,10 +12,11 @@ use crate::block_ops::BlockPos;
 use crate::compile::Effect;
 use crate::data::block_states::{BLOCKS, PROPS};
 use crate::engine::{Engine, Exec};
-use crate::entity_block_properties::{Set, decode_state, encode_state};
+use crate::entity_block_properties::{Get, Set, decode_state, encode_state};
 use crate::expr::{Env, Expr, P, Ty, parse_expr};
 use crate::host::Host;
 use crate::lexer::Tok;
+use crate::live_props::{Lp, Step};
 use crate::value::Value;
 
 /// The block-state properties these expressions read and write.
@@ -517,6 +518,11 @@ impl Engine {
         Ok(match n.op {
             Op::Prop(p, max) => {
                 let v = self.eval(arg(0)?, ex, host)?;
+                // The age of an entity is its own value, not the block it stands in.
+                if let (Prop::Age, Value::Entity(e)) = (p, &v) {
+                    let got = (!max).then(|| host.property_get(Get::Live(e, Lp::Age)));
+                    return Ok(got.flatten().unwrap_or(Value::None));
+                }
                 let Some(at) = block_of(&v, host) else {
                     return Ok(Value::None);
                 };
@@ -626,6 +632,22 @@ impl Engine {
             return Ok(());
         };
         let v = self.eval(b, ex, host)?;
+        if let (Prop::Age, Value::Entity(r)) = (p, &v) {
+            let value = match &e.value {
+                Some(val) => self.eval(val, ex, host)?,
+                None => Value::None,
+            };
+            let step = match e.change {
+                Change::Set => Some(Step::Set),
+                Change::Add => Some(Step::Add),
+                Change::Remove => Some(Step::Remove),
+                _ => None,
+            };
+            let cur = host.property_get(Get::Live(r, Lp::Age));
+            let new = Lp::Age.next(step, cur, &value)?;
+            host.property_set(Set::Live(r, Lp::Age, &new));
+            return Ok(());
+        }
         let Some(at) = block_of(&v, host) else {
             return Ok(());
         };

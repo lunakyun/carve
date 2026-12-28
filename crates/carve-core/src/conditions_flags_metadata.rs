@@ -220,10 +220,7 @@ pub const CONDITION_PATTERNS: &[(&str, P)] = &[
         "%object%'s additional (tooltip|tooltips|tool tip|tool tips) (is|are) hidden",
         n(TooltipExtra),
     ),
-    (
-        "%object% (has|have) [(a|an|the)] entire tooltip",
-        p(Tooltip),
-    ),
+    ("%object% (has|have) [(a|an|the)] entire tooltip", p(Tooltip)),
     (
         "%object% (doesn't|does not|don't|do not) have [(a|an|the)] entire tooltip",
         n(Tooltip),
