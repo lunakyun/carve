@@ -105,6 +105,11 @@ pub fn registries() -> Vec<Registry> {
     use Cat::{Condition as C, Effect as E};
     vec![
         reg(
+            "custom_items::EFFECT_PATTERNS",
+            E,
+            strs(crate::custom_items::EFFECT_PATTERNS),
+        ),
+        reg(
             "op_kick_ban::EFFECT_PATTERNS",
             E,
             strs(crate::op_kick_ban::EFFECT_PATTERNS),
@@ -253,6 +258,47 @@ const fn doc(
 use Cat::{Condition as Co, Effect as Ef, Event as Ev, Expression as Ex, Function as Fu, Type as Ty};
 
 pub const DOCS: &[Doc] = &[
+    // ---------------------------------------------------------------- custom items
+    doc(
+        Cat::Expression,
+        "custom-item",
+        "Custom item",
+        NEXT,
+        "syntax/custom-items",
+        &["custom item %text%"],
+        "An item defined by a `custom item \"id\":` block. Works everywhere an item does, except in recipes.",
+        "on join:\n    give custom item \"ruby_sword\" to player\n\ncustom item \"ruby_sword\":\n    item: diamond sword named \"&cRuby Sword\"",
+    ),
+    doc(
+        Cat::Expression,
+        "custom-item-id",
+        "Custom item id",
+        NEXT,
+        "syntax/custom-items",
+        &["custom item id of %item%", "custom id of %item%"],
+        "The id of a custom item, or nothing for any other item.",
+        "if custom item id of player's tool is set:\n    send \"%custom id of player's tool%\" to player",
+    ),
+    doc(
+        Cat::Expression,
+        "all-custom-items",
+        "All custom items",
+        NEXT,
+        "syntax/custom-items",
+        &["all custom items"],
+        "One of every custom item the loaded scripts define, sorted by id.",
+        "loop all custom items:\n    give loop-value to player",
+    ),
+    doc(
+        Cat::Effect,
+        "refresh-custom-items",
+        "Refresh custom items",
+        NEXT,
+        "syntax/custom-items",
+        &["refresh [the] custom items of %player%"],
+        "Put the look and stats of the loaded definitions on the custom items a player carries. Amount, damage and other data stay.",
+        "refresh custom items of player",
+    ),
     // ---------------------------------------------------------------- events
     doc(
         Ev,

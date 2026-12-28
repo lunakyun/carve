@@ -91,6 +91,7 @@ pub fn stack_of(v: &Value) -> Option<ItemStack> {
     let s = ItemStack::new(&format!("minecraft:{id}"), (*count).clamp(1, 99) as u8);
     if let Some(m) = meta {
         apply_meta(&s, m);
+        super::custom_items::apply(&s, m);
     }
     Some(s)
 }
@@ -111,6 +112,7 @@ pub fn value_of(stack: &ItemStack) -> Value {
             .map(|e| (enchant_id(&format!("{:?}", e.enchantment)), e.level))
             .collect(),
         damage: super::block_shapes_ai::damage_of(stack),
+        custom: super::custom_items::read_id(stack),
         ..ItemMeta::default()
     };
     Value::Item {

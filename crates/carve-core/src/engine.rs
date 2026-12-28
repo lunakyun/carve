@@ -73,6 +73,8 @@ pub struct EventCtx {
     pub recipients: Option<Vec<PlayerRef>>,
     /// Victim and attacker of a hit that are not players (see `combat`).
     pub combat: Option<Box<crate::combat::Combat>>,
+    /// The custom item this event is about, if any (see `custom_items`).
+    pub item_hit: Option<Box<crate::custom_items::ItemHit>>,
 }
 
 impl EventCtx {
@@ -94,6 +96,7 @@ impl EventCtx {
             damage_cause: None,
             recipients: None,
             combat: None,
+            item_hit: None,
         }
     }
 
@@ -116,6 +119,7 @@ impl EventCtx {
             damage_cause: None,
             recipients: None,
             combat: None,
+            item_hit: None,
         }
     }
 
@@ -147,7 +151,10 @@ pub struct Timing {
 /// `on join`, `command /home`, `every 100 ticks`.
 pub fn trigger_label(t: &Trigger) -> String {
     match &t.kind {
-        TriggerKind::Event(k) => format!("on {}", k.name()),
+        TriggerKind::Event(k) => match &t.item {
+            Some(i) => format!("on {} (custom item {})", i.ev.name(), i.id),
+            None => format!("on {}", k.name()),
+        },
         TriggerKind::Command(d) => format!("command /{}", d.name),
         TriggerKind::Every(n) => format!("every {n} ticks"),
     }
@@ -213,6 +220,8 @@ pub struct ScriptTable {
     pub file_info: Vec<FileInfo>,
     pub files: usize,
     pub triggers: usize,
+    /// `custom item` definitions of the loaded files.
+    pub items: Vec<Arc<crate::custom_items::CustomItem>>,
     /// Every compiled body (triggers, functions, defaults), for load-time checks.
     pub(crate) codes: Vec<Arc<crate::compile::Code>>,
 }
@@ -604,6 +613,7 @@ fn build_table(files: &[(String, String)]) -> (ScriptTable, Vec<ScriptError>) {
     let compiled = compile_all(files);
     let mut errors = compiled.errors;
     table.functions = compiled.functions;
+    table.items = compiled.items.into_iter().map(|(_, _, i)| i).collect();
     table.codes = table.functions.iter().flatten().map(|f| f.code.clone()).collect();
     table.var_defaults = compiled
         .var_defaults
@@ -805,6 +815,7 @@ impl Engine {
             .sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));
         crate::error::fill_code(&mut self.warnings, files);
         self.sources = files.iter().cloned().collect();
+        crate::custom_items::set_loaded(&table.items);
         self.pending_defaults = !table.var_defaults.is_empty();
         self.table = Arc::new(table);
         self.errors = errors.clone();
@@ -859,8 +870,19 @@ impl Engine {
         let mut cancelled = false;
         self.ext_out.clear();
         let trigs = table.events.get(&kind).map(Vec::as_slice).unwrap_or_default();
+        let hit = ctx.item_hit.clone();
         let mut ctx = Some(ctx);
         for (i, trig) in trigs.iter().enumerate() {
+            // A trigger inside a `custom item` runs only for that item.
+            let wanted = match (&trig.item, &hit) {
+                (Some(t), Some(h)) => t.id == h.id && t.ev == h.ev,
+                (Some(_), None) => false,
+                (None, Some(h)) => !h.only,
+                (None, None) => true,
+            };
+            if !wanted {
+                continue;
+            }
             // The last trigger gets the ctx itself, the others a copy.
             let c = if i + 1 == trigs.len() {
                 ctx.take()
@@ -1548,10 +1570,15 @@ impl Engine {
                 let Some(p) = online(&p, &mut ex.seen, host) else {
                     return Ok(false);
                 };
+                let custom = crate::custom_items::id_of(&item).map(str::to_string);
                 let Value::Item { id, count, .. } = item else {
                     return Err(format!("expected an item, got {} ({item})", item.type_name()));
                 };
-                Ok((host.count_item(&p, &id) >= count.max(1)) != *negate)
+                let have = match &custom {
+                    Some(c) => crate::custom_items::count(host, &p, c),
+                    None => host.count_item(&p, &id),
+                };
+                Ok((have >= count.max(1)) != *negate)
             }
             Cond::ItemEnch { item, ench, negate } => {
                 let item = self.eval(item, ex, host)?;
@@ -2195,6 +2222,7 @@ impl Engine {
             },
             Expr::Inv(i) => self.inv_expr(i, ex, host)?,
             Expr::Gap(g) => self.gap_expr(g, ex, host)?,
+            Expr::Custom(c) => self.custom_expr(c, ex, host)?,
             Expr::BlockShapes(n) => self.shape_expr(n, ex, host)?,
             Expr::ExtVal(i) => ex.ctx.ev.get(usize::from(*i)).cloned().unwrap_or(Value::None),
             Expr::ClickedBlock => match &ex.ctx.block {
@@ -3058,6 +3086,7 @@ impl Engine {
             Effect::Block(b) => self.block_effect(b, ex, host)?,
             Effect::Inv(i) => self.inv_effect(i, ex, host)?,
             Effect::Gap(g) => self.gap_effect(g, ex, host)?,
+            Effect::CustomRefresh(p) => self.custom_refresh(p, ex, host)?,
             Effect::EntityBlockProps(c) => self.exec_entity_props(c, ex, host)?,
             Effect::BlockStateLists(c) => self.state_effect(c, ex, host)?,
             Effect::Quaternions(c) => self.exec_quaternions(c, ex, host)?,

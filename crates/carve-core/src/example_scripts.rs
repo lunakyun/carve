@@ -13,6 +13,7 @@ examples!(
     "bank",
     "chat-filter",
     "chat-games",
+    "custom-items",
     "economy",
     "heal",
     "homes",

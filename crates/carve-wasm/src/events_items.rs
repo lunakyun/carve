@@ -26,11 +26,15 @@ fn mode_name(m: GameMode) -> String {
 
 impl EventAccess for PlayerDropItemEvent {
     fn ctx(d: &EventData<Self>) -> EventCtx {
+        let item = short(&d.item_name);
         let extra = EventExtra {
-            item: Some((short(&d.item_name), u32::from(d.count))),
+            custom: super::custom_items::held_id(&d.player, &item),
+            item: Some((item, u32::from(d.count))),
             ..Default::default()
         };
-        EventCtx::with_extra(player_ref(&d.player), extra)
+        let mut ctx = EventCtx::with_extra(player_ref(&d.player), extra);
+        ctx.item_hit = super::custom_items::held_hit(&d.player, carve_core::custom_items::ItemEv::Drop);
+        ctx
     }
     fn set_cancelled(d: &mut EventData<Self>) {
         d.cancelled = true;
@@ -140,16 +144,32 @@ impl EventHandler<EntityPickupItemEvent> for OnPickUp {
             // the item; leave `event-item` unset rather than a wrong item.
             let item = (!data.item_name.bytes().all(|b| b.is_ascii_digit()))
                 .then(|| (short(&data.item_name), u32::from(data.count)));
+            let custom = item.as_ref().and_then(|(id, n)| {
+                let pl = host.own_player(&p)?;
+                super::custom_items::nearby_drop_id(host.server, &pl, id, *n)
+            });
+            let item_hit = custom.as_deref().and_then(|id| {
+                use carve_core::custom_items::{ItemEv, ItemHit};
+                let def = carve_core::custom_items::get(id).filter(|d| d.has(ItemEv::PickUp))?;
+                Some(Box::new(ItemHit {
+                    id: def.id.clone(),
+                    ev: ItemEv::PickUp,
+                    only: false,
+                }))
+            });
             let extra = EventExtra {
                 item,
+                custom,
                 ..Default::default()
             };
             let mut th = TickHost {
                 inner: host,
                 hs: &mut st.hs,
             };
+            let mut ctx = EventCtx::with_extra(p, extra);
+            ctx.item_hit = item_hit;
             st.engine
-                .fire(EventKind::PickUp, EventCtx::with_extra(p, extra), &mut th)
+                .fire(EventKind::PickUp, ctx, &mut th)
                 .cancelled
         });
         if cancelled == Some(true) {

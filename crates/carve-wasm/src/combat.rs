@@ -111,6 +111,12 @@ impl State {
         if let Some(a) = attacker {
             self.set_attacker(host, &mut ctx, a);
         }
+        if carve_core::custom_items::wants(carve_core::custom_items::ItemEv::Hit)
+            && let Some(p) = ctx.attacker.clone()
+            && let Some(pl) = host.own_player(&p)
+        {
+            ctx.item_hit = super::custom_items::held_hit(&pl, carve_core::custom_items::ItemEv::Hit);
+        }
         let mut th = TickHost {
             inner: host,
             hs: &mut self.hs,

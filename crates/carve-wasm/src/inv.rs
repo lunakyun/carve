@@ -150,12 +150,16 @@ fn with_menu<R>(uuid: &str, f: impl FnOnce(&Inventory) -> R) -> Option<R> {
 }
 
 pub fn get(player: &Player, uuid: &str, current: bool, slot: i64) -> Option<(String, u32)> {
+    get_stack(player, uuid, current, slot).as_ref().map(pair)
+}
+
+pub fn get_stack(player: &Player, uuid: &str, current: bool, slot: i64) -> Option<ItemStack> {
     let slot = u32::try_from(slot).ok()?;
     if current && let Some(r) = with_menu(uuid, |inv| (slot < inv.get_size()).then(|| inv.get_item(slot))) {
-        return r.flatten().as_ref().map(pair);
+        return r.flatten();
     }
     let pi = player.get_inventory();
-    let stack = match slot {
+    match slot {
         0..=35 => pi.as_inventory().get_item(slot),
         36 => pi.get_boots(),
         37 => pi.get_leggings(),
@@ -163,8 +167,7 @@ pub fn get(player: &Player, uuid: &str, current: bool, slot: i64) -> Option<(Str
         39 => pi.get_helmet(),
         40 => pi.get_off_hand(),
         _ => None,
-    };
-    stack.as_ref().map(pair)
+    }
 }
 
 pub fn set(player: &Player, uuid: &str, current: bool, slot: i64, item: Option<(&str, u32)>) {

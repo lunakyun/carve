@@ -279,6 +279,9 @@ fn ingredient(toks: &[Tok], env: &Env) -> Result<(Ingredient, u32), String> {
     }
     match parse_expr(toks, env) {
         Ok(Expr::Item { id, count }) => Ok((Ingredient::Item(namespaced(&id, "minecraft")), count.max(1))),
+        Ok(Expr::Custom(_)) => Err(
+            "a custom item can't be a recipe ingredient: the server matches ingredients by item type only".into(),
+        ),
         _ => Err("expected an item like 'diamond' or text like \"minecraft:diamond\" (use \"#minecraft:logs\" for a tag)".into()),
     }
 }
@@ -334,6 +337,11 @@ fn recipe(toks: &[Tok], env: &Env) -> Result<Option<SkbFx>, String> {
     };
     let result = match parse_expr(&body[..tail], env) {
         Ok(Expr::Item { id, count }) => (namespaced(&id, "minecraft"), count.max(1)),
+        Ok(Expr::Custom(_)) => {
+            return Err(
+                "a custom item can't be a recipe result: Pumpkin keeps only the item type and amount".into(),
+            );
+        }
         _ => return Err("the recipe result must be an item, like 'diamond sword' or '2 torches'".into()),
     };
     let rest = &body[tail..];

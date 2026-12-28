@@ -15,6 +15,7 @@ pub mod conditions_flags_metadata;
 pub mod conditions_mob_block_state;
 pub mod conditions_mobs_items;
 pub mod conditions_values;
+pub mod custom_items;
 pub mod data;
 pub mod docs_meta;
 pub mod drops_border_leashes;
