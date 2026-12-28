@@ -1,0 +1,132 @@
+# Custom items area: chat lines start with "ci:".
+
+custom item "ruby_sword":
+    item: diamond sword named "&cRuby Sword"
+    lore: "&7Burns whoever it hits", "&7Made of ruby"
+    model: "myserver:ruby_sword"
+    rarity: epic
+    glint: true
+    max stack: 1
+    durability: 500
+    attack damage: 9
+    attack speed: 1.6
+    cooldown: 2 seconds
+    on hit:
+        set victim on fire for 3 seconds
+        send "ci:hit %attacker% %victim%" to attacker
+    on right click:
+        send "ci:glow" to player
+    on drop:
+        send "ci:drop sword" to player
+
+custom item "apple_pie":
+    item: paper named "&6Apple Pie"
+    food:
+        hunger: 6
+        saturation: 8
+        always edible: true
+        eat time: 1 second
+        effects: regeneration 2 for 5 seconds
+    on eat:
+        broadcast "ci:ate %player%"
+
+custom item "ruby_helmet":
+    item: paper named "&cRuby Helmet"
+    wear: head
+    armor: 4
+    max health: 4
+    glider: true
+    on wear:
+        send "ci:wear" to player
+    on take off:
+        send "ci:takeoff" to player
+
+custom item "ruby_pick":
+    item: iron pickaxe
+    durability: 100
+    tool:
+        mining speed: 30
+        mines: stone, "#minecraft:logs"
+        damage per block: 3
+    on break:
+        send "ci:broke %event-block%" to player
+    on left click:
+        send "ci:left" to player
+
+custom item "coin":
+    item: gold nugget named "&eCoin"
+    max stack: 16
+    on pick up:
+        send "ci:pickup coin" to player
+    on drop:
+        send "ci:drop coin" to player
+
+on damage:
+    attacker is a player
+    send "ci:damage %damage%" to attacker
+
+command /ciclear:
+    trigger:
+        clear player's inventory
+        send "ci:cleared" to player
+
+command /cigive <text>:
+    trigger:
+        give custom item arg-1 to player
+        send "ci:gave %arg-1%" to player
+
+command /cimany:
+    trigger:
+        give 40 of custom item "coin" to player
+        send "ci:many" to player
+
+command /ciplain:
+    trigger:
+        give 1 diamond sword to player
+        give 1 gold nugget to player
+        give 1 iron pickaxe to player
+        send "ci:plain" to player
+
+command /cicheck:
+    trigger:
+        if player's tool is custom item "ruby_sword":
+            send "ci:is yes" to player
+        else:
+            send "ci:is no" to player
+        if player has custom item "apple_pie":
+            send "ci:has yes" to player
+        else:
+            send "ci:has no" to player
+        send "ci:id %custom item id of player's tool%" to player
+        loop all custom items:
+            send "ci:one %custom item id of loop-value%" to player
+
+command /cislot:
+    trigger:
+        set slot 4 of player's inventory to custom item "apple_pie"
+        send "ci:slot" to player
+
+command /ciremove:
+    trigger:
+        remove custom item "apple_pie" from player's inventory
+        send "ci:removed" to player
+
+command /ciworld:
+    trigger:
+        drop custom item "coin" at location of player
+        send "ci:dropped" to player
+
+command /ciunequip:
+    trigger:
+        set slot 39 of player's inventory to air
+        send "ci:unequipped" to player
+
+command /cihunger:
+    trigger:
+        set food level of player to 4
+        send "ci:hungry" to player
+
+command /cirefresh:
+    trigger:
+        refresh custom items of player
+        send "ci:refreshed" to player

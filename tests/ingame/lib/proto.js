@@ -182,6 +182,59 @@ const ITEM_COMPONENTS = {
   21: ['enchantment_glint_override', (r) => r.bool()],
   46: ['stored_enchantments', enchList],
   48: ['dyed_color', (r) => r.i32()],
+  16: ['attribute_modifiers', (r) => list(r, () => {
+    const m = { attribute: r.varint(), id: r.str(), amount: r.f64(), operation: r.varint(), slot: r.varint(), display: r.varint() }
+    if (m.display === 2) m.text = r.component()
+    return m
+  })],
+  23: ['food', (r) => ({ nutrition: r.varint(), saturation: r.f32(), canAlwaysEat: r.bool() })],
+  24: ['consumable', (r) => {
+    const c = { seconds: r.f32(), animation: r.varint(), sound: optSound(r), particles: r.bool() }
+    c.effects = list(r, () => {
+      const type = r.varint()
+      if (type !== 0) throw new Error(`consume effect ${type} is not decoded`)
+      const effects = list(r, () => {
+        const e = { id: r.varint(), amplifier: r.varint(), duration: r.varint(), ambient: r.bool(), particles: r.bool(), icon: r.bool() }
+        r.bool() // no hidden effect
+        return e
+      })
+      return { type, effects, probability: r.f32() }
+    })
+    return c
+  }],
+  26: ['use_cooldown', (r) => ({ seconds: r.f32(), group: r.bool() ? r.str() : null })],
+  28: ['tool', (r) => ({
+    rules: list(r, () => ({ blocks: idSet(r), speed: r.bool() ? r.f32() : null, correct: r.bool() ? r.bool() : null })),
+    defaultSpeed: r.f32(), damagePerBlock: r.varint(), creative: r.bool(),
+  })],
+  32: ['equippable', (r) => {
+    const e = { slot: r.varint(), sound: optSound(r) }
+    if (r.bool()) e.asset = r.str()
+    if (r.bool()) e.overlay = r.str()
+    if (r.bool()) e.entities = idSet(r)
+    Object.assign(e, { dispensable: r.bool(), swappable: r.bool(), damageOnHurt: r.bool(), onInteract: r.bool(), shearable: r.bool() })
+    e.shearSound = optSound(r)
+    return e
+  }],
+  34: ['glider', () => true],
+}
+
+// A sound: registry id + 1, or 0 and then its name and an optional range.
+function optSound (r) {
+  if (!r.bool()) return null
+  const n = r.varint()
+  if (n) return n - 1
+  const name = r.str()
+  if (r.bool()) r.f32()
+  return name
+}
+// An id set: 0 and a tag name, or the length + 1 and the ids.
+function idSet (r) {
+  const n = r.varint()
+  if (n === 0) return r.str()
+  const ids = []
+  for (let i = 0; i < n - 1; i++) ids.push(r.varint())
+  return ids
 }
 
 // Turn an NBT text component into {text, color, bold..., click, hover, parts}.
