@@ -1,0 +1,21 @@
+# Needs the addon-hello plugin (see docs/addons.md).
+
+command /cast <text>:
+    trigger:
+        if player has mana:
+            cast arg-1 on player
+            send "mana left: %mana of player%"
+        else:
+            send "no mana"
+
+command /refill:
+    trigger:
+        set mana of player to 10
+        send "mana: %player's mana%"
+
+on spell cast:
+    if event-spell is "fizzle":
+        send "the spell fizzled" to player
+        cancel event
+    else:
+        send "%player% casts %event-spell%" to player

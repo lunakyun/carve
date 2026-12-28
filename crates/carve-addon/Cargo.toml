@@ -1,0 +1,13 @@
+[package]
+name = "carve-addon"
+version = "0.4.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Write Carve addons: Pumpkin plugins that add effects, expressions, conditions and events to Carve scripts."
+
+# Built by addon authors, outside Carve's workspace: it uses Pumpkin's own SDK.
+[workspace]
+
+[dependencies]
+pumpkin-plugin-api = { git = "https://github.com/Pumpkin-MC/Pumpkin", tag = "0.3.1+26.4.1-26.70" }
+serde_json = "1"
