@@ -49,6 +49,14 @@ New conditions: `player is gliding`, `player is glowing`, and their `is not` for
 
 - `player from uuid "..."` finds an online player. Offline gives `<none>`. Worlds cannot be looked up by UUID.
 - `highest solid block at <location>` gives the location of the highest non-air block in that column.
+- `safe location at <location>` (or `near`) gives the first place to stand at or above that
+  location: solid ground below and two free blocks. Lava, fire, magma, cactus, powder snow,
+  campfires, berry bushes and wither roses are not ground. It only looks straight up, and is
+  `<none>` when there is no such place.
+- `teleport player safely to <location>` teleports there. It does nothing when there is none.
+- `player's head`, `head location of player` and `eye location of player` give the eye
+  position. `player's feet` and `feet location of player` give the position. Both work for
+  other entities too: `block at player's feet`.
 - `final damage` in `on damage` is the same value as `damage`.
 
 ## Lists

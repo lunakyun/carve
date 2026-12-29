@@ -71,6 +71,10 @@ Carve itself. For the full feature-by-feature status, see the
 
 ## Entities
 
+- **`set target of` a mob** hands the target to the server, and Pumpkin decides what the mob
+  does. Zombies, wolves, bees, iron golems and piglins attack. An enderman walks up but did
+  not hit in our test. Carve can't make a mob angry any other way.
+
 - **Mobs keep moving while a script runs.** Pumpkin ticks entities on its own
   thread, so `y velocity of {_e}` read right after `set y velocity of {_e}` can
   already show one tick of gravity and drag.

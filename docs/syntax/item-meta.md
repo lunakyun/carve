@@ -71,6 +71,15 @@ disenchant player's tool
 - `enchant` keeps the other enchantments and replaces the level of one that is
   already there. An enchantment without a level gets level 1.
 - `disenchant` removes every enchantment.
+- `remove sharpness from enchantments of player's tool` removes one (or a list: `sharpness
+  and unbreaking`) and keeps the rest. With a level (`sharpness 2`) only that level goes.
+- `add mending to enchantments of {_i}` adds some. `delete enchantments of {_i}` removes all.
+- `set enchantment level of sharpness of {_i} to 3` sets one level; 0 removes it.
+  `enchantment level of sharpness of {_i}` reads it.
+- These work on the held item and on an item in a variable.
+- `supported enchantments of <item>` lists what can go on the item.
+  `preferred enchantments of <item>` lists what the enchanting table offers for it.
+  `<item>'s supported enchantments` works too.
 - `set lore of ... to {_lines::*}` takes a list.
 
 ## Conditions

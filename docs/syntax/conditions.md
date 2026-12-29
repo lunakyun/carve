@@ -109,7 +109,7 @@ A permission without a namespace gets Carve's namespace: `"vip"` checks
 
 All text checks ignore upper and lower case, like Skript.
 
-### `%text% contains %text%`
+### `%text% (contains|contain) %text%`
 
 ### `%text% (does not|doesn't) contain %text%`
 

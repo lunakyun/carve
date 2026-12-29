@@ -124,7 +124,8 @@ set {_i} to grass block named "x" with all flags hidden
   lines.
 - Item names that old scripts use: `dirt block`, `endstone`, `wheat seed`,
   `bottle o' enchanting`, `redstone dust`, `gold <tool>`, `daylight sensor`,
-  `player's head`, `grass`, `bed`.
+  `player's head` (in `give`, `set slot` and with `named`/`with`; alone it is a
+  place), `grass`, `bed`.
 
 ```
 delete player's held item

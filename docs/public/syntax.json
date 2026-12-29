@@ -2454,6 +2454,21 @@
     },
     {
       "category": "effect",
+      "description": "Changes some enchantments of the held item or of an item in a variable and keeps the rest.",
+      "example": "remove sharpness from enchantments of player's tool",
+      "id": "edit-enchantments",
+      "name": "Add and remove enchantments",
+      "page": "syntax/item-meta",
+      "patterns": [
+        "(add|remove) %texts% (to|from) [the] enchantments of %item%",
+        "(delete|clear) [the] enchantments of %item%",
+        "set [the] enchantment level of %text% of %item% to %number%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Adds items to, or takes up to that many items from, a player's inventory.",
       "example": "remove 2 diamonds from player",
       "id": "inventory_items",
@@ -3986,7 +4001,8 @@
       "patterns": [
         "message %text% [to %player%]",
         "message %text% to (all|every) [online] (player|players)",
-        "send %text% to (all|every) [online] (player|players)"
+        "send %text% to (all|every) [online] (player|players)",
+        "(message|send) %text% to online players"
       ],
       "since": "unreleased",
       "source": "registry"
@@ -5167,6 +5183,19 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "effect",
+      "description": "Teleports to the safe location at a place. Does nothing when there is none.",
+      "example": "teleport player safely to {home}",
+      "id": "teleport-safely",
+      "name": "Teleport safely",
+      "page": "syntax/expr-player-state",
+      "patterns": [
+        "teleport %entities% safely to %location%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "effect",
@@ -7921,7 +7950,7 @@
       "name": "Text or list contains",
       "page": "syntax/conditions",
       "patterns": [
-        "%text% contains %text%",
+        "%text% (contains|contain) %text%",
         "%text% (does not|doesn't) contain %text%",
         "%list% contains %object%"
       ],
@@ -9015,6 +9044,21 @@
     },
     {
       "category": "expression",
+      "description": "The eye position of a player or entity, or the position of its feet.",
+      "example": "set {_below} to block at player's feet",
+      "id": "head-and-feet",
+      "name": "Head and feet",
+      "page": "syntax/expr-player-state",
+      "patterns": [
+        "%entity%'s (head|feet)",
+        "(eye|head|feet) location of %entity%",
+        "%entity%'s eye location"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Current or max health (20 = 10 hearts).",
       "example": "send \"%health of player% / %max health of player%\" to player",
       "id": "health",
@@ -10019,6 +10063,19 @@
     },
     {
       "category": "expression",
+      "description": "The first standing spot at or above a location, or nothing.",
+      "example": "teleport player to safe location at {_spot}",
+      "id": "safe-location",
+      "name": "Safe location",
+      "page": "syntax/expr-player-state",
+      "patterns": [
+        "safe location (at|near) %location%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The scale attribute of a living entity or player (0.0625 to 16), or the transformation scale of a display entity (a vector). Can be set, added to, removed from and reset.",
       "example": "set scale of player to 2\nreset scale of player",
       "id": "c6_scale",
@@ -10292,6 +10349,20 @@
       "page": "syntax/list-ops",
       "patterns": [
         "(sum|average|min|max) of %list%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The enchantments that can go on an item, and the ones the enchanting table offers for it.",
+      "example": "send \"%supported enchantments of player's tool%\" to player",
+      "id": "supported-enchantments",
+      "name": "Supported and preferred enchantments",
+      "page": "syntax/item-meta",
+      "patterns": [
+        "[the] supported enchantments of %item%",
+        "[the] preferred enchantments of %item%"
       ],
       "since": "unreleased",
       "source": "hand"
