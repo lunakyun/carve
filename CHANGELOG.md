@@ -20,6 +20,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- `config.sk` settings `send errors to ops` (on by default: players with
+  `carve:admin` get script errors in chat), `number accuracy` and `date format`
+  (page: `admin`).
 - Effect commands: `!<effect>` in chat runs one line, off by default
   (`config.sk`, page: `admin`).
 - Remove, add or delete some enchantments, set one enchantment level, and

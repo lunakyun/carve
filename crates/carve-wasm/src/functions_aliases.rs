@@ -113,6 +113,7 @@ pub(crate) fn auto_reload(st: &mut State, host: &mut WasmHost<'_>) -> bool {
         for l in &out.lines {
             plog(ApiLevel::Info, l);
         }
+        st.engine.feed.load(&out.load_errors, None);
         loaded |= out.loaded;
     }
     loaded

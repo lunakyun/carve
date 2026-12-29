@@ -18,9 +18,23 @@ allow ops to use effect commands: false
 #   pvault  the PVault plugin
 #   auto    PVault when it is installed, else Carve's own
 economy: carve
+
+# Players with carve:admin also get script errors in chat (the console always
+# gets them all).
+send errors to ops: true
+
+# The most decimals numbers show in text (0 to 10). Math and saved variables
+# keep every decimal.
+number accuracy: 4
+
+# How dates show without 'formatted as'. Java-style letters, such as
+# dd/MM/yyyy HH:mm, or default for yyyy-MM-dd HH:mm:ss.
+date format: default
 ";
 
 use crate::pvault::EcoMode;
+use crate::time_dates::DEFAULT_FORMAT;
+use crate::value::DEFAULT_ACCURACY;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Config {
@@ -28,6 +42,9 @@ pub struct Config {
     pub effect_token: String,
     pub ops_effect_commands: bool,
     pub economy: EcoMode,
+    pub errors_to_ops: bool,
+    pub number_accuracy: u8,
+    pub date_format: String,
 }
 
 impl Default for Config {
@@ -37,6 +54,9 @@ impl Default for Config {
             effect_token: "!".into(),
             ops_effect_commands: false,
             economy: EcoMode::Carve,
+            errors_to_ops: true,
+            number_accuracy: DEFAULT_ACCURACY,
+            date_format: DEFAULT_FORMAT.into(),
         }
     }
 }
@@ -58,6 +78,7 @@ impl Config {
                 continue;
             };
             let value = value.split(" #").next().unwrap_or_default().trim();
+            let raw = value;
             let value = value.trim_matches(['"', '\'']);
             let flag = match value.to_ascii_lowercase().as_str() {
                 "true" | "yes" | "on" => Some(true),
@@ -87,6 +108,28 @@ impl Config {
                     "auto" => c.economy = EcoMode::Auto,
                     _ => bad("use carve, pvault or auto"),
                 },
+                "send errors to ops" => match flag {
+                    Some(b) => c.errors_to_ops = b,
+                    None => bad("use true or false"),
+                },
+                "number accuracy" => match value.parse::<u8>() {
+                    Ok(n) if n <= 10 => c.number_accuracy = n,
+                    _ => bad("use a whole number from 0 to 10"),
+                },
+                "date format" => {
+                    // Quotes can be part of a pattern, so only `"` around all of it go.
+                    let raw = raw
+                        .strip_prefix('"')
+                        .and_then(|r| r.strip_suffix('"'))
+                        .unwrap_or(raw);
+                    if raw.eq_ignore_ascii_case("default") {
+                        c.date_format = DEFAULT_FORMAT.into();
+                    } else if crate::time_dates::is_pattern(raw) {
+                        c.date_format = raw.into();
+                    } else {
+                        bad("not a date pattern (letters y M d H h m s S a E, other text in 'quotes')");
+                    }
+                }
                 other => bad(&format!("unknown setting '{other}'")),
             }
         }
@@ -102,5 +145,63 @@ impl Config {
         let line = message.strip_prefix(&self.effect_token)?.trim();
         // `!!!` and a lone token are just chat.
         (!line.is_empty() && !line.starts_with(&self.effect_token)).then_some(line)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Engine;
+    use crate::value::Value;
+
+    #[test]
+    fn default_file_is_the_default() {
+        assert_eq!(Config::parse(DEFAULT), (Config::default(), Vec::new()));
+    }
+
+    #[test]
+    fn display_and_error_settings() {
+        let (c, w) =
+            Config::parse("send errors to ops: false\nnumber accuracy: 1\ndate format: dd/MM 'at' HH");
+        assert!(w.is_empty(), "{w:?}");
+        assert!(!c.errors_to_ops);
+        assert_eq!((c.number_accuracy, c.date_format.as_str()), (1, "dd/MM 'at' HH"));
+    }
+
+    #[test]
+    fn bad_values_warn_and_keep_the_default() {
+        let (c, w) = Config::parse(
+            "send errors to ops: maybe\nnumber accuracy: 11\nnumber accuracy: -1\ndate format: qq\ndate format: 'open",
+        );
+        assert_eq!(c, Config::default());
+        assert_eq!(w.len(), 5, "{w:?}");
+        assert!(w[3].starts_with("config.sk line 4:"), "{w:?}");
+    }
+
+    #[test]
+    fn applying_again_changes_the_text() {
+        let show = |n: f64| Value::Num(n).to_string();
+        let date = || Value::Date(0).to_string();
+        let mut e = Engine::new(Default::default());
+        assert_eq!(
+            (show(1.234567), date()),
+            ("1.2346".into(), "1970-01-01 00:00:00".into())
+        );
+        e.apply_config(
+            &Config::parse("number accuracy: 1\ndate format: dd/MM/yyyy\nsend errors to ops: no").0,
+        );
+        assert_eq!(
+            (show(1.25001), show(10.0), date()),
+            ("1.3".into(), "10".into(), "01/01/1970".into())
+        );
+        assert!(!e.feed.enabled);
+        e.apply_config(&Config::parse("number accuracy: 0").0);
+        assert_eq!((show(10.4), show(0.5001)), ("10".into(), "1".into()));
+        e.apply_config(&Config::default());
+        assert_eq!(
+            (show(1.234567), date()),
+            ("1.2346".into(), "1970-01-01 00:00:00".into())
+        );
+        assert!(e.feed.enabled);
     }
 }

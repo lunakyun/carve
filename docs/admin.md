@@ -70,8 +70,8 @@ A reload looks like this:
 Without errors the last line is `Successfully reloaded bank.carve. (12ms)`.
 `/carve errors`, `/carve enable` and `/carve run` show errors the same way.
 
-At server start the errors and a summary go to the console only, not to
-players:
+At server start the errors and a summary go to the console (and to admins who
+are online, see [Settings](#settings)):
 
 ```
 [Carve] Loaded 12 scripts with a total of 56 structures in 0.04 seconds
@@ -160,5 +160,52 @@ allow ops to use effect commands: true
   to trusted players only.
 - A player without permission chats normally.
 
-`config.sk` also has `economy: carve`, which says where balances are kept (see
-[Economy](./syntax/economy#pvault)).
+## Settings
+
+`plugins/data/carve/config.sk` is written on the first start. Change it, then
+`/carve reload`. A line that can't be used keeps the default and is reported in
+the console with its line number. A file from an older version keeps working:
+a setting it doesn't have has its default.
+
+```
+# Carve settings. Reload them with /carve reload.
+
+# Effect commands: a chat message that starts with the token runs as one
+# line of code, for example: !give player diamond
+# The player needs the permission carve.effectcommands.
+enable effect commands: false
+effect command token: !
+# Also let server operators use them, without the permission.
+allow ops to use effect commands: false
+
+# Where script balances are kept:
+#   carve   Carve's own economy (saved by Carve)
+#   pvault  the PVault plugin
+#   auto    PVault when it is installed, else Carve's own
+economy: carve
+
+# Players with carve:admin also get script errors in chat (the console always
+# gets them all).
+send errors to ops: true
+
+# The most decimals numbers show in text (0 to 10). Math and saved variables
+# keep every decimal.
+number accuracy: 4
+
+# How dates show without 'formatted as'. Java-style letters, such as
+# dd/MM/yyyy HH:mm, or default for yyyy-MM-dd HH:mm:ss.
+date format: default
+```
+
+- `send errors to ops`: online players with `carve:admin` also get script
+  errors in chat, as `[Carve] file.carve:12: message`. The same file and line
+  reaches a player at most once in 30 seconds, and at most 5 errors a tick,
+  followed by a count of the rest. A load or reload with errors sends their
+  number and the first three; whoever ran `/carve reload` already sees them.
+  Errors of effect commands go to their sender only.
+- `number accuracy`: the most decimals a number shows in text, from 0 to 10.
+  Math, saved variables, variable names and text comparisons keep the default.
+  `format number` and `formatted as` show what their pattern says. Text you
+  build from a number and save keeps the rounded form.
+- `date format`: how a date shows without `formatted as`.
+- `economy`: where balances are kept (see [Economy](./syntax/economy#pvault)).

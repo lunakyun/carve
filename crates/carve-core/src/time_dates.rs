@@ -5,6 +5,20 @@
 /// The format used when a date is printed without `formatted as`.
 pub const DEFAULT_FORMAT: &str = "yyyy-MM-dd HH:mm:ss";
 
+/// Is `pattern` usable as the `date format` setting? Only the letters
+/// [`format_date`] knows, and every quote closed.
+pub fn is_pattern(pattern: &str) -> bool {
+    let mut quoted = false;
+    for c in pattern.chars() {
+        if c == '\'' {
+            quoted = !quoted;
+        } else if !quoted && c.is_ascii_alphabetic() && !"yuMLdHhmsSaE".contains(c) {
+            return false;
+        }
+    }
+    !quoted && !pattern.is_empty()
+}
+
 /// Days since 1970-01-01 to (year, month 1-12, day 1-31).
 pub fn civil_from_days(z: i64) -> (i64, u32, u32) {
     let z = z + 719_468;

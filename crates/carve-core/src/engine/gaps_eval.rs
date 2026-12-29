@@ -198,10 +198,11 @@ impl Engine {
             }
             (Value::Inventory(_), _) => false,
             // Not an inventory: the plain text `contains`.
-            _ => hay
-                .to_string()
-                .to_lowercase()
-                .contains(&want.to_string().to_lowercase()),
+            _ => crate::value::exact_text(|| {
+                hay.to_string()
+                    .to_lowercase()
+                    .contains(&want.to_string().to_lowercase())
+            }),
         };
         Ok(hit != c.negate)
     }

@@ -3750,7 +3750,7 @@ impl CommandHandler for AdminCommand {
                 // Write what changed before the scripts are replaced.
                 persist_now(st);
                 st.config = load_config(&st.data_dir);
-                st.engine.set_economy_mode(st.config.economy);
+                st.engine.apply_config(&st.config);
                 // The old scripts see `on unload` before they are replaced.
                 events_step_jump::fire_unload_here(st, host, false);
             }
@@ -3768,6 +3768,8 @@ impl CommandHandler for AdminCommand {
                 hs: &mut st.hs,
             };
             let mut out = carve_core::admin::admin(&mut st.engine, &mut store, &mut th, &env, &raw);
+            let seen_by = sender.as_player().map(|p| player_ref(&p).uuid);
+            st.engine.feed.load(&out.load_errors, seen_by);
             let mut missing = missing_ext_listeners(&st.engine, &st.ext_registered);
             missing.extend(modern::missing_listeners(st.engine.table()));
             if out.loaded && !missing.is_empty() {
@@ -3794,6 +3796,29 @@ impl CommandHandler for AdminCommand {
 
 // ---------- plugin ----------
 
+/// This tick's `send errors to ops` lines. They are sent once the state is free.
+fn error_chat(server: &Server, st: &mut State) -> Vec<(Player, String)> {
+    if st.engine.feed.is_empty() {
+        return Vec::new();
+    }
+    let admins: Vec<(String, Player)> = server
+        .get_all_players()
+        .into_iter()
+        .filter(|p| p.has_permission(ADMIN_PERM))
+        .map(|p| (player_ref(&p).uuid, p))
+        .collect();
+    let ids: Vec<String> = admins.iter().map(|(id, _)| id.clone()).collect();
+    st.engine
+        .feed
+        .flush(st.hs.tick, &ids)
+        .into_iter()
+        .filter_map(|(to, line)| {
+            let (_, p) = admins.iter().find(|(id, _)| *id == to)?;
+            Some((server.get_player_by_uuid(p.get_id())?, line))
+        })
+        .collect()
+}
+
 /// Compile the scripts again with the addons' new syntax.
 fn reload_for_addons(server: &Server) {
     let done = with_state(server, None, |st, host| {
@@ -3808,6 +3833,7 @@ fn reload_for_addons(server: &Server) {
         events_step_jump::fire_unload_here(st, host, false);
         let t0 = std::time::Instant::now();
         let (sum, errors) = st.engine.reload(&files);
+        st.engine.feed.load(&errors, None);
         for line in carve_core::admin::warning_report(&st.engine.warnings) {
             plog(ApiLevel::Warn, &line);
         }
@@ -3833,6 +3859,7 @@ fn reload_for_addons(server: &Server) {
 
 fn tick(server: Server) {
     let mut addons_changed = false;
+    let mut errors = Vec::new();
     let reloaded = with_state(&server, None, |st, host| {
         st.flush_late(host, None);
         host.drops_tick();
@@ -3875,6 +3902,7 @@ fn tick(server: Server) {
         tick_at_time(&server, st, host);
         events_step_jump::tick(&server, st, host, now);
         modern::tick(st, host, now);
+        errors = error_chat(&server, st);
         // One transaction per tick, and only when something changed.
         store_flush(st.engine.persist_due(now * 50));
         if now % functions_aliases::AUTO_RELOAD_TICKS == 0 {
@@ -3882,6 +3910,10 @@ fn tick(server: Server) {
         }
         false
     });
+    for (p, line) in errors {
+        // Plain text: a message must not turn into colors or click links.
+        p.send_system_message(TextComponent::text(&line), false);
+    }
     if reloaded == Some(true) {
         fire_load(&server);
     }
@@ -4031,7 +4063,7 @@ impl Plugin for Carve {
         engine.balances = saved.balances;
         engine.remember_players(saved.players);
         let config = load_config(&data_dir);
-        engine.set_economy_mode(config.economy);
+        engine.apply_config(&config);
         let files = read_scripts(&scripts).unwrap_or_else(|e| {
             plog(ApiLevel::Error, &e);
             Vec::new()
@@ -4040,6 +4072,7 @@ impl Plugin for Carve {
         engine.set_unsupported(unsupported());
         engine.addons = addons::load(&data_dir);
         let (sum, errors) = engine.load(&files);
+        engine.feed.load(&errors, None);
         for line in carve_core::admin::warning_report(&engine.warnings) {
             plog(ApiLevel::Warn, &line);
         }
