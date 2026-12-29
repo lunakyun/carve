@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 194 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 205 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -827,6 +827,20 @@ send "Hi %display name of player%" to player
 
 Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
+## Display rotation {#display_rotation}
+
+```carve
+[the] (left|right) [transformation] rotation of %entity%
+```
+
+The rotation of a display entity, as a quaternion.
+
+```carve
+send "%left rotation of {_display}%" to player
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## Display values {#display_values}
 
 ```carve
@@ -1115,6 +1129,35 @@ set {_big::*} to {_n::*} where [input > 2]
 
 Since **unreleased** · Guide: [list-ops](../syntax/list-ops.md)
 
+## Firework effect {#firework_effect}
+
+```carve
+[flickering] [trailing] (small ball|large ball|star|burst|creeper) [firework] [effect] colo[u]red %colors% [(fade|fading) [to] %colors%]
+```
+
+A firework explosion to put on a rocket.
+
+```carve
+set {_boom} to trailing star firework colored red and blue
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
+## First and last login {#login_time}
+
+```carve
+(first|last) login of %player%
+%player%'s (first|last) login
+```
+
+When a player first and last joined, while a script tracked it.
+
+```carve
+send "%first login of player%" to player
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## First, last and ranges of elements {#statelist_elements}
 
 ```carve
@@ -1192,6 +1235,33 @@ send formatted "&aHello" to player
 ```
 
 Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+
+## Former and future state {#former_state}
+
+```carve
+[the] (former|past|old) [state] [of] (event-block|block)
+[the] (future|new) [state] [of] (event-block|block)
+event-block (before|after) [the event]
+```
+
+What a block was and becomes in grow, fade, form and entity change block events.
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
+## Furnace times {#furnace_time}
+
+```carve
+[the] [furnace] (cook[ing] time|total cook[ing] time|fuel burn[ing] time) of %location%
+%location%'s [furnace] (cook[ing] time|total cook[ing] time|fuel burn[ing] time)
+```
+
+How far a furnace is, how long an item takes and how long the fuel lasts.
+
+```carve
+send "%cook time of {_furnace}%" to player
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Gamemode {#gamemode}
 
@@ -1278,6 +1348,21 @@ on projectile hit:
 
 Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
 
+## Humidity {#humidity}
+
+```carve
+(humidity|humidities) of %location%
+%location%'s humidity
+```
+
+The downfall of the biome, 0 to 1.
+
+```carve
+send "%humidity of player's location%" to player
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## Idle time {#idle_time}
 
 ```carve
@@ -1322,6 +1407,16 @@ send "%index of "l" in "hello"%" to player
 ```
 
 Since **unreleased** · Guide: [text-case-substring](../syntax/text-case-substring.md)
+
+## Initiator inventory {#initiator_inventory}
+
+```carve
+[event-]initiator[( |-)inventory]
+```
+
+In on inventory item move: where the hopper that moved the item is.
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Inventory action {#inventory_action}
 
@@ -1471,6 +1566,35 @@ send join {_l::*} with ", " to player
 
 Since **unreleased** · Guide: [text-join-split](../syntax/text-join-split.md)
 
+## Last interaction date {#last_click}
+
+```carve
+[the] last (date|time) [that|when] %entity% (was|were) (attacked|interacted with|clicked [on])
+```
+
+When an entity was last clicked, since the server started.
+
+```carve
+send "%last date target of player was attacked%" to player
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
+## Leash holder {#leash_holder}
+
+```carve
+leash holder[s] of %entity%
+%entity%'s leash holder
+```
+
+Who or what holds the leash of an entity.
+
+```carve
+send "%leash holder of target of player%" to player
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## Length {#length}
 
 ```carve
@@ -1553,6 +1677,21 @@ set {spawn} to location of player
 
 Since **unreleased** · Guide: [types](../syntax/types.md)
 
+## Location with yaw and pitch {#facing_location}
+
+```carve
+%location% with [a] yaw [of] %number% [and [a] pitch [of] %number%]
+%location% with [a] pitch [of] %number%
+```
+
+A location that also turns whoever is teleported there.
+
+```carve
+teleport player to location(0, 70, 0) with yaw 90
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## Loop values {#loop_value}
 
 ```carve
@@ -1622,6 +1761,16 @@ send "%max enchantment level of sharpness%"
 ```
 
 Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+
+## Moved blocks {#moved_blocks}
+
+```carve
+[the] moved blocks
+```
+
+In piston events: the blocks the piston moves.
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## N times {#z6_times}
 

@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 208 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 228 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -60,6 +60,20 @@ remove sharpness from enchantments of player's tool
 ```
 
 Since **unreleased** · Guide: [item-meta](../syntax/item-meta.md)
+
+## Add firework effects {#add_firework}
+
+```carve
+add %fireworkeffect% to [the] firework [effects] of <player>'s (tool|off hand item)
+```
+
+Adds an explosion to the rocket a player holds.
+
+```carve
+add star firework colored red to firework effects of player's tool
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Add or remove items {#inventory_items}
 
@@ -394,6 +408,21 @@ remove 2 from food level of player
 
 Since **unreleased** · Guide: [health-food](../syntax/health-food.md)
 
+## Change furnace times {#furnace_time_set}
+
+```carve
+set [the] [furnace] (cook[ing] time|total cook[ing] time|fuel burn[ing] time) of %location% to %timespan%
+add %timespan% to [the] [furnace] (cook[ing] time|total cook[ing] time|fuel burn[ing] time) of %location%
+```
+
+Changes how far a furnace is, how long an item takes or how long the fuel lasts.
+
+```carve
+set fuel burn time of {_furnace} to 30 seconds
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## Change health {#health}
 
 ```carve
@@ -583,6 +612,20 @@ reset compass target of %player%
 Sets or resets where a player's compass points.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
+
+## Conditional command block {#command_block_conditional}
+
+```carve
+make [the] command block[s] [at] %object% [not] (conditional|unconditional)
+```
+
+Sets a command block to conditional or unconditional.
+
+```carve
+make command block at {_loc} conditional
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Connect to server {#connect_server}
 
@@ -1094,6 +1137,21 @@ filter {_l::*} to match:
 
 Since **unreleased** · Guide: [functions-sections](../syntax/functions-sections.md)
 
+## Fire resistant {#fire_resistant}
+
+```carve
+make <player>'s (tool|off hand item|helmet|chestplate|leggings|boots) [not] (fire resistant|resistant to fire)
+make {item} [not] (fire resistant|resistant to fire)
+```
+
+Makes an item survive fire and lava, or burn (netherite too).
+
+```carve
+make player's tool fire resistant
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## Flight {#flight}
 
 ```carve
@@ -1141,6 +1199,36 @@ freeze (duration|time)
 Sets how long a player has been freezing in powder snow.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
+
+## Game effect {#game_effect}
+
+```carve
+(play|show) <world effect> [effect] at %location%
+(play|show) <entity effect> on %entity%
+```
+
+Plays a vanilla effect such as bone meal, dispenser smoke or love hearts.
+
+```carve
+play bone meal at location of player
+show love hearts on player
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
+## Generate loot {#generate_loot}
+
+```carve
+generate [the] loot (of|using) [loot table] %text% [(with|using) loot context %object%] in %object%
+```
+
+Fills a container, or a player, from a loot table (with the /loot command).
+
+```carve
+generate loot of loot table "chests/simple_dungeon" in {_chest}
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Give item {#give}
 
@@ -1246,6 +1334,17 @@ heal player by 4
 
 Since **0.1.0** · Guide: [health-food](../syntax/health-food.md)
 
+## Hide from server list {#hide_server_list}
+
+```carve
+hide %player% (in|on|from) [the] server list
+hide %player%'s info[rmation] (in|on|from) [the] server list
+```
+
+In on server list ping: lowers the online count by the players hidden.
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## Hide player {#hide_player}
 
 ```carve
@@ -1324,6 +1423,22 @@ reset [the] [item] cooldown of %item% for %player%
 Sets or resets the cooldown of an item type for a player.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
+
+## Item despawning {#item_despawning}
+
+```carve
+(prevent|disallow) %object% from (naturally despawning|despawning naturally)
+allow natural despawning of %object%
+allow %object% to (naturally despawn|despawn naturally)
+```
+
+Stops or allows a dropped item disappearing after five minutes.
+
+```carve
+prevent {_item} from naturally despawning
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Join message {#join_message}
 
@@ -1663,6 +1778,16 @@ make block at location(2, 70, 2) have glowing text
 
 Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
+## Make the egg hatch {#egg_hatch}
+
+```carve
+make [the] egg [not] hatch
+```
+
+In on egg throw: a chicken comes out, or none does.
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## Message {#message}
 
 ```carve
@@ -1695,6 +1820,21 @@ op player
 ```
 
 Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+
+## Open a book for a player {#open_book_to}
+
+```carve
+(open|show) book [of] <player>'s (tool|off hand item) (to|for) %player%
+(open|show) book %item% (to|for) %player%
+```
+
+Shows a book. A held book keeps its title and pages.
+
+```carve
+open book of player's tool to player
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Open a dialog {#open_dialog}
 
@@ -1747,6 +1887,21 @@ open chest with 3 rows named "Shop" to player
 ```
 
 Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+
+## Open or close a lid {#container_lid}
+
+```carve
+(open|close) [the] lid[s] (of|for) %location%
+(open|close) %location%'s lid[s]
+```
+
+Shows a chest, barrel or shulker box open or shut.
+
+```carve
+open lid of {_chest}
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Open, close and lock a GUI {#open_gui_fx}
 
@@ -1859,6 +2014,21 @@ play music disc "cat" at targeted block of player
 
 Since **unreleased** · Guide: [jukebox](../syntax/jukebox.md)
 
+## Play dead {#play_dead}
+
+```carve
+(make|force) %entity% [to] (start playing|play) dead
+(make|force) %entity% [to] (stop playing|not play) dead
+```
+
+Shows an axolotl playing dead.
+
+```carve
+make {_axolotl} start playing dead
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## Play sound {#play_sound}
 
 ```carve
@@ -1899,6 +2069,21 @@ Poisons a player, for 15 seconds unless a duration is given.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
 
+## Poison or cure an entity {#poison_entity}
+
+```carve
+poison %entity% [for %timespan%]
+(cure|unpoison) %entity% [(of|from) poison]
+```
+
+Poisons a mob (15 seconds when no time is given) or cures it.
+
+```carve
+poison {_zombie} for 10 seconds
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## Potion effect flags {#potion_flags}
 
 ```carve
@@ -1931,6 +2116,20 @@ push player away from location(0, 64, 0)
 
 Since **unreleased** · Guide: [entities](../syntax/entities.md)
 
+## Put a bee in a hive {#entity_storage_add}
+
+```carve
+(add|insert) %object% [in] to [the] (stored entities|entity storage) of %location%
+```
+
+Moves a bee into a beehive or bee nest.
+
+```carve
+add {_bee} into the entity storage of {_hive}
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## Refresh custom items {#refresh-custom-items}
 
 ```carve
@@ -1961,6 +2160,35 @@ replace all regex "[0-9]+" in {_x} with "#"
 ```
 
 Since **unreleased** · Guide: [text-join-split](../syntax/text-join-split.md)
+
+## Register a custom tag {#register_tag}
+
+```carve
+register [a] [new] [custom] [(block|item|entity)] tag named %text% (containing|using) %objects%
+```
+
+Makes a tag that is tagged and minecraft tag can read.
+
+```carve
+register a custom item tag named "weapons" using diamond sword and bow
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
+## Release bees {#entity_storage_release}
+
+```carve
+(release|evict) [the] (stored entities|entity storage) of %location% [for %timespan%]
+(clear|empty) [the] (stored entities|entity storage) of %location%
+```
+
+Lets the bees of a hive out as new bees, or removes them.
+
+```carve
+release the stored entities of {_hive}
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Remaining air {#remaining_air}
 
@@ -2005,6 +2233,22 @@ remove all potion effects from player
 ```
 
 Since **unreleased** · Guide: [world-effects](../syntax/world-effects.md)
+
+## Repair {#repair}
+
+```carve
+repair <player>'s (tool|off hand item|helmet|chestplate|leggings|boots) [by %number%]
+repair {item} [by %number%]
+```
+
+Takes damage off a held item, a piece of armor or an item in a variable.
+
+```carve
+repair player's tool
+repair player's helmet by 20
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Replace text {#replace}
 
@@ -2147,6 +2391,20 @@ rotate {v} around vector(0, 1, 0) by 45
 ```
 
 Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+
+## Run a function by name {#run_function}
+
+```carve
+(run|execute) [the] function [named] %text% [with arg[ument]s %objects%]
+```
+
+Runs a function whose name is only known while the script runs.
+
+```carve
+run function {_name} with arguments player and 5
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Save worlds {#save_worlds}
 
@@ -2407,6 +2665,21 @@ set block below player to diamond block
 ```
 
 Since **unreleased** · Guide: [blocks](../syntax/blocks.md)
+
+## Set display rotation {#display_rotation_set}
+
+```carve
+set [the] (left|right) [transformation] rotation of %entity% to %quaternion%
+reset [the] (left|right) [transformation] rotation of %entity%
+```
+
+Turns a display entity.
+
+```carve
+set left rotation of {_display} to quaternion(0, 0, 1, 0)
+```
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Set gamemode {#gamemode}
 
@@ -2775,6 +3048,17 @@ make %player% swing [their] off hand
 Plays the hand swing animation of a player.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
+
+## Tab completion filtering {#suggestion_filtering}
+
+```carve
+use (no|starts with|contains) filtering (for|with) %suggestions%
+disable filtering (for|with) %suggestions%
+```
+
+Chooses how suggestions are matched against what the player types.
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Tab list name {#tab_list_name}
 

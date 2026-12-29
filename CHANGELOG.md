@@ -20,6 +20,17 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- Command block mode, container lids, beehive storage, furnace times,
+  humidity, loot generation, repair and fire resistance, books for other
+  players, firework effects, item despawning, axolotls playing dead, game and
+  entity effects, poison on mobs, custom tags, `run function` by name,
+  display rotation (page: `syntax/blocks-items-effects`).
+- Locations with yaw and pitch, former and future block state, moved piston
+  blocks, initiator inventory, last attacked or clicked date, first and last
+  login, leash holder, hiding players from the server list count, making a
+  thrown egg hatch or not.
+- Events `on enderman enrage`, `on player trade`, `on player deep sleep`,
+  `on block physics`, and tab completion filtering modes.
 - Effect commands: `!<effect>` in chat runs one line, off by default
   (`config.sk`, page: `admin`).
 - Remove, add or delete some enchantments, set one enchantment level, and
