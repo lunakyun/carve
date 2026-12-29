@@ -89,6 +89,8 @@ pub struct AdminOut {
     pub lines: Vec<String>,
     /// All scripts were (re)loaded: the caller fires `on load`.
     pub loaded: bool,
+    /// Errors of a `reload`, for the other admins' chat.
+    pub load_errors: Vec<ScriptError>,
 }
 
 impl AdminOut {
@@ -441,6 +443,7 @@ fn reload(
         let (_, errs) = engine.reload(&files);
         show_errors(out, &engine.warnings);
         finish(out, &errs, "reloaded", "reloading", "all scripts", t0);
+        out.load_errors = errs;
         restart_note(out, engine, env);
         out.loaded = true;
         return Ok(());
@@ -468,6 +471,7 @@ fn reload(
         .collect();
     show_errors(out, &warns);
     finish(out, &errs, "reloaded", "reloading", &name, t0);
+    out.load_errors = errs;
     restart_note(out, engine, env);
     Ok(())
 }

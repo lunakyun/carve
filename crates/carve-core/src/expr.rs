@@ -4231,7 +4231,9 @@ pub fn parse_template(s: &str, env: &Env) -> Result<Vec<Part>, String> {
         let e = parse_expr_str(&inner, env).map_err(|e| format!("in %{inner}%: {e}"))?;
         // Constant parts are folded into the surrounding text.
         match e {
-            Expr::Num(n) => lit.push_str(&format_num(n)),
+            // A number that `number accuracy` rounds is kept: in a variable
+            // name it has to stay exact.
+            Expr::Num(n) if !crate::value::rounds_differently(n) => lit.push_str(&format_num(n)),
             Expr::Text(inner_parts) => {
                 for p in inner_parts {
                     match p {

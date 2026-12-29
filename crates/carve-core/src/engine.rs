@@ -647,6 +647,8 @@ pub struct Engine {
     sources: BTreeMap<String, String>,
     /// Errors of the last load or reload.
     pub errors: Vec<ScriptError>,
+    /// Errors on their way to the admins' chat.
+    pub feed: crate::error_feed::ErrorFeed,
     /// Warnings of the last load or reload: lines that load but this host can't do.
     pub warnings: Vec<ScriptError>,
     /// What the host can't do, and why (see [`Engine::set_unsupported`]).
@@ -786,6 +788,7 @@ impl Engine {
             rng: 0,
             sources: BTreeMap::new(),
             errors: Vec::new(),
+            feed: Default::default(),
             warnings: Vec::new(),
             unsupported: Vec::new(),
             timings: None,
@@ -816,6 +819,13 @@ impl Engine {
     /// Reload one file (or unload it with `None`), keeping every other file.
     /// Like Skript, the new version replaces the old one even with errors: what
     /// parsed is loaded, the errors (of every file) are returned.
+    /// Take the settings of `config.sk` (on load and reload).
+    pub fn apply_config(&mut self, config: &crate::config::Config) {
+        self.set_economy_mode(config.economy);
+        self.feed.enabled = config.errors_to_ops;
+        crate::value::set_display(config.number_accuracy, &config.date_format);
+    }
+
     pub fn reload_file(&mut self, name: &str, src: Option<String>) -> (LoadSummary, Vec<ScriptError>) {
         let mut candidate = self.sources.clone();
         match src {
@@ -1293,6 +1303,8 @@ impl Engine {
                         .get(ex.pc.wrapping_sub(1))
                         .copied()
                         .unwrap_or(ex.code.line);
+                    self.feed
+                        .runtime(&ex.code.file, line, "script stopped: too many runs are waiting");
                     host.log(
                         LogLevel::Error,
                         &format!(
@@ -1335,6 +1347,8 @@ impl Engine {
                     if &*code.file == EFFECT_FILE {
                         host.send_message(&ex.ctx.sender, "\u{a7}cStopped: it ran too long.");
                     }
+                    self.feed
+                        .runtime(&code.file, line, "script stopped: ran too long without a wait");
                     host.log(
                         LogLevel::Error,
                         &format!(
@@ -1436,6 +1450,8 @@ impl Engine {
                     }
                     Ok(Some(ticks)) => {
                         if base > 0 {
+                            self.feed
+                                .runtime(&code.file, line, "a function used as a value can't wait");
                             host.log(
                                 LogLevel::Error,
                                 &format!(
@@ -1452,6 +1468,7 @@ impl Engine {
                             continue;
                         }
                         if e != SILENT && ex.catches.is_empty() {
+                            self.feed.runtime(&code.file, line, &e);
                             host.log(LogLevel::Error, &format!("{}:{}: {}", code.file, line, e));
                             if &*code.file == EFFECT_FILE {
                                 host.send_message(&ex.ctx.sender, &format!("\u{a7}c{e}"));
@@ -1881,7 +1898,7 @@ impl Engine {
                 op,
                 right,
                 negate,
-            } => {
+            } => crate::value::exact_text(|| {
                 // `{list::*} contains x` and `all players contain x` check the items.
                 if *op == TextOp::Contains
                     && (matches!(left, Expr::Var(v) if v.list)
@@ -1906,7 +1923,7 @@ impl Engine {
                     TextOp::EndsWith => hay.ends_with(&needle),
                 };
                 Ok(hit != *negate)
-            }
+            }),
             Cond::Rare(r) => {
                 let a = self.eval(&r.a, ex, host)?;
                 let b = match &r.b {
@@ -2079,7 +2096,7 @@ impl Engine {
             Key::Static(k) => Ok(Cow::Borrowed(k)),
             Key::Dynamic(parts) => {
                 let mut s = String::new();
-                self.write_parts(parts, ex, host, &mut s)?;
+                crate::value::exact_text(|| self.write_parts(parts, ex, host, &mut s))?;
                 s.make_ascii_lowercase();
                 Ok(Cow::Owned(s))
             }
@@ -2414,11 +2431,12 @@ impl Engine {
         Ok(match op {
             DateOp::ToUnix => Value::Num(d as f64 / 1000.0),
             _ => {
-                let fmt = match args.get(1) {
-                    Some(f) => self.text(f, ex, host)?,
-                    None => crate::time_dates::DEFAULT_FORMAT.to_string(),
-                };
-                Value::Text(crate::time_dates::format_date(d, &fmt))
+                let mut s = String::new();
+                match args.get(1) {
+                    Some(f) => s = crate::time_dates::format_date(d, &self.text(f, ex, host)?),
+                    None => crate::value::push_date(&mut s, d),
+                }
+                Value::Text(s)
             }
         })
     }

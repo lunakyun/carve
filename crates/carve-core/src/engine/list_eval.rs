@@ -79,13 +79,13 @@ impl Engine {
             }
             ListSrc::Sorted(i) => {
                 let mut v = self.eval_list(i, ex, host)?;
-                v.sort_by(compare);
+                crate::value::exact_text(|| v.sort_by(compare));
                 v
             }
             ListSrc::SortedBy(i, key) => self.sorted_by(i, key, ex, host)?,
             ListSrc::SortedAlpha(i) => {
                 let mut v = self.eval_list(i, ex, host)?;
-                v.sort_by_cached_key(|x| x.to_string().to_lowercase());
+                crate::value::exact_text(|| v.sort_by_cached_key(|x| x.to_string().to_lowercase()));
                 v
             }
             ListSrc::Reversed(i) => {

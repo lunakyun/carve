@@ -219,15 +219,92 @@ pub fn format_num(n: f64) -> String {
 /// Append a number the way scripts print it: whole numbers without a
 /// fraction, others with at most 4 decimals.
 pub fn push_num(out: &mut String, n: f64) {
+    push_num_digits(out, n, with_display(|d| d.digits));
+}
+
+/// The most decimals a number shows when `number accuracy` is not set.
+pub const DEFAULT_ACCURACY: u8 = 4;
+
+/// How text shows numbers and dates (`config.sk`).
+struct Display {
+    digits: u8,
+    /// Empty: the default format.
+    dates: String,
+}
+
+impl Display {
+    const DEFAULT: Display = Display {
+        digits: DEFAULT_ACCURACY,
+        dates: String::new(),
+    };
+}
+
+// Set on load and reload only; `exact_text` puts the defaults back for a
+// moment. The plugin needs a real static: a thread_local does not last from one
+// call of the server to the next. Native tests keep one per thread, so they
+// don't change each other's text.
+#[cfg(target_arch = "wasm32")]
+fn with_display<R>(f: impl FnOnce(&mut Display) -> R) -> R {
+    static SHOWN: std::sync::Mutex<Display> = std::sync::Mutex::new(Display::DEFAULT);
+    f(&mut SHOWN.lock().unwrap_or_else(std::sync::PoisonError::into_inner))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn with_display<R>(f: impl FnOnce(&mut Display) -> R) -> R {
+    thread_local! {
+        static SHOWN: std::cell::RefCell<Display> = const { std::cell::RefCell::new(Display::DEFAULT) };
+    }
+    SHOWN.with_borrow_mut(f)
+}
+
+/// Set `number accuracy` and `date format`.
+pub fn set_display(digits: u8, date_format: &str) {
+    with_display(|d| {
+        d.digits = digits;
+        date_format.clone_into(&mut d.dates);
+    });
+}
+
+pub(crate) fn push_date(out: &mut String, millis: i64) {
+    with_display(|d| {
+        let pattern = if d.dates.is_empty() {
+            crate::time_dates::DEFAULT_FORMAT
+        } else {
+            &d.dates
+        };
+        out.push_str(&crate::time_dates::format_date(millis, pattern));
+    });
+}
+
+/// Run `f` with the default number and date text, for text that is used as
+/// data (variable names, comparisons), not shown.
+pub(crate) fn exact_text<R>(f: impl FnOnce() -> R) -> R {
+    let shown = with_display(|d| std::mem::replace(d, Display::DEFAULT));
+    let r = f();
+    with_display(|d| *d = shown);
+    r
+}
+
+/// Would the settings show `n` differently from the default?
+pub(crate) fn rounds_differently(n: f64) -> bool {
+    let shown = format_num(n);
+    exact_text(|| format_num(n)) != shown
+}
+
+fn push_num_digits(out: &mut String, n: f64, digits: u8) {
     use std::fmt::Write;
     if n.is_finite() && n.fract() == 0.0 && n.abs() < 1e15 {
         let _ = write!(out, "{}", n as i64);
     } else {
         let start = out.len();
-        let _ = write!(out, "{n:.4}");
-        let keep = out
-            .get(start..)
-            .map_or(0, |s| s.trim_end_matches('0').trim_end_matches('.').len());
+        let _ = write!(out, "{n:.*}", usize::from(digits));
+        let keep = out.get(start..).map_or(0, |s| {
+            if s.contains('.') {
+                s.trim_end_matches('0').trim_end_matches('.').len()
+            } else {
+                s.len()
+            }
+        });
         out.truncate(start + keep);
     }
 }
@@ -267,10 +344,7 @@ impl Value {
                 }
             }
             Value::World(w) => out.push_str(w),
-            Value::Date(d) => out.push_str(&crate::time_dates::format_date(
-                *d,
-                crate::time_dates::DEFAULT_FORMAT,
-            )),
+            Value::Date(d) => push_date(out, *d),
             Value::Console => out.push_str("console"),
             Value::Entity(e) => out.push_str(&e.kind.replace('_', " ")),
             Value::Ray(r) => {
