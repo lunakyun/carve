@@ -77,6 +77,9 @@ pub(crate) fn section(cx: &mut Cx, l: &Line, lower: &str) -> bool {
         cx.block(&l.children);
         return true;
     }
+    if crate::gui::section(cx, l) {
+        return true;
+    }
     if crate::dialogs::section(cx, l) {
         return true;
     }

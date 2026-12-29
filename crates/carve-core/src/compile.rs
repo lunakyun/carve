@@ -295,6 +295,8 @@ pub enum Cond {
     CanAge(Box<crate::drops_border_leashes::CanAge>),
     /// `jukebox at <block> is playing` (`jukebox`).
     Jukebox(Box<crate::jukebox::Playing>),
+    /// `player has a gui`, `gui is locked` (see `gui`).
+    Gui(Box<crate::gui::GuiCond>),
     /// `{_gui} contains diamond` (see `gaps`).
     Gap(Box<crate::gaps::GapCond>),
     HasPerm {
@@ -380,6 +382,8 @@ pub enum TextOp {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Effect {
+    /// GUIs (see `gui`).
+    Gui(Box<crate::gui::GuiFx>),
     /// An addon's effect, or `set <addon expression> to <value>`.
     Addon(Box<crate::addons::Call>, Option<Box<Expr>>),
     Send {
@@ -1113,6 +1117,7 @@ impl Cx<'_> {
     /// Code that runs later, on its own, with a copy of the local variables: it
     /// can't see the loops and sections around it, or `return` from a function.
     pub(crate) fn body(&mut self, lines: &[Line], env: Env) {
+        let env_gui = env.gui;
         let env = std::mem::replace(&mut self.env, env);
         let loops = std::mem::take(&mut self.loops);
         let secs = std::mem::take(&mut self.secs);
@@ -1120,9 +1125,12 @@ impl Cx<'_> {
         let func_ret = self.func_ret.take();
         let is_command = std::mem::replace(&mut self.is_command, false);
         let in_dialog = std::mem::replace(&mut self.in_dialog, false);
-        let no_cancel = self
-            .no_cancel
-            .replace("'cancel event' does nothing in a dialog button (use 'on dialog click')".into());
+        // GUI clicks are cancelled already, so `cancel event` there is allowed.
+        let gui = env_gui;
+        let no_cancel = std::mem::replace(
+            &mut self.no_cancel,
+            (!gui).then(|| "'cancel event' does nothing in a dialog button (use 'on dialog click')".into()),
+        );
         self.block(lines);
         self.env = env;
         self.loops = loops;
@@ -1768,6 +1776,9 @@ impl Cx<'_> {
         if let Some(c) = crate::expr_vectors_server::parse_cond(toks, &self.env) {
             return Some(c);
         }
+        if let Some(c) = crate::gui::parse_cond(toks, &self.env) {
+            return Some(c);
+        }
         if let Some(c) = crate::gaps::parse_cond(toks, &self.env) {
             return Some(c);
         }
@@ -2019,6 +2030,7 @@ impl Cx<'_> {
         };
         if self.call_stmt(num, &toks)
             || crate::dialogs::effect(self, num, &toks)
+            || crate::gui::effect(self, num, &toks)
             || crate::modern::effect(self, num, &toks)
         {
             return;

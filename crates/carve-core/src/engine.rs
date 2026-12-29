@@ -399,6 +399,7 @@ struct Frame {
     locals: Locals,
     loops: Vec<LoopFrame>,
     dialog: Option<Box<crate::dialogs::Builder>>,
+    gui: Option<u64>,
 }
 
 pub(crate) struct Exec {
@@ -433,6 +434,12 @@ pub(crate) struct Exec {
     spare: Option<Locals>,
     /// The dialog this body is building.
     pub(crate) dialog: Option<Box<crate::dialogs::Builder>>,
+    /// `gui`: the one being created or edited, or whose slot was clicked.
+    pub(crate) gui: Option<u64>,
+    /// What `gui` was before each open create or edit section.
+    pub(crate) gui_stack: Vec<Option<u64>>,
+    /// The last GUI this run made or edited.
+    pub(crate) made_gui: Option<u64>,
 }
 
 impl Exec {
@@ -466,6 +473,9 @@ impl Exec {
             last_entity: None,
             spare: None,
             dialog: None,
+            gui: None,
+            gui_stack: Vec::new(),
+            made_gui: None,
         }
     }
 
@@ -483,6 +493,7 @@ impl Exec {
             locals: std::mem::replace(&mut self.locals, locals),
             loops: std::mem::take(&mut self.loops),
             dialog: self.dialog.take(),
+            gui: self.gui,
         };
         self.callers.push(caller);
     }
@@ -497,6 +508,7 @@ impl Exec {
             self.spare = Some(done);
             self.loops = f.loops;
             self.dialog = f.dialog;
+            self.gui = f.gui;
             let depth = self.callers.len();
             if !self.catches.is_empty() {
                 self.catches.retain(|c| c.depth <= depth);
@@ -542,6 +554,7 @@ fn may_fail(e: &Effect) -> bool {
             | Effect::Sbt(_)
             | Effect::Inv(_)
             | Effect::Dialog(_)
+            | Effect::Gui(_)
             | Effect::Modern(_)
             | Effect::World(_)
             | Effect::EntityBlockProps(_)
@@ -618,9 +631,9 @@ pub struct Engine {
     caught_stash: String,
     dirty_since: Option<u64>,
     /// Instructions left in the current run slice (shared by function calls).
-    budget: usize,
+    pub(crate) budget: usize,
     /// Host work of the slice runs from here (set at the first effect).
-    slice_t0: Option<std::time::Instant>,
+    pub(crate) slice_t0: Option<std::time::Instant>,
     fx_n: u32,
     /// Longest host work of one run slice, in ms (0 = no limit).
     pub max_slice_ms: u64,
@@ -646,6 +659,8 @@ pub struct Engine {
     pub(crate) boards: crate::skbee_scoreboard_teams::Boards,
     /// The dialog open for each player (see `dialogs`).
     pub(crate) dialogs: crate::dialogs::Opens,
+    /// GUIs made by scripts (see `gui`).
+    pub(crate) guis: crate::gui::Guis,
     /// Links, waypoints and mannequins (see `modern`).
     pub modern: crate::modern::State,
     /// Event values changed by the run in progress (`events_world_vehicles`).
@@ -771,6 +786,7 @@ impl Engine {
             bounds: crate::skbee_bound::Bounds::default(),
             balances: crate::economy::Balances::default(),
             boards: Default::default(),
+            guis: Default::default(),
             dialogs: Default::default(),
             modern: Default::default(),
             ext_out: Vec::new(),
@@ -884,6 +900,7 @@ impl Engine {
         self.table = Arc::new(table);
         // Open dialogs belong to the code that opened them.
         self.dialogs.clear();
+        self.guis.clear();
         self.errors = errors.clone();
         (self.summary(), errors)
     }
@@ -937,8 +954,18 @@ impl Engine {
         if self.pending_defaults || (kind == EventKind::Join && !self.table.var_defaults.is_empty()) {
             self.defaults_for(kind, &ctx, host);
         }
-        let table = self.table.clone();
+        // A click or close in a GUI window runs its own code first.
         let mut cancelled = false;
+        if crate::gui::wants(kind)
+            && let Some(id) = ctx.inv.as_deref().and_then(|i| i.menu.as_ref()).map(|m| m.0)
+        {
+            if kind == EventKind::InventoryClick {
+                cancelled = self.gui_click(id, &ctx, host);
+            } else if let Some(p) = ctx.player.clone() {
+                self.gui_close(id, &p, &ctx, host);
+            }
+        }
+        let table = self.table.clone();
         self.ext_out.clear();
         let trigs = table.events.get(&kind).map(Vec::as_slice).unwrap_or_default();
         let hit = ctx.item_hit.clone();
@@ -1179,6 +1206,19 @@ impl Engine {
         ctx: EventCtx,
         host: &mut dyn Host,
     ) {
+        self.run_from_gui(None, code, pc, locals, ctx, host);
+    }
+
+    /// [`Engine::run_from`] with `gui` set.
+    pub(crate) fn run_from_gui(
+        &mut self,
+        gui: Option<u64>,
+        code: Arc<Code>,
+        pc: usize,
+        locals: Locals,
+        ctx: EventCtx,
+        host: &mut dyn Host,
+    ) {
         let trig = Trigger {
             suggest: None,
             file: code.file.clone(),
@@ -1191,6 +1231,8 @@ impl Engine {
         let mut ex = Exec::new(&trig, ctx);
         ex.pc = pc;
         ex.locals = locals;
+        ex.gui = gui;
+        ex.made_gui = gui;
         self.start(ex, host);
     }
 
@@ -1875,6 +1917,7 @@ impl Engine {
                 )
             }
             Cond::Gap(g) => self.gap_cond(g, ex, host),
+            Cond::Gui(g) => self.gui_cond(g, ex, host),
             Cond::MobsItems(c) => self.cond_mobs_items(c, ex, host),
             Cond::MobBlockState(c) => self.cond_mob_block_state(c, ex, host),
             Cond::Rtw(r) => {
@@ -2405,6 +2448,7 @@ impl Engine {
             },
             Expr::Inv(i) => self.inv_expr(i, ex, host)?,
             Expr::Dialog(d) => self.dialog_value(d, ex, host)?,
+            Expr::Gui(g) => self.gui_expr(g, ex, host)?,
             Expr::Modern(q) => self.modern_value(q, ex, host)?,
             Expr::Gap(g) => self.gap_expr(g, ex, host)?,
             Expr::Custom(c) => self.custom_expr(c, ex, host)?,
@@ -2428,6 +2472,9 @@ impl Engine {
                 }
                 if let Value::Inventory(i) = &v {
                     return Ok(Value::Text(i.title.clone()));
+                }
+                if let Value::Gui(id) = v {
+                    return Ok(self.gui_title(id).map_or(Value::None, Value::Text));
                 }
                 if let Value::Entity(e) = &v {
                     // Like Skript: the custom name, else the type.
@@ -3300,6 +3347,7 @@ impl Engine {
             Effect::Block(b) => self.block_effect(b, ex, host)?,
             Effect::Inv(i) => self.inv_effect(i, ex, host)?,
             Effect::Dialog(d) => self.dialog_effect(d, ex, host)?,
+            Effect::Gui(g) => self.gui_effect(g, ex, host)?,
             Effect::Modern(m) => self.modern_effect(m, ex, host)?,
             Effect::Gap(g) => self.gap_effect(g, ex, host)?,
             Effect::CustomRefresh(p) => self.custom_refresh(p, ex, host)?,

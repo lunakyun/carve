@@ -900,6 +900,7 @@ impl Engine {
     /// Forget the player's open dialog (on quit).
     pub fn dialog_forget(&mut self, uuid: &str) {
         self.dialogs.forget(uuid);
+        self.guis.forget_player(uuid);
     }
 
     /// Dialogs that wait for a click.

@@ -97,6 +97,18 @@ pub fn lex(s: &str) -> Result<Vec<Tok>, String> {
                 }
                 word = w;
             }
+            // `gui-player`, `gui-click-type`: one word.
+            if word.eq_ignore_ascii_case("gui") && i + 1 < n && c[i] == '-' && c[i + 1].is_alphabetic() {
+                word = "gui".to_string();
+                while i + 1 < n && c[i] == '-' && c[i + 1].is_alphabetic() {
+                    i += 1;
+                    word.push('-');
+                    while i < n && c[i].is_alphabetic() {
+                        word.push(c[i].to_ascii_lowercase());
+                        i += 1;
+                    }
+                }
+            }
             // `loop-value`, `loop-player`, `loop-value-2`: one word.
             if word.eq_ignore_ascii_case("loop") && i + 1 < n && c[i] == '-' && c[i + 1].is_alphabetic() {
                 i += 1;

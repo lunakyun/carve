@@ -52,6 +52,7 @@ pub mod functions_builtin;
 pub mod fx_names;
 pub mod gamemode;
 pub mod gaps;
+pub mod gui;
 pub mod hashing;
 pub mod health_food;
 pub mod host;

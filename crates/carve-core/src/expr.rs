@@ -91,6 +91,8 @@ pub struct VarRef {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expr {
+    /// GUIs and the values of a GUI click (see `gui`).
+    Gui(Box<crate::gui::GuiExpr>),
     /// An addon's expression (see `addons`).
     Addon(Box<crate::addons::Call>),
     /// `event-<name>` inside an addon's event.
@@ -435,6 +437,8 @@ pub struct Env {
     pub has_inv: bool,
     /// `on bound enter` / `on bound exit`: `event-bound` exists.
     pub has_bound: bool,
+    /// Inside a gui section or the code of a gui slot: `gui` exists.
+    pub gui: bool,
     /// Inside a dialog click: `answer "key"` exists.
     pub dialog: bool,
     /// Inside an addon's event: `event-<name>` reads one of its values.
@@ -517,6 +521,7 @@ impl Expr {
             Expr::BlockStateLists(n) => n.ty,
             Expr::Quaternions(n) => n.ty,
             Expr::Gap(g) => g.ty(),
+            Expr::Gui(g) => g.ty(),
             Expr::Custom(c) => c.ty(),
             Expr::BlockShapes(n) => n.ty,
             Expr::Items(_) => Ty::List,
@@ -946,6 +951,11 @@ impl P<'_> {
                 continue;
             }
             self.pos -= 1;
+            if lw == "gui" && e.ty(self.env) == Ty::Player {
+                self.pos += 2;
+                e = Expr::Gui(Box::new(crate::gui::GuiExpr::Of(e)));
+                continue;
+            }
             if let Some((ne, n)) = self.compat_poss(&lw, &e) {
                 self.pos += 1 + n;
                 e = ne;
@@ -2051,6 +2061,9 @@ impl P<'_> {
                 if let Some(e) = self.shape_head(&lw)? {
                     return Ok(e);
                 }
+                if let Some(e) = self.gui_head(&lw)? {
+                    return Ok(e);
+                }
                 if let Some(e) = self.gaps_head(&lw)? {
                     return Ok(e);
                 }
@@ -2815,7 +2828,11 @@ impl P<'_> {
                         if t == Ty::Item {
                             return Ok(Expr::ItemInfo(crate::item_meta::ItemInfo::Name, Box::new(inner)));
                         }
-                        if !(t == Ty::Player || t == Ty::Object || t == crate::gaps::INV_TY) {
+                        if !(t == Ty::Player
+                            || t == Ty::Object
+                            || t == crate::gaps::INV_TY
+                            || t == crate::gui::GUI_TY)
+                        {
                             return Err(format!("'name of' needs a player or an item, got {}", t.name()));
                         }
                         Ok(Expr::NameOf(Box::new(inner)))

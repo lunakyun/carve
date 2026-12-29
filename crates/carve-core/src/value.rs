@@ -87,6 +87,8 @@ pub enum Value {
     Ray(Box<crate::skbee_raytrace_world::RayHit>),
     /// A chest inventory built by a script (`chest inventory with 3 rows`).
     Inventory(Box<crate::gaps::InvVal>),
+    /// A GUI made with `create a gui` (see `gui`). Not saved in global variables.
+    Gui(u64),
     /// A potion effect or particle value (see `potions_particles_queues`). Not saved in global variables.
     Obj(Box<crate::potions_particles_queues::Obj>),
 }
@@ -120,6 +122,7 @@ impl Value {
             Value::Entity(_) => "entity",
             Value::Ray(_) => "ray trace result",
             Value::Inventory(_) => "inventory",
+            Value::Gui(_) => "gui",
             Value::Obj(o) => o.type_name(),
             v => crate::named_types::type_name(v),
         }
@@ -179,6 +182,7 @@ impl Value {
             }
             (Value::Entity(a), Value::Entity(b)) => a.uuid == b.uuid,
             (Value::Inventory(a), Value::Inventory(b)) => a.same(b),
+            (Value::Gui(a), Value::Gui(b)) => a == b,
             (
                 Value::Chunk {
                     world: aw,
@@ -289,6 +293,7 @@ impl Value {
             }
             Value::Timespan { millis } => crate::timespans::push_span(out, *millis),
             Value::Inventory(i) => i.push_to(out),
+            Value::Gui(_) => out.push_str("gui"),
             Value::Obj(o) => o.push_to(out),
             Value::Nbt(c) => c.push_snbt(out),
             Value::Enum(_)

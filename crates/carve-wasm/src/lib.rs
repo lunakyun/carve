@@ -2800,7 +2800,7 @@ impl EventHandler<InventoryCloseEvent> for OnInvClose {
         let menu = inv::menu_info(&who.uuid);
         inv::forget(&who.uuid);
         with_state(&server, None, |st, host| {
-            if !st.engine.table().has_event(EventKind::InventoryClose) {
+            if !st.engine.table().has_event(EventKind::InventoryClose) && st.engine.gui_count() == 0 {
                 return;
             }
             let mut th = TickHost {
@@ -2924,7 +2924,8 @@ impl<E: EventAccess> EventHandler<E> for OnEvent<E> {
         }
         let result = with_state(&server, None, |st, host| {
             E::observe(&data, &mut st.hs);
-            if !st.engine.table().has_event(kind) || E::skip(&data) {
+            let gui = carve_core::gui::wants(kind) && st.engine.gui_count() > 0;
+            if !(st.engine.table().has_event(kind) || gui) || E::skip(&data) {
                 return (false, None, Vec::new());
             }
             let ctx = E::ctx(&data);
@@ -3726,6 +3727,13 @@ fn tick(server: Server) {
         st.hs.tick += 1;
         custom_items::tick(&server, st, host);
         addons_changed = addons::tick(st);
+        // A reload forgot these players' GUIs: their windows go too.
+        for uuid in st.engine.take_gui_orphans() {
+            host.close_inventory(&carve_core::PlayerRef {
+                uuid,
+                name: String::new(),
+            });
+        }
         let now = st.hs.tick;
         let mut due = Vec::new();
         st.hs.pending.retain(|(at, tok)| {

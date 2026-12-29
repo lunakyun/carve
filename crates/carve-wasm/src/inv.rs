@@ -17,6 +17,10 @@ use pumpkin_plugin_api::item_stack::ItemStack;
 use pumpkin_plugin_api::{Player, Screen};
 
 /// An open chest menu made by a script.
+///
+/// A menu that is being opened waits in `OPENING`: the server closes the old
+/// window while it opens the new one, and that close event must still find the
+/// old menu.
 struct Menu {
     inv: Inventory,
     /// The inventory value it was built from (0 for `open chest ...`).
@@ -28,6 +32,10 @@ struct Menu {
 global! {
     /// Open chest menus made by scripts, by player uuid.
     static MENUS: RefCell<HashMap<String, Menu>> = RefCell::new(HashMap::new());
+}
+
+global! {
+    static OPENING: RefCell<HashMap<String, Menu>> = RefCell::new(HashMap::new());
 }
 
 fn screen(rows: u8) -> Screen {
@@ -53,31 +61,39 @@ fn stack_of(id: &str, count: u32) -> ItemStack {
 }
 
 pub fn open_chest(player: &Player, uuid: &str, rows: u8, title: &str) {
-    open_menu(player, uuid, rows, title, 0);
+    open_menu(player, uuid, rows, title, 0, false);
 }
 
-fn open_menu(_player: &Player, uuid: &str, rows: u8, title: &str, id: u64) {
+fn open_menu(_player: &Player, uuid: &str, rows: u8, title: &str, id: u64, locked: bool) {
     let gui = Gui::new(screen(rows), crate::text(title));
     let inv = gui.get_inventory();
     if let Some(pl) = crate::player_by_uuid(uuid) {
+        let who = uuid.to_string();
         pumpkin_plugin_api::deferred::defer(move || async move {
+            if locked {
+                // The window refuses items by itself too, should a click
+                // ever get past the script.
+                gui.set_allow_grab_items(false);
+                gui.set_allow_put_items(false);
+            }
             pl.open_gui(gui).await;
+            if let Some(menu) = OPENING.with(|m| m.borrow_mut().remove(&who)) {
+                MENUS.with(|m| m.borrow_mut().insert(who, menu));
+            }
         });
     }
-    // Opening a window closes the old one first, and that close event drops
-    // the old entry. Insert after, so the new menu stays.
     let menu = Menu {
         inv,
         id,
         title: title.to_string(),
         rows,
     };
-    MENUS.with(|m| m.borrow_mut().insert(uuid.to_string(), menu));
+    OPENING.with(|m| m.borrow_mut().insert(uuid.to_string(), menu));
 }
 
 /// Open a menu built from an inventory value, items with their meta.
 pub fn open_value(player: &Player, uuid: &str, v: &InvVal) {
-    open_menu(player, uuid, v.rows, &v.title, v.id);
+    open_menu(player, uuid, v.rows, &v.title, v.id, v.locked);
     with_menu(uuid, |inv| {
         for (i, item) in v.slots.iter().enumerate() {
             if let Some(s) = crate::gaps::stack_of(item) {
@@ -94,13 +110,15 @@ pub fn menu_info(uuid: &str) -> Option<(u64, String, u8)> {
 
 /// Set a slot in every open menu built from inventory value `id`.
 pub fn set_by_id(id: u64, slot: u32, item: &Value) {
-    MENUS.with(|m| {
-        for menu in m.borrow().values().filter(|x| x.id == id) {
-            if slot < menu.inv.get_size() {
-                menu.inv.set_item(slot, crate::gaps::stack_of(item));
+    for map in [&MENUS, &OPENING] {
+        map.with(|m| {
+            for menu in m.borrow().values().filter(|x| x.id == id) {
+                if slot < menu.inv.get_size() {
+                    menu.inv.set_item(slot, crate::gaps::stack_of(item));
+                }
             }
-        }
-    });
+        });
+    }
 }
 
 /// Set a slot of the player's open menu.
@@ -146,6 +164,9 @@ pub fn forget(uuid: &str) {
 }
 
 fn with_menu<R>(uuid: &str, f: impl FnOnce(&Inventory) -> R) -> Option<R> {
+    if OPENING.with(|m| m.borrow().contains_key(uuid)) {
+        return OPENING.with(|m| m.borrow().get(uuid).map(|x| f(&x.inv)));
+    }
     MENUS.with(|m| m.borrow().get(uuid).map(|x| f(&x.inv)))
 }
 

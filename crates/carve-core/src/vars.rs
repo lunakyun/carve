@@ -182,7 +182,7 @@ fn value_json(v: &Value) -> Option<Json> {
         Value::Nbt(c) => json!({"nbt": c.to_snbt()}),
         Value::Vector { x, y, z } => json!({"vector": {"x": x, "y": y, "z": z}}),
         Value::Inventory(i) if i.viewer.is_none() => i.to_json(),
-        Value::Inventory(_) => return None,
+        Value::Inventory(_) | Value::Gui(_) => return None,
         other => crate::named_types::to_json(other)?,
     })
 }

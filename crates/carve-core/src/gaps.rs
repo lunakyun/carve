@@ -37,6 +37,8 @@ pub struct InvVal {
     /// The open menu of this player (uuid) holds the contents, not `slots`
     /// (`event-inventory`).
     pub viewer: Option<String>,
+    /// Nothing can be taken or put (a GUI without removable slots).
+    pub locked: bool,
 }
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(0);
@@ -59,6 +61,7 @@ impl InvVal {
             title,
             slots: vec![Value::None; usize::from(rows) * 9],
             viewer: None,
+            locked: false,
         }
     }
 
@@ -319,7 +322,9 @@ fn inv_value(toks: &[Tok], env: &Env) -> Option<Expr> {
                 None
             }
         }
-        _ => None,
+        _ => crate::expr::parse_expr(toks, env)
+            .ok()
+            .filter(|e| e.ty(env) == crate::gui::GUI_TY),
     }
 }
 
@@ -595,7 +600,7 @@ fn open(toks: &[Tok], env: &Env) -> Option<GapEff> {
         Some(e) => e,
         None => {
             let e = parse_expr(inv_toks, env).ok()?;
-            if e.ty(env) != INV_TY {
+            if e.ty(env) != INV_TY && e.ty(env) != crate::gui::GUI_TY {
                 return None;
             }
             e
@@ -845,6 +850,21 @@ impl P<'_> {
 
     /// `{_gui}`, `event-inventory` or `clicked inventory` at the current position.
     fn inv_operand(&mut self) -> Option<Expr> {
+        // `slot 4 of gui`, `... of the last created gui`, `... of gui with id "x"`.
+        let save = self.pos;
+        let word = |t: &Tok| {
+            ["gui", "the", "last", "lastly", "created", "edited"]
+                .iter()
+                .any(|w| t.is_lit(w))
+        };
+        if self.toks.get(save).is_some_and(word) {
+            if let Ok(e) = self.primary()
+                && e.ty(self.env) == crate::gui::GUI_TY
+            {
+                return Some(e);
+            }
+            self.pos = save;
+        }
         let n = if is(self.toks.get(self.pos), "the") { 1 } else { 0 };
         let e = match self.toks.get(self.pos + n)? {
             Tok::Var(raw) => {

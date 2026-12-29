@@ -89,6 +89,7 @@ impl Engine {
     ) -> Result<Option<Box<InvVal>>, String> {
         match self.eval(e, ex, host)? {
             Value::Inventory(i) => Ok(Some(i)),
+            Value::Gui(id) => Ok(self.gui_inv(id).map(Box::new)),
             Value::None => Ok(None),
             other => Err(format!(
                 "expected an inventory, got {} ({other})",
@@ -221,6 +222,9 @@ impl Engine {
             } else {
                 self.vars.get_ref(&k).cloned()
             };
+            if let Some(Value::Gui(id)) = cur {
+                return self.gui_edit_inv(id, host, f);
+            }
             let Some(Value::Inventory(mut inv)) = cur else {
                 return Err(match cur {
                     None | Some(Value::None) => "the variable holds no inventory".to_string(),
@@ -231,6 +235,12 @@ impl Engine {
             let (id, live) = (inv.id, inv.viewer.clone());
             self.store(v.local, &k, Value::Inventory(inv), ex, host);
             return self.push_changes(id, live, changed, ex, host);
+        }
+        if matches!(target, Expr::Gui(_)) {
+            return match self.gui_of(target, ex, host)? {
+                Some(id) => self.gui_edit_inv(id, host, f),
+                None => Ok(()),
+            };
         }
         let Some(mut inv) = self.as_inv(target, ex, host)? else {
             return Ok(());
@@ -464,6 +474,14 @@ impl Engine {
             }
             GapEff::NoOp => {}
             GapEff::Open { inv, to } => {
+                let value = self.eval(inv, ex, host)?;
+                if let Value::Gui(_) = value {
+                    let fx = crate::gui::GuiFx::Open {
+                        gui: inv.clone(),
+                        to: to.clone(),
+                    };
+                    return self.gui_effect(&fx, ex, host);
+                }
                 let inv = self.as_inv(inv, ex, host)?;
                 if let (Some(inv), Some(p)) = (inv, self.player(to, ex, host)?) {
                     if inv.viewer.is_some() {
