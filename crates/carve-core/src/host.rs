@@ -879,6 +879,11 @@ pub trait Host {
         self.entity_kill(e);
     }
 
+    /// Eye position and world name of an entity, `None` when it is gone.
+    fn entity_eye_location(&mut self, _e: &EntityRef) -> Option<(f64, f64, f64, String)> {
+        None
+    }
+
     /// Position and world name of an entity, `None` when it is gone.
     fn entity_location(&mut self, _e: &EntityRef) -> Option<(f64, f64, f64, String)> {
         None

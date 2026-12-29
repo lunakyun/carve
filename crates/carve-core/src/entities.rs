@@ -235,6 +235,8 @@ pub fn parse_expr_at(
         "last" => last_spawned(toks, start),
         "nearest" | "closest" => nearest(toks, start, env),
         "all" => all_of(toks, start, env),
+        // `online players`: `all` is optional. `online players count` is not this.
+        "online" if toks.get(start + 1).is_some_and(|t| is(t, "players")) => all_of(toks, start, env),
         "entity" | "type" => type_of(toks, start, env),
         "x" | "y" | "z" => velocity(toks, start, env),
         "size" | "amount" | "number" => count(toks, start, env),
@@ -322,7 +324,10 @@ fn all_of(toks: &[Tok], s: usize, env: &Env) -> Parsed {
         return Ok(None);
     }
     let kind = match joined(words).as_deref() {
-        Some("player" | "players") => Some("player".to_string()),
+        // `online players` reaches here as `players` when `online` is the first word.
+        Some("player" | "players" | "online_players" | "online players" | "onlineplayers") => {
+            Some("player".to_string())
+        }
         _ => match kind_filter(words) {
             Ok(k) => k,
             Err(()) => return Ok(None),

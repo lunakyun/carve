@@ -7,15 +7,37 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+
+- `random element of`, `first element of`, `element N of`, `size of` and `join`
+  take any list, such as `all players in radius 5 around event-location`.
+- A list variable set from an entity or player list keeps one item per entity
+  (it kept the whole list as one item).
+- `all online players`, `online players` and `all players` work everywhere a
+  list works.
+- `set target of all wolves to player` (and other changes to a list of
+  entities) changes every entity in the list.
+
 ### Added
 
+- Effect commands: `!<effect>` in chat runs one line, off by default
+  (`config.sk`, page: `admin`).
+- Remove, add or delete some enchantments, set one enchantment level, and
+  `supported` / `preferred enchantments of` an item (page: `syntax/item-meta`).
+- `player's head`, `player's feet` and the `eye` / `head` / `feet location of`
+  an entity (page: `syntax/expr-player-state`). `player's head` alone is now a
+  place; it is still the item in `give`, `set slot` and with `named`/`with`.
+  `player's skull` is always the item.
+- `safe location at` a place and `teleport player safely to` it.
+- `/carve reload`, `enable`, `disable`, `info` and `errors` complete script
+  names. Scripts in subfolders load.
 - GUIs with the syntax of skript-gui: `create a gui ...`, `make gui slot "a"
   with stone:` with click code, layouts, pages, `run on gui open/close` (page:
   `syntax/gui`). New example: `gui-shop`.
 - Dialogs work for Bedrock players: each is shown as the nearest form. New
   conditions `player is on bedrock` and `player is a bedrock player`.
 - PVault as the economy: `economy: carve | pvault | auto` in
-  `plugins/data/carve/config.yml`.
+  `config.sk` (page: `syntax/economy`).
 - `player has [at least] 50 money`.
 
 ## [0.4.2] - 2026-12-28

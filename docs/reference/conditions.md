@@ -2614,7 +2614,7 @@ Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs
 ## Text or list contains {#contains}
 
 ```carve
-%text% contains %text%
+%text% (contains|contain) %text%
 %text% (does not|doesn't) contain %text%
 %list% contains %object%
 ```

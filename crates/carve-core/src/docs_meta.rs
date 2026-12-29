@@ -258,6 +258,67 @@ const fn doc(
 use Cat::{Condition as Co, Effect as Ef, Event as Ev, Expression as Ex, Function as Fu, Type as Ty};
 
 pub const DOCS: &[Doc] = &[
+    doc(
+        Cat::Effect,
+        "edit-enchantments",
+        "Add and remove enchantments",
+        NEXT,
+        "syntax/item-meta",
+        &[
+            "(add|remove) %texts% (to|from) [the] enchantments of %item%",
+            "(delete|clear) [the] enchantments of %item%",
+            "set [the] enchantment level of %text% of %item% to %number%",
+        ],
+        "Changes some enchantments of the held item or of an item in a variable and keeps the rest.",
+        "remove sharpness from enchantments of player's tool",
+    ),
+    doc(
+        Cat::Expression,
+        "supported-enchantments",
+        "Supported and preferred enchantments",
+        NEXT,
+        "syntax/item-meta",
+        &[
+            "[the] supported enchantments of %item%",
+            "[the] preferred enchantments of %item%",
+        ],
+        "The enchantments that can go on an item, and the ones the enchanting table offers for it.",
+        "send \"%supported enchantments of player's tool%\" to player",
+    ),
+    doc(
+        Cat::Expression,
+        "safe-location",
+        "Safe location",
+        NEXT,
+        "syntax/expr-player-state",
+        &["safe location (at|near) %location%"],
+        "The first standing spot at or above a location, or nothing.",
+        "teleport player to safe location at {_spot}",
+    ),
+    doc(
+        Cat::Effect,
+        "teleport-safely",
+        "Teleport safely",
+        NEXT,
+        "syntax/expr-player-state",
+        &["teleport %entities% safely to %location%"],
+        "Teleports to the safe location at a place. Does nothing when there is none.",
+        "teleport player safely to {home}",
+    ),
+    doc(
+        Cat::Expression,
+        "head-and-feet",
+        "Head and feet",
+        NEXT,
+        "syntax/expr-player-state",
+        &[
+            "%entity%'s (head|feet)",
+            "(eye|head|feet) location of %entity%",
+            "%entity%'s eye location",
+        ],
+        "The eye position of a player or entity, or the position of its feet.",
+        "set {_below} to block at player's feet",
+    ),
     // ---------------------------------------------------------------- custom items
     doc(
         Cat::Expression,
@@ -2589,6 +2650,7 @@ pub const DOCS: &[Doc] = &[
             "message %text% [to %player%]",
             "message %text% to (all|every) [online] (player|players)",
             "send %text% to (all|every) [online] (player|players)",
+            "(message|send) %text% to online players",
         ],
         "Sends a message, like `send`. `message \"x\"` goes to whoever started the trigger. `to all players` sends it to everyone online (and logs it).",
         "message \"&aWelcome!\"\nsend \"Server restart soon\" to all players",
@@ -3793,7 +3855,7 @@ pub const DOCS: &[Doc] = &[
         NEXT,
         "syntax/conditions",
         &[
-            "%text% contains %text%",
+            "%text% (contains|contain) %text%",
             "%text% (does not|doesn't) contain %text%",
             "%list% contains %object%",
         ],

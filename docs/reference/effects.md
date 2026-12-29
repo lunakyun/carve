@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 206 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 208 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -44,6 +44,22 @@ add 1 to {joins::%uuid of player%}
 ```
 
 Since **0.1.0** · Guide: [effects](../syntax/effects.md)
+
+## Add and remove enchantments {#edit-enchantments}
+
+```carve
+(add|remove) %texts% (to|from) [the] enchantments of %item%
+(delete|clear) [the] enchantments of %item%
+set [the] enchantment level of %text% of %item% to %number%
+```
+
+Changes some enchantments of the held item or of an item in a variable and keeps the rest.
+
+```carve
+remove sharpness from enchantments of player's tool
+```
+
+Since **unreleased** · Guide: [item-meta](../syntax/item-meta.md)
 
 ## Add or remove items {#inventory_items}
 
@@ -1653,6 +1669,7 @@ Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-lea
 message %text% [to %player%]
 message %text% to (all|every) [online] (player|players)
 send %text% to (all|every) [online] (player|players)
+(message|send) %text% to online players
 ```
 
 Sends a message, like `send`. `message "x"` goes to whoever started the trigger. `to all players` sends it to everyone online (and logs it).
@@ -2835,6 +2852,20 @@ teleport player at {spawn}
 ```
 
 Since **unreleased** · Guide: [popular-syntax](../syntax/popular-syntax.md)
+
+## Teleport safely {#teleport-safely}
+
+```carve
+teleport %entities% safely to %location%
+```
+
+Teleports to the safe location at a place. Does nothing when there is none.
+
+```carve
+teleport player safely to {home}
+```
+
+Since **unreleased** · Guide: [expr-player-state](../syntax/expr-player-state.md)
 
 ## Teleport to location {#teleport_location}
 

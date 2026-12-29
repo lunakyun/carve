@@ -294,7 +294,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Do If ⭐ — `<effect> if <condition>`
 - ✅ Drop — items at a location or the event player, `without velocity`
 - ✅ Enable/Disable/Unload/Reload Script — `enable|load script "x"`, `reload script "x"`, `disable|unload script "x"` run `/carve enable|reload|disable`; `unload` disables the file
-- ✅ Enchant/Disenchant — `enchant player's tool with sharpness 5`, `disenchant player's tool` (held item)
+- ✅ Enchant/Disenchant — `enchant player's tool with sharpness 5`, `disenchant player's tool`; `remove x from enchantments of <item>`, `add`, `delete` and `set enchantment level of x of <item>` (held item or variable)
 - ⛔ Enderman Teleport (enderman teleport is not exposed)
 - ✅ Enforce Whitelist — kicks online players who are not whitelisted or op
 - ✅ Entity Despawn — `despawn`, `remove` or `delete` an entity
@@ -691,7 +691,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Command Info — the plugin API cannot list or inspect other commands
 - ✅ Command Sender ⭐ — `sender`, `command sender`, `sender is a player`
 - ✅ Compass Target — `compass target of player`, `player's compass target`, `set compass target of player to loc`, `reset compass target of player`
-- ⛔ Config — Skript's config.sk does not exist in Carve
+- 🟡 Config — `config.sk` has the effect command and economy settings only
+- ✅ Effect Commands — `!<effect>` in chat, off by default, permission `carve.effectcommands`
 - ✅ Console ⭐ — `console`, `send ... to console`, `sender is console`
 - ✅ Consumed Item — `consumed item` in `on consume` (read only)
 - ✅ Coordinate — `x/y/z of`, `x-coordinate of`
@@ -819,6 +820,9 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Hex Code — `hex code of "red"` or of `"#00ff7f"`, gives `FF5555`; named colors and #rrggbb
 - ✅ Hidden Players — `hidden players of player`: online players that player cannot see
 - ✅ Highest Solid Block — `highest solid block at <location>`; the highest solid block of the column, as a location
+- ✅ Safe Location — `safe location at <location>`, `teleport player safely to <location>` (Carve's own)
+- ✅ Feet Location — `player's feet`, `feet location of`; `player's head` is the eye position
+- ✅ Supported and Preferred Enchantments — `supported enchantments of <item>`, `preferred enchantments of <item>` (LuSK)
 - ⛔ Horse Domestication — horses are not in the plugin API
 - 🟡 Hostname — wired in `on server list ping` (hostname slot); not re-checked in-game yet
 - ✅ Hotbar Button — the number key (0 to 8) of an inventory click, -1 for other clicks

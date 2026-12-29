@@ -18,7 +18,7 @@ t.run(async () => {
   const installed = path.join(plugins, 'pvault.wasm')
   const configure = () => {
     fs.mkdirSync(path.join(plugins, 'data', 'carve'), { recursive: true })
-    fs.writeFileSync(path.join(plugins, 'data', 'carve', 'config.yml'), 'economy: pvault\n')
+    fs.writeFileSync(path.join(plugins, 'data', 'carve', 'config.sk'), 'economy: pvault\n')
   }
   const bots = []
   t.cleanup(() => bots.forEach((b) => { try { b.quit() } catch {} }))

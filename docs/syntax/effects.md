@@ -244,3 +244,8 @@ not in the list above.
 Loops themselves (`loop ...:` and `while ...:`) are explained in
 [loops](loops.md).
 
+## Sending to everyone online
+
+### `(message|send) %text% to online players`
+
+Same as `send %text% to all players`.

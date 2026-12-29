@@ -21,6 +21,8 @@ reset spectator target of player
 - `target of` a mob is what it attacks. `target of` a player is the entity they look at (up to 100 blocks). Only
   mobs can be given a target. `target` alone means the target of `player`; in `on target` it is the event's target.
   `targeted entity of player` and `player's target` work too.
+  `set target of all wolves to player` sets it on each one. Carve only hands the target to the
+  server; what the mob does with it is up to Pumpkin (see Limits below).
 - `spectator target of player` is the entity whose view the player sees. Setting it works in any game mode;
   `reset` gives the player their own view back. It reads as nothing when the player sees through their own eyes.
 

@@ -27,6 +27,18 @@ impl Engine {
         if let (ExtFn::Stat(PStat::FallDistance), Some(Value::Entity(e))) = (f, vals.first()) {
             return Ok(host.entity_fall_distance(e, None).map_or(Value::None, Value::Num));
         }
+        // Eyes and feet: entities as they are, players by name too.
+        if matches!(f, ExtFn::HeadLocation | ExtFn::Head | ExtFn::FeetLocation)
+            && !matches!(vals.first(), Some(Value::Entity(_)))
+        {
+            match vals.first().and_then(|v| online(v, &mut ex.seen, host)) {
+                Some(p) => vals[0] = Value::Player(p),
+                None => return Ok(Value::None),
+            }
+        }
+        if f == ExtFn::SafeLocation {
+            self.charge(20)?;
+        }
         if takes_player(f) {
             match vals.first().and_then(|v| online(v, &mut ex.seen, host)) {
                 Some(p) => vals[0] = Value::Player(p),

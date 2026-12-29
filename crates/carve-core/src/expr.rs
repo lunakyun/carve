@@ -6,7 +6,7 @@ use std::cell::Cell;
 use crate::expr_text_directions::TextOp;
 use crate::lexer::{Tok, lex};
 use crate::list_literals::ElemSel;
-use crate::list_ops::{Agg, ListSrc, parse_src_at};
+use crate::list_ops::{Agg, ListSrc, parse_src_all, parse_src_at};
 use crate::value::format_num;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -468,7 +468,10 @@ impl Expr {
                 use crate::item_meta::ItemInfo;
                 match info {
                     ItemInfo::Name => Ty::Text,
-                    ItemInfo::Lore | ItemInfo::Enchants => Ty::List,
+                    ItemInfo::Lore
+                    | ItemInfo::Enchants
+                    | ItemInfo::SupportedEnchants
+                    | ItemInfo::PreferredEnchants => Ty::List,
                     ItemInfo::Type => Ty::Item,
                     ItemInfo::Amount => Ty::Number,
                 }
@@ -568,6 +571,32 @@ impl Expr {
                 .unwrap_or(Ty::Object),
         }
     }
+}
+
+fn enchant_list_word(w: &str) -> Option<crate::item_meta::ItemInfo> {
+    match w {
+        "supported" => Some(crate::item_meta::ItemInfo::SupportedEnchants),
+        "preferred" => Some(crate::item_meta::ItemInfo::PreferredEnchants),
+        _ => None,
+    }
+}
+
+/// `player's head` is a place, except where an item is wanted: there it is the
+/// skull item, as in Skript.
+pub(crate) fn as_item(e: Expr) -> Expr {
+    match e {
+        Expr::Ext(crate::expr_player_state::ExtFn::Head, _) => Expr::Item {
+            id: "player_head".to_string(),
+            count: 1,
+        },
+        e => e,
+    }
+}
+
+/// What follows `random element of`.
+enum ListArg {
+    Var(VarRef),
+    Src(ListSrc),
 }
 
 /// Parse one arithmetic expression starting at `pos`; returns it and where it ended.
@@ -975,6 +1004,33 @@ impl P<'_> {
                 e = Expr::Blk(Box::new(crate::block_ops::BlockExpr::Targeted(e)));
                 continue;
             }
+            // `player's head`, `{_x}'s feet`: places. `'s head location` is below.
+            if matches!(lw.as_str(), "head" | "feet")
+                && matches!(e.ty(self.env), Ty::Player | Ty::Object)
+                && !matches!(self.toks.get(self.pos + 2), Some(t)
+                    if t.is_lit("location") || t.is_lit("slot") || t.is_lit("rotation"))
+            {
+                if self.pos + 2 >= self.toks.len() {
+                    self.hit_end.set(true);
+                }
+                self.pos += 2;
+                let f = if lw == "head" {
+                    crate::expr_player_state::ExtFn::Head
+                } else {
+                    crate::expr_player_state::ExtFn::FeetLocation
+                };
+                e = Expr::Ext(f, vec![e]);
+                continue;
+            }
+            // `player's tool's supported enchantments`
+            if let Some(info) = enchant_list_word(&lw)
+                && matches!(e.ty(self.env), Ty::Item | Ty::Object)
+                && matches!(self.toks.get(self.pos + 2), Some(t) if t.is_lit("enchantments"))
+            {
+                self.pos += 3;
+                e = Expr::ItemInfo(info, Box::new(e));
+                continue;
+            }
             if let Some(info) = crate::item_meta::ItemInfo::from_word(&lw)
                 && e.ty(self.env) == Ty::Item
             {
@@ -1106,6 +1162,10 @@ impl P<'_> {
         if !tooltip && crate::item_meta::tooltip_may_follow(self.toks, self.pos) {
             self.hit_end.set(true);
         }
+        // `meta_next` is also set at the end of the line, where the head stays a place.
+        if (meta_next && self.pos < self.toks.len()) || of_ench {
+            e = as_item(e);
+        }
         if (meta_next || of_ench) && e.ty(self.env) == Ty::Item || tooltip && e.ty(self.env) == Ty::Object {
             e = self.item_meta_postfix(e)?;
         } else if e.ty(self.env) == Ty::Object
@@ -1125,7 +1185,7 @@ impl P<'_> {
     #[inline(never)]
     fn item_meta_postfix(&mut self, e: Expr) -> Result<Expr, String> {
         let mut meta = crate::item_meta::MetaExpr {
-            base: e,
+            base: e.clone(),
             name: None,
             lore: Vec::new(),
             enchants: Vec::new(),
@@ -1223,8 +1283,10 @@ impl P<'_> {
             any = true;
         }
         if !any {
-            return Ok(meta.base);
+            return Ok(e);
         }
+        // `player's head named "x"` is the skull item.
+        meta.base = as_item(meta.base);
         Ok(Expr::ItemMeta(Box::new(meta)))
     }
 
@@ -1307,6 +1369,14 @@ impl P<'_> {
                     },
                     vec![u],
                 )
+            }
+            "safe" if next(1) == "location" && matches!(next(2).as_str(), "at" | "near") => {
+                self.pos = start + 3;
+                let at = self.primary()?;
+                if !matches!(at.ty(self.env), Ty::Location | Ty::Player | Ty::Object) {
+                    return Err("'safe location at' needs a location".into());
+                }
+                ext(ExtFn::SafeLocation, vec![at])
             }
             "highest" | "top"
                 if (lw == "top" && next(1) == "block" && next(2) == "at")
@@ -1649,6 +1719,11 @@ impl P<'_> {
                 "amount" => ItemInfo::Amount,
                 _ => return None,
             };
+            return is_of(1).then_some((info, 1));
+        }
+        if let Some(info) = enchant_list_word(first)
+            && matches!(self.toks.get(self.pos), Some(t) if t.is_lit("enchantments"))
+        {
             return is_of(1).then_some((info, 1));
         }
         let info = ItemInfo::from_word(first)?;
@@ -2306,9 +2381,9 @@ impl P<'_> {
                     "me" | "myself" => Ok(Expr::Player),
                     "player"
                         if matches!(self.peek(), Some(Tok::Sym("'s")))
-                            && matches!(self.toks.get(self.pos + 1), Some(t) if t.is_lit("head") || t.is_lit("skull")) =>
+                            && matches!(self.toks.get(self.pos + 1), Some(t) if t.is_lit("skull")) =>
                     {
-                        // `player's head`: the item (a skull of the player is not tracked).
+                        // `player's skull`: the item (a skull of the player is not tracked).
                         self.pos += 2;
                         Ok(Expr::Item {
                             id: "player_head".to_string(),
@@ -2534,6 +2609,19 @@ impl P<'_> {
                         }
                         self.arg(1)
                     }
+                    "join" if self.starts_other_list() => {
+                        // Cut at `with`: `all players` would read on over it.
+                        let Some(with) = self.separator_word() else {
+                            self.hit_end.set(true);
+                            return Err("expected 'join <list> with \", \"'".into());
+                        };
+                        let list = self.toks.get(self.pos..with).unwrap_or_default();
+                        let src =
+                            parse_src_all(list, self.env, false).inspect_err(|_| self.hit_end.set(true))?;
+                        self.pos = with + 1;
+                        let sep = self.primary_base()?;
+                        Ok(crate::skript_compat::join_of(src, sep))
+                    }
                     "join" if matches!(self.peek(), Some(Tok::Var(_))) => {
                         let Some(Tok::Var(v)) = self.peek().cloned() else {
                             return Err("expected 'join {list::*} with \", \"'".into());
@@ -2587,20 +2675,14 @@ impl P<'_> {
                         } else {
                             ElemSel::Last
                         };
-                        Ok(Expr::Elem(Box::new((
-                            sel,
-                            self.list_after_of(&format!("{lw} element"))?,
-                        ))))
+                        self.element_of(sel, &format!("{lw} element"))
                     }
                     "element" if !matches!(self.peek(), Some(t) if t.is_lit("of")) => {
                         let n = self.unary()?;
                         if !Ty::Number.accepts(n.ty(self.env)) {
                             return Err("'element N of' needs a number".into());
                         }
-                        Ok(Expr::Elem(Box::new((
-                            ElemSel::Nth(Box::new(n)),
-                            self.list_after_of("element N")?,
-                        ))))
+                        self.element_of(ElemSel::Nth(Box::new(n)), "element N")
                     }
                     "size" | "amount" | "count" => {
                         if lw == "amount" && matches!(self.peek(), Some(t) if t.is_lit("of")) {
@@ -2711,25 +2793,9 @@ impl P<'_> {
                     }
                     "random" if matches!(self.peek(), Some(t) if t.is_lit("element")) => {
                         self.pos += 1;
-                        if matches!(self.peek(), Some(t) if t.is_lit("out")) {
-                            self.pos += 1;
-                        }
-                        if !matches!(self.peek(), Some(t) if t.is_lit("of")) {
-                            return Err("expected 'random element of {list::*}'".into());
-                        }
-                        self.pos += 1;
-                        match self.peek().cloned() {
-                            Some(Tok::Var(v)) => {
-                                self.pos += 1;
-                                let var = parse_varref(&v, self.env)?;
-                                if !var.is_list() {
-                                    return Err(
-                                        "'random element of' needs a list variable like {x::*}".into()
-                                    );
-                                }
-                                Ok(Expr::RandomOf(var))
-                            }
-                            _ => Err("'random element of' needs a list variable like {x::*}".into()),
+                        match self.element_source("random element")? {
+                            ListArg::Var(var) => Ok(Expr::RandomOf(var)),
+                            ListArg::Src(src) => Ok(crate::skript_compat::random_of(src)),
                         }
                     }
                     "x" | "y" | "z"
@@ -2837,7 +2903,7 @@ impl P<'_> {
                         }
                         Ok(Expr::NameOf(Box::new(inner)))
                     }
-                    "lore" | "enchantments" | "enchants" | "type" | "item"
+                    "lore" | "enchantments" | "enchants" | "type" | "item" | "supported" | "preferred"
                         if self.item_info_head(&lw).is_some() =>
                     {
                         let (info, extra) = self.item_info_head(&lw).ok_or("unknown item property")?;
@@ -3831,6 +3897,74 @@ impl P<'_> {
         Err(format!("'{what} of' needs a list variable like {{x::*}}"))
     }
 
+    /// Is the next word the start of a list that is not a variable
+    /// (`all players`, `online players`, `reversed {x::*}`)?
+    fn starts_other_list(&self) -> bool {
+        matches!(self.peek(), Some(t) if ["all", "online", "sorted", "reversed", "shuffled"]
+            .iter()
+            .any(|w| t.is_lit(w)))
+    }
+
+    /// Where the last `with` (or `by`) of this bracket level is.
+    fn separator_word(&self) -> Option<usize> {
+        let mut depth = 0i32;
+        let (mut with, mut by) = (None, None);
+        for (i, t) in self.toks.iter().enumerate().skip(self.pos) {
+            if t.is_lit("(") {
+                depth += 1;
+            } else if t.is_lit(")") {
+                depth -= 1;
+                if depth < 0 {
+                    break;
+                }
+            } else if depth == 0 && t.is_lit("with") {
+                with = Some(i);
+            } else if depth == 0 && t.is_lit("by") {
+                by = Some(i);
+            }
+        }
+        with.or(by)
+    }
+
+    /// The list after `random element` / `first element`: `of` or `out of`,
+    /// then a list variable or any other list expression.
+    fn element_source(&mut self, what: &str) -> Result<ListArg, String> {
+        if matches!(self.peek(), Some(t) if t.is_lit("out")) {
+            self.pos += 1;
+        }
+        if !matches!(self.peek(), Some(t) if t.is_lit("of")) {
+            return Err(format!("expected '{what} of {{list::*}}'"));
+        }
+        self.pos += 1;
+        if let Some(Tok::Var(v)) = self.peek().cloned()
+            && !matches!(self.toks.get(self.pos + 1), Some(t) if t.is_lit("where") || t.is_lit("except"))
+        {
+            let var = parse_varref(&v, self.env)?;
+            if !var.is_list() {
+                return Err(format!("'{what} of' needs a list variable like {{x::*}}"));
+            }
+            self.pos += 1;
+            return Ok(ListArg::Var(var));
+        }
+        match parse_src_at(self.toks, self.pos, self.env, false) {
+            Ok((src, end)) => {
+                self.pos = end;
+                Ok(ListArg::Src(src))
+            }
+            Err(e) => {
+                self.hit_end.set(true);
+                Err(e)
+            }
+        }
+    }
+
+    fn element_of(&mut self, sel: ElemSel, what: &str) -> Result<Expr, String> {
+        Ok(match self.element_source(what)? {
+            ListArg::Var(var) => Expr::Elem(Box::new((sel, var))),
+            ListArg::Src(src) => crate::skript_compat::element_of(sel, src),
+        })
+    }
+
     /// `size of`, `amount of`, `number of`.
     fn size_of(&mut self, word: &str) -> Result<Expr, String> {
         if matches!(self.peek(), Some(t) if t.is_lit("of")) {
@@ -3942,6 +4076,7 @@ impl P<'_> {
         match parse_src_at(self.toks, self.pos, self.env, false) {
             Ok((ListSrc::One(e), _))
                 if agg == Agg::Size
+                    && e.ty(self.env) != Ty::List
                     && !matches!(
                         e,
                         Expr::TextDirections(_)

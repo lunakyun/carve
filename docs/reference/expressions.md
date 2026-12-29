@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 191 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 194 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1229,6 +1229,22 @@ open the last created gui to player
 
 Since **unreleased** · Guide: [gui](../syntax/gui.md)
 
+## Head and feet {#head-and-feet}
+
+```carve
+%entity%'s (head|feet)
+(eye|head|feet) location of %entity%
+%entity%'s eye location
+```
+
+The eye position of a player or entity, or the position of its feet.
+
+```carve
+set {_below} to block at player's feet
+```
+
+Since **unreleased** · Guide: [expr-player-state](../syntax/expr-player-state.md)
+
 ## Health {#health}
 
 ```carve
@@ -2345,6 +2361,20 @@ set {_v} to vector(1, 0, 0) rotated around z by 90
 
 Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
+## Safe location {#safe-location}
+
+```carve
+safe location (at|near) %location%
+```
+
+The first standing spot at or above a location, or nothing.
+
+```carve
+teleport player to safe location at {_spot}
+```
+
+Since **unreleased** · Guide: [expr-player-state](../syntax/expr-player-state.md)
+
 ## Scale {#c6_scale}
 
 ```carve
@@ -2653,6 +2683,21 @@ send "%sum of {_n::*}%" to player
 ```
 
 Since **unreleased** · Guide: [list-ops](../syntax/list-ops.md)
+
+## Supported and preferred enchantments {#supported-enchantments}
+
+```carve
+[the] supported enchantments of %item%
+[the] preferred enchantments of %item%
+```
+
+The enchantments that can go on an item, and the ones the enchanting table offers for it.
+
+```carve
+send "%supported enchantments of player's tool%" to player
+```
+
+Since **unreleased** · Guide: [item-meta](../syntax/item-meta.md)
 
 ## Target {#c6_target}
 

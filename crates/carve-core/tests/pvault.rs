@@ -1,7 +1,8 @@
 //! PVault as the economy: the setting, the messages and what scripts see,
 //! against a fake PVault that speaks the protocol.
 
-use carve_core::pvault::{EcoMode, NOT_LOADED, parse_config, to_minor};
+use carve_core::config::Config;
+use carve_core::pvault::{EcoMode, NOT_LOADED, to_minor};
 use carve_core::*;
 use std::collections::HashMap;
 
@@ -277,12 +278,14 @@ fn carve_is_the_default_and_never_asks() {
 }
 
 #[test]
-fn the_setting_is_read_from_config_yml() {
-    assert_eq!(parse_config(""), Ok(EcoMode::Carve));
-    assert_eq!(parse_config("# economy: pvault\n"), Ok(EcoMode::Carve));
-    assert_eq!(parse_config("economy: PVault # ok\n"), Ok(EcoMode::PVault));
-    assert_eq!(parse_config("economy: 'auto'"), Ok(EcoMode::Auto));
-    assert!(parse_config("economy: vault").is_err());
+fn the_setting_is_read_from_config_sk() {
+    let mode = |text| Config::parse(text).0.economy;
+    assert_eq!(mode(carve_core::config::DEFAULT), EcoMode::Carve);
+    assert_eq!(mode("# economy: pvault\n"), EcoMode::Carve);
+    assert_eq!(mode("economy: PVault # ok\n"), EcoMode::PVault);
+    assert_eq!(mode("economy: 'auto'"), EcoMode::Auto);
+    let (c, warnings) = Config::parse("economy: vault");
+    assert_eq!((c.economy, warnings.len()), (EcoMode::Carve, 1));
 }
 
 #[test]

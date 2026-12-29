@@ -82,6 +82,7 @@ Checks per area (2026-11-15):
 | popular | 25680 | 26 | 0 |
 | custom-items | 25620 | 58 | 1 |
 | gaps | 25730 | 86 | 0 |
+| feedback | 25800 | 32 | 0 |
 | new-content | 25780 | 43 | 0 |
 | addons | 25790 | 45 | 0 |
 | gui | 25810 | 17 | 0 |

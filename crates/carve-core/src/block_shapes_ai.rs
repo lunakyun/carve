@@ -452,7 +452,12 @@ impl P<'_> {
                 let e = self.shape_of("carried block")?;
                 node(Op::CarriedBlock, vec![e], Ty::Text)
             }
-            "enchantment" | "enchant" if self.c4(0, "level") || self.c4(0, "levels") => {
+            // `enchantment level of sharpness of x` is an item's level (`skript_compat`).
+            "enchantment" | "enchant"
+                if (self.c4(0, "level") || self.c4(0, "levels"))
+                    && crate::enchant_ops::level_read(self.toks.get(self.pos..).unwrap_or_default())
+                        .is_none() =>
+            {
                 self.pos += 1;
                 let e = self.shape_of("enchantment level")?;
                 node(Op::EnchLevel, vec![e], Ty::Number)

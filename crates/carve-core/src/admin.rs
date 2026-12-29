@@ -24,14 +24,48 @@ pub fn script_stem(file: &str) -> Option<&str> {
     })
 }
 
+/// `sub/name.carve` as the folder (with its `/`) and the file name.
+fn split_folder(file: &str) -> (&str, &str) {
+    file.split_at(file.rfind('/').map_or(0, |i| i + 1))
+}
+
 /// Is this a script that should run? `-name.carve` is disabled.
 pub fn is_enabled_script(file: &str) -> bool {
-    !file.starts_with(DISABLED) && script_stem(file).is_some()
+    !split_folder(file).1.starts_with(DISABLED) && script_stem(file).is_some()
+}
+
+/// The most folders deep a script may be.
+const MAX_FOLDERS: usize = 8;
+
+/// The script files under `dir`, disabled ones too, as names like
+/// `sub/x.carve`. Folders starting with `-` or `.` are left out.
+pub fn script_files(dir: &std::path::Path) -> std::io::Result<Vec<String>> {
+    fn walk(dir: &std::path::Path, prefix: &str, depth: usize, out: &mut Vec<String>) -> std::io::Result<()> {
+        for entry in std::fs::read_dir(dir)?.flatten() {
+            let Ok(name) = entry.file_name().into_string() else {
+                continue;
+            };
+            if entry.path().is_dir() {
+                if depth < MAX_FOLDERS && !name.starts_with([DISABLED, '.']) {
+                    // A folder that can't be read is skipped, not fatal.
+                    let _ = walk(&entry.path(), &format!("{prefix}{name}/"), depth + 1, out);
+                }
+            } else if script_stem(&name).is_some() {
+                out.push(format!("{prefix}{name}"));
+            }
+        }
+        Ok(())
+    }
+    let mut out = Vec::new();
+    walk(dir, "", 0, &mut out)?;
+    out.sort();
+    Ok(out)
 }
 
 /// The scripts folder.
 pub trait ScriptStore {
-    /// File names in the folder (`x.carve` or `x.sk`, and `-x.carve` when disabled).
+    /// File names in the folder (`x.carve` or `x.sk`, and `-x.carve` when disabled),
+    /// with the subfolder in front (`games/x.carve`).
     fn list(&mut self) -> Result<Vec<String>, String>;
     fn read(&mut self, name: &str) -> Result<String, String>;
     fn rename(&mut self, from: &str, to: &str) -> Result<(), String>;
@@ -145,11 +179,9 @@ fn can(env: &AdminEnv, node: &str) -> bool {
 /// The file in `names` that `arg` means: with or without its extension, any case,
 /// `/` or `\` for folders.
 fn find_script(arg: &str, names: &[String]) -> Option<String> {
-    let want = arg
-        .trim()
-        .trim_start_matches(DISABLED)
-        .replace('\\', "/")
-        .to_ascii_lowercase();
+    let want = arg.trim().replace('\\', "/").to_ascii_lowercase();
+    let (folder, file) = split_folder(&want);
+    let want = format!("{folder}{}", file.trim_start_matches(DISABLED));
     let find = |want: &str| {
         names
             .iter()
@@ -174,8 +206,9 @@ fn scripts(store: &mut dyn ScriptStore) -> Result<(Vec<String>, Vec<String>), St
         if script_stem(&f).is_none() {
             continue;
         }
-        match f.strip_prefix(DISABLED) {
-            Some(rest) => off.push(rest.to_string()),
+        let (folder, name) = split_folder(&f);
+        match name.strip_prefix(DISABLED) {
+            Some(rest) => off.push(format!("{folder}{rest}")),
             None => on.push(f),
         }
     }
@@ -480,7 +513,10 @@ fn toggle(
         ));
         return Ok(());
     }
-    let disabled = |n: &str| format!("{DISABLED}{n}");
+    let disabled = |n: &str| {
+        let (folder, file) = split_folder(n);
+        format!("{folder}{DISABLED}{file}")
+    };
     for name in &names {
         if enable {
             store.rename(&disabled(name), name)?;

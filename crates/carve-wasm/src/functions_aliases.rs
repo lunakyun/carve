@@ -31,15 +31,16 @@ pub(crate) const AUTO_RELOAD_TICKS: u64 = 40;
 
 fn stamps_of(dir: &str) -> Stamps {
     let mut out = Vec::new();
-    let Ok(entries) = std::fs::read_dir(dir) else {
+    let Ok(names) = carve_core::admin::script_files(std::path::Path::new(dir)) else {
         return out;
     };
-    for e in entries.flatten() {
-        let name = e.file_name().to_string_lossy().into_owned();
+    for name in names {
         if !carve_core::admin::is_enabled_script(&name) {
             continue;
         }
-        let Ok(meta) = e.metadata() else { continue };
+        let Ok(meta) = std::fs::metadata(format!("{dir}/{name}")) else {
+            continue;
+        };
         let ns = meta
             .modified()
             .ok()
@@ -47,7 +48,6 @@ fn stamps_of(dir: &str) -> Stamps {
             .map_or(0, |d| d.as_nanos());
         out.push((name, meta.len(), ns));
     }
-    out.sort();
     out
 }
 

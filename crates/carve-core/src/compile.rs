@@ -800,7 +800,7 @@ pub const CONDITION_PATTERNS: &[(&str, CondKind)] = &[
         "%number% is not between %number% and %number%",
         CondKind::NotBetween,
     ),
-    ("%text% contains %text%", CondKind::Contains),
+    ("%text% (contains|contain) %text%", CondKind::Contains),
     ("%text% (does not|doesn't) contain %text%", CondKind::NotContains),
     ("%text% starts with %text%", CondKind::StartsWith),
     (
@@ -2039,6 +2039,7 @@ impl Cx<'_> {
             return;
         }
         let toks = crate::popular_syntax::rewrite_effect(&toks).unwrap_or(toks);
+        let toks = crate::expr_player_state::rewrite_safe_teleport(&toks).unwrap_or(toks);
         let toks = crate::live_props::rewrite_charge_effect(&toks).unwrap_or(toks);
         let toks = match crate::item_meta::rewrite_tooltip_effect(&toks) {
             Some(Ok(t)) => t,

@@ -20,7 +20,7 @@ const MAJOR: u64 = 1;
 /// How long the currency's digits are trusted before PVault is asked again.
 const CURRENCY_MS: u64 = 1_000;
 
-/// Where balances are kept: the `economy:` line of `config.yml`.
+/// Where balances are kept: the `economy:` line of `config.sk`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum EcoMode {
     #[default]
@@ -28,28 +28,6 @@ pub enum EcoMode {
     PVault,
     /// PVault when it is installed, else Carve's own.
     Auto,
-}
-
-/// The economy setting in the text of `config.yml`.
-pub fn parse_config(text: &str) -> Result<EcoMode, String> {
-    let mut mode = EcoMode::Carve;
-    for line in text.lines() {
-        let line = line.split('#').next().unwrap_or("").trim();
-        let Some((key, value)) = line.split_once(':') else {
-            continue;
-        };
-        if key.trim() != "economy" {
-            continue;
-        }
-        let value = value.trim().trim_matches(['"', '\'']);
-        mode = match value.to_ascii_lowercase().as_str() {
-            "carve" => EcoMode::Carve,
-            "pvault" => EcoMode::PVault,
-            "auto" => EcoMode::Auto,
-            _ => return Err(format!("economy: '{value}' is not carve, pvault or auto")),
-        };
-    }
-    Ok(mode)
 }
 
 #[derive(Debug, Default)]
@@ -220,8 +198,12 @@ pub fn from_minor(n: i64, digits: u32) -> f64 {
 // ---------- the engine ----------
 
 impl Engine {
-    /// Set where balances are kept (from `config.yml`).
+    /// Set where balances are kept (from `config.sk`). Without a change what
+    /// is known of PVault stays.
     pub fn set_economy_mode(&mut self, mode: EcoMode) {
+        if mode == self.pvault.mode {
+            return;
+        }
         self.pvault = State {
             mode,
             ..State::default()

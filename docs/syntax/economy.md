@@ -79,10 +79,10 @@ online-mode server.
 
 [PVault](https://github.com/vyPal/PVault) is a plugin that keeps one economy
 for the whole server. Set where Carve reads and writes balances in
-`plugins/data/carve/config.yml` (made at the first start, read again on
-`/carve reload`):
+`plugins/data/carve/config.sk` (written on the first start, read again on
+`/carve reload`; see [Admin](../admin)):
 
-```yaml
+```
 economy: carve
 ```
 
@@ -91,6 +91,8 @@ economy: carve
 | `carve` | Carve's own (the default) |
 | `pvault` | PVault. Without it, a script that uses money stops with `PVault is not loaded` |
 | `auto` | PVault when it is installed, else Carve's own |
+
+Any other value is reported in the log and counts as `carve`.
 
 With PVault every line above works the same and reads or changes the PVault
 account, also for offline players. The differences:

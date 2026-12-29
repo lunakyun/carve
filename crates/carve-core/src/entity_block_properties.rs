@@ -1296,7 +1296,16 @@ impl Engine {
                     }
                 }
             }
-            _ => change(op, e.change, &a, &value, ex, host)?,
+            // `set target of all wolves to player`: each one in the list.
+            _ => match &a {
+                Value::List(items) => {
+                    self.charge(items.len())?;
+                    for item in items {
+                        change(op, e.change, item, &value, ex, host)?;
+                    }
+                }
+                _ => change(op, e.change, &a, &value, ex, host)?,
+            },
         }
         Ok(())
     }

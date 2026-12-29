@@ -136,8 +136,29 @@ so turn them off when you're done. `off` also clears them.
 
 ## Tab completion
 
-Subcommand names complete in the chat box. Script names and values don't
-complete yet. Pumpkin 0.2.2 crashes when it asks a plugin for completions
-(its WASM host calls into Tokio from a thread without a runtime), so Carve
-doesn't offer them. The completion logic is ready in `carve-core` for when
-Pumpkin fixes this.
+Subcommand names complete in the chat box, and so do script names: `/carve reload`
+suggests scripts (also in subfolders), `enable` the disabled ones and `disable`,
+`info` and `errors` the enabled ones.
+
+## Effect commands
+
+Like Skript: a chat message that starts with `!` runs as one line of effect code,
+for example `!give player diamond`. It is off by default. Turn it on in
+`plugins/data/carve/config.sk` (written on the first start), then `/carve reload`:
+
+```
+enable effect commands: true
+effect command token: !
+allow ops to use effect commands: true
+```
+
+- Only players with the permission `carve.effectcommands` may use them, and ops if
+  the third setting is on.
+- `player` is the sender. The chat message is not shown to anyone.
+- Errors go to the sender only. Each use is logged in the console.
+- Anyone who may use them can change anything a script can. Give the permission
+  to trusted players only.
+- A player without permission chats normally.
+
+`config.sk` also has `economy: carve`, which says where balances are kept (see
+[Economy](./syntax/economy#pvault)).
