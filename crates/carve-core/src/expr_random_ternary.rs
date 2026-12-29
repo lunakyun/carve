@@ -447,7 +447,14 @@ impl P<'_> {
             self.hit_end.set(true);
             return Ok(e);
         };
-        let cond = crate::list_ops::parse_filter(self.toks.get(start..at).unwrap_or(&[]), self.env)
+        // `a if <condition>, else b`: the comma is not part of the condition.
+        let mut cond = self.toks.get(start..at).unwrap_or(&[]);
+        if let [head @ .., last] = cond
+            && last.is_lit(",")
+        {
+            cond = head;
+        }
+        let cond = crate::list_ops::parse_filter(cond, self.env)
             .map_err(|m| format!("bad condition in 'a if <condition> else b': {m}"))?;
         self.pos = at + 1;
         let other = self.top()?;

@@ -79,6 +79,8 @@ pub enum Comp {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Op {
     ParseAs(Kind),
+    /// item, with this amount.
+    Amount(u32),
     /// timespan.
     HumanSpan,
     /// text key.
@@ -204,6 +206,14 @@ pub fn apply(op: Op, vals: &[Value], host: &mut dyn Host) -> Result<Value, Strin
                     .map_or(Value::None, |millis| Value::Timespan { millis }),
             }
         }
+        Op::Amount(count) => match a {
+            Value::Item { id, meta, .. } => Value::Item {
+                id: id.clone(),
+                count,
+                meta: meta.clone(),
+            },
+            _ => Value::None,
+        },
         Op::HumanSpan => match a {
             Value::Timespan { millis } => Value::Text(human_span(*millis)),
             _ => Value::None,
@@ -335,6 +345,10 @@ pub fn parsed(e: Expr, k: Kind) -> Expr {
         Kind::Text => Ty::Text,
     };
     node(Op::ParseAs(k), vec![e], ty)
+}
+
+pub fn amount_of(count: u32, item: Expr) -> Expr {
+    node(Op::Amount(count), vec![item], Ty::Item)
 }
 
 /// `human-readable` after `formatted`: the number of tokens it uses.

@@ -2133,6 +2133,20 @@ impl P<'_> {
                 if let Some(off) = self.textdir_offset(n)? {
                     return Ok(off);
                 }
+                // `1 of {_item}`: that item, this many of it.
+                if self.pos + 1 >= self.toks.len() {
+                    self.hit_end.set(true);
+                }
+                if self.is_word(0, "of")
+                    && matches!(self.toks.get(self.pos + 1), Some(Tok::Var(_)))
+                    && n >= 1.0
+                    && n.fract() == 0.0
+                    && n <= 6400.0
+                {
+                    self.pos += 1;
+                    let item = self.primary_base()?;
+                    return Ok(crate::parsing_loot_components::amount_of(n as u32, item));
+                }
                 // `2 diamonds`: an amount of an item.
                 if self.pos >= self.toks.len() {
                     self.hit_end.set(true);
@@ -2660,6 +2674,7 @@ impl P<'_> {
                             _ => Err("'formatted' needs a date or text, like 'formatted now'".into()),
                         }
                     }
+                    "args" | "arguments" if self.env.arg_types.len() == 1 => self.arg(1),
                     "arg" | "argument" => {
                         // `arg-text`, `arg player`: the argument of that type.
                         if let Some(Tok::Word(w)) = self.peek().cloned()
