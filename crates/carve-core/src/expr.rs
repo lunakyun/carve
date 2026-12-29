@@ -887,34 +887,6 @@ impl P<'_> {
             e = self.sk_post(e)?;
         }
         e = self.vector_post(e)?;
-        // `player's location ~ vector(0, 1, 0)`, `{_loc} offset by {_v}`
-        while matches!(e.ty(self.env), Ty::Location | Ty::Player | Ty::Object) {
-            let n = if self.is_word(0, "offset") && self.is_word(1, "by") {
-                2
-            } else if matches!(self.toks.get(self.pos), Some(t) if t.is_lit("~")) {
-                1 + usize::from(matches!(self.toks.get(self.pos + 1), Some(t) if t.is_lit("~")))
-            } else {
-                break;
-            };
-            self.pos += n;
-            if self.pos >= self.toks.len() {
-                self.hit_end.set(true);
-            }
-            let by = match self.primary_base() {
-                Ok(by) => by,
-                Err(e) => {
-                    self.hit_end.set(true);
-                    return Err(e);
-                }
-            };
-            if !matches!(by.ty(self.env), Ty::Vector | Ty::Object) {
-                return Err("expected a vector after '~'".into());
-            }
-            if e.ty(self.env) == Ty::Player {
-                e = Expr::Prop(Prop::Location, Box::new(e));
-            }
-            e = Expr::Bin(Box::new(e), BinOp::Add, Box::new(by));
-        }
         e = self.potion_post(e)?;
         e = self.parse_post(e)?;
         e = self.shape_post(e)?;
@@ -1244,6 +1216,32 @@ impl P<'_> {
         {
             // `loop-value with lore "x"`: an item held in a variable.
             e = self.item_meta_postfix(e)?;
+        }
+        // `player's location ~ vector(0, 1, 0)`, `{_loc} offset by {_v}`
+        while matches!(e.ty(self.env), Ty::Location | Ty::Object) {
+            let n = if self.is_word(0, "offset") && self.is_word(1, "by") {
+                2
+            } else if matches!(self.toks.get(self.pos), Some(t) if t.is_lit("~")) {
+                1 + usize::from(matches!(self.toks.get(self.pos + 1), Some(t) if t.is_lit("~")))
+            } else {
+                break;
+            };
+            self.pos += n;
+            if self.pos >= self.toks.len() {
+                self.hit_end.set(true);
+            }
+            let by = match self.primary_base() {
+                Ok(by) => by,
+                Err(e) => {
+                    self.hit_end.set(true);
+                    return Err(e);
+                }
+            };
+            if !matches!(by.ty(self.env), Ty::Vector | Ty::Object) {
+                return Err("expected a vector after '~'".into());
+            }
+            let lt = e.ty(self.env);
+            e = crate::expr_vectors_server::vec_bin(e, BinOp::Add, by, lt, Ty::Vector)?;
         }
         Ok(e)
     }
@@ -2943,6 +2941,9 @@ impl P<'_> {
                     }
                     "location" | "position" | "world" | "uuid" | "tool" | "health" | "gamemode" | "x"
                     | "y" | "z" | "held" | "level" | "xp" | "exp" | "experience" | "balance" | "money"
+                    | "x-coord" | "x-coords" | "x-coordinate" | "x-coordinates"
+                    | "y-coord" | "y-coords" | "y-coordinate" | "y-coordinates"
+                    | "z-coord" | "z-coords" | "z-coordinate" | "z-coordinates"
                         if matches!(self.peek(), Some(t) if t.is_lit("of") || t.is_lit("item")) =>
                     {
                         let prop = Prop::from_word(&lw).ok_or("unknown property")?;

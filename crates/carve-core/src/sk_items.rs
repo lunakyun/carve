@@ -414,8 +414,23 @@ pub(crate) fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, St
             let rest = body.get(to + 1..).unwrap_or_default();
             if let Some((prop, line, p)) = prop_of_place(target, env) {
                 // `set name of {_x}` also names an entity held in a variable.
-                if held_has_own(prop, &p) || (prop == ItemProp::Name && matches!(p, Place::Var(_))) {
+                if held_has_own(prop, &p) {
                     return Ok(None);
+                }
+                if prop == ItemProp::Name && matches!(p, Place::Var(_)) {
+                    // `{_x}'s name` is `name of {_x}`, which also names entities.
+                    let var = match target {
+                        [v @ Tok::Var(_), s, ..] if s.is_lit("'s") => v.clone(),
+                        _ => return Ok(None),
+                    };
+                    let mut line = vec![
+                        Tok::Word("set".into()),
+                        Tok::Word("name".into()),
+                        Tok::Word("of".into()),
+                        var,
+                    ];
+                    line.extend(toks.get(to + 1..).unwrap_or_default().iter().cloned());
+                    return crate::entities::parse_effect(&line, env);
                 }
                 // `set size of {_slime}` is not an item amount.
                 if matches!(p, Place::Var(_)) && target.iter().any(|t| t.is_lit("size")) {
