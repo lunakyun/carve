@@ -16,6 +16,19 @@ pub const MS_YEAR: i64 = 365 * MS_DAY;
 /// `second`, `minutes`, `ticks`... -> milliseconds per unit.
 pub fn unit_ms(word: &str) -> Option<i64> {
     let w = word.to_ascii_lowercase();
+    // Skript's short forms: `5s`, `2m`, `1h`.
+    match w.as_str() {
+        "ms" => return Some(1),
+        "t" => return Some(MS_TICK),
+        "s" => return Some(MS_SECOND),
+        "m" => return Some(MS_MINUTE),
+        "h" => return Some(MS_HOUR),
+        "d" => return Some(MS_DAY),
+        "w" => return Some(MS_WEEK),
+        "mo" => return Some(MS_MONTH),
+        "y" => return Some(MS_YEAR),
+        _ => {}
+    }
     let w = w.strip_suffix('s').unwrap_or(&w);
     Some(match w {
         "millisecond" => 1,
@@ -154,6 +167,7 @@ pub fn arith(a: &Value, op: BinOp, b: &Value) -> Result<Value, String> {
                 BinOp::Sub => '-',
                 BinOp::Mul => '*',
                 BinOp::Div => '/',
+                BinOp::Pow => '^',
             };
             return Err(format!("can't do {} {sym} {}", a.type_name(), b.type_name()));
         }
@@ -179,6 +193,7 @@ pub fn ok_types(l: Ty, op: BinOp, r: Ty) -> bool {
         BinOp::Div => {
             matches!((l, r), (Timespan, Number | Object | Timespan)) || (l == Object && r == Timespan)
         }
+        BinOp::Pow => false,
     }
 }
 

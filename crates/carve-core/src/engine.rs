@@ -2392,6 +2392,7 @@ impl Engine {
                     BinOp::Add => x + y,
                     BinOp::Sub => x - y,
                     BinOp::Mul => x * y,
+                    BinOp::Pow => x.powf(y),
                     BinOp::Div => {
                         if y == 0.0 {
                             return Err("division by zero".into());
@@ -2929,6 +2930,7 @@ impl Engine {
                     BinOp::Add => x + y,
                     BinOp::Sub => x - y,
                     BinOp::Mul => x * y,
+                    BinOp::Pow => x.powf(y),
                     BinOp::Div => {
                         if y == 0.0 {
                             return Err("division by zero".into());

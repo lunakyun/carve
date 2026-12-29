@@ -788,6 +788,9 @@ pub const EFFECT_PATTERNS: &[(&str, EffKind)] = &[
 pub const CONDITION_PATTERNS: &[(&str, CondKind)] = &[
     ("%object% is set", CondKind::IsSet),
     ("%object% is not set", CondKind::NotSet),
+    ("%object% (exist|exists|are set)", CondKind::IsSet),
+    ("%object% (does not|doesn't|do not|don't) exist", CondKind::NotSet),
+    ("%object% (aren't|are not) set", CondKind::NotSet),
     ("%object% (is not|!=) %object%", CondKind::Ne),
     ("%object% (is|=) %object%", CondKind::Eq),
     ("%number% >= %number%", CondKind::Ge),
@@ -1154,7 +1157,9 @@ impl Cx<'_> {
             let _ = crate::error::take_compile_warns();
             let lower = line.text.to_ascii_lowercase();
             if lower.starts_with("if ") && line.opens_block() {
-                self.if_chain(lines, &mut i, 3);
+                if !self.if_chain(lines, &mut i, 3) {
+                    skip_elses(lines, &mut i);
+                }
                 i += 1;
                 continue;
             }
@@ -1177,7 +1182,9 @@ impl Cx<'_> {
             }
             // A header that is only a condition works like `if`.
             if line.opens_block() && self.implicit_if(line, &lower) {
-                self.if_chain(lines, &mut i, 0);
+                if !self.if_chain(lines, &mut i, 0) {
+                    skip_elses(lines, &mut i);
+                }
                 i += 1;
                 continue;
             }
@@ -1197,6 +1204,8 @@ impl Cx<'_> {
                         line.head()
                     ),
                 );
+                // One broken line, one error: its `else` goes with it.
+                skip_elses(lines, &mut i);
                 i += 1;
                 continue;
             }
@@ -1228,7 +1237,7 @@ impl Cx<'_> {
             "delay",
             "every ",
             "on ",
-            "command",
+            "command /",
             "function",
             "options",
             "variables",
@@ -1240,27 +1249,68 @@ impl Cx<'_> {
         let Ok(toks) = lex(line.head()) else {
             return false;
         };
-        crate::popular_syntax::looks_like_condition(&toks) && self.parse_cond(&toks).is_some()
+        self.parse_cond(&toks).is_some()
     }
 
     /// The `if` / `else if` / `else` chain starting at `lines[*i]`. `prefix` is
-    /// the length of the `if ` keyword (0 when it is left out).
-    fn if_chain(&mut self, lines: &[Line], i: &mut usize, prefix: usize) {
-        let Some(line) = lines.get(*i) else { return };
+    /// the length of the `if ` keyword (0 when it is left out). False when a
+    /// condition (or a missing `then:`) broke the chain.
+    fn if_chain(&mut self, lines: &[Line], i: &mut usize, prefix: usize) -> bool {
+        let Some(line) = lines.get(*i) else { return true };
         let mut ends = Vec::new();
         let mut cur = line;
         let mut cond_text = line.head().get(prefix..).unwrap_or("");
-        // Like Skript: a section whose condition fails to parse is
-        // reported and its whole block skipped. The chain ends there,
-        // so a following `else` is reported instead of attaching.
-        while let Some(c) = self.cond(cur.num, cond_text) {
-            let jif = self.emit(Instr::JumpIfNot(c, usize::MAX), cur.num);
+        let mut whole = true;
+        loop {
+            // `if any:` / `if all:`: the conditions are the lines inside, the
+            // code is in the `then:` that follows.
+            let (cond, body) = match multi_cond(cond_text) {
+                Some(any) => {
+                    let mut parts = Vec::new();
+                    let mut broken = cur.children.is_empty();
+                    if broken {
+                        self.err(cur.num, "this section needs conditions inside it");
+                    }
+                    for c in &cur.children {
+                        match self.cond(c.num, &c.text) {
+                            Some(c) => parts.push(c),
+                            None => broken = true,
+                        }
+                    }
+                    let then = lines.get(*i + 1).filter(|n| is_then(n));
+                    if then.is_some() {
+                        *i += 1;
+                    } else {
+                        self.err(cur.num, format!("'{}' needs a 'then:' section after it", cur.text));
+                    }
+                    match then.filter(|_| !broken) {
+                        Some(then) => {
+                            let c = if any { Cond::Any(parts) } else { Cond::All(parts) };
+                            (c, then)
+                        }
+                        None => {
+                            whole = false;
+                            break;
+                        }
+                    }
+                }
+                None => match self.cond(cur.num, cond_text) {
+                    Some(c) => (c, cur),
+                    // Like Skript: a section whose condition fails to parse is
+                    // reported and its whole block skipped.
+                    None => {
+                        whole = false;
+                        break;
+                    }
+                },
+            };
+            let jif = self.emit(Instr::JumpIfNot(cond, usize::MAX), cur.num);
             self.secs.push(SecCx {
                 loop_idx: None,
                 jumps: Vec::new(),
                 catch: self.catch_depth,
             });
-            self.block(&cur.children);
+            self.block(&body.children);
             if let Some(sec) = self.secs.pop() {
                 ends.extend(sec.jumps);
             }
@@ -1301,6 +1351,7 @@ impl Cx<'_> {
                 *t = end;
             }
         }
+        whole
     }
 
     /// `stop`, `stop loop` / `exit loop`, `continue`. Returns true if handled.
@@ -1732,6 +1783,9 @@ impl Cx<'_> {
     /// `a or b`, `a and b`, `a, b and c`, `(a or b) and c`, `x is a or b`, or one condition.
     fn parse_cond(&self, toks: &[Tok]) -> Option<Cond> {
         let toks = strip_parens(toks);
+        if let Some(c) = crate::logic::simple(self, toks) {
+            return Some(c);
+        }
         if let Some(c) = crate::skript_compat::damage_cause_cond(toks, &self.env) {
             return Some(c);
         }
@@ -1763,10 +1817,10 @@ impl Cx<'_> {
         if let Some(c) = self.single_cond(toks) {
             return Some(c);
         }
-        self.alternatives(toks)
+        self.alternatives(toks).or_else(|| crate::logic::list(self, toks))
     }
 
-    fn single_cond(&self, toks: &[Tok]) -> Option<Cond> {
+    pub(crate) fn single_cond(&self, toks: &[Tok]) -> Option<Cond> {
         self.single_cond_builtin(toks)
             .or_else(|| crate::addons::condition(toks, &self.env).map(|c| Cond::Addon(Box::new(c))))
     }
@@ -2481,6 +2535,33 @@ impl Cx<'_> {
         );
         e.suggestions = suggest(&toks, &srcs);
         self.errors.push(e);
+    }
+}
+
+/// `any` / `all` of `if any:` and `if all:`: true for any.
+fn multi_cond(text: &str) -> Option<bool> {
+    let words: Vec<String> = text.split_whitespace().map(str::to_ascii_lowercase).collect();
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    match words.as_slice() {
+        ["any"] | ["any", "of"] | ["at", "least", "one"] | ["at", "least", "one", "of"] => Some(true),
+        ["all"] | ["all", "of"] => Some(false),
+        _ => None,
+    }
+}
+
+fn is_then(line: &Line) -> bool {
+    let head = line.head().trim().to_ascii_lowercase();
+    line.opens_block() && matches!(head.as_str(), "then" | "then run")
+}
+
+/// Move past the `else` sections that belong to a section that was refused.
+fn skip_elses(lines: &[Line], i: &mut usize) {
+    while let Some(next) = lines.get(*i + 1).filter(|l| l.opens_block()) {
+        let lower = next.text.to_ascii_lowercase();
+        if !(lower == "else:" || lower.starts_with("else if ") || is_then(next)) {
+            break;
+        }
+        *i += 1;
     }
 }
 

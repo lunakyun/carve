@@ -126,6 +126,15 @@ fn node(op: Op, args: Vec<Expr>, ty: Ty) -> Expr {
 // ---- parsing ---------------------------------------------------------------
 
 /// `-v` for a vector.
+pub fn vector_of(x: f64, y: f64, z: f64) -> Expr {
+    node(Op::New, vec![Expr::Num(x), Expr::Num(y), Expr::Num(z)], Ty::Vector)
+}
+
+/// `place offset by vector`.
+pub fn offset(place: Expr, by: Expr) -> Expr {
+    node(Op::Offset, vec![place, by], Ty::Location)
+}
+
 pub fn neg(inner: Expr) -> Expr {
     node(Op::Neg, vec![inner], Ty::Vector)
 }
@@ -609,11 +618,20 @@ impl P<'_> {
     /// `loc offset by v`, `v to location in w`.
     pub(crate) fn vector_post(&mut self, mut e: Expr) -> Result<Expr, String> {
         loop {
+            let t = e.ty(self.env);
+            // `loc ~ v` is Skript's short `offset by`.
+            if matches!(self.toks.get(self.pos), Some(Tok::Sym("~")))
+                && matches!(t, Ty::Location | Ty::Player | Ty::Object)
+            {
+                self.pos += 1;
+                let r = self.w_vec("'~'")?;
+                e = node(Op::Offset, vec![e, r], Ty::Location);
+                continue;
+            }
             let Some(Tok::Word(w)) = self.toks.get(self.pos) else {
                 return Ok(e);
             };
             let lw = w.to_ascii_lowercase();
-            let t = e.ty(self.env);
             let vecish = matches!(t, Ty::Vector | Ty::Object);
             match lw.as_str() {
                 "dot" | "cross" if vecish => {
@@ -912,6 +930,9 @@ pub fn arith(x: &Value, op: BinOp, y: &Value) -> Result<Value, String> {
             y.type_name()
         ))
     };
+    if op == BinOp::Pow {
+        return bad();
+    }
     match (x, y) {
         (Value::Vector { .. }, Value::Vector { .. }) => {
             let (a, b) = (vec3(x).unwrap_or_default(), vec3(y).unwrap_or_default());
@@ -919,6 +940,7 @@ pub fn arith(x: &Value, op: BinOp, y: &Value) -> Result<Value, String> {
                 BinOp::Add => (a.0 + b.0, a.1 + b.1, a.2 + b.2),
                 BinOp::Sub => (a.0 - b.0, a.1 - b.1, a.2 - b.2),
                 BinOp::Mul => (a.0 * b.0, a.1 * b.1, a.2 * b.2),
+                BinOp::Pow => return bad(),
                 BinOp::Div => {
                     if b.0 == 0.0 || b.1 == 0.0 || b.2 == 0.0 {
                         return Err("division by zero".into());

@@ -65,6 +65,7 @@ pub enum BinOp {
     Sub,
     Mul,
     Div,
+    Pow,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -757,7 +758,7 @@ impl P<'_> {
         let _depth = NestGuard::enter()?;
         let mut e = self.sum()?;
         e = self.random_ternary(e)?;
-        while self.eat_sym("?") {
+        while self.eat_sym("?") || self.eat_word("otherwise") {
             let b = self.sum()?;
             e = Expr::Default(Box::new(e), Box::new(b));
         }
@@ -780,18 +781,18 @@ impl P<'_> {
     }
 
     fn product(&mut self) -> Result<Expr, String> {
-        let mut left = self.unary()?;
+        let mut left = self.power()?;
         loop {
             let op = if self.eat_sym("*") {
                 BinOp::Mul
             } else if self.eat_sym("/") {
                 BinOp::Div
-            } else if matches!(self.peek(), Some(t) if t.is_lit("mod"))
+            } else if matches!(self.peek(), Some(t) if t.is_lit("mod") || t.is_lit("modulo"))
                 && Ty::Number.accepts(left.ty(self.env))
             {
                 // `{_a} mod {_b}`: the remainder, like `mod({_a}, {_b})`.
                 self.pos += 1;
-                let right = self.unary()?;
+                let right = self.power()?;
                 if !Ty::Number.accepts(right.ty(self.env)) {
                     return Err("'mod' needs numbers".into());
                 }
@@ -800,9 +801,27 @@ impl P<'_> {
             } else {
                 return Ok(left);
             };
-            let right = self.unary()?;
+            let right = self.power()?;
             left = self.bin(left, op, right)?;
         }
+    }
+
+    /// `a ^ b`, binding tighter than `*`, from the left like Skript.
+    fn power(&mut self) -> Result<Expr, String> {
+        let mut left = self.unary()?;
+        while self.eat_sym("^") {
+            let right = self.unary()?;
+            left = self.bin(left, BinOp::Pow, right)?;
+        }
+        Ok(left)
+    }
+
+    fn eat_word(&mut self, w: &str) -> bool {
+        let found = matches!(self.peek(), Some(t) if t.is_lit(w));
+        if found {
+            self.pos += 1;
+        }
+        found
     }
 
     fn bin(&self, l: Expr, op: BinOp, r: Expr) -> Result<Expr, String> {
@@ -841,6 +860,7 @@ impl P<'_> {
                 BinOp::Sub => Some(x - y),
                 BinOp::Mul => Some(x * y),
                 BinOp::Div => (*y != 0.0).then(|| x / y),
+                BinOp::Pow => Some(x.powf(*y)).filter(|n| n.is_finite()),
             };
             if let Some(n) = folded {
                 return Ok(Expr::Num(n));
@@ -919,6 +939,13 @@ impl P<'_> {
                 }
                 Some(t) if t.is_lit("number") || t.is_lit("integer") || t.is_lit("num") => {
                     self.pos += 3;
+                    e = Expr::ParseNum(Box::new(e));
+                }
+                Some(t)
+                    if (t.is_lit("a") || t.is_lit("an"))
+                        && self.toks.get(self.pos + 3).is_some_and(|t| t.is_lit("number")) =>
+                {
+                    self.pos += 4;
                     e = Expr::ParseNum(Box::new(e));
                 }
                 Some(_) => match crate::named_types::type_at(self.toks, self.pos + 2) {
@@ -1090,7 +1117,7 @@ impl P<'_> {
             }
             if matches!(lw.as_str(), "x" | "y" | "z")
                 && matches!(self.toks.get(self.pos + 2), Some(Tok::Sym("-")))
-                && matches!(self.toks.get(self.pos + 3), Some(t) if t.is_lit("coordinate"))
+                && matches!(self.toks.get(self.pos + 3), Some(t) if is_coordinate(t))
             {
                 // `player's x-coordinate`
                 let prop = match lw.as_str() {
@@ -2141,6 +2168,18 @@ impl P<'_> {
             }
             Tok::Word(w) => {
                 let lw = w.to_ascii_lowercase();
+                // `number arg`, `player argument`, `offline player arg`.
+                let offline = lw == "offline" && self.is_word(0, "player");
+                let at = usize::from(offline);
+                if self.pos + at >= self.toks.len() {
+                    self.hit_end.set(true);
+                }
+                if let Some(ty) = arg_kind(if offline { "player" } else { &lw })
+                    && matches!(self.toks.get(self.pos + at), Some(t) if t.is_lit("arg") || t.is_lit("argument"))
+                {
+                    self.pos += at + 1;
+                    return self.typed_arg(ty);
+                }
                 if let Some(e) = self.parity_head(&lw)? {
                     return Ok(e);
                 }
@@ -2622,6 +2661,13 @@ impl P<'_> {
                         }
                     }
                     "arg" | "argument" => {
+                        // `arg-text`, `arg player`: the argument of that type.
+                        if let Some(Tok::Word(w)) = self.peek().cloned()
+                            && let Some(ty) = arg_kind(&w)
+                        {
+                            self.pos += 1;
+                            return self.typed_arg(ty);
+                        }
                         // `arg 2` / `argument 2` with a space; plain `arg` is the first.
                         if let Some(Tok::Num(n)) = self.peek().cloned()
                             && n.fract() == 0.0
@@ -2822,12 +2868,12 @@ impl P<'_> {
                         }
                     }
                     "x" | "y" | "z"
-                        if matches!(self.peek(), Some(t) if t.is_lit("-") || t.is_lit("coordinate"))
-                            && matches!(self.toks.get(self.pos + 1), Some(t) if t.is_lit("coordinate") || t.is_lit("of")) =>
+                        if matches!(self.peek(), Some(t) if t.is_lit("-") || is_coordinate(t))
+                            && matches!(self.toks.get(self.pos + 1), Some(t) if is_coordinate(t) || t.is_lit("of")) =>
                     {
                         // `x-coordinate of` / `x coordinate of`
                         self.eat_sym("-");
-                        if matches!(self.peek(), Some(t) if t.is_lit("coordinate")) {
+                        if matches!(self.peek(), Some(t) if is_coordinate(t)) {
                             self.pos += 1;
                         }
                         let prop = Prop::from_word(&lw).ok_or("unknown property")?;
@@ -2967,6 +3013,9 @@ impl P<'_> {
                     }
                     _ if matches!(self.peek(), Some(t) if t.is_lit("(")) => self.call(&w),
                     _ => {
+                        if let Some(ty) = lw.strip_prefix("arg-").and_then(arg_kind) {
+                            return self.typed_arg(ty);
+                        }
                         if let Some(d) = lw.strip_prefix("arg-") {
                             let i: usize = d.parse().map_err(|_| format!("bad argument '{w}'"))?;
                             return self.arg(i);
@@ -3138,6 +3187,38 @@ impl P<'_> {
         }
     }
 
+    /// `block 2 [blocks] below <place>`: the place moved that far. `self.pos` is
+    /// at the number; `None` (and no move) when no direction follows.
+    fn block_offset(&mut self) -> Result<Option<Expr>, String> {
+        let save = self.pos;
+        let Some(Tok::Num(n)) = self.peek().cloned() else {
+            return Ok(None);
+        };
+        // More words may still make this form: tell the pattern matcher.
+        if self.pos + 4 >= self.toks.len() {
+            self.hit_end.set(true);
+        }
+        self.pos += 1;
+        if ["block", "blocks", "meter", "meters"].iter().any(|w| self.is_word(0, w)) {
+            self.pos += 1;
+        }
+        let dir = match self.toks.get(self.pos) {
+            Some(Tok::Word(d)) => crate::block_ops::direction(&d.to_ascii_lowercase()),
+            _ => None,
+        };
+        let Some((x, y, z)) = dir else {
+            self.pos = save;
+            return Ok(None);
+        };
+        self.pos += 1;
+        if self.is_word(0, "of") {
+            self.pos += 1;
+        }
+        let at = self.block_place("block above/below")?;
+        let by = crate::expr_vectors_server::vector_of(n * f64::from(x), n * f64::from(y), n * f64::from(z));
+        Ok(Some(crate::expr_vectors_server::offset(at, by)))
+    }
+
     /// Block words: `block at <loc>`, `block below <player>`, `targeted block of <player>`,
     /// `type of block ...`, `location at x, y, z [in world "w"]`. `Ok(None)` when the words
     /// are not one of these forms.
@@ -3160,6 +3241,11 @@ impl P<'_> {
                     }
                     let at = self.block_place("block above/below")?;
                     return blk(BlockExpr::Rel(at, dx, dy, dz));
+                }
+                if let Some(Tok::Num(_)) = self.peek()
+                    && let Some(off) = self.block_offset()?
+                {
+                    return blk(BlockExpr::At(off));
                 }
                 if matches!(self.peek(), Some(Tok::Var(_))) {
                     let at = self.block_place("block")?;
@@ -3585,8 +3671,13 @@ impl P<'_> {
                 self.pos += 1;
                 Ok(Some(Expr::Text(vec![Part::Lit("\n".into())])))
             }
-            "uppercase" | "lowercase" if self.is_word(0, "of") => {
-                self.pos += 1;
+            "uppercase" | "lowercase"
+                if self.is_word(0, "of")
+                    || matches!(self.toks.get(self.pos), Some(Tok::Str(_) | Tok::Var(_))) =>
+            {
+                if self.is_word(0, "of") {
+                    self.pos += 1;
+                }
                 let a = self.text_arg(&format!("{lw} of"))?;
                 f(
                     if lw == "uppercase" {
@@ -3597,8 +3688,12 @@ impl P<'_> {
                     vec![a],
                 )
             }
-            "upper" | "lower" if self.is_word(0, "case") && self.is_word(1, "of") => {
-                self.pos += 2;
+            "upper" | "lower"
+                if self.is_word(0, "case")
+                    && (self.is_word(1, "of")
+                        || matches!(self.toks.get(self.pos + 1), Some(Tok::Str(_) | Tok::Var(_)))) =>
+            {
+                self.pos += if self.is_word(1, "of") { 2 } else { 1 };
                 let a = self.text_arg(&format!("{lw} case of"))?;
                 f(
                     if lw == "upper" {
@@ -4196,6 +4291,28 @@ impl P<'_> {
         Ok(Expr::Call(id, args))
     }
 
+    /// `number arg`, `arg-player`: the only argument of that type.
+    fn typed_arg(&self, ty: Ty) -> Result<Expr, String> {
+        let kinds: &[Ty] = if self.env.in_function {
+            &[]
+        } else {
+            &self.env.arg_types
+        };
+        let mut found = kinds.iter().enumerate().filter(|(_, t)| **t == ty);
+        match (found.next(), found.next()) {
+            (Some((i, _)), None) => Ok(Expr::Arg(i + 1)),
+            (Some(_), Some(_)) => Err(format!(
+                "this command has more than one {} argument, use its number (arg-1, arg-2)",
+                ty.name()
+            )),
+            _ => Err(format!(
+                "there is no {} argument in {}",
+                ty.name(),
+                self.env.trigger_name
+            )),
+        }
+    }
+
     fn arg(&self, i: usize) -> Result<Expr, String> {
         let n = if self.env.in_function {
             0
@@ -4215,6 +4332,27 @@ impl P<'_> {
         }
         Ok(Expr::Arg(i))
     }
+}
+
+/// The type word of `arg-text` and `number arg`.
+fn arg_kind(word: &str) -> Option<Ty> {
+    Some(match word.to_ascii_lowercase().as_str() {
+        "text" | "string" => Ty::Text,
+        "number" | "integer" | "int" => Ty::Number,
+        "player" | "offlineplayer" => Ty::Player,
+        "boolean" => Ty::Boolean,
+        "world" => Ty::World,
+        "item" | "itemtype" => Ty::Item,
+        "timespan" => Ty::Timespan,
+        _ => return None,
+    })
+}
+
+/// `coordinate`, `coord` and their plurals.
+fn is_coordinate(t: &Tok) -> bool {
+    ["coordinate", "coordinates", "coord", "coords", "pos", "position", "loc", "location"]
+        .iter()
+        .any(|w| t.is_lit(w))
 }
 
 /// Parse a `"hello %player%!"` template body. `%%` is a literal percent sign.

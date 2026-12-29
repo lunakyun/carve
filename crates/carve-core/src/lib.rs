@@ -67,6 +67,7 @@ pub mod jukebox;
 pub mod lexer;
 pub mod list_literals;
 pub mod list_ops;
+mod logic;
 pub mod live_props;
 pub mod modern;
 pub mod named_types;

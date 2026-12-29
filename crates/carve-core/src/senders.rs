@@ -47,6 +47,7 @@ pub const SENDER_CONDITION_PATTERNS: &[(&str, CondKind)] = &[
     ("%text% (do not|don't) contain %text%", CondKind::NotContains),
     ("%object% not set", CondKind::NotSet),
     ("%object% is (a|an) player", CondKind::IsPlayer),
+    ("%object% is (a|an) (offline player|offlineplayer)", CondKind::IsPlayer),
     ("%object% (is not|isn't) (a|an) player", CondKind::IsNotPlayer),
     ("%object% is [the] console", CondKind::IsConsole),
     ("%object% (is not|isn't) [the] console", CondKind::IsNotConsole),
