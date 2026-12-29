@@ -139,7 +139,10 @@ impl P<'_> {
             }
             "last" if self.words(&["damage", "of"]) => {
                 self.pos += 1;
-                let e = self.of_arg(Ty::Player, "last damage")?;
+                let e = self.of_arg(Ty::Object, "last damage")?;
+                if !matches!(e.ty(self.env), Ty::Player | Ty::Object) {
+                    return Err("'last damage' needs a player or an entity".into());
+                }
                 mk(FactOp::LastDamage, vec![e])
             }
             "last" if self.words(&["resource", "pack", "response"]) => {

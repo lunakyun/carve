@@ -15,7 +15,21 @@ fn billboard(name: &str) -> BillboardMode {
     }
 }
 
-fn item_mode(name: &str) -> ItemDisplayMode {
+pub(crate) fn item_mode_name(mode: ItemDisplayMode) -> &'static str {
+    match mode {
+        ItemDisplayMode::ThirdpersonLefthand => "thirdperson_lefthand",
+        ItemDisplayMode::ThirdpersonRighthand => "thirdperson_righthand",
+        ItemDisplayMode::FirstpersonLefthand => "firstperson_lefthand",
+        ItemDisplayMode::FirstpersonRighthand => "firstperson_righthand",
+        ItemDisplayMode::Head => "head",
+        ItemDisplayMode::Gui => "gui",
+        ItemDisplayMode::Ground => "ground",
+        ItemDisplayMode::Fixed => "fixed",
+        ItemDisplayMode::None => "none",
+    }
+}
+
+pub(crate) fn item_mode(name: &str) -> ItemDisplayMode {
     match name {
         "thirdperson_lefthand" => ItemDisplayMode::ThirdpersonLefthand,
         "thirdperson_righthand" => ItemDisplayMode::ThirdpersonRighthand,

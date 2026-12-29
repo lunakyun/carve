@@ -71,6 +71,9 @@ pub const EFFECT_PATTERNS: &[(&str, EffKind)] = &[
     ),
     ("make %player% (look|face) at %location%", K(LookAt)),
     ("make %player% say %text%", K(Say)),
+    ("make %player% send [the] (message|messages) %text%", K(Say)),
+    ("force %player% to say %text%", K(Say)),
+    ("force %player% to send [the] (message|messages) %text%", K(Say)),
     (
         "open [the] book [in [the] main hand] to %player%",
         K(OpenBook(false)),

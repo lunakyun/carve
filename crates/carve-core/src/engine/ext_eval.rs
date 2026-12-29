@@ -36,6 +36,34 @@ impl Engine {
                 None => return Ok(Value::None),
             }
         }
+        // Facing: of a player or mob, or the `facing` of a block.
+        if matches!(f, ExtFn::Facing | ExtFn::HorizontalFacing) {
+            let Some(of) = vals.first() else {
+                return Ok(Value::None);
+            };
+            let rotation = match of {
+                Value::Entity(e) => host.entity_rotation(e),
+                v => match online(v, &mut ex.seen, host) {
+                    Some(p) => Some((
+                        host.pstat(&p, PStat::Yaw).unwrap_or(0.0),
+                        host.pstat(&p, PStat::Pitch).unwrap_or(0.0),
+                    )),
+                    None => None,
+                },
+            };
+            return Ok(match rotation {
+                Some((yaw, pitch)) => {
+                    let pitch = if f == ExtFn::Facing { pitch } else { 0.0 };
+                    Value::Text(crate::expr_player_state::facing_word(yaw, pitch).to_string())
+                }
+                None => match self.as_location(of, ex, host) {
+                    Some((x, y, z, world)) => {
+                        host.recheck(crate::recheck::Call::BlockFacing((x, y, z, world.as_deref())))
+                    }
+                    None => Value::None,
+                },
+            });
+        }
         if f == ExtFn::SafeLocation {
             self.charge(20)?;
         }

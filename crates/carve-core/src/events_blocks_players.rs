@@ -40,6 +40,10 @@ pub enum ExtEvent {
     Dispense,
     EggThrow,
     ElytraBoost,
+    /// The events of `recheck`, seen in the packets.
+    StopUsing,
+    Stonecutting,
+    UnknownCommand,
 }
 
 type F = &'static [(&'static str, Ty)];
@@ -82,6 +86,9 @@ impl ExtEvent {
             ExtEvent::Dispense => "dispense",
             ExtEvent::EggThrow => "egg throw",
             ExtEvent::ElytraBoost => "elytra boost",
+            ExtEvent::StopUsing => "stop using item",
+            ExtEvent::Stonecutting => "stonecutting",
+            ExtEvent::UnknownCommand => "unknown command",
         }
     }
 
@@ -124,6 +131,19 @@ impl ExtEvent {
             "dispense" | "block dispense" | "dispenser dispense" => ExtEvent::Dispense,
             "egg throw" | "throwing of an egg" | "throw of egg" | "player egg throw" => ExtEvent::EggThrow,
             "elytra boost" | "elytra boosting" | "firework boost" => ExtEvent::ElytraBoost,
+            "stop using item"
+            | "stop item use"
+            | "end using item"
+            | "end item use"
+            | "player stop using item"
+            | "player stop item use"
+            | "player end using item"
+            | "player end item use" => ExtEvent::StopUsing,
+            "stonecutting" => ExtEvent::Stonecutting,
+            "unknown command"
+            | "unknown command execution"
+            | "non-existent command"
+            | "non-existent command execution" => ExtEvent::UnknownCommand,
             _ => return None,
         })
     }
@@ -147,6 +167,9 @@ impl ExtEvent {
                 | Connect
                 | EggThrow
                 | ElytraBoost
+                | StopUsing
+                | Stonecutting
+                | UnknownCommand
         )
     }
 
@@ -162,7 +185,7 @@ impl ExtEvent {
     pub fn cancellable(self) -> bool {
         !matches!(
             self,
-            ExtEvent::At(_) | ExtEvent::AnvilPrepare | ExtEvent::BedLeave
+            ExtEvent::At(_) | ExtEvent::AnvilPrepare | ExtEvent::BedLeave | ExtEvent::StopUsing
         )
     }
 
@@ -211,6 +234,9 @@ impl ExtEvent {
             Dispense => &[LOC, ITEM],
             EggThrow => &[("event-boolean", Ty::Boolean), NUM, TEXT],
             ElytraBoost => &[NUM],
+            StopUsing => &[ITEM, ("event-timespan", Ty::Timespan)],
+            Stonecutting => &[],
+            UnknownCommand => &[TEXT],
         }
     }
 }

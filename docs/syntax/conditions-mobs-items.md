@@ -118,6 +118,44 @@ send "%primary beacon effect of {_beacon}%"
 send "%secondary effect of {_beacon}%"
 ```
 
+The effect name (`speed`), or `<none>`.
+`set primary beacon effect of {_beacon} to "speed"` (and `secondary`,
+`delete`) changes a beacon.
+
+## Bed location
+
+```
+send "%bed location of player%"
+set player's bed location to location(0, 70, 0)
+```
+
+The same as `respawn location`.
+
+## Event values
+
+| Event | Value |
+|---|---|
+| `on anvil prepare` | `anvil text input` (the rename text), `anvil repair cost` (Pumpkin always sends 1) |
+| `on enchant` | `applied enchantments`: a list like `sharpness 3` (read only) |
+| `on piglin barter` | `barter input` (the item), `barter drops` (a list of items) |
+
+```
+on piglin barter:
+    set barter drops to 3 diamonds
+    add 1 gold nugget to barter drops
+    remove gravel from barter drops
+    clear barter drops
+```
+
+Changed drops are thrown at the piglin, and the server's own drops are
+cancelled. The piglin still keeps the gold.
+## Beacons
+
+```
+send "%primary beacon effect of {_beacon}%"
+send "%secondary effect of {_beacon}%"
+```
+
 The effect name (`speed`), or `<none>`. Read only: the plugin API has no call to
 change a beacon, and Pumpkin 0.2.2 has no beacon screen on Java and does not
 apply `/data merge` to a loaded beacon, so in game a beacon always reads `<none>`

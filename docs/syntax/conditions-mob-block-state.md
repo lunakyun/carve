@@ -71,7 +71,7 @@ block type.
 ```
 if plugin "Vault" is enabled:
 if feature "bundle" is enabled:
-if running minecraft "26.3":
+if running minecraft "26.4":
 if running above minecraft "1.21.4":
 if not running minecraft "1.8":
 if player is pressing the jump key:
@@ -83,8 +83,7 @@ if player is pressing the jump key:
   `minecart_improvements`, `redstone_experiments` and `bundle`. `vanilla` is
   always on. `<world> is using the feature "x"` asks the same.
 - `running minecraft` compares versions part by part. `"26"` matches every 26.x.
-  The v0.1 plugin API reports only Pumpkin's version, so Carve maps the
-  releases it knows (0.2.x is 26.3). An unknown release answers false.
+  The server is asked for its Minecraft version.
 - `pressing` takes `forward`, `backward`, `left`, `right`, `jump`, `sneak` and
   `sprint`, with or without `key`. It follows the input packets the client
   sends. Like the spawner check, the first script that uses it needs a restart.

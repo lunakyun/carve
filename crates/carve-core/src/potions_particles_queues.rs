@@ -104,6 +104,19 @@ impl Obj {
     }
 }
 
+/// A player or mob whose effects can be read and given: a mob goes to the
+/// host as its uuid with no name.
+fn body(v: &Value) -> Option<PlayerRef> {
+    match v {
+        Value::Player(p) => Some(p.clone()),
+        Value::Entity(e) => Some(PlayerRef {
+            uuid: e.uuid.clone(),
+            name: String::new(),
+        }),
+        _ => None,
+    }
+}
+
 fn potion_value(p: PotionVal) -> Value {
     Value::Obj(Box::new(Obj::Potion(p)))
 }
@@ -544,15 +557,15 @@ pub fn apply(op: Op, vals: &[Value], host: &mut dyn Host) -> Result<Value, Strin
             }
             potion_value(p)
         }
-        Op::EffectsOf => match a {
-            Value::Player(p) => host.potion_particle_query(Q::Effects(p)),
-            _ => Value::None,
+        Op::EffectsOf => match body(a) {
+            Some(p) => host.potion_particle_query(Q::Effects(&p)),
+            None => Value::None,
         },
         Op::EffectOf | Op::TierOf => {
-            let (Some(effect), Value::Player(p)) = (effect_of(a), b) else {
+            let (Some(effect), Some(p)) = (effect_of(a), body(b)) else {
                 return Ok(Value::None);
             };
-            let Value::List(all) = host.potion_particle_query(Q::Effects(p)) else {
+            let Value::List(all) = host.potion_particle_query(Q::Effects(&p)) else {
                 return Ok(Value::None);
             };
             let found = all
@@ -869,9 +882,10 @@ pub fn run_effect(op: EOp, vals: &[Value], host: &mut dyn Host) -> Result<(), St
                     a.type_name()
                 ));
             };
-            let Value::Player(who) = b else {
+            let Some(who) = body(b) else {
                 return Ok(());
             };
+            let who = &who;
             if host.potion_particle_query(Q::AddEffect(who, p)) != Value::Bool(true) {
                 host.add_effect(who, &p.effect, p.ticks.min(i32::MAX as u32), p.amplifier);
             }

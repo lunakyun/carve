@@ -425,7 +425,26 @@ impl WasmHost<'_> {
     pub(super) fn poison(&mut self, p: &PlayerRef, seconds: Option<u64>) {
         let Some(kind) = fx::effect("poison") else { return };
         let Some(pl) = self.own_player(p) else {
-            self.fail(&format!("poison: {} is not online", p.name));
+            let Some(mob) = self.mob_ref(p) else {
+                self.fail(&format!("poison: {} is not online", p.name));
+                return;
+            };
+            match seconds {
+                Some(s) => defer(move || async move {
+                    mob.add_effect(StatusEffectInstance {
+                        effect_type: kind,
+                        duration: u32::try_from(s.saturating_mul(20)).unwrap_or(u32::MAX),
+                        amplifier: 0,
+                        ambient: false,
+                        show_particles: false,
+                        show_icon: true,
+                    })
+                    .await;
+                }),
+                None => {
+                    mob.remove_effect(kind);
+                }
+            }
             return;
         };
         match seconds {

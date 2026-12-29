@@ -17,12 +17,22 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   list works.
 - `set target of all wolves to player` (and other changes to a list of
   entities) changes every entity in the list.
+- `make player say` shows as normal chat instead of a `say` message.
+- `running minecraft` asks the server for its version.
+- Changed `barter drops` now change what the piglin throws.
 
 ### Added
 
 - `config.sk` settings `send errors to ops` (on by default: players with
   `carve:admin` get script errors in chat), `number accuracy` and `date format`
   (page: `admin`).
+- Rechecked on Pumpkin 0.3.1 (page: `syntax/pumpkin-031`): `on stop using
+  item`, `on stonecutting` and `on unknown command`; handedness, item pickup,
+  `update block`, PvP, ringing bells, game effects with data, rotating
+  quaternions and displays, scoreboard tags, furnace slots, interaction
+  entities, item display transforms, setting beacon effects and the hotbar
+  slot, `facing` of mobs and blocks, `affected entities`, and potion effects,
+  poison and last damage for mobs.
 - Effect commands: `!<effect>` in chat runs one line, off by default
   (`config.sk`, page: `admin`).
 - Remove, add or delete some enchantments, set one enchantment level, and

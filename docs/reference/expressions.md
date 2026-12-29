@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 194 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 199 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1193,6 +1193,21 @@ send formatted "&aHello" to player
 
 Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
 
+## Furnace slot {#furnace_slot}
+
+```carve
+[the] (ore|input|fuel|result|output) slot[s] of %locations%
+%location%'s (ore|input|fuel|result|output) slot
+```
+
+The item in a furnace, blast furnace or smoker. Can be set and deleted.
+
+```carve
+set fuel slot of {_furnace} to coal
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+
 ## Gamemode {#gamemode}
 
 ```carve
@@ -1323,6 +1338,21 @@ send "%index of "l" in "hello"%" to player
 
 Since **unreleased** · Guide: [text-case-substring](../syntax/text-case-substring.md)
 
+## Interaction height and width {#interaction_size}
+
+```carve
+[the] interaction (height|width)[s] of %entities%
+%entity%'s interaction (height|width)
+```
+
+The size of an interaction entity. Can be set.
+
+```carve
+set interaction width of {_box} to 2
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+
 ## Inventory action {#inventory_action}
 
 ```carve
@@ -1404,6 +1434,21 @@ give 16 oak logs to player
 
 Since **unreleased** · Guide: [types](../syntax/types.md)
 
+## Item display transform {#display_transform}
+
+```carve
+[the] item [display] transform[s] of %displays%
+%display%'s item [display] transform
+```
+
+How an item display shows its item: none, first or third person left or right hand, head, gui, ground or fixed. Can be set.
+
+```carve
+set item display transform of {_display} to "fixed"
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+
 ## Item tooltips and item flags {#item_tooltip}
 
 ```carve
@@ -1470,6 +1515,21 @@ send join {_l::*} with ", " to player
 ```
 
 Since **unreleased** · Guide: [text-join-split](../syntax/text-join-split.md)
+
+## Last player to interact {#last_clicker}
+
+```carve
+[the] last player (to attack|to interact with|to click [on]) %entity%
+[the] last player (who|that) (attacked|interacted with|clicked [on]) %entity%
+```
+
+The last player to attack or right click an interaction entity. `click` takes the right click if there was one.
+
+```carve
+send "%last player to interact with {_box}%" to player
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Length {#length}
 
@@ -2883,6 +2943,20 @@ if tool of player is diamond sword:
 ```
 
 Since **unreleased** · Guide: [types](../syntax/types.md)
+
+## Unknown command message {#unknown_command_message}
+
+```carve
+[the] unknown command message
+```
+
+In `on unknown command`: what the player is told. Can be set.
+
+```carve
+set the unknown command message to "what?"
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## UUID {#uuid}
 

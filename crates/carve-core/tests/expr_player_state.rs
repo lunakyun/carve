@@ -209,7 +209,9 @@ fn set_add_remove() {
     let h = run("set glowing state of player to false\nset gravity of player to false");
     assert_eq!(h.stats[&PStat::Glowing], 0.0);
     assert_eq!(h.stats[&PStat::Gravity], 0.0);
-    assert!(bad("set hotbar slot of player to 3"));
+    // `set` works since Pumpkin 0.3.1 (see tests/recheck.rs); adding does not.
+    assert!(!bad("set hotbar slot of player to 3"));
+    assert!(bad("add 1 to hotbar slot of player"));
 }
 
 #[test]

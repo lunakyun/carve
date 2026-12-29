@@ -334,19 +334,9 @@ fn prop<'a>(props: &'a [(String, String)], key: &str) -> Option<&'a str> {
     props.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
 }
 
-static VERSION: std::sync::OnceLock<Option<&'static str>> = std::sync::OnceLock::new();
+static VERSION: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 /// The Minecraft version, read once: the server's system info is slow to build.
 pub fn version(server: &Server) -> Option<&'static str> {
-    *VERSION.get_or_init(|| minecraft_version(&server.get_sys_info().pumpkin_version))
-}
-
-/// The Minecraft version of a Pumpkin release. The plugin API has no
-/// getter for it, so the releases this build was made for are listed.
-fn minecraft_version(pumpkin: &str) -> Option<&'static str> {
-    let base = pumpkin.split(['+', '-']).next().unwrap_or(pumpkin);
-    match base {
-        "0.3.1" => Some("26.4.1"),
-        _ => None,
-    }
+    Some(VERSION.get_or_init(|| server.get_minecraft_version()).as_str())
 }

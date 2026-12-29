@@ -7,7 +7,7 @@ editLink: false
 
 # Events
 
-Events and other top-level lines: what starts a trigger. 176 entries. Search all of them on the [reference home](./index.md).
+Events and other top-level lines: what starts a trigger. 179 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1860,6 +1860,37 @@ on step on stone:
 
 Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
+## Stonecutting {#stonecutting}
+
+```carve
+on stonecutting
+```
+
+A player picks a recipe in a stonecutter. Has `player`. Can be cancelled. Pumpkin does not tell a plugin which recipe it was.
+
+```carve
+on stonecutting:
+    cancel event
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+
+## Stop using item {#stop_using_item}
+
+```carve
+on stop using item
+on [player] (stop|end) (using item|item use)
+```
+
+A player lets go of an item they were using (bow, food, shield, spyglass). Has `player`, `event-item` and `event-timespan` (how long it was used). Can't be cancelled.
+
+```carve
+on stop using item:
+    send "%event-item% after %event-timespan%" to player
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+
 ## Swap hand items {#swap-hand-items}
 
 ```carve
@@ -1965,6 +1996,22 @@ on tree grow:
 ```
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
+## Unknown command {#unknown_command}
+
+```carve
+on unknown command
+on (unknown|non-existent) command [execution]
+```
+
+A player ran a command the server does not know. `event-text` is the command without the slash. Cancel it to send nothing, or set the unknown command message.
+
+```carve
+on unknown command:
+    set the unknown command message to "no such command: /%event-text%"
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Unleash {#unleash}
 

@@ -56,17 +56,14 @@ on armor change:
 
 ## Still blocked
 
-- `on attempt attack`, `on stop using item`, `on stonecutter recipe select`,
-  `on unknown command execution`: they would need Pumpkin's packet event, which
-  panics inside Pumpkin 0.2.2 when it decodes a packet (the server crashes right
-  after a player joins). Protocol 26.3 also sends attacks as their own packet
-  without any plugin event.
+- `on attempt attack`: attacks arrive as their own packet without any plugin
+  event.
 - `on world border bounds finish change`: Pumpkin does not keep the length of
   a border transition (the client does the lerping), so the end is unknown.
 - The server never fires the events for chunk load, bat toggle sleep, beacons,
-  bell resonate, creeper power, pig zap, pathfinding, ready arrow, slime split,
+  bell resonate, creeper power, pig zap, pathfinding, ready arrow,
   sheep wool regrow, vault display item, villager career change, fade, anvil
-  damage and area effect clouds, and an experience cooldown change.
+  damage, and an experience cooldown change.
 
 ## Limits
 
