@@ -1331,7 +1331,10 @@ pub const DOCS: &[Doc] = &[
         "Stop using item",
         NEXT,
         "syntax/pumpkin-031",
-        &["on stop using item", "on [player] (stop|end) (using item|item use)"],
+        &[
+            "on stop using item",
+            "on [player] (stop|end) (using item|item use)",
+        ],
         "A player lets go of an item they were using (bow, food, shield, spyglass). Has `player`, `event-item` and `event-timespan` (how long it was used). Can't be cancelled.",
         "on stop using item:\n    send \"%event-item% after %event-timespan%\" to player",
     ),
@@ -1351,7 +1354,10 @@ pub const DOCS: &[Doc] = &[
         "Unknown command",
         NEXT,
         "syntax/pumpkin-031",
-        &["on unknown command", "on (unknown|non-existent) command [execution]"],
+        &[
+            "on unknown command",
+            "on (unknown|non-existent) command [execution]",
+        ],
         "A player ran a command the server does not know. `event-text` is the command without the slash. Cancel it to send nothing, or set the unknown command message.",
         "on unknown command:\n    set the unknown command message to \"no such command: /%event-text%\"",
     ),
