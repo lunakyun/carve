@@ -803,9 +803,9 @@ pub const CONDITION_PATTERNS: &[(&str, CondKind)] = &[
     ("%object% is not set", CondKind::NotSet),
     ("%object% (exist|exists|are set)", CondKind::IsSet),
     ("%object% (does not|doesn't|do not|don't) exist", CondKind::NotSet),
-    ("%object% (aren't|are not) set", CondKind::NotSet),
-    ("%object% (is not|!=) %object%", CondKind::Ne),
-    ("%object% (is|=) %object%", CondKind::Eq),
+    ("%object% (isn't|aren't|are not) set", CondKind::NotSet),
+    ("%object% (is not|isn't|are not|aren't|!=) %object%", CondKind::Ne),
+    ("%object% (is|are|=) %object%", CondKind::Eq),
     ("%number% >= %number%", CondKind::Ge),
     ("%number% <= %number%", CondKind::Le),
     ("%number% > %number%", CondKind::Gt),
@@ -3382,11 +3382,6 @@ fn parse_function_header(
             let ty = type_from_name(pty).ok_or_else(|| {
                 err(format!("unknown type '{}' for parameter {pname} (use text, number, player, boolean, item, location, world or object; for lists use numbers, texts, players, objects and so on)", pty.trim()))
             })?;
-            if default.is_none() && defaults.iter().any(Option::is_some) {
-                return Err(err(format!(
-                    "parameter {pname} needs a default, because the one before it has one"
-                )));
-            }
             params.push((format!("_{pname}"), ty, default.is_some()));
             defaults.push(default);
         }

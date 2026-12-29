@@ -4282,7 +4282,8 @@ impl P<'_> {
             }
         }
         let sig = env.functions.get(id).ok_or("unknown function")?;
-        let required = sig.params.iter().filter(|p| !p.2).count();
+        // As in Skript, a default before a needed parameter can't be left out.
+        let required = sig.params.iter().rposition(|p| !p.2).map_or(0, |i| i + 1);
         if args.len() < required || args.len() > sig.params.len() {
             return Err(format!(
                 "{}() takes {} argument(s), got {}",

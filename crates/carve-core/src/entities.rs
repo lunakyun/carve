@@ -102,6 +102,8 @@ pub fn kind_of(name: &str) -> Option<&'static str> {
         "primed_tnt" | "tnt_primed" | "primed_tnts" => "tnt",
         "fire_ball" => "fireball",
         "endermen" => "enderman",
+        // Names from before 1.16, still accepted by Skript.
+        "zombie_pigman" | "zombie_pigmen" | "pig_zombie" | "pig_zombies" => "zombified_piglin",
         n => n,
     };
     find(name)
@@ -408,6 +410,16 @@ fn count(toks: &[Tok], s: usize, env: &Env) -> Parsed {
         && toks
             .get(s + 2)
             .is_some_and(|t| is(t, "entities") || is(t, "mobs"))
+        && toks.get(s + 3).is_some_and(|t| is(t, "in") || is(t, "within"))
+    {
+        return match all_of(toks, s + 1, env)? {
+            Some((list, end)) => Ok(Some((ent(EntExpr::Count(list)), end))),
+            None => Ok(None),
+        };
+    }
+    // `number of players in {_world}`: the `all` is left out here too.
+    if toks.get(s + 1).is_some_and(|t| is(t, "of"))
+        && toks.get(s + 2).is_some_and(|t| is(t, "players"))
         && toks.get(s + 3).is_some_and(|t| is(t, "in") || is(t, "within"))
     {
         return match all_of(toks, s + 1, env)? {

@@ -31,8 +31,9 @@ command /pay <player> <number>:
   be used once across all scripts.
 - **Parameter types:** `text` (or `string`), `number` (or `integer`),
   `player`, `boolean`, `item`, `location`, `world` and `object` (anything).
-- **Defaults:** a parameter with `= value` can be left out of a call. Every
-  parameter after it needs a default too.
+- **Defaults:** a parameter with `= value` can be left out of a call. Arguments
+  are given in order, so a default before a parameter without one is never
+  used.
 - **Return type:** `:: type` says the function gives back a value. Leave it out
   for a function that only does things.
 
