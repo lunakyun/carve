@@ -13,8 +13,8 @@ These expressions work on online players. If the player is offline, the result i
 | `gliding state of player` | boolean | Elytra flight. Read only. |
 | `glowing state of player` | boolean | Set it with `set glowing state of player to true`. |
 | `gravity of player` | boolean | Set it with `set gravity of player to false`. |
-| `hotbar slot of player` | number | 0 to 8. Read only. |
-| `facing of player` | text | `north`, `south`, `east`, `west`, `up` or `down`. |
+| `hotbar slot of player` (also `selected hotbar slot`) | number | 0 to 8. Can be set. |
+| `facing of player` | text | `north`, `south`, `east`, `west`, `up` or `down`. Also of a mob or a block; `horizontal facing` ignores looking up or down. |
 | `head location of player` | location | The eye position. Also `eye location`. |
 | `hidden players of player` | list | Online players this player cannot see. |
 | `first empty slot of player` | number | 0 to 35. `<none>` when the inventory is full. |

@@ -87,6 +87,6 @@ Limits:
 
 ## What doesn't exist on Pumpkin
 
-Anvil damage, area effect clouds, armor change, attempt attack, bat sleep,
+Anvil damage, armor change, attempt attack, bat sleep,
 beacons, bell resonate, chunk load, creeper power: Pumpkin has no such event,
 or never fires it. See `docs/skript-parity.md`.

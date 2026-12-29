@@ -98,7 +98,7 @@ make {_cow} unbreedable
 make {_cow} persistent
 ```
 
-- Leashes are written as the mob's `leash` data. Pumpkin 0.2.2 keeps that data but does not attach the lead while the mob is loaded, so players see no lead yet.
+- Leashes are written as the mob's `leash` data.
 - `make ... unbreedable` gives the mob a 5 minute breeding cooldown (age 6000); `breedable` clears it.
 
 ## Server icon
