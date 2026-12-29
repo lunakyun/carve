@@ -2948,7 +2948,7 @@ impl P<'_> {
                         let prop = Prop::from_word(&lw).ok_or("unknown property")?;
                         self.prop_of(prop)
                     }
-                    "max" | "food" | "hunger" | "saturation" if self.hf_head().is_some() => {
+                    "max" | "maximum" | "food" | "hunger" | "saturation" if self.hf_head().is_some() => {
                         let (prop, n) = self.hf_head().ok_or("unknown property")?;
                         self.pos += n - 1;
                         self.prop_of(prop)

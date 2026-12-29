@@ -61,7 +61,7 @@ pub fn words_from(toks: &[Tok], i: usize) -> Option<(Prop, usize)> {
     let w0 = word(i)?;
     let w1 = word(i + 1);
     Some(match (w0.as_str(), w1.as_deref()) {
-        ("max", Some("health")) => (Prop::MaxHealth, 2),
+        ("max" | "maximum", Some("health")) => (Prop::MaxHealth, 2),
         ("food", Some("level")) => (Prop::Food, 2),
         ("hunger", Some("level" | "meter")) => (Prop::Food, 2),
         ("hunger", _) => (Prop::Food, 1),

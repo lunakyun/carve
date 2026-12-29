@@ -454,6 +454,12 @@ fn metadata(t: &[Tok]) -> Option<Vec<Tok>> {
 
 /// `set {_p}'s maximum health to 40` in the order `set max health of {_p} to 40`.
 fn max_health(t: &[Tok]) -> Option<Vec<Tok>> {
+    // `set maximum health of x to 40`
+    if let Some(m) = (0..t.len()).find(|i| lit(t, *i, "maximum") && lit(t, i + 1, "health")) {
+        let mut out = t.to_vec();
+        *out.get_mut(m)? = word("max");
+        return Some(max_health(&out).unwrap_or(out));
+    }
     let h = t
         .windows(3)
         .position(|w| w[0].is_lit("'s") && (w[1].is_lit("max") || w[1].is_lit("maximum")) && w[2].is_lit("health"))?;
@@ -486,6 +492,7 @@ pub(crate) fn parse_effect(t: &[Tok], env: &Env) -> Result<Option<Rewrite>, Stri
         return Ok(Some(Rewrite::Line(line)));
     }
     Ok(match first.as_str() {
+        "add" | "remove" if max_health(t).is_some() => max_health(t).map(Rewrite::Line),
         "teleport" => teleport_to_player(t, env).map(|e| Rewrite::Effects(vec![e])),
         "send" => match title(t, env) {
             Some(line) => Some(Rewrite::Line(line)),
