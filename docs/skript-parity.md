@@ -11,21 +11,21 @@ syntax of the skript-gui addon (see syntax/gui).
 Pumpkin's plugin API (WIT v0.2) already has most of what the ⬜ items need: blocks, entities, sounds,
 particles, scoreboards, boss bars, inventories and GUIs, potion effects, weather, world borders and about
 260 event types. Some of those events are defined in the API but not fired by Pumpkin yet, so each new
-event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, Vault) or on Pumpkin bugs. Money is the exception: Carve has its own economy.
+event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, permission plugins) or on Pumpkin bugs. Money is the exception: Carve has its own economy, or uses the PVault plugin.
 
 ## Summary
 
 | Category | Total | ✅ | 🟡 | ⬜ | ⛔ |
 |---|--:|--:|--:|--:|--:|
 | Events | 186 | 133 | 33 | 5 | 15 |
-| Effects | 161 | 91 | 22 | 1 | 47 |
+| Effects | 161 | 92 | 21 | 1 | 47 |
 | Conditions | 170 | 113 | 28 | 0 | 29 |
-| Expressions | 547 | 328 | 94 | 1 | 124 |
+| Expressions | 547 | 329 | 94 | 1 | 123 |
 | Sections | 11 | 10 | 1 | 0 | 0 |
 | Structures | 8 | 8 | 0 | 0 | 0 |
 | Functions | 45 | 44 | 1 | 0 | 0 |
 | Types | 126 | 92 | 20 | 0 | 14 |
-| **All** | **1254** | **819** | **199** | **7** | **229** |
+| **All** | **1254** | **821** | **198** | **7** | **228** |
 
 Counting 🟡 as half, Carve covers about **73%** of core Skript by entry count.
 Leaving out the ⛔ entries that Pumpkin does not allow, it covers about **90%** of what can be done on Pumpkin.
@@ -66,8 +66,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 
 ### Blocked (⛔)
 
-- **Regions, groups, prefixes:** these come from Bukkit plugins (WorldGuard, Vault). Carve could
-  add its own versions later. Money is built in (see [economy](./syntax/economy)).
+- **Regions, groups, prefixes:** these come from Bukkit plugins (WorldGuard, LuckPerms). Carve could
+  add its own versions later. Money is built in, or comes from the PVault plugin (see [economy](./syntax/economy)).
 - **New commands after load:** Pumpkin's API only registers commands at load, so new ones need a restart.
 
 ## Events (186)
@@ -259,7 +259,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 On Zombie Break Door — `on zombie break door:` runs for zombie, husk, drowned and zombie villager; `on entity break door` runs for any mob; the real break-door event is wired but not verified in-game
 - ✅ Periodical — `every 5 seconds:`
 
-## Effects (154)
+## Effects (161)
 
 - ✅ Action Bar — also `send actionbar` and `to all players`
 - ⛔ Allay Duplicate (Pumpkin has no allay duplication)
@@ -363,7 +363,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Message — `send ... [to ...]`, `message "x" [to ...]`, `send ... to all players`
 - ✅ op/deop ⭐ — `op player`, `deop player`
 - 🟡 Open Book — opens the written book already in the player's main or off hand; cannot open an arbitrary item; not built yet: open-book(hand) only opens what is in the hand, so use the standard swap trick: set-item-in-hand(book), open-book, restore the old stack one tick later via scheduler
-- 🟡 Open/Close Inventory — `open {_gui} to player` and `open chest with 3 rows named "x" to player` work; `close` compiles but Pumpkin's plugin API v0.1 cannot close a window (v0.2 can); not built yet: v0.2 player.wit adds close-inventory and has-open-inventory
+- ✅ Open/Close Inventory — `open {_gui} to player`, `open chest with 3 rows named "x" to player`, `close inventory of player`, `close gui of player`
 - ⛔ Open/Close Lid — not built yet; the API can do it: player.as-java().send-packet with c-block-event (java-packets.wit:768): action-id 1, parameter 1/0, block-type from world.get-block-id, sent to nearby players
 - ✅ Pathfind — to a location or entity, `at speed`; Carve keeps steering for up to a minute; `stop pathfinding`
 - ✅ Persistent — mobs, through PersistenceRequired
@@ -691,8 +691,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Command Info — the plugin API cannot list or inspect other commands
 - ✅ Command Sender ⭐ — `sender`, `command sender`, `sender is a player`
 - ✅ Compass Target — `compass target of player`, `player's compass target`, `set compass target of player to loc`, `reset compass target of player`
-- 🟡 Config — `config.sk` has the effect command and economy settings only
-- ✅ Effect Commands — `!<effect>` in chat, off by default, permission `carve.effectcommands`
+- 🟡 Config — `config.sk` has effect commands, economy, errors to ops, number accuracy and date format; scripts cannot read its nodes
 - ✅ Console ⭐ — `console`, `send ... to console`, `sender is console`
 - ✅ Consumed Item — `consumed item` in `on consume` (read only)
 - ✅ Coordinate — `x/y/z of`, `x-coordinate of`
@@ -820,9 +819,6 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Hex Code — `hex code of "red"` or of `"#00ff7f"`, gives `FF5555`; named colors and #rrggbb
 - ✅ Hidden Players — `hidden players of player`: online players that player cannot see
 - ✅ Highest Solid Block — `highest solid block at <location>`; the highest solid block of the column, as a location
-- ✅ Safe Location — `safe location at <location>`, `teleport player safely to <location>` (Carve's own)
-- ✅ Feet Location — `player's feet`, `feet location of`; `player's head` is the eye position
-- ✅ Supported and Preferred Enchantments — `supported enchantments of <item>`, `preferred enchantments of <item>` (LuSK)
 - ⛔ Horse Domestication — horses are not in the plugin API
 - 🟡 Hostname — wired in `on server list ping` (hostname slot); not re-checked in-game yet
 - ✅ Hotbar Button — the number key (0 to 8) of an inventory click, -1 for other clicks
@@ -995,7 +991,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Queue Start/End (Experimental)
 - ✅ Quit Message ⭐ — `quit message` in `on quit`, `set quit message to "..."`
 - ⛔ Quit Reason — the leave event has no reason field (player, leave message, cancelled only) and Pumpkin fires it without a reason
-- 🟡 Random — `random element of {list::*}`, `random N elements of {list::*}`
+- ✅ Random — `random element of` and `random N elements of` any list, such as `{list::*}` or `all players in radius 5 around player`
 - ✅ Random Character — `a random character`, `random alphanumeric character`, `random character between "a" and "z"`
 - ✅ Random Numbers — `random integer between 1 and 10`, `random integer from 1 to 10`, `random number ...`
 - ✅ Random UUID ⭐ — `random uuid` (version 4, as text)
@@ -1245,7 +1241,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Click Type — a named value: plain words or `"text" parsed as click type`; compares with text; usable as a function parameter type
 - ✅ Color — `rgb(r, g, b)`, dye color words, `color from hex`, `hex of`
 - ✅ Command Sender ⭐ — `sender`, `command sender`, `sender is a player`
-- ⛔ Config — Carve has no config file or node reading
+- ⛔ Config — scripts cannot read `config.sk` as nodes
 - ✅ Converging Particle Effect — a named value: plain words or `"text" parsed as converging particle effect`; compares with text; usable as a function parameter type
 - ✅ Cow Variant — a named value: plain words or `"text" parsed as cow variant`; compares with text; usable as a function parameter type
 - ✅ Damage Cause — a named value: plain words or `"text" parsed as damage cause`; compares with text; usable as a function parameter type
@@ -1280,7 +1276,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Gamerule — a name checked at compile time; old names like doDaylightCycle are mapped
 - ✅ Gamerule Value — a yes/no or number; usable as a function parameter type (in-game: called with a yes/no value)
 - ✅ Gene — a named value: plain words or `"text" parsed as gene`; compares with text; usable as a function parameter type
-- ⛔ Header — Carve has no config file or node reading
+- ⛔ Header — scripts cannot read config nodes
 - ⛔ Heal Reason — needs the regain health event, which is not wired in Carve
 - ✅ Input Key — a named value: plain words or `"text" parsed as input key`; compares with text; usable as a function parameter type
 - ✅ Inventory ⭐ — chest inventory values (`chest inventory with 3 rows named "x"`), saved in variables
@@ -1352,3 +1348,13 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ World Environment — a named value: plain words or `"text" parsed as world environment`; compares with text; usable as a function parameter type
 - ✅ Zombie Nautilus Variant — a named value: plain words or `"text" parsed as zombie nautilus variant`; compares with text; usable as a function parameter type
 
+## Beyond core Skript
+
+These are not in Skript's syntax list, so they are not counted above:
+
+- ✅ Effect Commands — `!<effect>` in chat, off by default, permission `carve.effectcommands` (a Skript setting, not syntax)
+- ✅ Safe Location — `safe location at <location>`, `teleport player safely to <location>` (Carve's own)
+- ✅ Feet Location — `player's feet`, `feet location of`; `player's head` is the eye position
+- ✅ Supported and Preferred Enchantments — `supported enchantments of <item>`, `preferred enchantments of <item>` (LuSK)
+- ✅ GUIs — the syntax of the skript-gui addon (see [GUIs](./syntax/gui))
+- ✅ [Dialogs](./syntax/dialogs), [custom items](./syntax/custom-items) and [addons](./addons)
