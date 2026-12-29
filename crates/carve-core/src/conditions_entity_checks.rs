@@ -391,7 +391,7 @@ fn sight_point(v: &Value, host: &mut dyn Host) -> Option<(f64, f64, f64, String)
                 .or_else(|| host.player_location(&p).map(|(x, y, z, w)| (x, y + 1.62, z, w)))
         }
         Value::Entity(e) => host.entity_location(e).map(|(x, y, z, w)| (x, y + 1.0, z, w)),
-        Value::Location { x, y, z, world } => {
+        Value::Location { x, y, z, world, .. } => {
             let w = match world {
                 Some(w) => w.clone(),
                 None => host.default_world()?,
@@ -458,7 +458,7 @@ fn line_clear(host: &mut dyn Host, a: (f64, f64, f64, String), b: (f64, f64, f64
 }
 
 fn block_at(v: &Value, host: &mut dyn Host, dy: i32) -> Option<(crate::block_ops::BlockPos, String)> {
-    let Value::Location { x, y, z, world } = v else {
+    let Value::Location { x, y, z, world, .. } = v else {
         return None;
     };
     let at = crate::block_ops::BlockPos {
@@ -488,7 +488,7 @@ fn sedated(v: &Value, host: &mut dyn Host) -> Option<bool> {
 
 fn glowing_text(v: &Value, host: &mut dyn Host) -> Option<bool> {
     use crate::skbee_nbt::{Compound, Tag};
-    let Value::Location { x, y, z, world } = v else {
+    let Value::Location { x, y, z, world, .. } = v else {
         return None;
     };
     let w = match world {

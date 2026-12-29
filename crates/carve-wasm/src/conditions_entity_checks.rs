@@ -35,7 +35,7 @@ impl WasmHost<'_> {
                 Some(self.get(p)?.get_player_weather().is_some())
             }
             Check::BellRinging => {
-                let Value::Location { x, y, z, world } = v else {
+                let Value::Location { x, y, z, world, .. } = v else {
                     return None;
                 };
                 let w = match world {

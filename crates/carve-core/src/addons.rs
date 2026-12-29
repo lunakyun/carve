@@ -708,7 +708,7 @@ pub fn to_json(v: &Value) -> Json {
         Value::Bool(b) => Json::Bool(*b),
         Value::Player(p) => json!({"player": player_json(p)}),
         Value::Entity(e) => json!({"entity": {"uuid": e.uuid, "type": e.kind}}),
-        Value::Location { x, y, z, world } => {
+        Value::Location { x, y, z, world, .. } => {
             json!({"location": {"x": number_json(*x), "y": number_json(*y), "z": number_json(*z), "world": world}})
         }
         Value::Item { id, count, meta } => {
@@ -798,6 +798,7 @@ fn value_at(v: &Json, depth: usize) -> Result<Value, String> {
                         None | Some(Json::Null) => None,
                         Some(_) => Some(text_of(body, "world", MAX_NAME * 2)?),
                     },
+                    rot: None,
                 },
                 "item" => item_value(body)?,
                 "timespan" => Value::Timespan {

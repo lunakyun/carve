@@ -354,6 +354,7 @@ pub fn eval(v: EventVal, ctx: &EventCtx) -> Value {
                 y: p.y,
                 z: p.z,
                 world: p.world.clone(),
+                rot: None,
             },
             None => Value::None,
         },

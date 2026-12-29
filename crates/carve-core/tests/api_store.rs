@@ -292,6 +292,7 @@ fn variables_round_trip_through_entries() {
             y: 64.0,
             z: -2.0,
             world: Some("world".into()),
+            rot: None,
         },
     );
     v.set(

@@ -215,6 +215,8 @@ pub enum Expr {
     Wt(Box<crate::weather_time::WtExpr>),
     /// `music disc in <jukebox block>`.
     JukeboxDisc(Box<Expr>),
+    /// See `parity`.
+    Parity(Box<crate::parity::PExpr>),
     /// Scoreboard scores, teams and objectives (SkBee style).
     Sb(Box<crate::skbee_scoreboard_teams::SbExpr>),
     /// SkBee-style NBT and item component expressions.
@@ -483,6 +485,7 @@ impl Expr {
             Expr::WorldNamed(_) => Ty::World,
             Expr::Blk(b) => b.ty(),
             Expr::JukeboxDisc(_) => Ty::Item,
+            Expr::Parity(p) => p.ty(),
             Expr::Wt(w) => match w.kind {
                 crate::weather_time::WtKind::Time => Ty::Number,
                 crate::weather_time::WtKind::Weather | crate::weather_time::WtKind::Difficulty => Ty::Text,
@@ -869,6 +872,7 @@ impl P<'_> {
         e = self.parse_post(e)?;
         e = self.shape_post(e)?;
         e = self.quat_post(e)?;
+        e = self.parity_post(e)?;
         // `5 minutes ago`, `2 hours later`
         if let Some(Tok::Word(w)) = self.toks.get(self.pos)
             && (w.eq_ignore_ascii_case("ago") || w.eq_ignore_ascii_case("later"))
@@ -974,6 +978,10 @@ impl P<'_> {
                 return Err("expected a property after 's, like player's location".into());
             };
             let lw = w.to_ascii_lowercase();
+            if let Some(ne) = self.parity_poss(&e) {
+                e = ne;
+                continue;
+            }
             self.pos += 1;
             if let Some(ne) = self.shape_poss(&lw, &e) {
                 e = ne;
@@ -2124,6 +2132,9 @@ impl P<'_> {
             }
             Tok::Word(w) => {
                 let lw = w.to_ascii_lowercase();
+                if let Some(e) = self.parity_head(&lw)? {
+                    return Ok(e);
+                }
                 if let Some(e) = self.custom_head(&lw)? {
                     return Ok(e);
                 }

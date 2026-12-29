@@ -950,7 +950,7 @@ impl Engine {
     ) -> Result<Option<(f64, f64, f64, String)>, String> {
         let v = self.eval(e, ex, host)?;
         match v {
-            Value::Location { x, y, z, world } => Ok(Some((x, y, z, world_of(world)))),
+            Value::Location { x, y, z, world, .. } => Ok(Some((x, y, z, world_of(world)))),
             Value::Player(_) | Value::Text(_) => {
                 let Some(p) = online(&v, &mut ex.seen, host) else {
                     return Ok(None);
@@ -1029,6 +1029,7 @@ impl Engine {
                             y: f64::from(c[1]),
                             z: f64::from(c[2]),
                             world: Some(b.world.clone()),
+                            rot: None,
                         }
                     }
                     None => Value::None,

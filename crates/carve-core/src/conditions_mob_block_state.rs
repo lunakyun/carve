@@ -705,7 +705,7 @@ fn each(v: &Value) -> Vec<&Value> {
 }
 
 fn block_of(v: &Value, host: &mut dyn Host) -> Option<(String, i32, i32, i32)> {
-    let Value::Location { x, y, z, world } = v else {
+    let Value::Location { x, y, z, world, .. } = v else {
         return None;
     };
     let w = match world {

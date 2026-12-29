@@ -213,13 +213,13 @@ impl PlayerServerEvent {
         const LOC: &[(&str, Ty)] = &[("event-location", Ty::Location)];
         const ENT: &[(&str, Ty)] = &[("event-entity", Ty::Object)];
         const BARTER: &[(&str, Ty)] = &[("event-item", Ty::Item), ("event-items", Ty::List)];
+        const MOVED: &[(&str, Ty)] = &[("event-location", Ty::Location), ("event-blocks", Ty::List)];
         match self {
             PlayerServerEvent::LeavesDecay
             | PlayerServerEvent::LightningStrike
-            | PlayerServerEvent::PistonExtend
-            | PlayerServerEvent::PistonRetract
             | PlayerServerEvent::PortalCreate
             | PlayerServerEvent::Redstone => LOC,
+            PlayerServerEvent::PistonExtend | PlayerServerEvent::PistonRetract => MOVED,
             PlayerServerEvent::LoveModeEnter | PlayerServerEvent::Leash | PlayerServerEvent::Unleash => ENT,
             PlayerServerEvent::PiglinBarter => BARTER,
             _ => &[],

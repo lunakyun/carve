@@ -213,6 +213,7 @@ pub fn apply(op: FactOp, args: &[Value], host: &mut dyn Host) -> Value {
                     y,
                     z,
                     world: Some(w),
+                    rot: None,
                 })
         }
         LastAttacker => player
@@ -230,7 +231,7 @@ pub fn apply(op: FactOp, args: &[Value], host: &mut dyn Host) -> Value {
             .and_then(|p| host.resource_pack_status(p))
             .map_or(Value::None, Value::Text),
         Light | BlockLight | SkyLight => match a0 {
-            Value::Location { x, y, z, world } => {
+            Value::Location { x, y, z, world, .. } => {
                 let kind = match op {
                     BlockLight => 0,
                     SkyLight => 1,
@@ -259,6 +260,7 @@ pub fn apply(op: FactOp, args: &[Value], host: &mut dyn Host) -> Value {
                         y: f64::from(y),
                         z: f64::from(bz),
                         world: Some(w),
+                        rot: None,
                     })
             }
             _ => Value::None,

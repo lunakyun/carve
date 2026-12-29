@@ -20,6 +20,29 @@ pub enum TabChange {
     Add,
     Remove,
     Clear,
+    /// How the list is matched against what the player is typing.
+    Filter(Filter),
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Filter {
+    /// Keep the suggestions that start with the word (Skript's default).
+    #[default]
+    StartsWith,
+    Contains,
+    Off,
+}
+
+impl Filter {
+    /// Keeps `value` while the player has typed `partial` (lowercase).
+    #[must_use]
+    pub fn keeps(self, value: &str, partial: &str) -> bool {
+        match self {
+            Filter::StartsWith => value.to_lowercase().starts_with(partial),
+            Filter::Contains => value.to_lowercase().contains(partial),
+            Filter::Off => true,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -37,6 +60,7 @@ pub struct Tab {
     /// Everything typed after the command's name (`current input`).
     pub input: String,
     pub values: Vec<String>,
+    pub filter: Filter,
 }
 
 impl Tab {
@@ -78,6 +102,10 @@ impl Tab {
         match change {
             TabChange::Set | TabChange::Clear => self.values.clear(),
             TabChange::Add => {}
+            TabChange::Filter(f) => {
+                self.filter = f;
+                return;
+            }
             TabChange::Remove => {
                 let gone: Vec<String> = texts.collect();
                 self.values.retain(|v| !gone.contains(v));
@@ -171,11 +199,33 @@ fn target(toks: &[Tok]) -> Option<u16> {
     (i + used == toks.len()).then_some(n)
 }
 
+/// `use contains filtering for tab completions`.
+fn filtering(toks: &[Tok]) -> Option<(Filter, usize)> {
+    let head: [(&[&str], Filter); 4] = [
+        (&["use", "no", "filtering"], Filter::Off),
+        (&["disable", "filtering"], Filter::Off),
+        (&["use", "starts", "with", "filtering"], Filter::StartsWith),
+        (&["use", "contains", "filtering"], Filter::Contains),
+    ];
+    head.into_iter().find_map(|(words, f)| {
+        let n = words.len();
+        let same = words.iter().enumerate().all(|(i, w)| lit(toks, i, &[w]));
+        (same && lit(toks, n, &["for", "with"])).then_some((f, n + 1))
+    })
+}
+
 /// A change to the suggestions. `None`: not one.
 pub fn parse_effect(toks: &[Tok], env: &Env) -> Option<Result<Effect, String>> {
     let Some(Tok::Word(verb)) = toks.first() else {
         return None;
     };
+    if let Some((f, at)) = filtering(toks) {
+        return Some(Ok(Effect::Tab(Box::new(TabEffect {
+            change: TabChange::Filter(f),
+            position: target(toks.get(at..)?)?,
+            values: Vec::new(),
+        }))));
+    }
     let (change, tgt, values) = match verb.to_ascii_lowercase().as_str() {
         "set" => {
             let to = toks.iter().position(|t| t.is_lit("to"))?;

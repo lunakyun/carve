@@ -295,7 +295,7 @@ pub fn script_name_matches(file: &str, wanted: &str) -> bool {
 /// The position of a value that is a location. Players need the host.
 pub fn loc_parts(v: &Value) -> Option<(f64, f64, f64, Option<&str>)> {
     match v {
-        Value::Location { x, y, z, world } => Some((*x, *y, *z, world.as_deref())),
+        Value::Location { x, y, z, world, .. } => Some((*x, *y, *z, world.as_deref())),
         _ => None,
     }
 }

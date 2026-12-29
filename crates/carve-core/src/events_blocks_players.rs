@@ -40,6 +40,10 @@ pub enum ExtEvent {
     Dispense,
     EggThrow,
     ElytraBoost,
+    EndermanEnrage,
+    Trade,
+    DeepSleep,
+    Physics,
 }
 
 type F = &'static [(&'static str, Ty)];
@@ -82,6 +86,10 @@ impl ExtEvent {
             ExtEvent::Dispense => "dispense",
             ExtEvent::EggThrow => "egg throw",
             ExtEvent::ElytraBoost => "elytra boost",
+            ExtEvent::EndermanEnrage => "enderman enrage",
+            ExtEvent::Trade => "player trade",
+            ExtEvent::DeepSleep => "deep sleep",
+            ExtEvent::Physics => "physics",
         }
     }
 
@@ -124,6 +132,12 @@ impl ExtEvent {
             "dispense" | "block dispense" | "dispenser dispense" => ExtEvent::Dispense,
             "egg throw" | "throwing of an egg" | "throw of egg" | "player egg throw" => ExtEvent::EggThrow,
             "elytra boost" | "elytra boosting" | "firework boost" => ExtEvent::ElytraBoost,
+            "enderman enrage" | "enderman enraging" => ExtEvent::EndermanEnrage,
+            "player trade" | "player trading" | "trade" => ExtEvent::Trade,
+            "deep sleep" | "deep sleeping" | "player deep sleep" | "player deep sleeping" => {
+                ExtEvent::DeepSleep
+            }
+            "physics" | "block physics" => ExtEvent::Physics,
             _ => return None,
         })
     }
@@ -147,6 +161,9 @@ impl ExtEvent {
                 | Connect
                 | EggThrow
                 | ElytraBoost
+                | EndermanEnrage
+                | Trade
+                | DeepSleep
         )
     }
 
@@ -162,7 +179,7 @@ impl ExtEvent {
     pub fn cancellable(self) -> bool {
         !matches!(
             self,
-            ExtEvent::At(_) | ExtEvent::AnvilPrepare | ExtEvent::BedLeave
+            ExtEvent::At(_) | ExtEvent::AnvilPrepare | ExtEvent::BedLeave | ExtEvent::DeepSleep
         )
     }
 
@@ -211,6 +228,10 @@ impl ExtEvent {
             Dispense => &[LOC, ITEM],
             EggThrow => &[("event-boolean", Ty::Boolean), NUM, TEXT],
             ElytraBoost => &[NUM],
+            EndermanEnrage => &[("event-entity", Ty::Object)],
+            Trade => &[ITEM],
+            DeepSleep => &[],
+            Physics => &[LOC],
         }
     }
 }

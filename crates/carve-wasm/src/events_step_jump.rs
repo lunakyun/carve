@@ -55,6 +55,7 @@ fn at(p: (f64, f64, f64), world: Option<String>) -> Value {
         y: p.1,
         z: p.2,
         world,
+        rot: None,
     }
 }
 
@@ -185,6 +186,7 @@ impl StepEvent for BlockRedstoneEvent {
             y: f64::from(d.block_pos.y),
             z: f64::from(d.block_pos.z),
             world: Some(world_name(&d.target_world)),
+            rot: None,
         };
         Some((None, vec![loc, Value::Num(f64::from(d.new_current))]))
     }
@@ -236,6 +238,7 @@ impl StepEvent for PlayerSpawnChangeEvent {
             y: f64::from(p.y),
             z: f64::from(p.z),
             world: Some(w.clone()),
+            rot: None,
         });
         Some((
             Some(player_ref(&d.player)),
@@ -292,6 +295,7 @@ impl EventHandler<PlayerMoveEvent> for OnMove {
                         y: f64::from(b.1),
                         z: f64::from(b.2),
                         world: Some(world_name(&w)),
+                        rot: None,
                     };
                     stop |= fire(st, host, ExtEvent::StepOn, Some(who), vec![Value::Text(id), loc]);
                 }

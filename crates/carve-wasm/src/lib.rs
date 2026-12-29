@@ -88,6 +88,7 @@ mod inv;
 mod jukebox;
 mod live_props;
 mod modern;
+mod parity;
 mod raw;
 mod sb;
 mod store;
@@ -714,6 +715,23 @@ impl WasmHost<'_> {
         }
     }
 
+    fn parity(&mut self, op: carve_core::parity::HostOp) -> Result<Value, String> {
+        self.parity_op(op)
+    }
+
+    fn teleport_facing(&mut self, p: &PlayerRef, at: (f64, f64, f64), world: Option<&str>, rot: (f32, f32)) {
+        let target = world.and_then(|w| self.server.get_world_by_name(w));
+        if world.is_some() && target.is_none() {
+            return;
+        }
+        if let Some(pl) = self.own_player(p) {
+            let w = target.unwrap_or_else(|| pl.get_world());
+            defer(move || async move {
+                pl.teleport(at, Some(rot.0), Some(rot.1), w).await;
+            });
+        }
+    }
+
     fn clear_held_item(&mut self, p: &PlayerRef) {
         if let Some(pl) = self.own_player(p) {
             defer(move || async move {
@@ -956,6 +974,7 @@ impl WasmHost<'_> {
                 y: at.y,
                 z: at.z,
                 world: at.world.clone(),
+                rot: None,
             }];
             self.late.push((
                 EventKind::PlayerServer(carve_core::events_player_server::PlayerServerEvent::LightningStrike),
@@ -2316,6 +2335,8 @@ impl Host for TickHost<'_, '_> {
         solid_block_y(world: &str, x: i32, z: i32, highest: bool) -> Option<i32>;
         light_level(world: &str, x: i32, y: i32, z: i32, kind: u8) -> Option<u8>;
         set_list_order(p: &PlayerRef, order: i32);
+        parity(op: carve_core::parity::HostOp) -> Result<Value, String>;
+        teleport_facing(p: &PlayerRef, at: (f64, f64, f64), world: Option<&str>, rot: (f32, f32));
     }
 
     fn last_death_location(&mut self, p: &PlayerRef) -> Option<(f64, f64, f64, String)> {
@@ -3136,6 +3157,7 @@ fn at_pos(world: Option<String>, p: &pumpkin_plugin_api::common::BlockPos) -> Va
         y: f64::from(p.y),
         z: f64::from(p.z),
         world,
+        rot: None,
     }
 }
 
@@ -3147,6 +3169,15 @@ fn ev_item(id: &str) -> Value {
     }
 }
 
+ext_event!(
+    ev::BlockPhysicsEvent,
+    |d| ExtEvent::Physics,
+    |d| ev_ctx(
+        None,
+        vec![at_pos(Some(world_name(&d.target_world)), &d.block_pos)]
+    ),
+    |d| d.cancelled = true
+);
 ext_event!(
     ev::PrepareAnvilEvent,
     |d| ExtEvent::AnvilPrepare,
@@ -3440,7 +3471,17 @@ ext_event!(
             Value::Text(d.hatching_type.clone()),
         ]
     ),
-    |d| d.cancelled = true
+    |d| d.cancelled = true,
+    apply = |d, o| {
+        // `make the egg hatch` / `not hatch`.
+        if let Some((_, Value::Bool(b))) = o.set.iter().rev().find(|(slot, _)| *slot == 0) {
+            d.hatching = *b;
+            // An egg that would not hatch has no number of chicks.
+            if *b {
+                d.num_hatches = d.num_hatches.max(1);
+            }
+        }
+    }
 );
 ext_event!(
     ev::PlayerElytraBoostEvent,
@@ -3468,6 +3509,7 @@ fn register_ext_events(ctx: &Context, engine: &Engine) -> Vec<ExtEvent> {
         }};
     }
     reg!(ev::PrepareAnvilEvent, ExtEvent::AnvilPrepare);
+    reg!(ev::BlockPhysicsEvent, ExtEvent::Physics);
     reg!(ev::PlayerAnimationEvent, ExtEvent::ArmSwing);
     reg!(ev::PlayerBedEnterEvent, ExtEvent::BedEnter);
     reg!(ev::PlayerBedLeaveEvent, ExtEvent::BedLeave);
@@ -3874,6 +3916,7 @@ fn tick(server: Server) {
         }
         tick_at_time(&server, st, host);
         events_step_jump::tick(&server, st, host, now);
+        parity::tick(&server, st, host, now);
         modern::tick(st, host, now);
         // One transaction per tick, and only when something changed.
         store_flush(st.engine.persist_due(now * 50));
@@ -4274,7 +4317,8 @@ impl Plugin for Carve {
             }
         }
 
-        let ext_registered = register_ext_events(&context, &engine);
+        let mut ext_registered = register_ext_events(&context, &engine);
+        ext_registered.extend(parity::register(&context, engine.table(), &data_dir));
         modern::register(&context, engine.table());
         modern::load(&mut engine, &data_dir);
         if let Ok(mut g) = STATE.try_lock() {

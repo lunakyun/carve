@@ -204,6 +204,7 @@ fn block_value(p: &BlockPos) -> Value {
         y: f64::from(p.y),
         z: f64::from(p.z),
         world: p.world.clone(),
+        rot: None,
     }
 }
 

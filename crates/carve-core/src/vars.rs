@@ -172,8 +172,23 @@ fn value_json(v: &Value) -> Option<Json> {
             Some(m) => json!({"item": {"id": id, "count": count, "meta": m.to_json()}}),
             None => json!({"item": {"id": id, "count": count}}),
         },
-        Value::Location { x, y, z, world } => {
+        Value::Location {
+            x,
+            y,
+            z,
+            world,
+            rot: None,
+        } => {
             json!({"location": {"x": x, "y": y, "z": z, "world": world}})
+        }
+        Value::Location {
+            x,
+            y,
+            z,
+            world,
+            rot: Some((yaw, pitch)),
+        } => {
+            json!({"location": {"x": x, "y": y, "z": z, "world": world, "yaw": yaw, "pitch": pitch}})
         }
         Value::World(w) => json!({"world": w}),
         Value::Date(d) => json!({"date": d}),
@@ -222,6 +237,11 @@ fn object_value(o: &Map<String, Json>) -> Option<Value> {
             y: l.get("y")?.as_f64()?,
             z: l.get("z")?.as_f64()?,
             world: l.get("world").and_then(Json::as_str).map(str::to_string),
+            rot: l
+                .get("yaw")
+                .and_then(Json::as_f64)
+                .zip(l.get("pitch").and_then(Json::as_f64))
+                .map(|(a, b)| (a as f32, b as f32)),
         });
     }
     if let Some(v) = o.get("vector").and_then(Json::as_object) {

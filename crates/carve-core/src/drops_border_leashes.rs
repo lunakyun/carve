@@ -882,7 +882,7 @@ impl Engine {
             world: Some(w),
         };
         match v {
-            Value::Location { x, y, z, world } => Some(FxPos {
+            Value::Location { x, y, z, world, .. } => Some(FxPos {
                 x: *x,
                 y: *y,
                 z: *z,
@@ -1080,11 +1080,15 @@ impl Engine {
             }
             Fx::Leash(who, holder) => {
                 let h = self.eval(holder, ex, host)?;
+                let track = crate::parity::uses_leash();
                 let Some(ints) = uuid_of(&h).and_then(uuid_ints) else {
                     return Ok(());
                 };
                 for v in each(self.eval(who, ex, host)?) {
                     if let Value::Entity(e) = &v {
+                        if track {
+                            host.parity(crate::parity::HostOp::Leashed(e.uuid.clone(), Some(h.clone())))?;
+                        }
                         // No leash call in the plugin API v0.1: entity NBT through the console.
                         host.execute_command(&format!(
                             "data merge entity {} {{leash:{{UUID:[I;{},{},{},{}]}}}}",

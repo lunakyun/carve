@@ -878,7 +878,7 @@ type Loc = (f64, f64, f64, Option<String>);
 
 fn loc_of(v: &Value, host: &mut dyn Host) -> Option<Loc> {
     match v {
-        Value::Location { x, y, z, world } => Some((*x, *y, *z, world.clone())),
+        Value::Location { x, y, z, world, .. } => Some((*x, *y, *z, world.clone())),
         Value::Player(_) | Value::Text(_) => {
             let p = player_of(v, host)?;
             host.player_location(&p).map(|(x, y, z, w)| (x, y, z, Some(w)))
@@ -945,6 +945,7 @@ pub fn arith(x: &Value, op: BinOp, y: &Value) -> Result<Value, String> {
                             y: ly,
                             z: lz,
                             world,
+                            ..
                         },
                         Value::Vector { x: a, y: b, z: c },
                         BinOp::Add,
@@ -953,6 +954,7 @@ pub fn arith(x: &Value, op: BinOp, y: &Value) -> Result<Value, String> {
                         y: ly + b,
                         z: lz + c,
                         world: world.clone(),
+                        rot: None,
                     }),
                     (
                         Value::Location {
@@ -960,6 +962,7 @@ pub fn arith(x: &Value, op: BinOp, y: &Value) -> Result<Value, String> {
                             y: ly,
                             z: lz,
                             world,
+                            ..
                         },
                         Value::Vector { x: a, y: b, z: c },
                         BinOp::Sub,
@@ -968,6 +971,7 @@ pub fn arith(x: &Value, op: BinOp, y: &Value) -> Result<Value, String> {
                         y: ly - b,
                         z: lz - c,
                         world: world.clone(),
+                        rot: None,
                     }),
                     (
                         Value::Vector { x: a, y: b, z: c },
@@ -976,6 +980,7 @@ pub fn arith(x: &Value, op: BinOp, y: &Value) -> Result<Value, String> {
                             y: ly,
                             z: lz,
                             world,
+                            ..
                         },
                         BinOp::Add,
                     ) => Ok(Value::Location {
@@ -983,6 +988,7 @@ pub fn arith(x: &Value, op: BinOp, y: &Value) -> Result<Value, String> {
                         y: ly + b,
                         z: lz + c,
                         world: world.clone(),
+                        rot: None,
                     }),
                     _ => bad(),
                 },
@@ -1076,7 +1082,12 @@ pub fn apply(op: Op, a: &[Value], host: &mut dyn Host) -> Result<Value, String> 
         },
         Op::Yaw | Op::Pitch => {
             let yaw = op == Op::Yaw;
-            if let Some(v) = v1 {
+            if let Value::Location {
+                rot: Some((a, b)), ..
+            } = first
+            {
+                Value::Num(f64::from(if yaw { *a } else { *b }))
+            } else if let Some(v) = v1 {
                 Value::Num(if yaw { yaw_of(v) } else { pitch_of(v) })
             } else if let Some(p) = player_of(first, host) {
                 let q = if yaw { Query::Yaw(&p) } else { Query::Pitch(&p) };
@@ -1119,6 +1130,7 @@ pub fn apply(op: Op, a: &[Value], host: &mut dyn Host) -> Result<Value, String> 
                 y: v.1,
                 z: v.2,
                 world,
+                rot: None,
             })
         }
         Op::Offset => match (loc_of(first, host), v2) {
@@ -1127,6 +1139,7 @@ pub fn apply(op: Op, a: &[Value], host: &mut dyn Host) -> Result<Value, String> 
                 y: l.1 + v.1,
                 z: l.2 + v.2,
                 world: l.3,
+                rot: None,
             },
             _ => Value::None,
         },
@@ -1251,7 +1264,13 @@ pub fn component(prop: Prop, v: &Value) -> Option<Value> {
         Prop::X => Value::Num(x),
         Prop::Y => Value::Num(y),
         Prop::Z => Value::Num(z),
-        _ => Value::Location { x, y, z, world: None },
+        _ => Value::Location {
+            x,
+            y,
+            z,
+            world: None,
+            rot: None,
+        },
     })
 }
 

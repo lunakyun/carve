@@ -1182,7 +1182,7 @@ fn world_of(v: &Value, ex: &mut Exec, host: &mut dyn Host) -> Option<String> {
 
 fn block_of(v: &Value, host: &mut dyn Host) -> Option<BlockPos> {
     match v {
-        Value::Location { x, y, z, world } => {
+        Value::Location { x, y, z, world, .. } => {
             let world = world.clone().or_else(|| host.default_world());
             crate::block_ops::pos_of(*x, *y, *z, world)
         }

@@ -264,7 +264,7 @@ pub fn protocol_of(name: &str) -> Option<u32> {
 }
 
 fn nbt_of(v: &Value, host: &mut dyn Host) -> Option<Compound> {
-    let Value::Location { x, y, z, world } = v else {
+    let Value::Location { x, y, z, world, .. } = v else {
         return None;
     };
     let w = match world {
@@ -1004,7 +1004,7 @@ fn read(op: Op, a: &Value, all: &[Value], ex: &mut Exec, host: &mut dyn Host) ->
             host.protocol_get(Get::Villager(&e, f))
         }
         Op::Ringing => {
-            let Value::Location { x, y, z, world } = a else {
+            let Value::Location { x, y, z, world, .. } = a else {
                 return None;
             };
             let w = match world {

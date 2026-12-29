@@ -203,6 +203,24 @@ pub trait Host {
     }
 
     /// Teleport, optionally into another world (by name).
+    /// `teleport_to` that also turns the player (yaw, pitch).
+    /// Game work of the `parity` module. Reads answer a value; `None` when
+    /// this host can't.
+    fn parity(&mut self, _op: crate::parity::HostOp) -> Result<crate::value::Value, String> {
+        self.log(LogLevel::Warn, "this server can't do that");
+        Ok(crate::value::Value::None)
+    }
+
+    fn teleport_facing(
+        &mut self,
+        player: &PlayerRef,
+        at: (f64, f64, f64),
+        world: Option<&str>,
+        _rot: (f32, f32),
+    ) {
+        self.teleport_to(player, at.0, at.1, at.2, world);
+    }
+
     fn teleport_to(&mut self, player: &PlayerRef, x: f64, y: f64, z: f64, world: Option<&str>) {
         let _ = world;
         self.teleport(player, x, y, z);

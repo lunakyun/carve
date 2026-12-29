@@ -34,6 +34,8 @@ pub enum Value {
         y: f64,
         z: f64,
         world: Option<String>,
+        /// Yaw and pitch, only when the script set them (`with yaw 90`).
+        rot: Option<(f32, f32)>,
     },
     World(String),
     /// A point in time: milliseconds since 1970-01-01 UTC.
@@ -167,12 +169,14 @@ impl Value {
                     y: ay,
                     z: az,
                     world: aw,
+                    ..
                 },
                 Value::Location {
                     x: bx,
                     y: by,
                     z: bz,
                     world: bw,
+                    ..
                 },
             ) => {
                 (ax - bx).abs() < 1e-9
@@ -253,7 +257,7 @@ impl Value {
                     out.push('"');
                 }
             }
-            Value::Location { x, y, z, world } => {
+            Value::Location { x, y, z, world, .. } => {
                 out.push_str("x: ");
                 push_num(out, *x);
                 out.push_str(", y: ");
