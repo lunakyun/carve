@@ -28,6 +28,8 @@ pub enum SkExpr {
     OneOf(Vec<Expr>),
     /// `water bottle`
     WaterBottle,
+    /// `custom model data of` any item, such as one in a slot.
+    ModelDataOf(Expr),
     /// `unbreakable diamond sword`
     Unbreakable(Expr),
     /// The item after one change.
@@ -59,7 +61,10 @@ pub enum ChangeOp {
 
 impl SkExpr {
     pub fn ty(&self) -> Ty {
-        Ty::Item
+        match self {
+            SkExpr::ModelDataOf(_) => Ty::Number,
+            _ => Ty::Item,
+        }
     }
 }
 
@@ -613,6 +618,28 @@ impl P<'_> {
                     }
                 }
             }
+            "custom" => {
+                if !(self.sk_lit(0, "model") && self.sk_lit(1, "data") && self.sk_lit(2, "of")) {
+                    return Ok(None);
+                }
+                let save = self.pos;
+                self.pos += 3;
+                if self.pos >= self.toks.len() {
+                    self.hit_end.set(true);
+                }
+                match self.primary() {
+                    // `of player's tool` is the NBT expression's.
+                    Ok(e) if !matches!(e, Expr::Prop(crate::expr::Prop::Tool, _))
+                        && matches!(e.ty(self.env), Ty::Item | Ty::Object) =>
+                    {
+                        Ok(Some(node(SkExpr::ModelDataOf(e))))
+                    }
+                    _ => {
+                        self.pos = save;
+                        Ok(None)
+                    }
+                }
+            }
             // `any pickaxe`, `any sign`: the kind of item.
             "any" => {
                 if matches!(self.toks.get(self.pos), Some(t) if t.is_lit("of")) {
@@ -931,6 +958,16 @@ impl Engine {
                     pool.swap_remove(i)
                 }
             }
+            SkExpr::ModelDataOf(item) => match self.eval(item, ex, host)? {
+                Value::Item { meta, .. } => meta
+                    .and_then(|m| {
+                        let (k, v) = m.comps.iter().find(|(k, _)| k == "custom_model_data")?;
+                        let bytes = stored_bytes(k, v)?;
+                        crate::skbee_nbt::ItemComp::CustomModelData.decode(&bytes).as_num()
+                    })
+                    .map_or(Value::None, Value::Num),
+                _ => Value::None,
+            },
             SkExpr::WaterBottle => {
                 let mut m = ItemMeta::default();
                 m.comps.push((

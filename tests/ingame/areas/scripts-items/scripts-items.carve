@@ -9,7 +9,9 @@ command /sitems:
         add "one" and "two" to lore of {_s}
         set {_s}'s custom model data to 7
         set slot 4 of player's inventory to {_s}
+        wait 5 ticks
         send "si:%name of slot 4 of player's inventory%" to player
+        send "si:%custom model data of slot 4 of player's inventory%" to player
 
 command /sworld:
     trigger:
@@ -17,7 +19,7 @@ command /sworld:
         add 2 to y-coord of {_l}
         send "si:y=%y-coord of {_l}%" to player
         set block 2 above {_l} to gold block
-        send "si:block=%block at location 2 above {_l}%" to player
+        send "si:block=%type of block at location 2 above {_l}%" to player
         set metadata "seen" of player to 2
         send "si:meta=%metadata "seen" of player%" to player
         send "si:inv=%name of player's inventory%" to player

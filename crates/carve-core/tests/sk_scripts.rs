@@ -128,6 +128,15 @@ fn item_changes_on_a_variable() {
 }
 
 #[test]
+fn model_data_of_any_item() {
+    let h = run(
+        "set {_i} to stone\nset {_i}'s custom model data to 7\nsend \"%custom model data of {_i}%\" to player",
+    );
+    assert_eq!(h.sent, vec!["7"]);
+    assert!(bad("set {_n} to custom model data of 5"));
+}
+
+#[test]
 fn directions() {
     assert_eq!(eval("y-coord of (block 1 below player)'s location"), "63");
     assert_eq!(eval("y-coordinate of location 2 above player"), "66");
