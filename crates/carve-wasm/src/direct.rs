@@ -360,8 +360,12 @@ impl WasmHost<'_> {
                 }
             }
         }
-        // Raw item components are only known to the `give` command.
-        if meta.is_some_and(|m| !m.comps.is_empty()) {
+        // Some item components are only known to the `give` command.
+        if meta.is_some_and(|m| {
+            m.comps
+                .iter()
+                .any(|(k, v)| carve_core::sk_items::stored_bytes(k, v).is_none())
+        }) {
             if self.get(p).is_none() {
                 self.fail(&format!("give: {} is not online", p.name));
                 return;

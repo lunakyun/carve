@@ -11,6 +11,7 @@ use pumpkin_plugin_api::Server;
 use pumpkin_plugin_api::common::Hand;
 use pumpkin_plugin_api::events::{EntityDeathEvent, EventData, EventHandler};
 use pumpkin_plugin_api::item_stack::ItemStack;
+use pumpkin_plugin_api::wit::pumpkin::plugin::data_components::DataComponent;
 
 use super::{TickHost, WasmHost, enchant_id, inv, text, with_state};
 
@@ -81,6 +82,42 @@ pub fn apply_meta(stack: &ItemStack, m: &ItemMeta) {
         }
     }
     super::block_shapes_ai::set_damage(stack, m.damage);
+    for key in carve_core::sk_items::STORED {
+        let Some(component) = stored_component(key) else {
+            continue;
+        };
+        let found = m.comps.iter().find(|(k, _)| k == key);
+        if let Some(bytes) = found.and_then(|(k, v)| carve_core::sk_items::stored_bytes(k, v)) {
+            stack.set_component(component, &bytes);
+        }
+    }
+}
+
+fn stored_component(key: &str) -> Option<DataComponent> {
+    Some(match key {
+        "unbreakable" => DataComponent::Unbreakable,
+        "custom_model_data" => DataComponent::CustomModelData,
+        "potion_contents" => DataComponent::PotionContents,
+        _ => return None,
+    })
+}
+
+/// The stored components a stack carries. A custom item's come from its
+/// definition, so they are not read back.
+pub fn stored_comps(stack: &ItemStack) -> Vec<(String, String)> {
+    if super::custom_items::read_id(stack).is_some() {
+        return Vec::new();
+    }
+    let all = stack.get_components();
+    carve_core::sk_items::STORED
+        .iter()
+        .filter_map(|key| {
+            let want = stored_component(key)?;
+            let value = &all.iter().find(|v| v.component == want)?.value;
+            let text = carve_core::sk_items::stored_text(key, value)?;
+            Some(((*key).to_string(), text))
+        })
+        .collect()
 }
 
 /// A stack for an item value, with its meta. `None` for anything else.
@@ -113,6 +150,7 @@ pub fn value_of(stack: &ItemStack) -> Value {
             .collect(),
         damage: super::block_shapes_ai::damage_of(stack),
         custom: super::custom_items::read_id(stack),
+        comps: stored_comps(stack),
         ..ItemMeta::default()
     };
     Value::Item {

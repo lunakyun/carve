@@ -952,3 +952,59 @@ impl Engine {
         })
     }
 }
+
+// ------------------------------------------- components kept on a stack
+
+/// The components a host can write on a stack itself, by their `give` name.
+pub const STORED: [&str; 3] = ["unbreakable", "custom_model_data", "potion_contents"];
+
+const WATER: &str = "{potion:\"minecraft:water\"}";
+// Has a potion (id 0, water), no color, no effects, no name.
+const WATER_BYTES: [u8; 5] = [1, 0, 0, 0, 0];
+
+/// Network bytes for a component written as in `give`. `None`: only the
+/// command can set it.
+pub fn stored_bytes(key: &str, text: &str) -> Option<Vec<u8>> {
+    match key {
+        "unbreakable" => Some(Vec::new()),
+        "custom_model_data" => {
+            let n: f64 = text.strip_prefix("{floats:[")?.strip_suffix("f]}")?.parse().ok()?;
+            let comp = crate::skbee_nbt::ItemComp::CustomModelData;
+            comp.encode(&Value::Num(n)).ok().flatten()
+        }
+        "potion_contents" if text == WATER => Some(WATER_BYTES.to_vec()),
+        _ => None,
+    }
+}
+
+/// The `give` form of a stored component read from a stack.
+pub fn stored_text(key: &str, bytes: &[u8]) -> Option<String> {
+    match key {
+        "unbreakable" => Some("{}".into()),
+        "custom_model_data" => {
+            let n = crate::skbee_nbt::ItemComp::CustomModelData.decode(bytes).as_num()?;
+            Some(format!("{{floats:[{n}f]}}"))
+        }
+        "potion_contents" if bytes == WATER_BYTES => Some(WATER.into()),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stored_components_round_trip() {
+        for (k, v) in [
+            ("unbreakable", "{}"),
+            ("custom_model_data", "{floats:[7f]}"),
+            ("potion_contents", WATER),
+        ] {
+            let b = stored_bytes(k, v).unwrap();
+            assert_eq!(stored_text(k, &b).as_deref(), Some(v), "{k}");
+        }
+        assert!(stored_bytes("tooltip_display", "{}").is_none());
+        assert!(stored_bytes("potion_contents", "{potion:\"minecraft:healing\"}").is_none());
+    }
+}

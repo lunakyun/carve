@@ -765,6 +765,7 @@ impl WasmHost<'_> {
                 .collect(),
             damage: block_shapes_ai::damage_of(&stack),
             custom: custom_items::read_id(&stack),
+            comps: gaps::stored_comps(&stack),
             ..ItemMeta::default()
         };
         (!meta.is_empty()).then_some(meta)
