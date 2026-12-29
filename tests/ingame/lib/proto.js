@@ -173,6 +173,9 @@ const ITEM_COMPONENTS = {
   10: ['item_model', (r) => r.str()],
   11: ['lore', (r) => list(r, () => r.component())],
   12: ['rarity', (r) => RARITIES[r.varint()]],
+  // A set of damage types: a tag name (after a 0), or n-1 registry ids.
+  27: ['damage_resistant', (r) => { const n = r.varint(); if (n === 0) return r.str(); const ids = []; for (let i = 1; i < n; i++) ids.push(r.varint()); return ids }],
+  72: ['fireworks', (r) => ({ flight: r.varint(), explosions: list(r, () => ({ shape: r.varint(), colors: list(r, () => r.i32()), fade: list(r, () => r.i32()), trail: r.bool(), twinkle: r.bool() })) })],
   13: ['enchantments', enchList],
   17: ['custom_model_data', (r) => ({
     floats: list(r, () => r.f32()), flags: list(r, () => r.bool()), strings: list(r, () => r.str()), colors: list(r, () => r.i32()),

@@ -146,6 +146,9 @@ const DECODE = {
   remove_entities: (r) => { const n = r.varint(); const ids = []; for (let i = 0; i < n; i++) ids.push(r.varint()); return { ids } },
   set_entity_motion: (r) => ({ entityId: r.varint(), velocity: r.lpvec() }),
   entity_event: (r) => ({ entityId: r.i32(), event: r.i8() }),
+  level_event: (r) => ({ event: r.i32(), ...r.pos(), data: r.i32() }),
+  block_event: (r) => ({ ...r.pos(), action: r.u8(), param: r.u8(), block: r.varint() }),
+  open_book: (r) => ({ hand: r.varint() }),
   set_health: (r) => ({ health: r.f32(), food: r.varint(), saturation: r.f32() }),
   set_experience: (r) => ({ progress: r.f32(), level: r.varint(), total: r.varint() }),
   game_event: (r) => {

@@ -1,0 +1,203 @@
+# Syntax from the `parity` module, one command per thing the bot can see.
+
+command /pblocks:
+    trigger:
+        set block at location(2, 101, 2) to command block
+        set block at location(3, 101, 2) to chest
+        set block at location(4, 101, 2) to beehive
+        set block at location(5, 101, 2) to furnace
+        set block at location(6, 101, 2) to chest
+        wait 5 ticks
+        send "b:blocks ok"
+
+command /pcond:
+    trigger:
+        make command block at location(2, 101, 2) conditional
+        wait 5 ticks
+        send "b:cond %block data of block at location(2, 101, 2)%"
+
+command /plid:
+    trigger:
+        open lid of location(3, 101, 2)
+        wait 10 ticks
+        close location(3, 101, 2)'s lid
+        send "b:lid ok"
+
+command /phive:
+    trigger:
+        spawn a bee at location(4.5, 103, 2.5)
+        set {_bee} to last spawned entity
+        wait 5 ticks
+        add {_bee} into the entity storage of location(4, 101, 2)
+        send "b:hive ok"
+
+command /prelease:
+    trigger:
+        release the stored entities of location(4, 101, 2)
+        send "b:release ok"
+
+command /pfurnace:
+    trigger:
+        set cook time of location(5, 101, 2) to 3 seconds
+        set total cook time of location(5, 101, 2) to 10 seconds
+        wait 2 ticks
+        set fuel burn time of location(5, 101, 2) to 30 seconds
+        wait 2 ticks
+        send "b:furnace %location(5, 101, 2)'s fuel burn time% / %location(5, 101, 2)'s total cook time%"
+
+command /ploot:
+    trigger:
+        generate loot of loot table "chests/simple_dungeon" in location(6, 101, 2)
+        send "b:loot ok"
+
+command /ptool:
+    trigger:
+        set damage of player's tool to 100
+        wait 3 ticks
+        repair player's tool by 30
+        wait 3 ticks
+        set {_a} to damage of player's tool
+        repair player's tool
+        wait 3 ticks
+        send "b:repair %{_a}% %damage of player's tool%"
+
+command /pfireproof:
+    trigger:
+        make player's tool fire resistant
+        send "b:fireproof ok"
+
+command /pbook:
+    trigger:
+        open book of player's tool to player
+        send "b:book ok"
+
+command /pfirework:
+    trigger:
+        add trailing star firework colored red and blue to firework effects of player's tool
+        send "b:firework ok"
+
+command /pplay:
+    trigger:
+        play bone meal at location(2, 101, 2)
+        play dispenser smoke effect at location(3, 101, 2)
+        send "b:play ok"
+
+command /pmobs:
+    trigger:
+        spawn a cow at location(2.5, 101, 5.5)
+        set {cow} to last spawned entity
+        spawn an axolotl at location(3.5, 101, 5.5)
+        set {axolotl} to last spawned entity
+        wait 10 ticks
+        show love hearts on {cow}
+        poison {cow} for 30 seconds
+        make {axolotl} start playing dead
+        send "b:mobs ok"
+
+command /pleash:
+    trigger:
+        leash {cow} to player
+        wait 5 ticks
+        send "b:leash %leash holder of {cow}%"
+
+command /pclicked:
+    trigger:
+        send "b:clicked %last date {cow} was attacked%"
+
+command /ptags:
+    trigger:
+        register a custom item tag named "weapons" using diamond sword and stick
+        if stick is tagged as "skript:weapons":
+            send "b:tags yes"
+
+function greet(who: text, n: number):
+    send "b:run %{_who}% %{_n}%" to {_who} parsed as player
+
+command /prun:
+    trigger:
+        set {_f} to "greet"
+        run function {_f} with arguments name of player and 3
+
+command /pmisc:
+    trigger:
+        set {_first} to first login of player
+        if {_first} is set:
+            send "b:humidity %humidity of location(0, 101, 0)% known"
+        set {_l} to location(0.5, 101, 0.5) with yaw 90 and pitch 30
+        teleport player to {_l}
+        wait 5 ticks
+        set {_last} to player's last login
+        if {_last} is set:
+            send "b:yaw %yaw of {_l}% known"
+
+command /pdisplay:
+    trigger:
+        spawn a block display of stone at location(1.5, 103, 1.5)
+        set {_d} to last spawned entity
+        wait 5 ticks
+        set left rotation of {_d} to quaternion(0, 0, 1, 0)
+        wait 2 ticks
+        send "b:display %left transformation rotation of {_d}%"
+
+command /pitem:
+    trigger:
+        drop 1 diamond at location(8.5, 101, 8.5)
+        wait 5 ticks
+        loop all entities:
+            prevent loop-entity from naturally despawning
+        send "b:item ok"
+
+command /pchicks:
+    trigger:
+        set {hatch} to true
+        send "b:chicks ok"
+
+command /penderman:
+    trigger:
+        spawn an enderman at location(-6.5, 101, 0.5)
+        send "b:enderman ok"
+
+command /phopper:
+    trigger:
+        set block at location(8, 101, 2) to hopper
+        set block at location(8, 102, 2) to chest
+        wait 3 ticks
+        generate loot of loot table "chests/simple_dungeon" in location(8, 102, 2)
+        send "b:hopper ok"
+
+command /ppiston:
+    trigger:
+        set block at location(11, 101, 2) to stone
+        wait 3 ticks
+        set block at location(10, 101, 1) to redstone block
+        send "b:piston ok"
+
+command /pbed:
+    trigger:
+        set time of world of player to 18000
+        send "b:bed ok"
+
+on egg throw:
+    make the egg hatch
+
+on server list ping:
+    hide all players from the server list
+
+on enderman enrage:
+    send "b:enrage"
+
+on inventory item move:
+    if {moved} is not set:
+        set {moved} to true
+        broadcast "b:initiator %block at initiator inventory%"
+
+on piston extend:
+    broadcast "b:moved %size of moved blocks%"
+
+on player deep sleep:
+    broadcast "b:deep sleep"
+
+on block physics:
+    if {physics} is not set:
+        set {physics} to true
+        broadcast "b:physics"
