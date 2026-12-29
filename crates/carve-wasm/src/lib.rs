@@ -111,6 +111,7 @@ mod parsing_loot_components;
 mod potions_particles_queues;
 mod pvault;
 mod quaternions_protocol;
+mod recheck;
 
 mod v02;
 use v02::API;
@@ -887,7 +888,10 @@ impl WasmHost<'_> {
     ) -> bool {
         use carve_core::conditions_entity_block::PlayerState;
         let Some(pl) = self.get(p) else {
-            return false;
+            return state == PlayerState::Poisoned
+                && self
+                    .mob_ref(p)
+                    .is_some_and(|m| m.has_effect(StatusEffectType::Poison));
         };
         match state {
             PlayerState::Poisoned => pl.has_effect(StatusEffectType::Poison),
@@ -1107,22 +1111,30 @@ impl WasmHost<'_> {
         }
     }
 
+    fn say_as(&mut self, p: &PlayerRef, message: &str) {
+        self.say_as_impl(p, message);
+    }
+
+    fn recheck(&mut self, call: carve_core::recheck::Call<'_>) -> Value {
+        self.recheck_impl(call)
+    }
+
     fn add_effect(&mut self, p: &PlayerRef, effect: &str, ticks: u32, amplifier: u8) {
         let Some(effect_type) = fx::effect(effect) else {
             return;
         };
+        let inst = StatusEffectInstance {
+            effect_type,
+            duration: ticks,
+            amplifier,
+            ambient: false,
+            show_particles: true,
+            show_icon: true,
+        };
         if let Some(pl) = self.own_player(p) {
-            defer(move || async move {
-                pl.add_effect(StatusEffectInstance {
-                    effect_type,
-                    duration: ticks,
-                    amplifier,
-                    ambient: false,
-                    show_particles: true,
-                    show_icon: true,
-                })
-                .await;
-            });
+            defer(move || async move { pl.add_effect(inst).await });
+        } else if let Some(mob) = self.mob_ref(p) {
+            defer(move || async move { mob.add_effect(inst).await });
         }
     }
 
@@ -1133,6 +1145,14 @@ impl WasmHost<'_> {
                 Some(Some(k)) => pl.remove_effect(k),
                 Some(None) => {}
                 None => pl.clear_effects(),
+            }
+        } else if let Some(mob) = self.mob_ref(p) {
+            match kind {
+                Some(Some(k)) => {
+                    mob.remove_effect(k);
+                }
+                Some(None) => {}
+                None => defer(move || async move { mob.clear_effects().await }),
             }
         }
     }
@@ -1195,7 +1215,10 @@ impl WasmHost<'_> {
         let Some(kind) = fx::effect(effect) else {
             return false;
         };
-        self.get(p).is_some_and(|pl| pl.has_effect(kind))
+        match self.get(p) {
+            Some(pl) => pl.has_effect(kind),
+            None => self.mob_ref(p).is_some_and(|m| m.has_effect(kind)),
+        }
     }
 
     fn advancement(&mut self, p: &PlayerRef, id: &str, criterion: Option<&str>, grant: bool) -> bool {
@@ -2316,6 +2339,16 @@ impl Host for TickHost<'_, '_> {
         solid_block_y(world: &str, x: i32, z: i32, highest: bool) -> Option<i32>;
         light_level(world: &str, x: i32, y: i32, z: i32, kind: u8) -> Option<u8>;
         set_list_order(p: &PlayerRef, order: i32);
+        say_as(p: &PlayerRef, message: &str);
+    }
+
+    fn recheck(&mut self, call: carve_core::recheck::Call<'_>) -> Value {
+        if let carve_core::recheck::Call::SetLastDamage(Value::Player(p), n) = &call
+            && let Some(hit) = self.hs.facts.hits.get_mut(&p.uuid)
+        {
+            hit.amount = *n;
+        }
+        self.inner.recheck(call)
     }
 
     fn last_death_location(&mut self, p: &PlayerRef) -> Option<(f64, f64, f64, String)> {
@@ -3506,7 +3539,10 @@ fn missing_ext_listeners(engine: &Engine, registered: &[ExtEvent]) -> Vec<&'stat
         .collect()
 }
 
-const ALL_EXT: [ExtEvent; 27] = [
+const ALL_EXT: [ExtEvent; 30] = [
+    ExtEvent::StopUsing,
+    ExtEvent::Stonecutting,
+    ExtEvent::UnknownCommand,
     ExtEvent::AnvilPrepare,
     ExtEvent::ArmSwing,
     ExtEvent::BedEnter,
@@ -4274,7 +4310,8 @@ impl Plugin for Carve {
             }
         }
 
-        let ext_registered = register_ext_events(&context, &engine);
+        let mut ext_registered = register_ext_events(&context, &engine);
+        ext_registered.extend(recheck::register(&context, engine.table()));
         modern::register(&context, engine.table());
         modern::load(&mut engine, &data_dir);
         if let Ok(mut g) = STATE.try_lock() {

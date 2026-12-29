@@ -7,7 +7,7 @@ editLink: false
 
 # Conditions
 
-Conditions go after `if`, `else if` and `while`, or on a line of their own. 193 entries. Search all of them on the [reference home](./index.md).
+Conditions go after `if`, `else if` and `while`, or on a line of their own. 194 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1069,6 +1069,22 @@ Since **unreleased** · Guide: [world-effects](../syntax/world-effects.md)
 Whether a player has a server resource pack loaded.
 
 Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+
+## Has scoreboard tag {#scoreboard_tags}
+
+```carve
+%entities% (has|have) [the] score[ ]board tag[s] %texts%
+%entities% (doesn't|does not|do not|don't) have [the] score[ ]board tag[s] %texts%
+```
+
+Whether players or entities have these tags (the `/tag` command).
+
+```carve
+if player has the scoreboard tag "vip":
+    send "hi" to player
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Inventory contains {#inventory_contains}
 

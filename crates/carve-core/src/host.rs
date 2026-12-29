@@ -1363,6 +1363,11 @@ pub trait Host {
     }
 
     /// Yaw and pitch of an entity or player, in degrees.
+    /// What the syntax of `recheck` asks of the server.
+    fn recheck(&mut self, _call: crate::recheck::Call<'_>) -> crate::value::Value {
+        crate::value::Value::None
+    }
+
     fn entity_rotation(&mut self, _e: &EntityRef) -> Option<(f64, f64)> {
         None
     }

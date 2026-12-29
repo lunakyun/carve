@@ -64,6 +64,7 @@ pub enum IndexSel {
 pub enum ExtFn {
     Stat(PStat),
     Facing,
+    HorizontalFacing,
     HeadLocation,
     /// `player's head`: the eye position, or the skull where an item is wanted.
     Head,
@@ -96,7 +97,12 @@ pub fn ty(f: ExtFn) -> Ty {
         ExtFn::Stat(s) if s.is_bool() => Ty::Boolean,
         ExtFn::Stat(s) if s.is_ticks() => Ty::Timespan,
         ExtFn::Stat(_) | ExtFn::FirstEmptySlot | ExtFn::Memory(_) | ExtFn::Infinity(_) => Ty::Number,
-        ExtFn::Facing | ExtFn::Hash(_) | ExtFn::Clock | ExtFn::ItemId | ExtFn::HexCode => Ty::Text,
+        ExtFn::Facing
+        | ExtFn::HorizontalFacing
+        | ExtFn::Hash(_)
+        | ExtFn::Clock
+        | ExtFn::ItemId
+        | ExtFn::HexCode => Ty::Text,
         ExtFn::HeadLocation | ExtFn::Head | ExtFn::FeetLocation | ExtFn::SafeLocation | ExtFn::Highest => {
             Ty::Location
         }
@@ -110,10 +116,7 @@ pub fn ty(f: ExtFn) -> Ty {
 
 /// Does the first argument have to be an online player?
 pub fn takes_player(f: ExtFn) -> bool {
-    matches!(
-        f,
-        ExtFn::Stat(_) | ExtFn::Facing | ExtFn::HiddenPlayers | ExtFn::FirstEmptySlot
-    )
+    matches!(f, ExtFn::Stat(_) | ExtFn::HiddenPlayers | ExtFn::FirstEmptySlot)
 }
 
 // ---- parsing helpers (the parser in expr.rs calls these) ----
@@ -142,6 +145,13 @@ const OF_NAMES: &[(&[&str], ExtFn)] = &[
     (&["exhaustion"], ExtFn::Stat(PStat::Exhaustion)),
     (&["glowing"], ExtFn::Stat(PStat::Glowing)),
     (&["gravity"], ExtFn::Stat(PStat::Gravity)),
+    (
+        &["currently", "selected", "hotbar", "slot"],
+        ExtFn::Stat(PStat::HotbarSlot),
+    ),
+    (&["selected", "hotbar", "slot"], ExtFn::Stat(PStat::HotbarSlot)),
+    (&["current", "hotbar", "slot"], ExtFn::Stat(PStat::HotbarSlot)),
+    (&["horizontal", "facing"], ExtFn::HorizontalFacing),
     (&["facing"], ExtFn::Facing),
 ];
 
@@ -163,18 +173,12 @@ pub fn of_head(toks: &[Tok], i: usize) -> Option<(ExtFn, usize)> {
 }
 
 fn of_head_inner(toks: &[Tok], i: usize) -> Option<(ExtFn, usize)> {
-    let first = match toks.get(i) {
-        Some(Tok::Word(w)) => w.to_ascii_lowercase(),
-        _ => return None,
-    };
-    let second = match toks.get(i + 1) {
-        Some(Tok::Word(w)) => Some(w.to_ascii_lowercase()),
-        _ => None,
-    };
-    OF_NAMES.iter().find_map(|(words, f)| match words {
-        [a] if *a == first => Some((*f, 1)),
-        [a, b] if *a == first && second.as_deref() == Some(*b) => Some((*f, 2)),
-        _ => None,
+    OF_NAMES.iter().find_map(|(words, f)| {
+        let all = words
+            .iter()
+            .enumerate()
+            .all(|(k, w)| matches!(toks.get(i + k), Some(Tok::Word(t)) if t.eq_ignore_ascii_case(w)));
+        all.then_some((*f, words.len()))
     })
 }
 
@@ -378,14 +382,8 @@ pub fn apply(f: ExtFn, a: &[Value], host: &mut dyn Host) -> Value {
             Some(x) => stat_value(s, x),
             None => Value::None,
         },
-        ExtFn::Facing => match player_of(arg) {
-            Some(p) => {
-                let yaw = host.pstat(p, PStat::Yaw).unwrap_or(0.0);
-                let pitch = host.pstat(p, PStat::Pitch).unwrap_or(0.0);
-                Value::Text(facing_word(yaw, pitch).to_string())
-            }
-            None => Value::None,
-        },
+        // Answered in `eval_ext`.
+        ExtFn::Facing | ExtFn::HorizontalFacing => Value::None,
         // Players arrive here resolved (see `eval_ext`).
         ExtFn::HeadLocation | ExtFn::Head => at_point(match arg {
             Value::Entity(e) => host.entity_eye_location(e),

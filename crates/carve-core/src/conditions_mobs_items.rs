@@ -553,7 +553,9 @@ impl Engine {
                 }
             }
             Kind::Effect(flag) | Kind::EffectP(flag) => {
-                let p = b.as_ref().and_then(|p| online(p, &mut ex.seen, host));
+                let p = b
+                    .as_ref()
+                    .and_then(|p| crate::recheck::living_ref(p, &mut ex.seen, host));
                 match (p, effect_name(&a)) {
                     (Some(p), Some(e)) => as_bool(host.mob_item_query(Q::Effect(&p, &e, flag))),
                     _ => None,

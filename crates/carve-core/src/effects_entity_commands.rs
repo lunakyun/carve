@@ -813,9 +813,25 @@ impl Engine {
                     } else {
                         self.vars.get_ref(&k).cloned()
                     };
-                    if let Some(Value::Vector { x, y, z }) = cur {
-                        let (x, y, z) = rotate((x, y, z), &ax, deg);
-                        self.store(v.local, &k, Value::Vector { x, y, z }, ex, host);
+                    let new = match cur {
+                        Some(Value::Vector { x, y, z }) => {
+                            let (x, y, z) = rotate((x, y, z), &ax, deg);
+                            Some(Value::Vector { x, y, z })
+                        }
+                        // Quaternions and displays (see `recheck`).
+                        Some(other) => {
+                            let axis = match ax {
+                                Axis2::X => (1.0, 0.0, 0.0),
+                                Axis2::Y => (0.0, 1.0, 0.0),
+                                Axis2::Z => (0.0, 0.0, 1.0),
+                                Axis2::Vec(x, y, z) => (x, y, z),
+                            };
+                            self.rc_turn_stored(&other, axis, deg, host)
+                        }
+                        None => None,
+                    };
+                    if let Some(new) = new {
+                        self.store(v.local, &k, new, ex, host);
                     }
                 }
             }

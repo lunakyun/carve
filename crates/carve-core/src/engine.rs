@@ -669,6 +669,7 @@ pub struct Engine {
     pub(crate) pvault: crate::pvault::State,
     /// Links, waypoints and mannequins (see `modern`).
     pub modern: crate::modern::State,
+    pub recheck: crate::recheck::State,
     /// Event values changed by the run in progress (`events_world_vehicles`).
     pub(crate) ext_out: Vec<(u8, Value)>,
     /// The suggestions being built, while a tab completion runs.
@@ -797,6 +798,7 @@ impl Engine {
             pvault: Default::default(),
             dialogs: Default::default(),
             modern: Default::default(),
+            recheck: Default::default(),
             ext_out: Vec::new(),
             tab: None,
             numbers: Default::default(),
@@ -1953,6 +1955,7 @@ impl Engine {
                 )
             }
             Cond::Gap(g) => self.gap_cond(g, ex, host),
+            Cond::Recheck(c) => self.recheck_cond(c, ex, host),
             Cond::Gui(g) => self.gui_cond(g, ex, host),
             Cond::MobsItems(c) => self.cond_mobs_items(c, ex, host),
             Cond::MobBlockState(c) => self.cond_mob_block_state(c, ex, host),
@@ -2487,6 +2490,7 @@ impl Engine {
             Expr::Gui(g) => self.gui_expr(g, ex, host)?,
             Expr::Modern(q) => self.modern_value(q, ex, host)?,
             Expr::Gap(g) => self.gap_expr(g, ex, host)?,
+            Expr::Recheck(n) => self.recheck_expr(n, ex, host)?,
             Expr::Custom(c) => self.custom_expr(c, ex, host)?,
             Expr::BlockShapes(n) => self.shape_expr(n, ex, host)?,
             Expr::ExtVal(i) => ex.ctx.ev.get(usize::from(*i)).cloned().unwrap_or(Value::None),
@@ -3410,6 +3414,7 @@ impl Engine {
             Effect::Gui(g) => self.gui_effect(g, ex, host)?,
             Effect::Modern(m) => self.modern_effect(m, ex, host)?,
             Effect::Gap(g) => self.gap_effect(g, ex, host)?,
+            Effect::Recheck(e) => self.recheck_effect(e, ex, host)?,
             Effect::CustomRefresh(p) => self.custom_refresh(p, ex, host)?,
             Effect::EntityBlockProps(c) => self.exec_entity_props(c, ex, host)?,
             Effect::BlockStateLists(c) => self.state_effect(c, ex, host)?,
@@ -3696,7 +3701,13 @@ impl Engine {
             }
             C::State(p, state, negate) => {
                 let v = self.eval(p, ex, host)?;
-                let Some(p) = online(&v, &mut ex.seen, host) else {
+                // Mobs can be poisoned too; the other states are players'.
+                let p = if *state == crate::conditions_entity_block::PlayerState::Poisoned {
+                    crate::recheck::living_ref(&v, &mut ex.seen, host)
+                } else {
+                    online(&v, &mut ex.seen, host)
+                };
+                let Some(p) = p else {
                     return Ok(false);
                 };
                 host.player_state(&p, *state) != *negate

@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 208 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 218 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -325,7 +325,7 @@ remove %object% from [the] (barter|bartering) drops
 (clear|delete|reset) [the] (barter|bartering) drops
 ```
 
-In `on piglin barter`: change the drops list the script sees. Pumpkin 0.2.2 copies only `cancelled` back from the event, so the piglin still throws its own drops; cancel the event to stop them.
+In `on piglin barter`: change the drops list the script sees. Changed drops are thrown at the piglin and the server's own drops are cancelled.
 
 ```carve
 on piglin barter:
@@ -1105,6 +1105,26 @@ Lets a player fly or takes flying away.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
 
+## force %player% to say %text% {#force_player_to_say_text}
+
+```carve
+force %player% to say %text%
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## force %player% to send [the] (message|messages) %text% {#force_player_to_send_the_message_messages_text}
+
+```carve
+force %player% to send [the] (message|messages) %text%
+```
+
+_No description yet._
+
+Since **unreleased**
+
 ## Force enchantment glint {#force_glint}
 
 ```carve
@@ -1141,6 +1161,25 @@ freeze (duration|time)
 Sets how long a player has been freezing in powder snow.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
+
+## Game effects with data {#game_effect_data}
+
+```carve
+play %block% (break|destroy) effect [with sound] at %locations% [to %players%]
+play %color% [instant] [splash] potion break effect at %locations% [to %players%]
+play [dispenser] (black|white) smoke effect [in] [direction] (up|down|north|south|east|west) at %locations% [to %players%]
+play bone meal effect [with %number% particles] at %locations% [to %players%]
+play composter fill (success|failure) sound at %locations% [to %players%]
+play (electric spark|bee growth|place turtle egg|mace smash attack|trial spawner detect|vault activate|vault deactivate|brush) effect at %locations% [to %players%]
+```
+
+Sounds and particles the client makes for a world event. Seen by Java players within 64 blocks, or the players given.
+
+```carve
+play stone break effect at player
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Give item {#give}
 
@@ -1230,6 +1269,20 @@ open the last created gui to player
 ```
 
 Since **unreleased** · Guide: [gui](../syntax/gui.md)
+
+## Handedness {#handedness}
+
+```carve
+make %entities% (left|right)( |-)handed
+```
+
+Makes mobs left or right handed. Players choose their own main hand.
+
+```carve
+make {_zombie} left handed
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Heal {#heal}
 
@@ -1508,6 +1561,16 @@ loop 3 times:
 ```
 
 Since **unreleased** · Guide: [loops](../syntax/loops.md)
+
+## make %player% send [the] (message|messages) %text% {#make_player_send_the_message_messages_text}
+
+```carve
+make %player% send [the] (message|messages) %text%
+```
+
+_No description yet._
+
+Since **unreleased**
 
 ## Make adult/baby {#make_baby}
 
@@ -1931,6 +1994,21 @@ push player away from location(0, 64, 0)
 
 Since **unreleased** · Guide: [entities](../syntax/entities.md)
 
+## PvP {#pvp}
+
+```carve
+enable PvP [in %worlds%]
+disable PvP [in %worlds%]
+```
+
+Turns player versus player on or off (the `pvp` game rule).
+
+```carve
+disable pvp
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+
 ## Refresh custom items {#refresh-custom-items}
 
 ```carve
@@ -2130,6 +2208,37 @@ make player dismount
 ```
 
 Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+
+## Ring bell {#ring_bell}
+
+```carve
+ring %locations% [from [the]] [north|south|east|west]
+(make|let) %entity% ring %locations% [from [the]] [north|south|east|west]
+```
+
+Swings and sounds a bell. Java players see the swing.
+
+```carve
+ring {_bell} from the north
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+
+## Rotate quaternions and displays {#rotate_values}
+
+```carve
+rotate %quaternions/displays% around [the] [local|global] (x|y|z)(-| )axis by %number%
+rotate %quaternions/displays% around [the] %vector% by %number%
+rotate %quaternions/displays% by x %number%, y %number% and z %number%
+```
+
+Turns a quaternion, or the left rotation of a display entity, by degrees. `local` turns around its own axes.
+
+```carve
+rotate {_q} around the local y axis by 90
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Rotate vector {#rotate_vector}
 
@@ -2928,6 +3037,21 @@ Flips a boolean variable between true and false.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
 
+## Toggle picking up items {#toggle_pickup}
+
+```carve
+allow %entities% to pick([ ]up items| items up)
+(forbid|disallow) %entities% (from|to) pick([ing | ]up items|[ing] items up)
+```
+
+Stops or lets players and mobs pick up items. Experience orbs and arrows are not items here. Forgotten when the server restarts.
+
+```carve
+forbid player from picking up items
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+
 ## transfer %player% to [the] [server] %text% [on port %number%] {#transfer_player_to_the_server_text_on_port_number}
 
 ```carve
@@ -2952,6 +3076,20 @@ unban "Alex"
 ```
 
 Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+
+## Update block {#update_block}
+
+```carve
+update %locations% (as|to be) %text% [without [neighbour|adjacent] [physics] update[s]]
+```
+
+Sets a block to the given block data again, updating its neighbours unless told not to.
+
+```carve
+update {_door} as "oak_door[open=true]" without physics updates
+```
+
+Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Wait {#wait}
 

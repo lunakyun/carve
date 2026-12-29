@@ -299,6 +299,8 @@ pub enum Cond {
     Gui(Box<crate::gui::GuiCond>),
     /// `{_gui} contains diamond` (see `gaps`).
     Gap(Box<crate::gaps::GapCond>),
+    /// Scoreboard tags (see `recheck`).
+    Recheck(Box<crate::recheck::RcCond>),
     HasPerm {
         player: Expr,
         node: Expr,
@@ -494,6 +496,7 @@ pub enum Effect {
     Modern(Box<crate::modern::Fx>),
     /// Inventory values, held item edits and the other `gaps` effects.
     Gap(Box<crate::gaps::GapEff>),
+    Recheck(Box<crate::recheck::RcEff>),
     /// Effects of `block_shapes_ai` (set block data, apply a potion effect value, ...).
     BlockShapes(Box<crate::block_shapes_ai::ShapeEffect>),
     /// Create, delete and change bounds.
@@ -1785,6 +1788,9 @@ impl Cx<'_> {
         if let Some(c) = crate::gaps::parse_cond(toks, &self.env) {
             return Some(c);
         }
+        if let Some(c) = crate::recheck::parse_cond(toks, &self.env) {
+            return Some(c);
+        }
         if let Some(c) = crate::inventories::parse_cond(toks, &self.env) {
             return Some(c);
         }
@@ -2031,6 +2037,17 @@ impl Cx<'_> {
                 return;
             }
         };
+        match crate::recheck::parse_effect(&toks, &self.env) {
+            Ok(Some(eff)) => {
+                self.emit(Instr::Eff(eff), num);
+                return;
+            }
+            Ok(None) => {}
+            Err(msg) => {
+                self.err(num, msg);
+                return;
+            }
+        }
         if self.call_stmt(num, &toks)
             || crate::dialogs::effect(self, num, &toks)
             || crate::gui::effect(self, num, &toks)

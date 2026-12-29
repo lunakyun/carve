@@ -18,6 +18,7 @@ pub(crate) enum Raw {
     StoreCookie,
     CookieRequest,
     SystemChat,
+    HeldSlot,
 }
 
 fn packet_id(version: JavaMinecraftVersion, packet: Raw) -> Option<i32> {
@@ -29,6 +30,7 @@ fn packet_id(version: JavaMinecraftVersion, packet: Raw) -> Option<i32> {
             Raw::StoreCookie => 123,
             Raw::CookieRequest => 22,
             Raw::SystemChat => 125,
+            Raw::HeldSlot => 108,
         }),
         _ => None,
     }

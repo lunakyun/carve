@@ -32,7 +32,12 @@ impl Engine {
             match kind {
                 Arg::Player => {
                     if let Some(slot) = a.players.get_mut(pi) {
-                        *slot = self.player(expr, ex, host)?;
+                        *slot = if matches!(w.op, StateOp::Poison | StateOp::Cure) {
+                            let v = self.eval(expr, ex, host)?;
+                            crate::recheck::living_ref(&v, &mut ex.seen, host)
+                        } else {
+                            self.player(expr, ex, host)?
+                        };
                     }
                     pi += 1;
                 }

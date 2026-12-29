@@ -84,7 +84,10 @@ impl WasmHost<'_> {
 
     fn mobitem_effect(&mut self, p: &PlayerRef, effect: &str, f: EffFlag) -> Option<Value> {
         let kind = fx::effect(effect)?;
-        let e = self.get(p)?.get_effect(kind)?;
+        let e = match self.get(p) {
+            Some(pl) => pl.get_effect(kind),
+            None => self.mob_ref(p)?.get_effect(kind),
+        }?;
         Some(Value::Bool(match f {
             EffFlag::Icon => e.show_icon,
             EffFlag::Particles => e.show_particles,

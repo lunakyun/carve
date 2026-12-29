@@ -253,6 +253,7 @@ pub enum Expr {
     /// `custom item "id"` and friends (see `custom_items`).
     Custom(Box<crate::custom_items::CustomExpr>),
     Gap(Box<crate::gaps::GapExpr>),
+    Recheck(Box<crate::recheck::Node>),
     /// Potion effects, particles, queues and more (see `potions_particles_queues`).
     PotionsParticles(Box<crate::potions_particles_queues::Node>),
     /// Parse kinds, loot values, item components (see `parsing_loot_components`).
@@ -524,6 +525,7 @@ impl Expr {
             Expr::BlockStateLists(n) => n.ty,
             Expr::Quaternions(n) => n.ty,
             Expr::Gap(g) => g.ty(),
+            Expr::Recheck(n) => n.ty(),
             Expr::Gui(g) => g.ty(),
             Expr::Custom(c) => c.ty(),
             Expr::BlockShapes(n) => n.ty,
@@ -1063,6 +1065,11 @@ impl P<'_> {
                 e = Expr::Ext(f, vec![e]);
                 continue;
             }
+            if let Some((ne, np)) = crate::recheck::possessive(self.toks, self.pos + 1, &e) {
+                e = ne;
+                self.pos = np;
+                continue;
+            }
             if let Some((ne, np)) = crate::expr_numbers_metadata::possessive(self.toks, self.pos + 1, &e) {
                 e = ne;
                 self.pos = np;
@@ -1307,7 +1314,9 @@ impl P<'_> {
         {
             self.pos = start + n + 1;
             let inner = self.primary()?;
-            if !matches!(inner.ty(self.env), Ty::Player | Ty::Object) {
+            let block =
+                matches!(f, ExtFn::Facing | ExtFn::HorizontalFacing) && inner.ty(self.env) == Ty::Location;
+            if !block && !matches!(inner.ty(self.env), Ty::Player | Ty::Object) {
                 return Err(format!(
                     "'{lw}' needs a player, got {}",
                     inner.ty(self.env).name()
@@ -2137,6 +2146,9 @@ impl P<'_> {
                     return Ok(e);
                 }
                 if let Some(e) = self.gui_head(&lw)? {
+                    return Ok(e);
+                }
+                if let Some(e) = self.recheck_head(&lw)? {
                     return Ok(e);
                 }
                 if let Some(e) = self.gaps_head(&lw)? {

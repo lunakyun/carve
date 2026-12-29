@@ -26,7 +26,10 @@ impl WasmHost<'_> {
     fn potion_particle_inner(&mut self, q: Q<'_>) -> Option<Value> {
         Some(match q {
             Q::Effects(p) => {
-                let list = self.get(p)?.get_active_effects();
+                let list = match self.get(p) {
+                    Some(pl) => pl.get_active_effects(),
+                    None => self.mob_ref(p)?.get_active_effects(),
+                };
                 Value::List(
                     list.into_iter()
                         .map(|e| {
@@ -47,7 +50,11 @@ impl WasmHost<'_> {
             }
             Q::AddEffect(p, e) => {
                 let effect_type = fx::effect(&e.effect)?;
-                let pl = self.own_player(p)?;
+                let pl = self.own_player(p);
+                let mob = match pl {
+                    Some(_) => None,
+                    None => Some(self.mob_ref(p)?),
+                };
                 let inst = StatusEffectInstance {
                     effect_type,
                     // Pumpkin reads the duration as an i32; u32::MAX is -1, infinite.
@@ -58,7 +65,11 @@ impl WasmHost<'_> {
                     show_icon: true,
                 };
                 pumpkin_plugin_api::deferred::defer(move || async move {
-                    pl.add_effect(inst).await;
+                    if let Some(pl) = pl {
+                        pl.add_effect(inst).await;
+                    } else if let Some(mob) = mob {
+                        mob.add_effect(inst).await;
+                    }
                 });
                 Value::Bool(true)
             }

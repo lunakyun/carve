@@ -2054,6 +2054,33 @@
     },
     {
       "category": "event",
+      "description": "A player picks a recipe in a stonecutter. Has `player`. Can be cancelled. Pumpkin does not tell a plugin which recipe it was.",
+      "example": "on stonecutting:\n    cancel event",
+      "id": "stonecutting",
+      "name": "Stonecutting",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "on stonecutting"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
+      "description": "A player lets go of an item they were using (bow, food, shield, spyglass). Has `player`, `event-item` and `event-timespan` (how long it was used). Can't be cancelled.",
+      "example": "on stop using item:\n    send \"%event-item% after %event-timespan%\" to player",
+      "id": "stop_using_item",
+      "name": "Stop using item",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "on stop using item",
+        "on [player] (stop|end) (using item|item use)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "A player swaps the main hand and off hand items. Can be cancelled.",
       "example": "on swap hand items:\n    cancel event",
       "id": "swap-hand-items",
@@ -2158,6 +2185,20 @@
         "on tree growth",
         "on structure grow",
         "on structure growth"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
+      "description": "A player ran a command the server does not know. `event-text` is the command without the slash. Cancel it to send nothing, or set the unknown command message.",
+      "example": "on unknown command:\n    set the unknown command message to \"no such command: /%event-text%\"",
+      "id": "unknown_command",
+      "name": "Unknown command",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "on unknown command",
+        "on (unknown|non-existent) command [execution]"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -2703,7 +2744,7 @@
     },
     {
       "category": "effect",
-      "description": "In `on piglin barter`: change the drops list the script sees. Pumpkin 0.2.2 copies only `cancelled` back from the event, so the piglin still throws its own drops; cancel the event to stop them.",
+      "description": "In `on piglin barter`: change the drops list the script sees. Changed drops are thrown at the piglin and the server's own drops are cancelled.",
       "example": "on piglin barter:\n    set barter drops to 3 diamonds",
       "id": "mobitem_barter_drops",
       "name": "Change barter drops",
@@ -3470,6 +3511,32 @@
     },
     {
       "category": "effect",
+      "description": "",
+      "example": "",
+      "id": "force_player_to_say_text",
+      "name": "force %player% to say %text%",
+      "page": "",
+      "patterns": [
+        "force %player% to say %text%"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "effect",
+      "description": "",
+      "example": "",
+      "id": "force_player_to_send_the_message_messages_text",
+      "name": "force %player% to send [the] (message|messages) %text%",
+      "page": "",
+      "patterns": [
+        "force %player% to send [the] (message|messages) %text%"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "effect",
       "description": "Makes the held item shine like an enchanted item, never shine, or follow its enchantments again.",
       "example": "force player's tool to glint",
       "id": "force_glint",
@@ -3509,6 +3576,24 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "effect",
+      "description": "Sounds and particles the client makes for a world event. Seen by Java players within 64 blocks, or the players given.",
+      "example": "play stone break effect at player",
+      "id": "game_effect_data",
+      "name": "Game effects with data",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "play %block% (break|destroy) effect [with sound] at %locations% [to %players%]",
+        "play %color% [instant] [splash] potion break effect at %locations% [to %players%]",
+        "play [dispenser] (black|white) smoke effect [in] [direction] (up|down|north|south|east|west) at %locations% [to %players%]",
+        "play bone meal effect [with %number% particles] at %locations% [to %players%]",
+        "play composter fill (success|failure) sound at %locations% [to %players%]",
+        "play (electric spark|bee growth|place turtle egg|mace smash attack|trial spawner detect|vault activate|vault deactivate|brush) effect at %locations% [to %players%]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "effect",
@@ -3592,6 +3677,19 @@
         "(make|format) gui slot[s] %texts/numbers% with [removable] %item%[:]",
         "(make|format) [the] next gui slot with [removable] %item%[:]",
         "(remove|unmake) gui slot[s] %texts/numbers%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Makes mobs left or right handed. Players choose their own main hand.",
+      "example": "make {_zombie} left handed",
+      "id": "handedness",
+      "name": "Handedness",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "make %entities% (left|right)( |-)handed"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -3877,6 +3975,19 @@
       ],
       "since": "unreleased",
       "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "",
+      "example": "",
+      "id": "make_player_send_the_message_messages_text",
+      "name": "make %player% send [the] (message|messages) %text%",
+      "page": "",
+      "patterns": [
+        "make %player% send [the] (message|messages) %text%"
+      ],
+      "since": "unreleased",
+      "source": "registry"
     },
     {
       "category": "effect",
@@ -4281,6 +4392,20 @@
     },
     {
       "category": "effect",
+      "description": "Turns player versus player on or off (the `pvp` game rule).",
+      "example": "disable pvp",
+      "id": "pvp",
+      "name": "PvP",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "enable PvP [in %worlds%]",
+        "disable PvP [in %worlds%]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Put the look and stats of the loaded definitions on the custom items a player carries. Amount, damage and other data stay.",
       "example": "refresh custom items of player",
       "id": "refresh-custom-items",
@@ -4477,6 +4602,35 @@
       "patterns": [
         "(make|let|force) %object% [to] (ride|mount) [(in|on)] %object%",
         "(make|let|force) %object% [to] dismount"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Swings and sounds a bell. Java players see the swing.",
+      "example": "ring {_bell} from the north",
+      "id": "ring_bell",
+      "name": "Ring bell",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "ring %locations% [from [the]] [north|south|east|west]",
+        "(make|let) %entity% ring %locations% [from [the]] [north|south|east|west]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Turns a quaternion, or the left rotation of a display entity, by degrees. `local` turns around its own axes.",
+      "example": "rotate {_q} around the local y axis by 90",
+      "id": "rotate_values",
+      "name": "Rotate quaternions and displays",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "rotate %quaternions/displays% around [the] [local|global] (x|y|z)(-| )axis by %number%",
+        "rotate %quaternions/displays% around [the] %vector% by %number%",
+        "rotate %quaternions/displays% by x %number%, y %number% and z %number%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -5304,6 +5458,20 @@
     },
     {
       "category": "effect",
+      "description": "Stops or lets players and mobs pick up items. Experience orbs and arrows are not items here. Forgotten when the server restarts.",
+      "example": "forbid player from picking up items",
+      "id": "toggle_pickup",
+      "name": "Toggle picking up items",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "allow %entities% to pick([ ]up items| items up)",
+        "(forbid|disallow) %entities% (from|to) pick([ing | ]up items|[ing] items up)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "",
       "example": "",
       "id": "transfer_player_to_the_server_text_on_port_number",
@@ -5328,6 +5496,19 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "effect",
+      "description": "Sets a block to the given block data again, updating its neighbours unless told not to.",
+      "example": "update {_door} as \"oak_door[open=true]\" without physics updates",
+      "id": "update_block",
+      "name": "Update block",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "update %locations% (as|to be) %text% [without [neighbour|adjacent] [physics] update[s]]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "effect",
@@ -6545,6 +6726,20 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "Whether players or entities have these tags (the `/tag` command).",
+      "example": "if player has the scoreboard tag \"vip\":\n    send \"hi\" to player",
+      "id": "scoreboard_tags",
+      "name": "Has scoreboard tag",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "%entities% (has|have) [the] score[ ]board tag[s] %texts%",
+        "%entities% (doesn't|does not|do not|don't) have [the] score[ ]board tag[s] %texts%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "condition",
@@ -9170,6 +9365,20 @@
     },
     {
       "category": "expression",
+      "description": "The item in a furnace, blast furnace or smoker. Can be set and deleted.",
+      "example": "set fuel slot of {_furnace} to coal",
+      "id": "furnace_slot",
+      "name": "Furnace slot",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "[the] (ore|input|fuel|result|output) slot[s] of %locations%",
+        "%location%'s (ore|input|fuel|result|output) slot"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The player's game mode as text.",
       "example": "send \"%gamemode of player%\" to player",
       "id": "gamemode",
@@ -9286,6 +9495,20 @@
     },
     {
       "category": "expression",
+      "description": "The size of an interaction entity. Can be set.",
+      "example": "set interaction width of {_box} to 2",
+      "id": "interaction_size",
+      "name": "Interaction height and width",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "[the] interaction (height|width)[s] of %entities%",
+        "%entity%'s interaction (height|width)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "What the click in `on inventory click` does, like `pickup all`, `place one`, `swap with cursor`, `move to other inventory` or `drop one slot`. Worked out from the click type, the clicked item and the cursor.",
       "example": "on inventory click:\n    if inventory action is \"pickup all\":\n        cancel event",
       "id": "inventory_action",
@@ -9358,6 +9581,20 @@
     },
     {
       "category": "expression",
+      "description": "How an item display shows its item: none, first or third person left or right hand, head, gui, ground or fixed. Can be set.",
+      "example": "set item display transform of {_display} to \"fixed\"",
+      "id": "display_transform",
+      "name": "Item display transform",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "[the] item [display] transform[s] of %displays%",
+        "%display%'s item [display] transform"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Hides or shows an item's tooltip, or lines of it. Flags: hide enchants, hide attributes, hide unbreakable, hide destroys, hide placed on, hide dye, hide armor trim, hide stored enchants, hide additional tooltip. The effect works on variables only.",
       "example": "set {_a} to diamond sword with item flags hide enchants and hide dye\nhide tooltip of {_a}\ngive player {_a}",
       "id": "item_tooltip",
@@ -9411,6 +9648,20 @@
       "page": "syntax/text-join-split",
       "patterns": [
         "join %list% with %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The last player to attack or right click an interaction entity. `click` takes the right click if there was one.",
+      "example": "send \"%last player to interact with {_box}%\" to player",
+      "id": "last_clicker",
+      "name": "Last player to interact",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "[the] last player (to attack|to interact with|to click [on]) %entity%",
+        "[the] last player (who|that) (attacked|interacted with|clicked [on]) %entity%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -10686,6 +10937,19 @@
         "tool of %player%",
         "%player%'s tool",
         "held item of %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "In `on unknown command`: what the player is told. Can be set.",
+      "example": "set the unknown command message to \"what?\"",
+      "id": "unknown_command_message",
+      "name": "Unknown command message",
+      "page": "syntax/pumpkin-031",
+      "patterns": [
+        "[the] unknown command message"
       ],
       "since": "unreleased",
       "source": "hand"

@@ -560,7 +560,8 @@ impl Engine {
         ex: &mut Exec,
         host: &mut dyn Host,
     ) -> Result<Option<PlayerRef>, String> {
-        self.player(e, ex, host)
+        let v = self.eval(e, ex, host)?;
+        Ok(crate::recheck::living_ref(&v, &mut ex.seen, host))
     }
 
     fn fx_num(

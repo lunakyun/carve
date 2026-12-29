@@ -211,11 +211,28 @@ impl WasmHost<'_> {
         get(&w)
     }
 
+    /// Skript's `fuel slot` is a furnace's too: slot 1 of a furnace, while a
+    /// brewing stand keeps its fuel in slot 4.
+    fn fuel_of_furnace(&mut self, at: &BlockPos, slot: u8) -> Option<ContainerBlockEntity> {
+        if slot != 4 {
+            return None;
+        }
+        match self.block_world(at)?.get_block_entity(wpos(at))? {
+            BlockEntityType::FurnaceBlockEntity(b) => Some(b.get_container()),
+            BlockEntityType::BlastingFurnaceBlockEntity(b) => Some(b.get_container()),
+            BlockEntityType::SmokerBlockEntity(b) => Some(b.get_container()),
+            _ => None,
+        }
+    }
+
     pub(super) fn block_shape_query_impl(&mut self, q: Q<'_>) -> Option<Value> {
         let ok = |b: bool| Some(Value::Bool(b));
         match q {
             Q::Brew(at, slot) => {
-                let c = self.shape_brew(at, false)?;
+                let (c, slot) = match self.fuel_of_furnace(at, slot) {
+                    Some(c) => (c, 1),
+                    None => (self.shape_brew(at, false)?, slot),
+                };
                 Some(
                     c.get_stack(u32::from(slot))
                         .map_or(Value::None, |st| super::gaps::value_of(&st)),
@@ -227,7 +244,11 @@ impl WasmHost<'_> {
                     Value::None => None,
                     other => Some(super::gaps::stack_of(other)?),
                 };
-                self.shape_brew(at, true)?.set_stack(u32::from(slot), stack);
+                let (c, slot) = match self.fuel_of_furnace(at, slot) {
+                    Some(c) => (c, 1),
+                    None => (self.shape_brew(at, true)?, slot),
+                };
+                c.set_stack(u32::from(slot), stack);
                 ok(true)
             }
             Q::Border(world, f) => {

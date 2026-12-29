@@ -8,6 +8,7 @@ use carve_core::events_player_server::PlayerServerEvent;
 use carve_core::{EventCtx, EventKind, FireOutcome, PlayerRef, Value};
 use pumpkin_plugin_api::Context;
 use pumpkin_plugin_api::Server;
+use pumpkin_plugin_api::deferred::defer;
 use pumpkin_plugin_api::events::{
     BlockPistonExtendEvent, BlockPistonRetractEvent, BlockRedstoneEvent, EntityEnterLoveModeEvent,
     EntityPortalEnterEvent, EntityPortalEvent, EntityResurrectEvent, EntityUnleashEvent, EventData,
@@ -130,10 +131,35 @@ impl ExtEvent for PiglinBarterEvent {
     fn apply(d: &mut EventData<Self>, o: &FireOutcome) {
         let slot = carve_core::conditions_mobs_items::DROPS_SLOT;
         if let Some((_, Value::List(l))) = o.set.iter().rev().find(|(s, _)| *s == slot) {
-            d.outcome = l.iter().filter_map(crate::gaps::stack_of).collect();
+            let drops: Vec<_> = l.iter().filter_map(crate::gaps::stack_of).collect();
+            // Pumpkin copies only `cancelled` back, so changed drops are
+            // thrown here and the server's own loot is cancelled.
+            if !o.cancelled && !d.cancelled && throw(d.entity_id, drops) {
+                d.cancelled = true;
+            }
         }
     }
 }
+/// Drop `items` where the entity with this id stands. False when it is gone.
+fn throw(entity_id: i32, items: Vec<pumpkin_plugin_api::ItemStack>) -> bool {
+    let Some(server) = crate::SERVER.get() else {
+        return false;
+    };
+    let found = server.0.get_all_worlds().into_iter().find_map(|w| {
+        let at = w.get_entity_by_id(entity_id)?.get_position();
+        Some((w, at))
+    });
+    let Some((world, at)) = found else {
+        return false;
+    };
+    defer(move || async move {
+        for item in items {
+            world.drop_item_naturally(at, item).await;
+        }
+    });
+    true
+}
+
 ext!(BlockPistonExtendEvent, |d| Extract {
     text: Some(d.direction.clone()),
     ev: vec![loc(None, &d.block_pos)],

@@ -80,6 +80,7 @@ pub mod popular_syntax;
 pub mod potions_particles_queues;
 pub mod pvault;
 pub mod quaternions_protocol;
+pub mod recheck;
 pub mod scoreboards_bossbars;
 pub mod sections;
 pub mod senders;
