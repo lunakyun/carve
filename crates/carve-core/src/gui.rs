@@ -180,6 +180,12 @@ fn gui_typed(toks: &[Tok], env: &Env) -> Option<Expr> {
     (e.ty(env) == GUI_TY).then_some(e)
 }
 
+/// Whether words that other syntax could take too (`unlock ...`, `change ...`)
+/// mean a GUI: `gui ...`, something that is a GUI, or a variable.
+fn means_gui(toks: &[Tok], env: &Env) -> bool {
+    matches!(toks, [Tok::Var(_)]) || any(toks.first(), &["gui", "guis"]) || gui_typed(toks, env).is_some()
+}
+
 /// A GUI after the word `gui` or as a variable: `gui {_g}`, `{_g}`, `the last created gui`.
 fn gui_arg(toks: &[Tok], env: &Env) -> Result<Expr, String> {
     if let Some(e) = gui_typed(toks, env) {
@@ -496,7 +502,7 @@ fn lock(toks: &[Tok], env: &Env) -> Option<Result<GuiFx, String>> {
     } else {
         return None;
     };
-    if gui.is_empty() {
+    if !means_gui(gui, env) {
         return None;
     }
     Some(gui_arg(gui, env).map(|gui| GuiFx::Lock { gui, locked }))
@@ -572,7 +578,7 @@ pub(crate) fn section(cx: &mut Cx, l: &Line) -> bool {
         }
         return true;
     }
-    if any(toks.first(), &["edit", "change"]) && toks.len() > 1 {
+    if any(toks.first(), &["edit", "change"]) && means_gui(&toks[1..], &cx.env) {
         match gui_arg(&toks[1..], &cx.env) {
             Ok(g) => gui_block(cx, l, GuiFx::Edit(g)),
             Err(e) => cx.err(l.num, e),

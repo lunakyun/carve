@@ -69,6 +69,21 @@ pub trait Host {
     fn set_tick_rate(&mut self, _rate: f32) {}
     fn set_tick_frozen(&mut self, _frozen: bool) {}
 
+    /// Send an encoded request to PVault and wait for the reply (see `pvault`).
+    /// `Err` with [`crate::pvault::NOT_LOADED`] when it isn't there.
+    fn pvault_call(&mut self, _request: &[u8]) -> Result<Vec<u8>, String> {
+        Err(crate::pvault::NOT_LOADED.into())
+    }
+
+    /// Send a form to a Bedrock player and give its id (see `bedrock`).
+    fn show_bedrock_form(
+        &mut self,
+        player: &PlayerRef,
+        _form: &crate::bedrock::BedrockForm,
+    ) -> Result<u32, String> {
+        Err(format!("no dialog: {} can't be sent a form", player.name))
+    }
+
     /// Show a dialog, given as network NBT (see `dialogs`). `Err` says why
     /// this player can't see it; nothing was sent then.
     ///

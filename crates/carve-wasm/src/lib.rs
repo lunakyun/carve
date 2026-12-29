@@ -75,6 +75,7 @@ use pumpkin_plugin_api::{
 
 mod addons;
 mod combat;
+mod config;
 mod custom_stats;
 mod dialogs;
 mod direct;
@@ -109,6 +110,7 @@ mod expr_player_state;
 mod functions_aliases;
 mod parsing_loot_components;
 mod potions_particles_queues;
+mod pvault;
 mod quaternions_protocol;
 
 mod v02;
@@ -855,6 +857,7 @@ impl WasmHost<'_> {
         let pl_uuid = p.uuid.clone();
         match flag {
             PlayerFlag::Sneaking => e.is_sneaking(),
+            PlayerFlag::Bedrock => pl.as_bedrock().is_some(),
             PlayerFlag::Sprinting => e.is_sprinting(),
             PlayerFlag::Swimming => e.is_swimming(),
             PlayerFlag::OnGround => e.is_on_ground(),
@@ -2436,6 +2439,18 @@ impl Host for TickHost<'_, '_> {
         self.inner.addon_call_now(addon, message)
     }
 
+    fn show_bedrock_form(
+        &mut self,
+        player: &PlayerRef,
+        form: &carve_core::bedrock::BedrockForm,
+    ) -> Result<u32, String> {
+        self.inner.show_bedrock_form_impl(player, form)
+    }
+
+    fn pvault_call(&mut self, request: &[u8]) -> Result<Vec<u8>, String> {
+        pvault::call(request)
+    }
+
     fn addon_start(&mut self, addon: &str, message: Vec<u8>, can_wait: bool) -> carve_core::AddonStart {
         self.inner.addon_queue(addon, message, can_wait)
     }
@@ -3641,6 +3656,7 @@ impl CommandHandler for AdminCommand {
                 persist_now(st);
                 // The old scripts see `on unload` before they are replaced.
                 events_step_jump::fire_unload_here(st, host, false);
+                config::apply(&st.data_dir, &mut st.engine);
             }
             let mut store = DirStore(st.scripts_dir());
             let env = carve_core::admin::AdminEnv {
@@ -3918,6 +3934,7 @@ impl Plugin for Carve {
         engine.bounds = saved.bounds;
         engine.balances = saved.balances;
         engine.remember_players(saved.players);
+        config::apply(&data_dir, &mut engine);
         let files = read_scripts(&scripts).unwrap_or_else(|e| {
             plog(ApiLevel::Error, &e);
             Vec::new()
@@ -4106,6 +4123,11 @@ impl Plugin for Carve {
                 dialogs::OnDialogClick,
                 EventPriority::Normal,
                 true,
+            ),
+            context.register_event_handler::<pumpkin_plugin_api::events::BedrockFormResponseEvent, _>(
+                dialogs::OnFormResponse,
+                EventPriority::Normal,
+                false,
             ),
             context.register_event_handler::<PlayerLeaveEvent, _>(
                 dialogs::OnLeave,

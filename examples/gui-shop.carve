@@ -1,0 +1,29 @@
+# A shop with pages, made with a skript-gui style menu.
+#   /guishop   opens it; click a food to get one, the arrows turn the page
+
+function guishop_page(g: gui, page: number):
+    set {_items::*} to apple, bread, carrot, cooked beef, cookie, melon slice, pumpkin pie, baked potato and golden carrot
+    edit gui {_g}:
+        loop 7 times:
+            set {_n} to ({_page} - 1) * 7 + loop-number
+            if {_items::%{_n}%} is set:
+                make gui slot loop-number with {_items::%{_n}%}:
+                    give player 1 of gui-item
+            else:
+                make gui slot loop-number with air
+
+command /guishop:
+    trigger:
+        if player is not set:
+            send "Only players can open the shop."
+        else:
+            set {_page} to 1
+            create a gui with virtual chest inventory with 1 row named "Food" with layout "pabcdefgn":
+                make gui slot "p" with arrow named "Previous Page":
+                    set {-guishop::%player%} to 1
+                    guishop_page(gui, 1)
+                make gui slot "n" with arrow named "Next Page":
+                    set {-guishop::%player%} to 2
+                    guishop_page(gui, 2)
+                guishop_page(gui, {_page})
+            open the last created gui to player

@@ -11,15 +11,17 @@ use std::collections::HashMap;
 use std::hash::{BuildHasher, RandomState};
 use std::sync::Arc;
 
+use crate::bedrock::{Declared, FormButton, FormElement, FormMap, Pressed};
 use crate::blocks::Line;
 use crate::compile::{Code, Cx, Effect, EventKind, Instr};
 use crate::engine::{Engine, EventCtx, Exec};
 use crate::expr::{Env, Expr, parse_expr};
-use crate::host::Host;
+use crate::host::{Host, LogLevel};
 use crate::item_meta::ItemMeta;
 use crate::lexer::{Tok, lex};
 pub(crate) use crate::nbt_write::Nbt;
-use crate::value::{PlayerRef, Value};
+use crate::player_flags::PlayerFlag;
+use crate::value::{PlayerRef, Recipient, Value};
 use crate::vars::Locals;
 
 /// Dialogs remembered at once. The oldest is forgotten first.
@@ -593,15 +595,6 @@ fn item_tag(id: &str, count: u32, meta: Option<&ItemMeta>) -> Result<Nbt, String
 
 // ---------- building and remembering ----------
 
-/// What the dialog said an input may hold.
-#[derive(Debug, Clone)]
-enum Declared {
-    Text { max: usize },
-    Number { min: f64, max: f64 },
-    Check,
-    Choice { options: Vec<String> },
-}
-
 #[derive(Debug, Clone)]
 struct Button {
     label: String,
@@ -621,6 +614,11 @@ pub(crate) struct Builder {
     body: Vec<Nbt>,
     inputs: Vec<(String, Declared, Nbt)>,
     buttons: Vec<Button>,
+    /// The same texts and inputs for a Bedrock form.
+    texts: Vec<String>,
+    elements: Vec<FormElement>,
+    /// Something only a Java dialog can show.
+    java_only: Vec<&'static str>,
 }
 
 impl Builder {
@@ -683,6 +681,8 @@ struct Open {
     token: String,
     buttons: Vec<Button>,
     inputs: Vec<(String, Declared)>,
+    /// For a Bedrock player: the form's id and how its answer reads.
+    form: Option<(u32, FormMap)>,
 }
 
 /// The dialog open for each player, by uuid.
@@ -962,6 +962,16 @@ impl Engine {
             click.answers = answers(&open.inputs, data);
             body = button.body;
         }
+        self.run_click(player, click, body, host)
+    }
+
+    fn run_click(
+        &mut self,
+        player: PlayerRef,
+        click: Click,
+        body: Option<(Arc<Code>, usize, Locals)>,
+        host: &mut dyn Host,
+    ) -> bool {
         let mut ctx = EventCtx::player(player);
         ctx.dialog = Some(Box::new(click));
         let cancelled = self.fire(EventKind::DialogClick, ctx.clone(), host).cancelled;
@@ -969,6 +979,112 @@ impl Engine {
             self.run_from(code, pc, locals, ctx, host);
         }
         cancelled
+    }
+
+    fn bedrock_warn(&mut self, what: &'static str, host: &mut dyn Host) {
+        if self.bedrock_warned.insert(what) {
+            host.log(
+                LogLevel::Warn,
+                &format!("dialogs: Bedrock forms can't do {what}; it is left out for Bedrock players"),
+            );
+        }
+    }
+
+    /// Show a dialog to a Bedrock player as a form.
+    fn show_form(&mut self, p: PlayerRef, b: Builder, token: String, host: &mut dyn Host) {
+        let mut missing = b.java_only.clone();
+        if b.buttons.iter().any(|x| x.tooltip.is_some()) {
+            missing.push("tooltips");
+        }
+        if b.columns.is_some() {
+            missing.push("columns");
+        }
+        if b.no_escape {
+            missing.push("'without escape' (a form can always be closed)");
+        }
+        for what in missing {
+            self.bedrock_warn(what, host);
+        }
+        let buttons: Vec<FormButton> = b
+            .buttons
+            .iter()
+            .map(|x| FormButton {
+                label: &x.label,
+                url: x.url.as_deref(),
+                has_code: x.body.is_some(),
+            })
+            .collect();
+        let (form, map) = crate::bedrock::build(&b.title, &b.texts, &b.elements, &buttons);
+        let id = match host.show_bedrock_form(&p, &form) {
+            Ok(id) => id,
+            Err(why) => {
+                host.fail(&why);
+                return;
+            }
+        };
+        let seq = self.dialogs.seq;
+        self.dialogs.insert(
+            p.uuid,
+            Open {
+                seq,
+                token,
+                buttons: b.buttons,
+                inputs: b.inputs.into_iter().map(|(k, d, _)| (k, d)).collect(),
+                form: Some((id, map)),
+            },
+        );
+    }
+
+    /// A Bedrock player answered or closed (`data` is `None`) a form. Returns
+    /// whether the form was one of Carve's dialogs.
+    pub fn form_response(
+        &mut self,
+        player: PlayerRef,
+        form_id: u32,
+        data: Option<&str>,
+        host: &mut dyn Host,
+    ) -> bool {
+        let ours = self
+            .dialogs
+            .map
+            .get(&player.uuid)
+            .is_some_and(|o| o.form.as_ref().is_some_and(|(id, _)| *id == form_id));
+        if !ours {
+            return false;
+        }
+        let Some(mut open) = self.dialogs.map.remove(&player.uuid) else {
+            return false;
+        };
+        let (Some(data), Some((_, map))) = (data, open.form.take()) else {
+            return true;
+        };
+        if data.len() > MAX_PAYLOAD {
+            return true;
+        }
+        let declared: Vec<&Declared> = open.inputs.iter().map(|(_, d)| d).collect();
+        let Pressed::Button(index, answers) = crate::bedrock::read(&map, &declared, data) else {
+            return true;
+        };
+        let answers = answers
+            .into_iter()
+            .filter_map(|(i, v)| Some((open.inputs.get(i)?.0.clone(), v)))
+            .collect();
+        if index >= open.buttons.len() {
+            return true;
+        }
+        let button = open.buttons.swap_remove(index);
+        // A link can't open a browser from a form: the address goes to chat.
+        if let Some(url) = &button.url {
+            host.send_message(&Recipient::Player(player), &format!("{}: {url}", button.label));
+            return true;
+        }
+        let click = Click {
+            button: crate::colors::strip(&button.label),
+            id: format!("{ID_PREFIX}{}/{index}", open.token),
+            answers,
+        };
+        self.run_click(player, click, button.body, host);
+        true
     }
 
     pub(crate) fn dialog_value(
@@ -1044,12 +1160,19 @@ impl Engine {
                     body: Vec::new(),
                     inputs: Vec::new(),
                     buttons: Vec::new(),
+                    texts: Vec::new(),
+                    elements: Vec::new(),
+                    java_only: Vec::new(),
                 }));
             }
             Fx::Close(who) => {
                 if let Some(p) = self.player(who, ex, host)? {
                     self.dialogs.forget(&p.uuid);
-                    host.clear_dialog(&p);
+                    if host.player_flag(&p, PlayerFlag::Bedrock) {
+                        self.bedrock_warn("'close dialog'", host);
+                    } else {
+                        host.clear_dialog(&p);
+                    }
                 }
             }
             Fx::Show => {
@@ -1060,6 +1183,10 @@ impl Engine {
                     return Ok(());
                 };
                 let token = self.dialogs.token();
+                if host.player_flag(&p, PlayerFlag::Bedrock) {
+                    self.show_form(p, *b, token, host);
+                    return Ok(());
+                }
                 let data = b.nbt(&token).encode();
                 if data.len() > MAX_DIALOG_BYTES {
                     return Err("this dialog is too big to send".into());
@@ -1076,6 +1203,7 @@ impl Engine {
                         token,
                         buttons: b.buttons,
                         inputs: b.inputs.into_iter().map(|(k, d, _)| (k, d)).collect(),
+                        form: None,
                     },
                 );
             }
@@ -1114,6 +1242,7 @@ impl Engine {
                     ("type", str_tag("minecraft:plain_message")),
                     ("contents", component(&t)),
                 ])));
+                b.texts.push(t);
             }
             Fx::Item { item, description } => {
                 full(b.body.len(), MAX_BODY, "texts and items")?;
@@ -1125,10 +1254,18 @@ impl Engine {
                     ("type", str_tag("minecraft:item")),
                     ("item", item_tag(&id, count, meta.as_deref())?),
                 ]);
+                // Forms have no item icons: the item in words.
+                let mut line = format!(
+                    "{count} {}",
+                    id.trim_start_matches("minecraft:").replace('_', " ")
+                );
                 if let Some(d) = self.dialog_opt_text(description.as_ref(), ex, host)? {
+                    line = format!("{line}: {d}");
                     let d = compound([("contents", component(&d))]);
                     put(&mut o, "description", Nbt::Compound(d));
                 }
+                b.texts.push(line);
+                b.java_only.push("item icons");
                 b.body.push(Nbt::Compound(o));
             }
             Fx::Input { key, label, kind } => {
@@ -1142,7 +1279,8 @@ impl Engine {
                 if b.inputs.iter().any(|(k, _, _)| *k == key) {
                     return Err(format!("this dialog already has an input \"{key}\""));
                 }
-                let label = component(&self.dialog_text(label, ex, host)?);
+                let shown = self.dialog_text(label, ex, host)?;
+                let label = component(&shown);
                 let mut o = compound([("key", str_tag(&key)), ("label", label)]);
                 let (declared, tag) = match kind {
                     InputKind::Text { default, max } => {
@@ -1169,6 +1307,11 @@ impl Engine {
                             put(&mut o, "initial", Nbt::Str(d));
                         }
                         put(&mut o, "max_length", Nbt::Int(max as i32));
+                        let initial = match o.iter().find(|(k, _)| k == "initial") {
+                            Some((_, Nbt::Str(d))) => d.clone(),
+                            _ => String::new(),
+                        };
+                        b.elements.push(FormElement::Input(shown, initial));
                         (Declared::Text { max }, "minecraft:text")
                     }
                     InputKind::Number {
@@ -1206,10 +1349,18 @@ impl Engine {
                         if let Some(i) = initial {
                             put(&mut o, "initial", Nbt::Float(i as f32));
                         }
+                        b.elements.push(FormElement::Slider(
+                            shown,
+                            min,
+                            max,
+                            step.unwrap_or((max - min) / 100.0),
+                            initial.unwrap_or(min),
+                        ));
                         (Declared::Number { min, max }, "minecraft:number_range")
                     }
                     InputKind::Check { checked } => {
                         put(&mut o, "initial", Nbt::Bool(*checked));
+                        b.elements.push(FormElement::Toggle(shown, *checked));
                         (Declared::Check, "minecraft:boolean")
                     }
                     InputKind::Choice { options } => {
@@ -1241,6 +1392,7 @@ impl Engine {
                             })
                             .collect();
                         put(&mut o, "options", Nbt::List(list));
+                        b.elements.push(FormElement::Dropdown(shown, texts.clone()));
                         let options = texts.iter().map(|t| crate::colors::strip(t)).collect();
                         (Declared::Choice { options }, "minecraft:single_option")
                     }
@@ -1473,6 +1625,7 @@ mod tests {
                     token,
                     buttons: Vec::new(),
                     inputs: Vec::new(),
+                    form: None,
                 },
             );
         }

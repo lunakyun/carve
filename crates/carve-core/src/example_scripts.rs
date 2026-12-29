@@ -16,6 +16,7 @@ examples!(
     "dialog",
     "custom-items",
     "economy",
+    "gui-shop",
     "heal",
     "homes",
     "join-counter",

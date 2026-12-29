@@ -659,8 +659,12 @@ pub struct Engine {
     pub(crate) boards: crate::skbee_scoreboard_teams::Boards,
     /// The dialog open for each player (see `dialogs`).
     pub(crate) dialogs: crate::dialogs::Opens,
+    /// What Bedrock forms left out that was already said.
+    pub(crate) bedrock_warned: std::collections::HashSet<&'static str>,
     /// GUIs made by scripts (see `gui`).
     pub(crate) guis: crate::gui::Guis,
+    /// The `economy:` setting and what is known of PVault (see `pvault`).
+    pub(crate) pvault: crate::pvault::State,
     /// Links, waypoints and mannequins (see `modern`).
     pub modern: crate::modern::State,
     /// Event values changed by the run in progress (`events_world_vehicles`).
@@ -787,6 +791,8 @@ impl Engine {
             balances: crate::economy::Balances::default(),
             boards: Default::default(),
             guis: Default::default(),
+            bedrock_warned: Default::default(),
+            pvault: Default::default(),
             dialogs: Default::default(),
             modern: Default::default(),
             ext_out: Vec::new(),
@@ -1599,13 +1605,8 @@ impl Engine {
                 .and_then(|p| host.vital(&p, crate::health_food::Vital::of_prop(prop)?))
                 .map(Value::Num)
                 .unwrap_or(Value::None),
-            Prop::Balance => match v {
-                Value::Player(p) => Value::Num(self.balances.get(&p.uuid)),
-                Value::Text(_) => online(v, &mut ex.seen, host)
-                    .map(|p| Value::Num(self.balances.get(&p.uuid)))
-                    .unwrap_or(Value::None),
-                _ => Value::None,
-            },
+            // Read in `eval_rare`, where a failure can stop the script.
+            Prop::Balance => Value::None,
             Prop::Level | Prop::Xp | Prop::LevelProgress => {
                 let field = match prop {
                     Prop::Level => crate::xp_level::XpField::Level,
@@ -2790,6 +2791,18 @@ impl Engine {
                 } else {
                     self.eval(of, ex, host)?
                 };
+                // A balance can come from PVault, which can fail.
+                if *prop == Prop::Balance {
+                    let uuid = match &v {
+                        Value::Player(p) => Some(p.uuid.clone()),
+                        Value::Text(_) => online(&v, &mut ex.seen, host).map(|p| p.uuid),
+                        _ => None,
+                    };
+                    return Ok(match uuid {
+                        Some(u) => Value::Num(self.balance_of(&u, host)?),
+                        None => Value::None,
+                    });
+                }
                 self.property(*prop, &v, ex, host)
             }
             Expr::LoopValue(d) => ex.loops.get(*d).map(LoopFrame::value).unwrap_or(Value::None),
@@ -3247,8 +3260,7 @@ impl Engine {
                     _ => None,
                 };
                 if let Some(uuid) = uuid {
-                    let now = host.now();
-                    self.balances.apply(e.op, &uuid, n, now)?;
+                    self.change_balance(e.op, &uuid, n, host)?;
                 }
             }
             Effect::Xp(op, a, b) => {

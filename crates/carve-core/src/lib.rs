@@ -3,6 +3,7 @@
 
 pub mod addons;
 pub mod admin;
+pub mod bedrock;
 pub mod block_ops;
 pub mod block_shapes_ai;
 pub mod block_state_lists;
@@ -75,6 +76,7 @@ pub mod placeholders;
 pub mod player_flags;
 pub mod popular_syntax;
 pub mod potions_particles_queues;
+pub mod pvault;
 pub mod quaternions_protocol;
 pub mod scoreboards_bossbars;
 pub mod sections;

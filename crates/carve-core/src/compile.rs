@@ -1776,6 +1776,9 @@ impl Cx<'_> {
         if let Some(c) = crate::expr_vectors_server::parse_cond(toks, &self.env) {
             return Some(c);
         }
+        if let Some(c) = crate::pvault::parse_cond(toks, &self.env) {
+            return Some(c);
+        }
         if let Some(c) = crate::gui::parse_cond(toks, &self.env) {
             return Some(c);
         }

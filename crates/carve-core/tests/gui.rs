@@ -273,8 +273,8 @@ fn slot_code_runs_with_the_clicker_and_a_copy_of_the_locals() {
     assert!(click(&mut e, &mut h, 0));
     assert!(click_with(&mut e, &mut h, 0, "shift left", false));
     // Changes in the slot code don't stay.
-    assert_eq!(h.sent[1], "shop Steve left 0 A <none>");
-    assert_eq!(h.sent[2], "shop Steve shift left 0 A <none>");
+    assert_eq!(h.sent[1], "shop Steve left 0 A stone");
+    assert_eq!(h.sent[2], "shop Steve shift left 0 A stone");
 }
 
 #[test]

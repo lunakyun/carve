@@ -21,6 +21,8 @@ pub enum PlayerFlag {
     Invulnerable,
     ResourcePack,
     Glowing,
+    /// Plays on Bedrock Edition.
+    Bedrock,
 }
 
 impl PlayerFlag {
@@ -42,6 +44,7 @@ impl PlayerFlag {
             PlayerFlag::Invulnerable => "invulnerable",
             PlayerFlag::ResourcePack => "resource pack",
             PlayerFlag::Glowing => "glowing",
+            PlayerFlag::Bedrock => "on bedrock",
         }
     }
 }
@@ -49,6 +52,22 @@ impl PlayerFlag {
 /// Condition patterns for player states. Tried before the general
 /// condition patterns so `player is flying` is not read as a comparison.
 pub const PLAYER_FLAG_PATTERNS: &[(&str, CondKind)] = &[
+    (
+        "%player% is on bedrock",
+        CondKind::Flag(PlayerFlag::Bedrock, false),
+    ),
+    (
+        "%player% (is not|isn't) on bedrock",
+        CondKind::Flag(PlayerFlag::Bedrock, true),
+    ),
+    (
+        "%player% is [a] bedrock player",
+        CondKind::Flag(PlayerFlag::Bedrock, false),
+    ),
+    (
+        "%player% (is not|isn't) [a] bedrock player",
+        CondKind::Flag(PlayerFlag::Bedrock, true),
+    ),
     ("%player% is flying", CondKind::Flag(PlayerFlag::Flying, false)),
     (
         "%player% (is not|isn't) flying",
