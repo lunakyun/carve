@@ -9,6 +9,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- `isn't`, `aren't` and `are` work in comparisons.
+- A default before a parameter without one no longer stops a function from loading.
+- `a if <condition>, else b`, `1 of {_item}`, `loop entities`, `loop player's inventory`, `number of players in {_world}` and the old name `zombie pigman` load.
 - `random element of`, `first element of`, `element N of`, `size of` and `join`
   take any list, such as `all players in radius 5 around event-location`.
 - A list variable set from an entity or player list keeps one item per entity

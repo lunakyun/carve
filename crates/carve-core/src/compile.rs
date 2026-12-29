@@ -1694,6 +1694,14 @@ impl Cx<'_> {
         if let Some(e) = crate::entities::parse_list(&toks, &self.env) {
             return Some((LoopSrc::Items(ListSrc::One(e)), LoopKind::List));
         }
+        // `loop player's inventory:` is `loop items in player's inventory:`.
+        if toks.iter().any(|t| t.is_lit("inventory")) {
+            let mut whole = vec![Tok::Word("items".into()), Tok::Word("in".into())];
+            whole.extend_from_slice(&toks);
+            if let Ok(e @ Expr::Gap(_)) = parse_expr(&whole, &self.env) {
+                return Some((LoopSrc::Items(ListSrc::One(e)), LoopKind::List));
+            }
+        }
         // `loop items in {_gui}:`
         if toks.first().is_some_and(|t| t.is_lit("items") || t.is_lit("all"))
             && let Ok(e @ Expr::Gap(_)) = parse_expr(&toks, &self.env)

@@ -4375,7 +4375,10 @@ pub const DOCS: &[Doc] = &[
         "Is equal",
         V1,
         "syntax/conditions",
-        &["%object% (is|are|=) %object%", "%object% (is not|isn't|are not|aren't|!=) %object%"],
+        &[
+            "%object% (is|are|=) %object%",
+            "%object% (is not|isn't|are not|aren't|!=) %object%",
+        ],
         "Compares two values. Text compares without case; `x is a or b` checks several options.",
         "command /toggle <text>:\n    trigger:\n        if arg is \"on\" or \"yes\":\n            send \"enabled\"",
     ),

@@ -403,3 +403,44 @@ fn event_names_skript_accepts() {
         assert_eq!(lines_of(&src), [1], "{header}");
     }
 }
+
+#[test]
+fn contractions_and_plural_is() {
+    assert_eq!(
+        said(
+            "set {_a} to 1\nif {_a} isn't 2:\n    send \"a\"\nif {_a} aren't 1:\n    send \"b\"\nif {_a} isn't set:\n    send \"c\""
+        ),
+        ["send Steve a"]
+    );
+}
+
+#[test]
+fn a_ternary_with_a_comma_and_an_amount_of_a_variable() {
+    assert_eq!(
+        said("set {_a} to 3 if 1 is 2, else 4\nsend \"%{_a}%\""),
+        ["send Steve 4"]
+    );
+    let src = "on join:\n    set {_i} to stone\n    set {_j} to 2 of {_i}\n    send \"%{_j}%\"\n";
+    assert!(errors_of(src).is_empty(), "{:?}", errors_of(src));
+}
+
+#[test]
+fn a_default_before_a_needed_parameter_cannot_be_left_out() {
+    let f = "function f(a: text = \"x\", b: number) :: text:\n    return \"%{_a}%%{_b}%\"\n";
+    let ok = format!("{f}on join:\n    send f(\"y\", 1)\n");
+    assert!(errors_of(&ok).is_empty(), "{:?}", errors_of(&ok));
+    let bad = format!("{f}on join:\n    send f(1)\n");
+    assert!(!errors_of(&bad).is_empty());
+}
+
+#[test]
+fn loops_without_all_and_over_an_inventory() {
+    for body in [
+        "loop entities in radius 5 of player:\n        send \"a\"",
+        "loop player's inventory:\n        send \"%loop-item%\"",
+        "set {_n} to number of players in world of player",
+    ] {
+        let src = format!("on join:\n    {body}\n");
+        assert!(errors_of(&src).is_empty(), "{body}: {:?}", errors_of(&src));
+    }
+}

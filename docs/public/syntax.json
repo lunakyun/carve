@@ -7355,8 +7355,8 @@
       "name": "Is equal",
       "page": "syntax/conditions",
       "patterns": [
-        "%object% (is|=) %object%",
-        "%object% (is not|!=) %object%"
+        "%object% (is|are|=) %object%",
+        "%object% (is not|isn't|are not|aren't|!=) %object%"
       ],
       "since": "0.1.0",
       "source": "registry"
@@ -8011,7 +8011,7 @@
         "%object% is not set",
         "%object% (exist|exists|are set)",
         "%object% (does not|doesn't|do not|don't) exist",
-        "%object% (aren't|are not) set"
+        "%object% (isn't|aren't|are not) set"
       ],
       "since": "0.1.0",
       "source": "registry"
