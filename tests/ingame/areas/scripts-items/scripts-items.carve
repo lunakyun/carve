@@ -1,0 +1,32 @@
+command /sitems:
+    trigger:
+        set {_n} to 3
+        set {_i} to stone
+        give {_n} of {_i} to player
+        give water bottle to player
+        set {_s} to unbreakable diamond sword
+        set {_s}'s name to "Blade"
+        add "one" and "two" to lore of {_s}
+        set {_s}'s custom model data to 7
+        set slot 4 of player's inventory to {_s}
+        send "si:%name of slot 4 of player's inventory%" to player
+
+command /sworld:
+    trigger:
+        set {_l} to location at (10, 70, 10) in world "world"
+        add 2 to y-coord of {_l}
+        send "si:y=%y-coord of {_l}%" to player
+        set block 2 above {_l} to gold block
+        send "si:block=%block at location 2 above {_l}%" to player
+        set metadata "seen" of player to 2
+        send "si:meta=%metadata "seen" of player%" to player
+        send "si:inv=%name of player's inventory%" to player
+
+command /smsg:
+    trigger:
+        send "si:a" and "si:b" to player
+        send title "si:title" with subtitle "si:sub" to player
+        set tab header of player to "si:top" and "si:bottom"
+        play sound "entity.player.levelup" to player with volume 1 and pitch 2
+        spawn text display "si:sign" 2 above player
+        send "si:done" to player
