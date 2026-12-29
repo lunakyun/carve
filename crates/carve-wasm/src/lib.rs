@@ -127,6 +127,8 @@ struct HostState {
 
 struct State {
     engine: Engine,
+    /// `config.sk`.
+    config: carve_core::config::Config,
     hs: HostState,
     data_dir: String,
     /// Script commands registered with the server (only possible at load).
@@ -2180,6 +2182,7 @@ impl Host for TickHost<'_, '_> {
         entity_kill(e: &carve_core::EntityRef);
         entity_remove(e: &carve_core::EntityRef);
         entity_location(e: &carve_core::EntityRef) -> Option<(f64, f64, f64, String)>;
+        entity_eye_location(e: &carve_core::EntityRef) -> Option<(f64, f64, f64, String)>;
         entity_name(e: &carve_core::EntityRef) -> Option<String>;
         entity_health(e: &carve_core::EntityRef) -> Option<f64>;
         set_entity_health(e: &carve_core::EntityRef, health: f64);
@@ -2520,21 +2523,46 @@ fn write_examples(dir: &str) {
     );
 }
 
+/// Nodes that allow effect commands. Skript-style names like
+/// `carve.effectcommands` get the `carve:` namespace, so both are accepted.
+const EFFECT_PERMS: [&str; 2] = ["carve:effectcommands", "carve:carve.effectcommands"];
+
+/// Read `config.sk`, writing the default file when there is none.
+fn load_config(data_dir: &str) -> carve_core::config::Config {
+    let path = format!("{data_dir}/config.sk");
+    let text = match std::fs::read_to_string(&path) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            if let Err(e) = std::fs::write(&path, carve_core::config::DEFAULT) {
+                plog(ApiLevel::Warn, &format!("can't write {path}: {e}"));
+            }
+            String::new()
+        }
+        Err(e) => {
+            plog(ApiLevel::Warn, &format!("can't read {path}: {e}"));
+            String::new()
+        }
+    };
+    let (config, warnings) = carve_core::config::Config::parse(&text);
+    for w in warnings {
+        plog(ApiLevel::Warn, &w);
+    }
+    config
+}
+
 fn read_scripts(dir: &str) -> Result<Vec<(String, String)>, String> {
-    let entries = std::fs::read_dir(dir).map_err(|e| format!("can't read {dir}: {e}"))?;
+    let names = carve_core::admin::script_files(std::path::Path::new(dir))
+        .map_err(|e| format!("can't read {dir}: {e}"))?;
     let mut files = Vec::new();
-    for entry in entries.flatten() {
-        let path = entry.path();
-        let name = entry.file_name().to_string_lossy().into_owned();
+    for name in names {
         if !carve_core::admin::is_enabled_script(&name) {
             continue;
         }
-        match std::fs::read_to_string(&path) {
+        match std::fs::read_to_string(format!("{dir}/{name}")) {
             Ok(src) => files.push((name, src)),
             Err(e) => return Err(format!("can't read {name}: {e}")),
         }
     }
-    files.sort();
     Ok(files)
 }
 
@@ -2548,6 +2576,10 @@ trait EventAccess: FromIntoEvent {
     /// The uuid of a player who just left, for events that say so.
     fn left(_data: &EventData<Self>) -> Option<String> {
         None
+    }
+    /// Run the event as an effect command; true when it was one.
+    fn effect_command(_data: &EventData<Self>, _st: &mut State, _host: &mut WasmHost) -> bool {
+        false
     }
     /// Called for every event, even when no script listens.
     fn observe(_data: &EventData<Self>, _hs: &mut HostState) {}
@@ -2603,6 +2635,34 @@ impl EventAccess for PlayerLeaveEvent {
 }
 
 impl EventAccess for PlayerChatEvent {
+    fn effect_command(d: &EventData<Self>, st: &mut State, host: &mut WasmHost) -> bool {
+        let Some(line) = st.config.effect_line(&d.message) else {
+            return false;
+        };
+        let allowed = EFFECT_PERMS.iter().any(|n| d.player.has_permission(n))
+            || (st.config.ops_effect_commands
+                && !matches!(d.player.get_permission_level(), PermissionLevel::Zero));
+        if !allowed {
+            return false;
+        }
+        let line = line.to_string();
+        let player = player_ref(&d.player);
+        plog(
+            ApiLevel::Info,
+            &format!("{} issued effect command: {line}", player.name),
+        );
+        let to = Recipient::Player(player.clone());
+        let mut th = TickHost {
+            inner: host,
+            hs: &mut st.hs,
+        };
+        if let Err(errors) = st.engine.run_effect_command(&line, player, &mut th) {
+            for e in errors {
+                th.send_message(&to, &format!("\u{a7}c{}", e.msg));
+            }
+        }
+        true
+    }
     fn actor(d: &EventData<Self>) -> Option<String> {
         Some(uuid::to_string(d.player.get_id()))
     }
@@ -2924,6 +2984,10 @@ impl<E: EventAccess> EventHandler<E> for OnEvent<E> {
         }
         let result = with_state(&server, None, |st, host| {
             E::observe(&data, &mut st.hs);
+            // An effect command is not a chat message: no `on chat` for it.
+            if E::effect_command(&data, st, host) {
+                return (true, None, Vec::new());
+            }
             if !st.engine.table().has_event(kind) || E::skip(&data) {
                 return (false, None, Vec::new());
             }
@@ -3586,11 +3650,8 @@ struct DirStore(String);
 
 impl carve_core::admin::ScriptStore for DirStore {
     fn list(&mut self) -> Result<Vec<String>, String> {
-        let entries = std::fs::read_dir(&self.0).map_err(|e| format!("can't read {}: {e}", self.0))?;
-        Ok(entries
-            .flatten()
-            .filter_map(|e| e.file_name().into_string().ok())
-            .collect())
+        carve_core::admin::script_files(std::path::Path::new(&self.0))
+            .map_err(|e| format!("can't read {}: {e}", self.0))
     }
     fn read(&mut self, name: &str) -> Result<String, String> {
         std::fs::read_to_string(format!("{}/{name}", self.0)).map_err(|e| format!("can't read {name}: {e}"))
@@ -3598,6 +3659,41 @@ impl carve_core::admin::ScriptStore for DirStore {
     fn rename(&mut self, from: &str, to: &str) -> Result<(), String> {
         std::fs::rename(format!("{}/{from}", self.0), format!("{}/{to}", self.0))
             .map_err(|e| format!("can't rename {from} to {to}: {e}"))
+    }
+}
+
+/// Tab completion of `/carve <sub> ...`: script names and keywords.
+struct AdminSuggest {
+    sub: &'static str,
+}
+
+impl CommandSuggestionHandler for AdminSuggest {
+    async fn suggest(
+        &self,
+        _sender: CommandSender,
+        server: Server,
+        request: SuggestionRequest,
+    ) -> CommandSuggestions {
+        let typed = request.remaining;
+        let line = format!("{} {typed}", self.sub);
+        let values = with_state(&server, None, |st, _| {
+            carve_core::admin::suggest(&mut DirStore(st.scripts_dir()), &line).1
+        })
+        .unwrap_or_default();
+        // The server replaces the whole argument text, so the words already
+        // typed go in front.
+        let done = typed.rfind(' ').map_or("", |i| &typed[..=i]);
+        CommandSuggestions {
+            start: request.start,
+            length: u32::try_from(typed.len()).unwrap_or(0),
+            values: values
+                .into_iter()
+                .map(|v| CommandSuggestion {
+                    value: format!("{done}{v}"),
+                    tooltip: None,
+                })
+                .collect(),
+        }
     }
 }
 
@@ -3638,6 +3734,7 @@ impl CommandHandler for AdminCommand {
             {
                 // Write what changed before the scripts are replaced.
                 persist_now(st);
+                st.config = load_config(&st.data_dir);
                 // The old scripts see `on unload` before they are replaced.
                 events_step_jump::fire_unload_here(st, host, false);
             }
@@ -3957,6 +4054,16 @@ impl Plugin for Carve {
                 "Use Carve script commands",
                 PermissionDefault::Allow,
             ),
+            (
+                EFFECT_PERMS[0],
+                "Run effect commands from chat (turned on in config.sk)",
+                PermissionDefault::Deny,
+            ),
+            (
+                EFFECT_PERMS[1],
+                "Run effect commands from chat (turned on in config.sk)",
+                PermissionDefault::Deny,
+            ),
         ] {
             let p = Permission {
                 node: node.into(),
@@ -3987,12 +4094,12 @@ impl Plugin for Carve {
                         with_args: false,
                     })
                     .then(
-                        CommandNode::argument("args", &ArgumentType::String(StringType::Greedy)).execute(
-                            AdminCommand {
+                        CommandNode::argument("args", &ArgumentType::String(StringType::Greedy))
+                            .execute(AdminCommand {
                                 sub: name,
                                 with_args: true,
-                            },
-                        ),
+                            })
+                            .suggest(AdminSuggest { sub: name }),
                     ),
             );
         }
@@ -4142,6 +4249,7 @@ impl Plugin for Carve {
         modern::load(&mut engine, &data_dir);
         if let Ok(mut g) = STATE.try_lock() {
             *g = Some(State {
+                config: load_config(&data_dir),
                 addon_reload_at: None,
                 ext_registered,
                 at_prev: None,

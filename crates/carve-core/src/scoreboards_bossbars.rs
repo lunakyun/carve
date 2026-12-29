@@ -243,7 +243,8 @@ fn player(toks: &[Tok], env: &Env) -> Option<Expr> {
 
 fn who(toks: &[Tok], env: &Env) -> Option<Who> {
     match toks {
-        [a, b] if is(a, "all") && is(b, "players") => Some(Who::All),
+        [a, b] if (is(a, "all") || is(a, "online")) && is(b, "players") => Some(Who::All),
+        [a, b, c] if is(a, "all") && is(b, "online") && is(c, "players") => Some(Who::All),
         [a] if is(a, "everyone") => Some(Who::All),
         _ => player(toks, env).map(Who::One),
     }

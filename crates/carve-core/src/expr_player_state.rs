@@ -65,6 +65,12 @@ pub enum ExtFn {
     Stat(PStat),
     Facing,
     HeadLocation,
+    /// `player's head`: the eye position, or the skull where an item is wanted.
+    Head,
+    /// `feet location of x`, `player's feet`.
+    FeetLocation,
+    /// `safe location near x`.
+    SafeLocation,
     HiddenPlayers,
     FirstEmptySlot,
     Memory(MemKind),
@@ -91,7 +97,9 @@ pub fn ty(f: ExtFn) -> Ty {
         ExtFn::Stat(s) if s.is_ticks() => Ty::Timespan,
         ExtFn::Stat(_) | ExtFn::FirstEmptySlot | ExtFn::Memory(_) | ExtFn::Infinity(_) => Ty::Number,
         ExtFn::Facing | ExtFn::Hash(_) | ExtFn::Clock | ExtFn::ItemId | ExtFn::HexCode => Ty::Text,
-        ExtFn::HeadLocation | ExtFn::Highest => Ty::Location,
+        ExtFn::HeadLocation | ExtFn::Head | ExtFn::FeetLocation | ExtFn::SafeLocation | ExtFn::Highest => {
+            Ty::Location
+        }
         ExtFn::HiddenPlayers | ExtFn::Except | ExtFn::IndexOf(IndexSel::All) => Ty::List,
         ExtFn::IndexOf(_) => Ty::Object,
         ExtFn::PlayerFromUuid => Ty::Player,
@@ -104,7 +112,7 @@ pub fn ty(f: ExtFn) -> Ty {
 pub fn takes_player(f: ExtFn) -> bool {
     matches!(
         f,
-        ExtFn::Stat(_) | ExtFn::Facing | ExtFn::HeadLocation | ExtFn::HiddenPlayers | ExtFn::FirstEmptySlot
+        ExtFn::Stat(_) | ExtFn::Facing | ExtFn::HiddenPlayers | ExtFn::FirstEmptySlot
     )
 }
 
@@ -129,6 +137,7 @@ const OF_NAMES: &[(&[&str], ExtFn)] = &[
     (&["hotbar", "slot"], ExtFn::Stat(PStat::HotbarSlot)),
     (&["head", "location"], ExtFn::HeadLocation),
     (&["eye", "location"], ExtFn::HeadLocation),
+    (&["feet", "location"], ExtFn::FeetLocation),
     (&["hidden", "players"], ExtFn::HiddenPlayers),
     (&["exhaustion"], ExtFn::Stat(PStat::Exhaustion)),
     (&["glowing"], ExtFn::Stat(PStat::Glowing)),
@@ -190,7 +199,116 @@ pub fn alg_at(toks: &[Tok], i: usize) -> Option<(HashAlg, usize)> {
     None
 }
 
+/// `teleport x safely to y` as `teleport x to safe location at y`.
+pub fn rewrite_safe_teleport(toks: &[Tok]) -> Option<Vec<Tok>> {
+    let at = toks
+        .windows(2)
+        .position(|w| w[0].is_lit("safely") && w[1].is_lit("to"))?;
+    let verb = toks.iter().position(|t| t.is_lit("teleport"))?;
+    if verb >= at {
+        return None;
+    }
+    let mut out = toks.get(..at)?.to_vec();
+    out.push(Tok::Word("to".into()));
+    out.extend(["safe", "location", "at"].map(|w| Tok::Word(w.into())));
+    out.extend_from_slice(toks.get(at + 2..)?);
+    Some(out)
+}
+
 // ---- evaluation ----
+
+fn at_point(p: Option<(f64, f64, f64, String)>) -> Value {
+    match p {
+        Some((x, y, z, w)) => Value::Location {
+            x,
+            y,
+            z,
+            world: Some(w),
+        },
+        None => Value::None,
+    }
+}
+
+/// Blocks that hurt whoever stands on or in them.
+const DANGEROUS: &[&str] = &[
+    "lava",
+    "fire",
+    "soul_fire",
+    "magma_block",
+    "cactus",
+    "powder_snow",
+    "campfire",
+    "soul_campfire",
+    "sweet_berry_bush",
+    "wither_rose",
+];
+
+/// The most blocks `safe location` looks up through.
+const SAFE_SEARCH: i32 = 1024;
+
+/// The first standing spot at or above a place: solid, harmless ground and two
+/// free blocks (no liquid) over it. `<none>` when the column has none.
+fn safe_location(at: &Value, host: &mut dyn Host) -> Value {
+    let (x, y, z, world) = match at {
+        Value::Location { x, y, z, world } => (*x, *y, *z, world.clone()),
+        Value::Player(p) => match host.player_location(p) {
+            Some((x, y, z, w)) => (x, y, z, Some(w)),
+            None => return Value::None,
+        },
+        Value::Entity(e) => match host.entity_location(e) {
+            Some((x, y, z, w)) => (x, y, z, Some(w)),
+            None => return Value::None,
+        },
+        _ => return Value::None,
+    };
+    if !(x.is_finite() && y.is_finite() && z.is_finite()) {
+        return Value::None;
+    }
+    let (bx, bz) = (x.floor() as i32, z.floor() as i32);
+    // Above the highest block there is only air.
+    let Some(top) = host.top_block_y(world.as_deref(), bx, bz) else {
+        return Value::None;
+    };
+    let from = (y.floor() as i32).max(top.saturating_sub(SAFE_SEARCH));
+    let mut pos = crate::block_ops::BlockPos {
+        x: bx,
+        y: 0,
+        z: bz,
+        world: world.clone(),
+    };
+    let mut block = |y: i32, host: &mut dyn Host| {
+        pos.y = y;
+        host.block_type(&pos)
+            .map(|id| id.strip_prefix("minecraft:").map(str::to_string).unwrap_or(id))
+    };
+    let free = |id: &Option<String>, host: &mut dyn Host| {
+        id.as_deref().is_some_and(|id| {
+            !DANGEROUS.contains(&id)
+                && !matches!(id, "water" | "bubble_column")
+                && (matches!(id, "air" | "cave_air" | "void_air")
+                    || host.block_trait(id, crate::conditions_entity_block::BlockTrait::Passable)
+                        == Some(true))
+        })
+    };
+    let (mut ground, mut feet) = (block(from.saturating_sub(1), host), block(from, host));
+    for y in from..=top.saturating_add(1) {
+        let head = block(y.saturating_add(1), host);
+        let solid = ground.as_deref().is_some_and(|id| {
+            !DANGEROUS.contains(&id)
+                && host.block_trait(id, crate::conditions_entity_block::BlockTrait::Solid) == Some(true)
+        });
+        if solid && free(&feet, host) && free(&head, host) {
+            return Value::Location {
+                x: f64::from(bx) + 0.5,
+                y: f64::from(y),
+                z: f64::from(bz) + 0.5,
+                world,
+            };
+        }
+        (ground, feet) = (feet, head);
+    }
+    Value::None
+}
 
 fn player_of(v: &Value) -> Option<&PlayerRef> {
     match v {
@@ -268,15 +386,16 @@ pub fn apply(f: ExtFn, a: &[Value], host: &mut dyn Host) -> Value {
             }
             None => Value::None,
         },
-        ExtFn::HeadLocation => match player_of(arg).and_then(|p| host.eye_location(p)) {
-            Some((x, y, z, w)) => Value::Location {
-                x,
-                y,
-                z,
-                world: Some(w),
-            },
-            None => Value::None,
-        },
+        // Players arrive here resolved (see `eval_ext`).
+        ExtFn::HeadLocation | ExtFn::Head => at_point(match arg {
+            Value::Entity(e) => host.entity_eye_location(e),
+            v => player_of(v).and_then(|p| host.eye_location(p)),
+        }),
+        ExtFn::FeetLocation => at_point(match arg {
+            Value::Entity(e) => host.entity_location(e),
+            v => player_of(v).and_then(|p| host.player_location(p)),
+        }),
+        ExtFn::SafeLocation => safe_location(arg, host),
         ExtFn::HiddenPlayers => match player_of(arg) {
             Some(p) => {
                 let others = host.online_players();

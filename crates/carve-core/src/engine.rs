@@ -19,6 +19,8 @@ use crate::vars::{Locals, Variables};
 pub const DEFAULT_MAX_INSTRUCTIONS: usize = 100_000;
 /// How deep functions may call each other (recursion included).
 pub const MAX_CALL_DEPTH: usize = 64;
+/// The file name of a chat effect command in logs and errors.
+pub const EFFECT_FILE: &str = "effect command";
 /// Longest text a script may build, in bytes.
 pub const MAX_TEXT_BYTES: usize = 1 << 20;
 /// Runs that may be waiting at once, in all scripts.
@@ -815,19 +817,40 @@ impl Engine {
         sender: Recipient,
         host: &mut dyn Host,
     ) -> Result<(), Vec<ScriptError>> {
+        self.run_line_in("run", line, sender, host)
+    }
+
+    /// An effect command from chat: like [`run_line`](Self::run_line), with
+    /// `player` as the sender, and errors while running told to them too.
+    pub fn run_effect_command(
+        &mut self,
+        line: &str,
+        player: PlayerRef,
+        host: &mut dyn Host,
+    ) -> Result<(), Vec<ScriptError>> {
+        self.run_line_in(EFFECT_FILE, line, Recipient::Player(player), host)
+    }
+
+    fn run_line_in(
+        &mut self,
+        file: &str,
+        line: &str,
+        sender: Recipient,
+        host: &mut dyn Host,
+    ) -> Result<(), Vec<ScriptError>> {
         let src = format!(
             "command /carve-run-line:\n    trigger:\n        {}\n",
             line.trim()
         );
         let mut files: Vec<(String, String)> =
             self.sources.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
-        files.push(("run".to_string(), src));
+        files.push((file.to_string(), src));
         let (compiled, _) =
             crate::addons::compile_with(self.addons.set(), || crate::compile::compile_all(&files));
         let mine: Vec<ScriptError> = compiled
             .errors
             .into_iter()
-            .filter(|e| e.file == "run")
+            .filter(|e| e.file == file)
             .map(|mut e| {
                 e.line = 1;
                 e
@@ -839,10 +862,10 @@ impl Engine {
         let Some(trig) = compiled
             .files
             .into_iter()
-            .find(|(n, _)| n == "run")
+            .find(|(n, _)| n == file)
             .and_then(|(_, t)| t.into_iter().next())
         else {
-            return Err(vec![ScriptError::new("run", 1, "nothing to run")]);
+            return Err(vec![ScriptError::new(file, 1, "nothing to run")]);
         };
         let mut ctx = EventCtx::console();
         if let Recipient::Player(p) = &sender {
@@ -1261,6 +1284,9 @@ impl Engine {
                 };
                 let line = code.lines.get(ex.pc).copied().unwrap_or(code.line);
                 if self.budget == 0 {
+                    if &*code.file == EFFECT_FILE {
+                        host.send_message(&ex.ctx.sender, "\u{a7}cStopped: it ran too long.");
+                    }
                     host.log(
                         LogLevel::Error,
                         &format!(
@@ -1379,6 +1405,9 @@ impl Engine {
                         }
                         if e != SILENT && ex.catches.is_empty() {
                             host.log(LogLevel::Error, &format!("{}:{}: {}", code.file, line, e));
+                            if &*code.file == EFFECT_FILE {
+                                host.send_message(&ex.ctx.sender, &format!("\u{a7}c{e}"));
+                            }
                         }
                         return Step::Abort;
                     }
@@ -1810,17 +1839,23 @@ impl Engine {
                 right,
                 negate,
             } => {
-                let needle = self.text(right, ex, host)?.to_lowercase();
-                // `{list::*} contains x` checks the items.
-                if let (Expr::Var(v), TextOp::Contains) = (left, op)
-                    && v.list
+                // `{list::*} contains x` and `all players contain x` check the items.
+                if *op == TextOp::Contains
+                    && (matches!(left, Expr::Var(v) if v.list)
+                        || matches!(left, Expr::Ent(_) | Expr::Items(_)))
                 {
-                    let items = self.list_items(v, ex, host)?;
-                    let hit = items
-                        .iter()
-                        .any(|(_, item)| item.to_string().to_lowercase() == needle);
+                    let items = self.many(std::slice::from_ref(left), ex, host)?;
+                    let want = self.eval(right, ex, host)?;
+                    let hit = if matches!(want, Value::Entity(_)) {
+                        // Two wolves print the same: compare the entity itself.
+                        items.iter().any(|item| item.loose_eq(&want))
+                    } else {
+                        let needle = self.text(right, ex, host)?.to_lowercase();
+                        items.iter().any(|item| item.to_string().to_lowercase() == needle)
+                    };
                     return Ok(hit != *negate);
                 }
+                let needle = self.text(right, ex, host)?.to_lowercase();
                 let hay = self.text(left, ex, host)?.to_lowercase();
                 let hit = match op {
                     TextOp::Contains => hay.contains(&needle),
@@ -2121,15 +2156,15 @@ impl Engine {
                             .map(|(k, _)| Value::Text(k)),
                     );
                 }
-                Expr::ItemInfo(..) => match self.eval(e, ex, host)? {
-                    Value::List(l) => out.extend(l),
+                // Any other list (`all entities`, a function, ...) is spread
+                // too: a list is never one item of another list.
+                _ => match self.eval(e, ex, host)? {
+                    Value::List(l) => {
+                        self.charge(l.len() / 2)?;
+                        out.extend(l);
+                    }
                     v => out.push(v),
                 },
-                Expr::Ext(..) => match self.eval(e, ex, host)? {
-                    Value::List(v) => out.extend(v),
-                    v => out.push(v),
-                },
-                _ => out.push(self.eval(e, ex, host)?),
             }
         }
         Ok(out)
@@ -2945,8 +2980,14 @@ impl Engine {
                     host.teleport(&p, x, y, z);
                 }
             }
-            Effect::TeleportTo(p, loc) => {
-                let loc = self.eval(loc, ex, host)?;
+            Effect::TeleportTo(p, to) => {
+                let loc = self.eval(to, ex, host)?;
+                // No safe spot (`teleport player safely to ...`): stay put.
+                if matches!(to, Expr::Ext(crate::expr_player_state::ExtFn::SafeLocation, _))
+                    && matches!(loc, Value::None)
+                {
+                    return Ok(None);
+                }
                 let Some((x, y, z, world)) = self.as_location(&loc, ex, host) else {
                     return Err(format!("expected a location, got {} ({loc})", loc.type_name()));
                 };
@@ -3059,17 +3100,24 @@ impl Engine {
                 let key = self.key(v, ex, host)?.into_owned();
                 let prefix = key.strip_suffix('*').unwrap_or(&key);
                 let add = matches!(e, Effect::ListAdd(..));
-                match (v.local, add) {
-                    (true, true) => ex.locals.list_push(prefix, val),
-                    (true, false) => ex.locals.list_remove(prefix, &val),
-                    (false, true) => {
-                        self.vars.list_push(prefix, val);
-                        self.mark_dirty(host);
+                // `add all players to {x::*}` adds each player.
+                let vals = match val {
+                    Value::List(l) => {
+                        self.charge(l.len() / 2)?;
+                        l
                     }
-                    (false, false) => {
-                        self.vars.list_remove(prefix, &val);
-                        self.mark_dirty(host);
+                    v => vec![v],
+                };
+                for val in vals {
+                    match (v.local, add) {
+                        (true, true) => ex.locals.list_push(prefix, val),
+                        (true, false) => ex.locals.list_remove(prefix, &val),
+                        (false, true) => self.vars.list_push(prefix, val),
+                        (false, false) => self.vars.list_remove(prefix, &val),
                     }
+                }
+                if !v.local {
+                    self.mark_dirty(host);
                 }
             }
             Effect::Delete(v) => {

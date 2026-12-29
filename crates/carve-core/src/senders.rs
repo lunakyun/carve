@@ -24,6 +24,7 @@ pub const SENDER_EFFECT_PATTERNS: &[(&str, EffKind)] = &[
         "send %text% to (all|every) [online] (player|players)",
         EffKind::SendAllPlayers,
     ),
+    ("(message|send) %text% to online players", EffKind::SendAllPlayers),
     ("message %text% [to %player%]", EffKind::Send),
     ("clear %variable%", EffKind::Delete),
     (

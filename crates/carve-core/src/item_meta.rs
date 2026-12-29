@@ -356,6 +356,10 @@ pub enum ItemInfo {
     Name,
     Lore,
     Enchants,
+    /// `supported enchantments of x`: the ones that can go on the item.
+    SupportedEnchants,
+    /// `preferred enchantments of x`: the ones the enchanting table offers.
+    PreferredEnchants,
     /// The item type alone: no amount, no meta.
     Type,
     Amount,
@@ -757,7 +761,24 @@ pub fn info(what: ItemInfo, v: &Value) -> Value {
                 })
                 .unwrap_or_default(),
         ),
-        (ItemInfo::Lore | ItemInfo::Enchants, _) => Value::List(Vec::new()),
+        (ItemInfo::SupportedEnchants | ItemInfo::PreferredEnchants, Value::Item { id, .. }) => Value::List(
+            crate::data::enchant_items::ENCHANT_ITEMS
+                .iter()
+                .filter(|(_, supported, preferred)| {
+                    let on = if what == ItemInfo::SupportedEnchants {
+                        supported
+                    } else {
+                        preferred
+                    };
+                    on.contains(&id.as_str())
+                })
+                .map(|(e, ..)| Value::Text(spec_text(e, 0)))
+                .collect(),
+        ),
+        (
+            ItemInfo::Lore | ItemInfo::Enchants | ItemInfo::SupportedEnchants | ItemInfo::PreferredEnchants,
+            _,
+        ) => Value::List(Vec::new()),
         _ => Value::None,
     }
 }

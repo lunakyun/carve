@@ -167,6 +167,34 @@ pub enum Op {
     CurrentInput,
     /// `random element out of "a" and "b"`: args: the list.
     RandomOf,
+    /// `first element of all players`: args: the list.
+    FirstOf,
+    /// `last element of all players`: args: the list.
+    LastOf,
+    /// `element 2 of all players`: args: the list, the number.
+    NthOf,
+    /// `join all players with ", "`: args: the list, the separator.
+    JoinOf,
+    /// `enchantment level of sharpness of x`: args: the enchantment, the item.
+    LevelOf,
+}
+
+pub(crate) fn random_of(src: crate::list_ops::ListSrc) -> Expr {
+    node(Op::RandomOf, vec![Expr::Items(Box::new(src))])
+}
+
+pub(crate) fn element_of(sel: crate::list_literals::ElemSel, src: crate::list_ops::ListSrc) -> Expr {
+    use crate::list_literals::ElemSel;
+    let list = Expr::Items(Box::new(src));
+    match sel {
+        ElemSel::First => node(Op::FirstOf, vec![list]),
+        ElemSel::Last => node(Op::LastOf, vec![list]),
+        ElemSel::Nth(n) => node(Op::NthOf, vec![list, *n]),
+    }
+}
+
+pub(crate) fn join_of(src: crate::list_ops::ListSrc, sep: Expr) -> Expr {
+    node(Op::JoinOf, vec![Expr::Items(Box::new(src)), sep])
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -178,7 +206,9 @@ pub struct Node {
 impl Node {
     pub fn ty(&self) -> Ty {
         match self.op {
-            Op::RegionAt | Op::RandomOf => Ty::Object,
+            Op::RegionAt | Op::RandomOf | Op::FirstOf | Op::LastOf | Op::NthOf => Ty::Object,
+            Op::JoinOf => Ty::Text,
+            Op::LevelOf => Ty::Number,
             Op::Prefix | Op::Suffix | Op::CurrentInput => Ty::Text,
             Op::Offhand => Ty::Item,
         }
@@ -213,6 +243,54 @@ impl Engine {
                 } else {
                     let i = ((self.next_random(host) * items.len() as f64) as usize).min(items.len() - 1);
                     items.into_iter().nth(i).unwrap_or(Value::None)
+                }
+            }
+            Op::FirstOf | Op::LastOf | Op::NthOf | Op::JoinOf => {
+                let Some(a) = n.args.first() else {
+                    return Ok(Value::None);
+                };
+                let mut items = match self.eval(a, ex, host)? {
+                    Value::List(l) => l,
+                    Value::None => Vec::new(),
+                    v => vec![v],
+                };
+                let second = n.args.get(1);
+                match n.op {
+                    Op::FirstOf => items.into_iter().next().unwrap_or(Value::None),
+                    Op::LastOf => items.pop().unwrap_or(Value::None),
+                    Op::NthOf => {
+                        let i = match second {
+                            Some(e) => self.num(e, ex, host)?,
+                            None => 0.0,
+                        };
+                        if i >= 1.0 && i.fract() == 0.0 {
+                            items.into_iter().nth(i as usize - 1).unwrap_or(Value::None)
+                        } else {
+                            Value::None
+                        }
+                    }
+                    _ => {
+                        let sep = match second {
+                            Some(e) => self.text(e, ex, host)?,
+                            None => String::new(),
+                        };
+                        if sep.len().saturating_mul(items.len()) > crate::engine::MAX_TEXT_BYTES {
+                            return Err("this join would make a text that is too long".into());
+                        }
+                        let items: Vec<(String, Value)> =
+                            items.into_iter().map(|v| (String::new(), v)).collect();
+                        Value::Text(crate::text_join_split::join_values(&items, &sep))
+                    }
+                }
+            }
+            Op::LevelOf => {
+                let (Some(name), Some(item)) = (n.args.first(), n.args.get(1)) else {
+                    return Ok(Value::None);
+                };
+                let id = self.text(name, ex, host)?;
+                match self.eval(item, ex, host)? {
+                    Value::Item { meta, .. } => Value::Num(meta.map_or(0.0, |m| f64::from(m.level_of(&id)))),
+                    _ => Value::None,
                 }
             }
             Op::Prefix | Op::Suffix => Value::Text(String::new()),
@@ -318,6 +396,20 @@ impl P<'_> {
     /// Expressions of this module by their first word. `Ok(None)`: not ours.
     pub(crate) fn compat_head(&mut self, lw: &str) -> Result<Option<Expr>, String> {
         let e = match lw {
+            "enchantment" | "enchant"
+                if crate::enchant_ops::level_read(self.toks.get(self.pos..).unwrap_or_default())
+                    .is_some() =>
+            {
+                let Some((id, used)) =
+                    crate::enchant_ops::level_read(self.toks.get(self.pos..).unwrap_or_default())
+                else {
+                    return Ok(None);
+                };
+                self.pos += used;
+                let item = self.primary()?;
+                let name = Expr::Text(vec![crate::expr::Part::Lit(id.to_string())]);
+                node(Op::LevelOf, vec![name, item])
+            }
             "region" | "regions" if self.compat_lit(0, "at") => {
                 self.pos += 1;
                 let at = self.primary()?;
@@ -331,7 +423,9 @@ impl P<'_> {
                 if self.pos >= self.toks.len() {
                     self.hit_end.set(true);
                 }
-                let (first, mut end) = crate::list_ops::parse_src_at(self.toks, self.pos, self.env, false)?;
+                // A longer span may still parse (`... in radius 5 of player`).
+                let (first, mut end) = crate::list_ops::parse_src_at(self.toks, self.pos, self.env, false)
+                    .inspect_err(|_| self.hit_end.set(true))?;
                 let mut parts = vec![first];
                 let has_and = self.toks.iter().skip(end).any(|t| t.is_lit("and"));
                 while self

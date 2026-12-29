@@ -203,6 +203,8 @@ pub enum HeldOp {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum GapEff {
+    /// Add, remove or relevel some of an item's enchantments.
+    Enchants(Box<crate::enchant_ops::EnchFx>),
     SetSlot {
         slot: Expr,
         inv: Expr,
@@ -325,7 +327,7 @@ fn inv_value(toks: &[Tok], env: &Env) -> Option<Expr> {
 
 /// `player's tool`, `{_p}'s held item`, `tool of player`, `held item of player`.
 /// Gives the player expression.
-fn held(toks: &[Tok], env: &Env) -> Option<Expr> {
+pub(crate) fn held(toks: &[Tok], env: &Env) -> Option<Expr> {
     let toks = match toks {
         [t, rest @ ..] if t.is_lit("the") => rest,
         t => t,
@@ -360,7 +362,7 @@ fn held(toks: &[Tok], env: &Env) -> Option<Expr> {
 }
 
 /// `a, b and c`: one expression per part (top level commas and `and`).
-fn parts(toks: &[Tok], env: &Env) -> Result<Vec<Expr>, String> {
+pub(crate) fn parts(toks: &[Tok], env: &Env) -> Result<Vec<Expr>, String> {
     let mut out = Vec::new();
     for p in toks.split(|t| t.is_lit(",") || t.is_lit("and")) {
         if p.is_empty() {
@@ -394,6 +396,9 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
     let Some(Tok::Word(first)) = toks.first() else {
         return Ok(None);
     };
+    if let Some(fx) = crate::enchant_ops::parse_effect(toks, env)? {
+        return Ok(Some(eff(GapEff::Enchants(Box::new(fx)))));
+    }
     Ok(match first.to_ascii_lowercase().as_str() {
         "set" => set(toks, env)?,
         "open" => open(toks, env),
@@ -425,7 +430,9 @@ fn set(toks: &[Tok], env: &Env) -> Result<Option<GapEff>, String> {
         && of < to
         && let Some(inv) = inv_value(toks.get(of + 1..to).unwrap_or_default(), env)
     {
-        let item = sub(toks, to + 1, toks.len(), env).ok_or("expected an item after 'to'")?;
+        let item = sub(toks, to + 1, toks.len(), env)
+            .map(crate::expr::as_item)
+            .ok_or("expected an item after 'to'")?;
         let slot_toks = toks.get(2..of).unwrap_or_default();
         if let Some(slot) = sub(toks, 2, of, env) {
             if slot.ty(env) == Ty::List {

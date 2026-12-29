@@ -265,7 +265,7 @@ impl Engine {
         Ok(())
     }
 
-    fn held_texts(
+    pub(crate) fn held_texts(
         &mut self,
         list: &[Expr],
         ex: &mut Exec,
@@ -398,6 +398,7 @@ impl Engine {
         host: &mut dyn Host,
     ) -> Result<(), String> {
         match g {
+            GapEff::Enchants(fx) => self.enchant_edit(fx, ex, host)?,
             GapEff::SetSlot { slot, inv, item } => {
                 let s = self.slot_no(slot, ex, host)?;
                 let item = slot_item(self.eval(item, ex, host)?)?;

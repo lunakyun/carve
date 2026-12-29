@@ -323,6 +323,10 @@ impl Matcher<'_> {
                     let Some(Some(e)) = self.memo.exprs.get(&(ti, end)) else {
                         continue;
                     };
+                    let mut e = e.clone();
+                    if *want == Ty::Item {
+                        e = crate::expr::as_item(e);
+                    }
                     let got = e.ty(env);
                     if !want.accepts(got) {
                         if self.type_err.is_none() {
@@ -334,7 +338,6 @@ impl Matcher<'_> {
                         }
                         continue;
                     }
-                    let e = e.clone();
                     self.set_cap(*idx, Some(Capture::Expr(e)));
                     if self.seq(seq, si + 1, end) {
                         return true;

@@ -55,6 +55,12 @@ impl WasmHost<'_> {
         Some((x, y, z, world_name(&e.get_world())))
     }
 
+    pub(super) fn entity_eye_location(&mut self, r: &EntityRef) -> Option<(f64, f64, f64, String)> {
+        let e = self.find_entity(&r.uuid)?;
+        let (x, y, z) = e.get_eye_position();
+        Some((x, y, z, world_name(&e.get_world())))
+    }
+
     pub(super) fn entity_name(&mut self, r: &EntityRef) -> Option<String> {
         self.find_entity(&r.uuid)?.get_custom_name().map(|t| t.get_text())
     }
