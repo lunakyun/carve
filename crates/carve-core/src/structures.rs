@@ -186,6 +186,18 @@ fn default_line(l: &Line) -> Result<(bool, Line), String> {
         return Err(bad());
     }
     let t = l.text.trim();
+    // Skript lets the braces be left out: `coins::%player% = 0`.
+    let braced;
+    let t = if t.starts_with('{') {
+        t
+    } else {
+        let (name, value) = t.split_once('=').ok_or_else(bad)?;
+        if name.trim().is_empty() || name.contains(['"', '{', '}']) {
+            return Err(bad());
+        }
+        braced = format!("{{{}}} ={value}", name.trim());
+        &braced
+    };
     let inner = t.strip_prefix('{').ok_or_else(bad)?;
     let mut depth = 1usize;
     let mut close = None;

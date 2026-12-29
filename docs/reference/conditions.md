@@ -1124,6 +1124,7 @@ Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
 
 ```carve
 %object% is (a|an) player
+%object% is (a|an) (offline player|offlineplayer)
 %object% (is not|isn't) (a|an) player
 ```
 
@@ -2016,6 +2017,9 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 ```carve
 %object% is set
 %object% is not set
+%object% (exist|exists|are set)
+%object% (does not|doesn't|do not|don't) exist
+%object% (aren't|are not) set
 ```
 
 Whether a variable or value has a value. A list is set when it has at least one item.

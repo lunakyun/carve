@@ -4359,7 +4359,13 @@ pub const DOCS: &[Doc] = &[
         "Is set",
         V1,
         "syntax/conditions",
-        &["%object% is set", "%object% is not set"],
+        &[
+            "%object% is set",
+            "%object% is not set",
+            "%object% (exist|exists|are set)",
+            "%object% (does not|doesn't|do not|don't) exist",
+            "%object% (aren't|are not) set",
+        ],
         "Whether a variable or value has a value. A list is set when it has at least one item.",
         "if {home::%uuid of player%} is not set:\n    send \"No home yet\" to player",
     ),
@@ -4531,6 +4537,7 @@ pub const DOCS: &[Doc] = &[
         "syntax/senders",
         &[
             "%object% is (a|an) player",
+            "%object% is (a|an) (offline player|offlineplayer)",
             "%object% (is not|isn't) (a|an) player",
         ],
         "Whether a value, usually `sender`, is a player.",

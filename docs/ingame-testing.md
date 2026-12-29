@@ -84,6 +84,7 @@ Checks per area (2026-11-15):
 | gaps | 25730 | 86 | 0 |
 | recheck | 25840 | 57 | 0 |
 | build | 25850 | 62 | 0 |
+| scripts-logic | 25860 | 0 | 0 |
 | feedback | 25800 | 32 | 0 |
 | new-content | 25780 | 43 | 0 |
 | addons | 25790 | 45 | 0 |

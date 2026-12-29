@@ -1901,6 +1901,55 @@ pub fn alias(joined: &str) -> Option<&'static str> {
         "gold_leggings" => "golden_leggings",
         "gold_boots" => "golden_boots",
         "bed" | "beds" => "#bed",
+        "door" | "doors" => "#door",
+        "wooden_door" | "wooden_doors" => "#wooden_door",
+        "trapdoor" | "trapdoors" => "#trapdoor",
+        "wooden_trapdoor" | "wooden_trapdoors" => "#wooden_trapdoor",
+        "sign" | "signs" => "#sign",
+        "button" | "buttons" => "#button",
+        "fence" | "fences" => "#fence",
+        "fence_gate" | "fence_gates" => "#fence_gate",
+        "pressure_plate" | "pressure_plates" => "#pressure_plate",
+        "slab" | "slabs" => "#slab",
+        "stairs" => "#stairs",
+        "wool" | "wools" => "#wool",
+        "log" | "logs" => "#log",
+        "planks" => "#planks",
+        "leaves" => "#leaves",
+        "sapling" | "saplings" => "#sapling",
+        "ore" | "ores" => "#ore",
+        "white_glass" => "white_stained_glass",
+        "white_glass_pane" => "white_stained_glass_pane",
+        "orange_glass" => "orange_stained_glass",
+        "orange_glass_pane" => "orange_stained_glass_pane",
+        "magenta_glass" => "magenta_stained_glass",
+        "magenta_glass_pane" => "magenta_stained_glass_pane",
+        "light_blue_glass" => "light_blue_stained_glass",
+        "light_blue_glass_pane" => "light_blue_stained_glass_pane",
+        "yellow_glass" => "yellow_stained_glass",
+        "yellow_glass_pane" => "yellow_stained_glass_pane",
+        "lime_glass" => "lime_stained_glass",
+        "lime_glass_pane" => "lime_stained_glass_pane",
+        "pink_glass" => "pink_stained_glass",
+        "pink_glass_pane" => "pink_stained_glass_pane",
+        "gray_glass" => "gray_stained_glass",
+        "gray_glass_pane" => "gray_stained_glass_pane",
+        "light_gray_glass" => "light_gray_stained_glass",
+        "light_gray_glass_pane" => "light_gray_stained_glass_pane",
+        "cyan_glass" => "cyan_stained_glass",
+        "cyan_glass_pane" => "cyan_stained_glass_pane",
+        "purple_glass" => "purple_stained_glass",
+        "purple_glass_pane" => "purple_stained_glass_pane",
+        "blue_glass" => "blue_stained_glass",
+        "blue_glass_pane" => "blue_stained_glass_pane",
+        "brown_glass" => "brown_stained_glass",
+        "brown_glass_pane" => "brown_stained_glass_pane",
+        "green_glass" => "green_stained_glass",
+        "green_glass_pane" => "green_stained_glass_pane",
+        "red_glass" => "red_stained_glass",
+        "red_glass_pane" => "red_stained_glass_pane",
+        "black_glass" => "black_stained_glass",
+        "black_glass_pane" => "black_stained_glass_pane",
         "mob_spawner" => "spawner",
         "grass" => "short_grass",
         "endstone" => "end_stone",
@@ -1915,6 +1964,14 @@ fn in_kind(kind: &str, id: &str) -> bool {
         "#armor" => ["_helmet", "_chestplate", "_leggings", "_boots"]
             .iter()
             .any(|s| id.ends_with(s)),
+        // Every door and trapdoor but the metal ones.
+        "#wooden_door" | "#wooden_trapdoor" => {
+            let base = kind.trim_start_matches("#wooden_");
+            id.ends_with(&format!("_{base}"))
+                && !["iron_", "copper", "waxed", "exposed_", "weathered_", "oxidized_"]
+                    .iter()
+                    .any(|m| id.contains(m))
+        }
         k => id.ends_with(&format!("_{}", k.trim_start_matches('#'))),
     }
 }

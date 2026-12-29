@@ -207,6 +207,9 @@ fn every_condition_pattern_parses() {
     let conds = [
         "{x} is set",
         "{x} is not set",
+        "{x} exists",
+        "{x} does not exist",
+        "{x} are not set",
         "{x} is not 5",
         "{x} != 5",
         "{x} is 5",

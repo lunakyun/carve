@@ -95,15 +95,11 @@ fn bad_statement_is_skipped_rest_of_trigger_runs() {
 fn bad_if_skips_its_block_and_dangling_else() {
     let src = "on join:\n    if blorp is wibble wobble:\n        broadcast \"in if\"\n    else:\n        broadcast \"in else\"\n    broadcast \"after\"\n";
     let (mut e, errs) = load(src);
-    assert_eq!(errs.len(), 2, "{errs:?}");
+    // One broken line, one error: the `else` goes with its `if`.
+    assert_eq!(errs.len(), 1, "{errs:?}");
     assert_eq!(errs[0].line, 2);
     assert!(
         errs[0].msg.contains("can't understand this condition"),
-        "{errs:?}"
-    );
-    assert_eq!(errs[1].line, 4);
-    assert!(
-        errs[1].msg.contains("'else' has to be placed just after"),
         "{errs:?}"
     );
     assert_eq!(join(&mut e), ["after"]);
@@ -113,11 +109,7 @@ fn bad_if_skips_its_block_and_dangling_else() {
 fn bad_else_if_ends_the_chain() {
     let src = "on join:\n    if 1 is 2:\n        broadcast \"a\"\n    else if blorp blorp:\n        broadcast \"b\"\n    else:\n        broadcast \"c\"\n    broadcast \"after\"\n";
     let (mut e, errs) = load(src);
-    assert_eq!(
-        errs.iter().map(|e| e.line).collect::<Vec<_>>(),
-        [4, 6],
-        "{errs:?}"
-    );
+    assert_eq!(errs.iter().map(|e| e.line).collect::<Vec<_>>(), [4], "{errs:?}");
     assert_eq!(join(&mut e), ["after"]);
 }
 

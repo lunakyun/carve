@@ -3199,7 +3199,10 @@ impl P<'_> {
             self.hit_end.set(true);
         }
         self.pos += 1;
-        if ["block", "blocks", "meter", "meters"].iter().any(|w| self.is_word(0, w)) {
+        if ["block", "blocks", "meter", "meters"]
+            .iter()
+            .any(|w| self.is_word(0, w))
+        {
             self.pos += 1;
         }
         let dir = match self.toks.get(self.pos) {
@@ -4115,9 +4118,11 @@ impl P<'_> {
             "loop-value" | "loop-iteration" | "loop-counter" | "loop-entity" | "loop-block" | "loop-item"
             | "loop-itemtype" | "loop-location" | "loop-world" | "loop-offlineplayer" | "loop-text"
             | "loop-string" | "loop-object" | "loop-livingentity" => None,
+            // In a list of numbers it is the value, in `loop N times` the count.
+            "loop-number" | "loop-integer" if !loops.contains(&LoopKind::Times) => None,
             "loop-player" => Some(LoopKind::Players),
             "loop-index" => Some(LoopKind::List),
-            "loop-number" => Some(LoopKind::Times),
+            "loop-number" | "loop-integer" => Some(LoopKind::Times),
             _ => {
                 return Err(format!(
                     "unknown loop value '{word}' (use loop-value, loop-player, loop-index, loop-number or loop-iteration)"
@@ -4350,9 +4355,18 @@ fn arg_kind(word: &str) -> Option<Ty> {
 
 /// `coordinate`, `coord` and their plurals.
 fn is_coordinate(t: &Tok) -> bool {
-    ["coordinate", "coordinates", "coord", "coords", "pos", "position", "loc", "location"]
-        .iter()
-        .any(|w| t.is_lit(w))
+    [
+        "coordinate",
+        "coordinates",
+        "coord",
+        "coords",
+        "pos",
+        "position",
+        "loc",
+        "location",
+    ]
+    .iter()
+    .any(|w| t.is_lit(w))
 }
 
 /// Parse a `"hello %player%!"` template body. `%%` is a literal percent sign.

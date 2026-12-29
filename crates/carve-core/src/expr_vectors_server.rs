@@ -127,7 +127,11 @@ fn node(op: Op, args: Vec<Expr>, ty: Ty) -> Expr {
 
 /// `-v` for a vector.
 pub fn vector_of(x: f64, y: f64, z: f64) -> Expr {
-    node(Op::New, vec![Expr::Num(x), Expr::Num(y), Expr::Num(z)], Ty::Vector)
+    node(
+        Op::New,
+        vec![Expr::Num(x), Expr::Num(y), Expr::Num(z)],
+        Ty::Vector,
+    )
 }
 
 /// `place offset by vector`.

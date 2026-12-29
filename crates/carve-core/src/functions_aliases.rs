@@ -67,7 +67,12 @@ pub fn axis_angle(angle_deg: f64, x: f64, y: f64, z: f64) -> Result<Value, Strin
 pub fn for_each_line(line: &Line) -> Option<Line> {
     let head = line.head();
     let lower = head.to_ascii_lowercase();
-    let rest = lower.strip_prefix("for each ")?;
+    // `for each x in`, or `for {_x} in` (only with a variable).
+    let rest = lower.strip_prefix("for each ").or_else(|| {
+        lower
+            .strip_prefix("for ")
+            .filter(|r| r.starts_with('{') || r.starts_with("key {"))
+    })?;
     let off = head.len() - rest.len();
     let body = head.get(off..)?;
     let at = find_in(body)?;
@@ -75,13 +80,25 @@ pub fn for_each_line(line: &Line) -> Option<Line> {
     if who.is_empty() || src.is_empty() {
         return None;
     }
-    let mut children = Vec::with_capacity(line.children.len() + 1);
-    if who.starts_with('{') && who.ends_with('}') {
-        children.push(Line {
-            num: line.num,
-            text: format!("set {who} to loop-value"),
-            children: Vec::new(),
-        });
+    let mut children = Vec::with_capacity(line.children.len() + 2);
+    let set = |var: &str, to: &str| Line {
+        num: line.num,
+        text: format!("set {var} to {to}"),
+        children: Vec::new(),
+    };
+    let var = |v: &str| v.starts_with('{') && v.ends_with('}') && v.matches('{').count() == 1;
+    // `{_key}, {_value}` and `key {_k} and value {_v}`.
+    let pair = who
+        .strip_prefix("key ")
+        .and_then(|w| w.split_once(" and value "))
+        .or_else(|| who.split_once(','));
+    match pair.map(|(k, v)| (k.trim(), v.trim())) {
+        Some((k, v)) if var(k) && var(v) => {
+            children.push(set(k, "loop-index"));
+            children.push(set(v, "loop-value"));
+        }
+        _ if var(who) => children.push(set(who, "loop-value")),
+        _ => {}
     }
     children.extend(line.children.iter().cloned());
     Some(Line {
