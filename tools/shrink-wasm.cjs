@@ -2,7 +2,7 @@
 // drops the debug names. Only features Pumpkin's runtime accepts are on; with more,
 // the server refuses the file.
 //
-// node tools/shrink-wasm.js <in.wasm> <out.wasm> <path to binaryen's wasm-opt>
+// node tools/shrink-wasm.cjs <in.wasm> <out.wasm> <path to binaryen's wasm-opt>
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process')
 const [src, dst, opt] = process.argv.slice(2)
 const b = fs.readFileSync(src)

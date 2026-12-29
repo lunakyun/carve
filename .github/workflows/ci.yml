@@ -45,7 +45,7 @@ jobs:
           cp target/wasm32-wasip3/release/carve.wasm dist/
           cargo build -p carve-wasm --release --target wasm32-wasip3
           npm install --prefix "$RUNNER_TEMP/opt" --ignore-scripts --no-audit --no-fund binaryen@134.0.0
-          node tools/shrink-wasm.js target/wasm32-wasip3/release/carve.wasm dist/carve-small.wasm "$RUNNER_TEMP/opt/node_modules/binaryen/bin/wasm-opt"
+          node tools/shrink-wasm.cjs target/wasm32-wasip3/release/carve.wasm dist/carve-small.wasm "$RUNNER_TEMP/opt/node_modules/binaryen/bin/wasm-opt"
           # Hosts with a 5 MB upload limit need this one.
           test "$(stat -c %s dist/carve-small.wasm)" -lt 5000000
           cp .github/release-notes.md dist/
