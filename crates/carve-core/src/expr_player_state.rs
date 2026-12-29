@@ -228,6 +228,7 @@ fn at_point(p: Option<(f64, f64, f64, String)>) -> Value {
             y,
             z,
             world: Some(w),
+            rot: None,
         },
         None => Value::None,
     }
@@ -254,7 +255,7 @@ const SAFE_SEARCH: i32 = 1024;
 /// free blocks (no liquid) over it. `<none>` when the column has none.
 fn safe_location(at: &Value, host: &mut dyn Host) -> Value {
     let (x, y, z, world) = match at {
-        Value::Location { x, y, z, world } => (*x, *y, *z, world.clone()),
+        Value::Location { x, y, z, world, .. } => (*x, *y, *z, world.clone()),
         Value::Player(p) => match host.player_location(p) {
             Some((x, y, z, w)) => (x, y, z, Some(w)),
             None => return Value::None,
@@ -307,6 +308,7 @@ fn safe_location(at: &Value, host: &mut dyn Host) -> Value {
                 y: f64::from(y),
                 z: f64::from(bz) + 0.5,
                 world,
+                rot: None,
             };
         }
         (ground, feet) = (feet, head);
@@ -458,6 +460,7 @@ pub fn apply(f: ExtFn, a: &[Value], host: &mut dyn Host) -> Value {
                     y: f64::from(y),
                     z: bz,
                     world,
+                    rot: None,
                 },
                 None => Value::None,
             }

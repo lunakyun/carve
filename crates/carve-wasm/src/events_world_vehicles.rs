@@ -85,6 +85,7 @@ fn block(x: i32, y: i32, z: i32, world: Option<String>) -> Value {
         y: f64::from(y),
         z: f64::from(z),
         world,
+        rot: None,
     }
 }
 
@@ -94,6 +95,7 @@ fn pos(p: (f64, f64, f64), world: Option<String>) -> Value {
         y: p.1,
         z: p.2,
         world,
+        rot: None,
     }
 }
 

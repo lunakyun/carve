@@ -115,6 +115,7 @@ impl Engine {
                         y: y + n * f64::from(dy),
                         z: z + n * f64::from(dz),
                         world,
+                        rot: None,
                     },
                     None => Value::None,
                 }
@@ -144,6 +145,7 @@ impl Engine {
                     y,
                     z: z + n * (f * fz + s * rz),
                     world,
+                    rot: None,
                 }
             }
             TextOp::ChunkX | TextOp::ChunkZ => {
@@ -163,7 +165,13 @@ impl Engine {
                 let Some(a) = arg(0) else { return Ok(Value::None) };
                 let v = self.eval(a, ex, host)?;
                 match online(&v, &mut ex.seen, host).and_then(|p| host.compass_target(&p)) {
-                    Some((x, y, z, world)) => Value::Location { x, y, z, world },
+                    Some((x, y, z, world)) => Value::Location {
+                        x,
+                        y,
+                        z,
+                        world,
+                        rot: None,
+                    },
                     None => Value::None,
                 }
             }

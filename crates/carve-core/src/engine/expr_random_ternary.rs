@@ -136,7 +136,13 @@ impl Engine {
             },
             Read::RespawnLocation => match player(&operand, ex, host).and_then(|p| host.respawn_location(&p))
             {
-                Some((x, y, z)) => Value::Location { x, y, z, world: None },
+                Some((x, y, z)) => Value::Location {
+                    x,
+                    y,
+                    z,
+                    world: None,
+                    rot: None,
+                },
                 None => Value::None,
             },
             Read::SeaLevel => {

@@ -236,6 +236,20 @@
     },
     {
       "category": "event",
+      "description": "A block is told that a neighbour changed. Has event-location. Can be cancelled.",
+      "example": "",
+      "id": "block_physics",
+      "name": "Block physics",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "on physics",
+        "on block physics"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "A player places a block. Can be cancelled.",
       "example": "on place:\n    add 1 to {placed::%player%}",
       "id": "place",
@@ -638,6 +652,20 @@
     },
     {
       "category": "event",
+      "description": "A player has been in bed for five seconds.",
+      "example": "",
+      "id": "deep_sleep",
+      "name": "Deep sleep",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "on deep sleep",
+        "on player deep sleep"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "A player clicks a button of a dialog. Has `dialog button`, `dialog click id` and `dialog answer`. Cancel it to stop the button's own code.",
       "example": "on dialog click:\n    send \"%dialog button%\" to player",
       "id": "dialog_click",
@@ -728,6 +756,19 @@
       "page": "syntax/triggers",
       "patterns": [
         "on enchant prepare"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
+      "description": "An enderman turns on a player. Has player; event-entity is the enderman. Can be cancelled.",
+      "example": "",
+      "id": "enderman_enrage",
+      "name": "Enderman enrage",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "on enderman enrage"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -1622,6 +1663,19 @@
     },
     {
       "category": "event",
+      "description": "A player takes the result of a villager trade. event-item is what was bought. Can be cancelled.",
+      "example": "",
+      "id": "player_trade",
+      "name": "Player trade",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "on player trade"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "A player is about to be sent to another server. Cancel it to keep them here.",
       "example": "on player transfer:\n    send \"%transfer host%:%transfer port%\" to player",
       "id": "player_transfer",
@@ -2510,6 +2564,19 @@
     },
     {
       "category": "effect",
+      "description": "Adds an explosion to the rocket a player holds.",
+      "example": "add star firework colored red to firework effects of player's tool",
+      "id": "add_firework",
+      "name": "Add firework effects",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "add %fireworkeffect% to [the] firework [effects] of <player>'s (tool|off hand item)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Adds items to, or takes up to that many items from, a player's inventory.",
       "example": "remove 2 diamonds from player",
       "id": "inventory_items",
@@ -2815,6 +2882,20 @@
     },
     {
       "category": "effect",
+      "description": "Changes how far a furnace is, how long an item takes or how long the fuel lasts.",
+      "example": "set fuel burn time of {_furnace} to 30 seconds",
+      "id": "furnace_time_set",
+      "name": "Change furnace times",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "set [the] [furnace] (cook[ing] time|total cook[ing] time|fuel burn[ing] time) of %location% to %timespan%",
+        "add %timespan% to [the] [furnace] (cook[ing] time|total cook[ing] time|fuel burn[ing] time) of %location%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Sets, raises or lowers health (20 = 10 hearts). Values are kept between 0 and max health; 0 kills.",
       "example": "set health of player to 10",
       "id": "health",
@@ -2991,6 +3072,19 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "effect",
+      "description": "Sets a command block to conditional or unconditional.",
+      "example": "make command block at {_loc} conditional",
+      "id": "command_block_conditional",
+      "name": "Conditional command block",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "make [the] command block[s] [at] %object% [not] (conditional|unconditional)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "effect",
@@ -3497,6 +3591,20 @@
     },
     {
       "category": "effect",
+      "description": "Makes an item survive fire and lava, or burn (netherite too).",
+      "example": "make player's tool fire resistant",
+      "id": "fire_resistant",
+      "name": "Fire resistant",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "make <player>'s (tool|off hand item|helmet|chestplate|leggings|boots) [not] (fire resistant|resistant to fire)",
+        "make {item} [not] (fire resistant|resistant to fire)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Lets a player fly or takes flying away.",
       "example": "",
       "id": "flight",
@@ -3579,6 +3687,20 @@
     },
     {
       "category": "effect",
+      "description": "Plays a vanilla effect such as bone meal, dispenser smoke or love hearts.",
+      "example": "play bone meal at location of player\nshow love hearts on player",
+      "id": "game_effect",
+      "name": "Game effect",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "(play|show) <world effect> [effect] at %location%",
+        "(play|show) <entity effect> on %entity%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Sounds and particles the client makes for a world event. Seen by Java players within 64 blocks, or the players given.",
       "example": "play stone break effect at player",
       "id": "game_effect_data",
@@ -3591,6 +3713,19 @@
         "play bone meal effect [with %number% particles] at %locations% [to %players%]",
         "play composter fill (success|failure) sound at %locations% [to %players%]",
         "play (electric spark|bee growth|place turtle egg|mace smash attack|trial spawner detect|vault activate|vault deactivate|brush) effect at %locations% [to %players%]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Fills a container, or a player, from a loot table (with the /loot command).",
+      "example": "generate loot of loot table \"chests/simple_dungeon\" in {_chest}",
+      "id": "generate_loot",
+      "name": "Generate loot",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "generate [the] loot (of|using) [loot table] %text% [(with|using) loot context %object%] in %object%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -3710,6 +3845,20 @@
     },
     {
       "category": "effect",
+      "description": "In on server list ping: lowers the online count by the players hidden.",
+      "example": "",
+      "id": "hide_server_list",
+      "name": "Hide from server list",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "hide %player% (in|on|from) [the] server list",
+        "hide %player%'s info[rmation] (in|on|from) [the] server list"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Hides a player from everyone or from one player.",
       "example": "",
       "id": "hide_player",
@@ -3793,6 +3942,21 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "effect",
+      "description": "Stops or allows a dropped item disappearing after five minutes.",
+      "example": "prevent {_item} from naturally despawning",
+      "id": "item_despawning",
+      "name": "Item despawning",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "(prevent|disallow) %object% from (naturally despawning|despawning naturally)",
+        "allow natural despawning of %object%",
+        "allow %object% to (naturally despawn|despawn naturally)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "effect",
@@ -4133,6 +4297,19 @@
     },
     {
       "category": "effect",
+      "description": "In on egg throw: a chicken comes out, or none does.",
+      "example": "",
+      "id": "egg_hatch",
+      "name": "Make the egg hatch",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "make [the] egg [not] hatch"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Sends a message, like `send`. `message \"x\"` goes to whoever started the trigger. `to all players` sends it to everyone online (and logs it).",
       "example": "message \"&aWelcome!\"\nsend \"Server restart soon\" to all players",
       "id": "message",
@@ -4160,6 +4337,20 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "effect",
+      "description": "Shows a book. A held book keeps its title and pages.",
+      "example": "open book of player's tool to player",
+      "id": "open_book_to",
+      "name": "Open a book for a player",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "(open|show) book [of] <player>'s (tool|off hand item) (to|for) %player%",
+        "(open|show) book %item% (to|for) %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "effect",
@@ -4205,6 +4396,20 @@
       "page": "syntax/inventories",
       "patterns": [
         "open [a] chest with %number% (row|rows) [(named|titled|called|with title) %text%] (to|for) %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Shows a chest, barrel or shulker box open or shut.",
+      "example": "open lid of {_chest}",
+      "id": "container_lid",
+      "name": "Open or close a lid",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "(open|close) [the] lid[s] (of|for) %location%",
+        "(open|close) %location%'s lid[s]"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -4324,6 +4529,20 @@
     },
     {
       "category": "effect",
+      "description": "Shows an axolotl playing dead.",
+      "example": "make {_axolotl} start playing dead",
+      "id": "play_dead",
+      "name": "Play dead",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "(make|force) %entity% [to] (start playing|play) dead",
+        "(make|force) %entity% [to] (stop playing|not play) dead"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Plays a sound id to a player, or at a location for everyone. Volume 0 or more, pitch 0 to 2.",
       "example": "play sound \"block.note_block.pling\" with volume 0.5 and pitch 2 to player",
       "id": "play_sound",
@@ -4364,6 +4583,20 @@
     },
     {
       "category": "effect",
+      "description": "Poisons a mob (15 seconds when no time is given) or cures it.",
+      "example": "poison {_zombie} for 10 seconds",
+      "id": "poison_entity",
+      "name": "Poison or cure an entity",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "poison %entity% [for %timespan%]",
+        "(cure|unpoison) %entity% [(of|from) poison]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Changes the effects a player has now: ambient, infinite duration, particles shown or hidden, icon shown or hidden.",
       "example": "make player's potion effects ambient\nhide the particles of player's potion effects",
       "id": "potion_flags",
@@ -4386,6 +4619,19 @@
       "patterns": [
         "push %entities% (forward|forwards|backward|backwards) [with speed %number%]",
         "push %entities% (away from|towards) %location% [with speed %number%]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Moves a bee into a beehive or bee nest.",
+      "example": "add {_bee} into the entity storage of {_hive}",
+      "id": "entity_storage_add",
+      "name": "Put a bee in a hive",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "(add|insert) %object% [in] to [the] (stored entities|entity storage) of %location%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -4434,6 +4680,33 @@
     },
     {
       "category": "effect",
+      "description": "Makes a tag that is tagged and minecraft tag can read.",
+      "example": "register a custom item tag named \"weapons\" using diamond sword and bow",
+      "id": "register_tag",
+      "name": "Register a custom tag",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "register [a] [new] [custom] [(block|item|entity)] tag named %text% (containing|using) %objects%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Lets the bees of a hive out as new bees, or removes them.",
+      "example": "release the stored entities of {_hive}",
+      "id": "entity_storage_release",
+      "name": "Release bees",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "(release|evict) [the] (stored entities|entity storage) of %location% [for %timespan%]",
+        "(clear|empty) [the] (stored entities|entity storage) of %location%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Changes how long a player can stay underwater before drowning.",
       "example": "",
       "id": "remaining_air",
@@ -4473,6 +4746,20 @@
       "patterns": [
         "remove all potion effects from %player%",
         "remove [the] <effect> potion effect from %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Takes damage off a held item, a piece of armor or an item in a variable.",
+      "example": "repair player's tool\nrepair player's helmet by 20",
+      "id": "repair",
+      "name": "Repair",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "repair <player>'s (tool|off hand item|helmet|chestplate|leggings|boots) [by %number%]",
+        "repair {item} [by %number%]"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -4645,6 +4932,19 @@
       "patterns": [
         "rotate %variable% around [the] (x|y|z) [-] axis by %number%",
         "rotate %variable% around %object% by %number%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Runs a function whose name is only known while the script runs.",
+      "example": "run function {_name} with arguments player and 5",
+      "id": "run_function",
+      "name": "Run a function by name",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "(run|execute) [the] function [named] %text% [with arg[ument]s %objects%]"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -4950,6 +5250,20 @@
       "page": "syntax/blocks",
       "patterns": [
         "set %block% to %item%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Turns a display entity.",
+      "example": "set left rotation of {_display} to quaternion(0, 0, 1, 0)",
+      "id": "display_rotation_set",
+      "name": "Set display rotation",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "set [the] (left|right) [transformation] rotation of %entity% to %quaternion%",
+        "reset [the] (left|right) [transformation] rotation of %entity%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -5309,6 +5623,20 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "effect",
+      "description": "Chooses how suggestions are matched against what the player types.",
+      "example": "",
+      "id": "suggestion_filtering",
+      "name": "Tab completion filtering",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "use (no|starts with|contains) filtering (for|with) %suggestions%",
+        "disable filtering (for|with) %suggestions%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "effect",
@@ -9042,6 +9370,19 @@
     },
     {
       "category": "expression",
+      "description": "The rotation of a display entity, as a quaternion.",
+      "example": "send \"%left rotation of {_display}%\" to player",
+      "id": "display_rotation",
+      "name": "Display rotation",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "[the] (left|right) [transformation] rotation of %entity%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Reads and changes a display entity after it is spawned. Billboard is fixed, vertical, horizontal or center. Light levels are 0 to 15.",
       "example": "set {_d} to last spawned entity\nset billboard of {_d} to center",
       "id": "display_values",
@@ -9293,6 +9634,33 @@
     },
     {
       "category": "expression",
+      "description": "A firework explosion to put on a rocket.",
+      "example": "set {_boom} to trailing star firework colored red and blue",
+      "id": "firework_effect",
+      "name": "Firework effect",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "[flickering] [trailing] (small ball|large ball|star|burst|creeper) [firework] [effect] colo[u]red %colors% [(fade|fading) [to] %colors%]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "When a player first and last joined, while a script tracked it.",
+      "example": "send \"%first login of player%\" to player",
+      "id": "login_time",
+      "name": "First and last login",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "(first|last) login of %player%",
+        "%player%'s (first|last) login"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Part of a list variable: the first or last N values, or the values from position N to M (1-based, inclusive). Asking for more than the list holds gives what there is.",
       "example": "send \"%first 3 elements of {top::*}%\"",
       "id": "statelist_elements",
@@ -9365,6 +9733,21 @@
     },
     {
       "category": "expression",
+      "description": "What a block was and becomes in grow, fade, form and entity change block events.",
+      "example": "",
+      "id": "former_state",
+      "name": "Former and future state",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "[the] (former|past|old) [state] [of] (event-block|block)",
+        "[the] (future|new) [state] [of] (event-block|block)",
+        "event-block (before|after) [the event]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The item in a furnace, blast furnace or smoker. Can be set and deleted.",
       "example": "set fuel slot of {_furnace} to coal",
       "id": "furnace_slot",
@@ -9373,6 +9756,20 @@
       "patterns": [
         "[the] (ore|input|fuel|result|output) slot[s] of %locations%",
         "%location%'s (ore|input|fuel|result|output) slot"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "How far a furnace is, how long an item takes and how long the fuel lasts.",
+      "example": "send \"%cook time of {_furnace}%\" to player",
+      "id": "furnace_time",
+      "name": "Furnace times",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "[the] [furnace] (cook[ing] time|total cook[ing] time|fuel burn[ing] time) of %location%",
+        "%location%'s [furnace] (cook[ing] time|total cook[ing] time|fuel burn[ing] time)"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9454,6 +9851,20 @@
     },
     {
       "category": "expression",
+      "description": "The downfall of the biome, 0 to 1.",
+      "example": "send \"%humidity of player's location%\" to player",
+      "id": "humidity",
+      "name": "Humidity",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "(humidity|humidities) of %location%",
+        "%location%'s humidity"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "How long the player has not moved, clicked, placed, broken or chatted, as a time span. Counted by the plugin since it saw the player first.",
       "example": "if idle time of player > 1 minute:\n    kick player due to \"AFK\"",
       "id": "idle_time",
@@ -9489,6 +9900,19 @@
       "page": "syntax/text-case-substring",
       "patterns": [
         "[first|last] index of %text% in %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "In on inventory item move: where the hopper that moved the item is.",
+      "example": "",
+      "id": "initiator_inventory",
+      "name": "Initiator inventory",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "[event-]initiator[( |-)inventory]"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9654,6 +10078,19 @@
     },
     {
       "category": "expression",
+      "description": "When an entity was last clicked, since the server started.",
+      "example": "send \"%last date target of player was attacked%\" to player",
+      "id": "last_click",
+      "name": "Last interaction date",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "[the] last (date|time) [that|when] %entity% (was|were) (attacked|interacted with|clicked [on])"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The last player to attack or right click an interaction entity. `click` takes the right click if there was one.",
       "example": "send \"%last player to interact with {_box}%\" to player",
       "id": "last_clicker",
@@ -9662,6 +10099,20 @@
       "patterns": [
         "[the] last player (to attack|to interact with|to click [on]) %entity%",
         "[the] last player (who|that) (attacked|interacted with|clicked [on]) %entity%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "Who or what holds the leash of an entity.",
+      "example": "send \"%leash holder of target of player%\" to player",
+      "id": "leash_holder",
+      "name": "Leash holder",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "leash holder[s] of %entity%",
+        "%entity%'s leash holder"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9745,6 +10196,20 @@
     },
     {
       "category": "expression",
+      "description": "A location that also turns whoever is teleported there.",
+      "example": "teleport player to location(0, 70, 0) with yaw 90",
+      "id": "facing_location",
+      "name": "Location with yaw and pitch",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "%location% with [a] yaw [of] %number% [and [a] pitch [of] %number%]",
+        "%location% with [a] pitch [of] %number%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Values of the current loop: the item, the player, the list index, the count or the round number.",
       "example": "loop 3 times:\n    send \"%loop-number%\" to player",
       "id": "loop_value",
@@ -9802,6 +10267,19 @@
       "page": "syntax/potions-particles-queues",
       "patterns": [
         "[the] ((max|min)[imum]|starting) enchant[ment] level of %enchantment%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "In piston events: the blocks the piston moves.",
+      "example": "",
+      "id": "moved_blocks",
+      "name": "Moved blocks",
+      "page": "syntax/blocks-items-effects",
+      "patterns": [
+        "[the] moved blocks"
       ],
       "since": "unreleased",
       "source": "hand"

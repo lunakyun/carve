@@ -479,7 +479,7 @@ pub fn correct_for_drops(item: &str, block: &str) -> bool {
 /// A block type from a location (read from the world) or an item or name.
 fn block_id(v: &Value, host: &mut dyn Host) -> Option<String> {
     match v {
-        Value::Location { x, y, z, world } => {
+        Value::Location { x, y, z, world, .. } => {
             let at = crate::block_ops::BlockPos {
                 x: x.floor() as i32,
                 y: y.floor() as i32,
@@ -494,7 +494,7 @@ fn block_id(v: &Value, host: &mut dyn Host) -> Option<String> {
 
 fn block_at(v: &Value) -> Option<(Option<&str>, i32, i32, i32)> {
     match v {
-        Value::Location { x, y, z, world } => Some((
+        Value::Location { x, y, z, world, .. } => Some((
             world.as_deref(),
             x.floor() as i32,
             y.floor() as i32,

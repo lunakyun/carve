@@ -72,6 +72,7 @@ pub mod modern;
 pub mod named_types;
 pub mod nbt_write;
 pub mod op_kick_ban;
+pub mod parity;
 pub mod parsing_loot_components;
 pub mod pattern;
 pub mod persist;

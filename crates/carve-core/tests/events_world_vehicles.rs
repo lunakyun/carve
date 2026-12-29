@@ -82,7 +82,13 @@ fn sent(h: &Mock) -> Vec<String> {
 }
 
 fn loc(x: f64, y: f64, z: f64) -> Value {
-    Value::Location { x, y, z, world: None }
+    Value::Location {
+        x,
+        y,
+        z,
+        world: None,
+        rot: None,
+    }
 }
 
 #[test]

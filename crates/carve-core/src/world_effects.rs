@@ -534,7 +534,7 @@ impl Engine {
     ) -> Result<Option<FxPos>, String> {
         let v = self.eval(e, ex, host)?;
         match v {
-            Value::Location { x, y, z, world } => Ok(Some(FxPos { x, y, z, world })),
+            Value::Location { x, y, z, world, .. } => Ok(Some(FxPos { x, y, z, world })),
             Value::Player(_) | Value::Text(_) => {
                 let Some(p) = online(&v, &mut ex.seen, host) else {
                     return Ok(None);

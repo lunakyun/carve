@@ -42,7 +42,7 @@ impl WasmHost<'_> {
         let (mut list, filtered) = crate::events_game::exploded_blocks();
         if !filtered {
             list.retain(|v| {
-                let Value::Location { x, y, z, world } = v else {
+                let Value::Location { x, y, z, world, .. } = v else {
                     return false;
                 };
                 let at = carve_core::block_ops::BlockPos {

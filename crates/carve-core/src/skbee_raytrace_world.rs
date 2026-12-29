@@ -221,7 +221,7 @@ fn num(v: &Value) -> Option<f64> {
 
 fn loc_of(v: &Value, host: &mut dyn Host) -> Option<(f64, f64, f64, Option<String>)> {
     match v {
-        Value::Location { x, y, z, world } => Some((*x, *y, *z, world.clone())),
+        Value::Location { x, y, z, world, .. } => Some((*x, *y, *z, world.clone())),
         Value::Player(p) => {
             let p = live_player(p, host)?;
             host.player_location(&p).map(|(x, y, z, w)| (x, y, z, Some(w)))
@@ -279,7 +279,7 @@ fn build_ray(
             let (x, y, z, w) = host.entity_location(e)?;
             ((x, y, z), Some(w), Some(e.uuid.clone()), dir?)
         }
-        Value::Location { x, y, z, world } => ((*x, *y, *z), world.clone(), None, dir?),
+        Value::Location { x, y, z, world, .. } => ((*x, *y, *z), world.clone(), None, dir?),
         _ => return None,
     };
     let len = (dir.0 * dir.0 + dir.1 * dir.1 + dir.2 * dir.2).sqrt();
@@ -318,7 +318,7 @@ pub enum HitField {
     Distance,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TagKind {
     Any,
     Block,
@@ -360,6 +360,7 @@ fn loc_value(p: (i32, i32, i32), world: Option<String>) -> Value {
         y: f64::from(p.1),
         z: f64::from(p.2),
         world,
+        rot: None,
     }
 }
 
@@ -423,6 +424,7 @@ pub fn apply(op: Op, vals: &[Value], host: &mut dyn Host) -> Result<Value, Strin
                     y: h.position.1,
                     z: h.position.2,
                     world: h.world.clone(),
+                    rot: None,
                 },
                 HitField::Entity => h.entity.clone().unwrap_or(Value::None),
                 HitField::Face => h.face.clone().map_or(Value::None, Value::Text),
@@ -592,7 +594,7 @@ pub fn tag_members(kind: TagKind, raw: &str) -> Option<&'static str> {
 /// (`Some(true)`), an item (`Some(false)`) or unknown (`None`).
 fn subject_id(v: &Value, host: &mut dyn Host) -> Option<(String, Option<bool>)> {
     match v {
-        Value::Location { x, y, z, world } => {
+        Value::Location { x, y, z, world, .. } => {
             let at = BlockPos {
                 x: x.floor() as i32,
                 y: y.floor() as i32,
@@ -700,6 +702,42 @@ pub fn check(c: &RtwCond, a: &Value, b: Option<&Value>, host: &mut dyn Host) -> 
         CKind::Loaded => is_loaded(a, host),
     };
     hit != c.negate
+}
+
+/// `is tagged` for a tag made with `register a custom tag`; `None` when the
+/// name is not one.
+pub fn custom_tagged(
+    tags: &crate::parity::CustomTags,
+    c: &RtwCond,
+    a: &Value,
+    tag: &str,
+    host: &mut dyn Host,
+) -> Option<bool> {
+    if c.kind != CKind::Tagged {
+        return None;
+    }
+    let members = crate::parity::custom_tag(tags, TagKind::Any, tag)?;
+    let hit = subject_id(a, host).is_some_and(|(id, _)| members.contains(&id));
+    Some(hit != c.negate)
+}
+
+/// `minecraft tag "x"` for a custom tag.
+pub fn custom_members(tags: &crate::parity::CustomTags, op: Op, vals: &[Value]) -> Option<Value> {
+    let Op::TagMembers(kind) = op else {
+        return None;
+    };
+    let name = vals.first().and_then(text_of)?;
+    let members = crate::parity::custom_tag(tags, kind, &name)?;
+    Some(Value::List(
+        members
+            .iter()
+            .map(|id| Value::Item {
+                id: id.clone(),
+                count: 1,
+                meta: None,
+            })
+            .collect(),
+    ))
 }
 
 fn is_loaded(v: &Value, host: &mut dyn Host) -> bool {

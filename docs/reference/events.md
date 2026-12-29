@@ -7,7 +7,7 @@ editLink: false
 
 # Events
 
-Events and other top-level lines: what starts a trigger. 179 entries. Search all of them on the [reference home](./index.md).
+Events and other top-level lines: what starts a trigger. 183 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -188,6 +188,17 @@ on block growth
 A crop or plant grows a stage. Can be cancelled.
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
+## Block physics {#block_physics}
+
+```carve
+on physics
+on block physics
+```
+
+A block is told that a neighbour changed. Has event-location. Can be cancelled.
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Block place {#place}
 
@@ -575,6 +586,17 @@ on death of zombie:
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 
+## Deep sleep {#deep_sleep}
+
+```carve
+on deep sleep
+on player deep sleep
+```
+
+A player has been in bed for five seconds.
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
 ## Dialog click {#dialog_click}
 
 ```carve
@@ -660,6 +682,16 @@ on enchant prepare
 An item is placed in an enchanting table and the offers are shown. Has `player`.
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
+## Enderman enrage {#enderman_enrage}
+
+```carve
+on enderman enrage
+```
+
+An enderman turns on a player. Has player; event-entity is the enderman. Can be cancelled.
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Entity break door {#entity_break_door}
 
@@ -1452,6 +1484,16 @@ on player pickup arrow:
 ```
 
 Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+
+## Player trade {#player_trade}
+
+```carve
+on player trade
+```
+
+A player takes the result of a villager trade. event-item is what was bought. Can be cancelled.
+
+Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Player transfer {#player_transfer}
 

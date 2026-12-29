@@ -44,6 +44,10 @@ pub enum ExtEvent {
     StopUsing,
     Stonecutting,
     UnknownCommand,
+    EndermanEnrage,
+    Trade,
+    DeepSleep,
+    Physics,
 }
 
 type F = &'static [(&'static str, Ty)];
@@ -89,6 +93,10 @@ impl ExtEvent {
             ExtEvent::StopUsing => "stop using item",
             ExtEvent::Stonecutting => "stonecutting",
             ExtEvent::UnknownCommand => "unknown command",
+            ExtEvent::EndermanEnrage => "enderman enrage",
+            ExtEvent::Trade => "player trade",
+            ExtEvent::DeepSleep => "deep sleep",
+            ExtEvent::Physics => "physics",
         }
     }
 
@@ -144,6 +152,12 @@ impl ExtEvent {
             | "unknown command execution"
             | "non-existent command"
             | "non-existent command execution" => ExtEvent::UnknownCommand,
+            "enderman enrage" | "enderman enraging" => ExtEvent::EndermanEnrage,
+            "player trade" | "player trading" | "trade" => ExtEvent::Trade,
+            "deep sleep" | "deep sleeping" | "player deep sleep" | "player deep sleeping" => {
+                ExtEvent::DeepSleep
+            }
+            "physics" | "block physics" => ExtEvent::Physics,
             _ => return None,
         })
     }
@@ -170,6 +184,9 @@ impl ExtEvent {
                 | StopUsing
                 | Stonecutting
                 | UnknownCommand
+                | EndermanEnrage
+                | Trade
+                | DeepSleep
         )
     }
 
@@ -185,7 +202,11 @@ impl ExtEvent {
     pub fn cancellable(self) -> bool {
         !matches!(
             self,
-            ExtEvent::At(_) | ExtEvent::AnvilPrepare | ExtEvent::BedLeave | ExtEvent::StopUsing
+            ExtEvent::At(_)
+                | ExtEvent::AnvilPrepare
+                | ExtEvent::BedLeave
+                | ExtEvent::StopUsing
+                | ExtEvent::DeepSleep
         )
     }
 
@@ -237,6 +258,10 @@ impl ExtEvent {
             StopUsing => &[ITEM, ("event-timespan", Ty::Timespan)],
             Stonecutting => &[],
             UnknownCommand => &[TEXT],
+            EndermanEnrage => &[("event-entity", Ty::Object)],
+            Trade => &[ITEM],
+            DeepSleep => &[],
+            Physics => &[LOC],
         }
     }
 }

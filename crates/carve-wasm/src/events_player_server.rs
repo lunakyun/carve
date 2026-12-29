@@ -42,6 +42,7 @@ fn loc(world: Option<String>, p: &pumpkin_plugin_api::common::BlockPos) -> Value
         y: f64::from(p.y),
         z: f64::from(p.z),
         world,
+        rot: None,
     }
 }
 
@@ -106,6 +107,7 @@ ext!(LightningStrikeEvent, |d| Extract {
         y: d.position.1,
         z: d.position.2,
         world: None,
+        rot: None
     }],
     ..Extract::default()
 });
@@ -162,12 +164,18 @@ fn throw(entity_id: i32, items: Vec<pumpkin_plugin_api::ItemStack>) -> bool {
 
 ext!(BlockPistonExtendEvent, |d| Extract {
     text: Some(d.direction.clone()),
-    ev: vec![loc(None, &d.block_pos)],
+    ev: vec![
+        loc(None, &d.block_pos),
+        carve_core::Value::List(d.blocks.iter().map(|b| loc(None, b)).collect()),
+    ],
     ..Extract::default()
 });
 ext!(BlockPistonRetractEvent, |d| Extract {
     text: Some(d.direction.clone()),
-    ev: vec![loc(None, &d.block_pos)],
+    ev: vec![
+        loc(None, &d.block_pos),
+        carve_core::Value::List(d.blocks.iter().map(|b| loc(None, b)).collect()),
+    ],
     ..Extract::default()
 });
 ext!(EntityPortalEvent, |d| Extract {

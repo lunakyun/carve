@@ -73,6 +73,7 @@ impl Engine {
                             y: (ay + by) / 2.0,
                             z: (az + bz) / 2.0,
                             world: aw.or(bw),
+                            rot: None,
                         }
                     }
                     _ => Value::None,
@@ -86,6 +87,7 @@ impl Engine {
                         y: y.floor() + 0.5,
                         z: z.floor() + 0.5,
                         world,
+                        rot: None,
                     },
                     None => Value::None,
                 }

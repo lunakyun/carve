@@ -437,6 +437,8 @@ pub enum Effect {
     DropsBorder(Box<crate::drops_border_leashes::Fx>),
     /// Putting a music disc in a jukebox or taking it out (`jukebox`).
     Jukebox(Box<crate::jukebox::Fx>),
+    /// See `parity`.
+    Parity(Box<crate::parity::PFx>),
     /// Effects of `effects_entity_commands` (horns, silence, trees, script switching, ...).
     EntityCommands(Box<crate::effects_entity_commands::Fx>),
     SetHealth(Expr, Expr),
@@ -2073,6 +2075,17 @@ impl Cx<'_> {
                 Err(msg) => self.err(num, msg),
             }
             return;
+        }
+        match crate::parity::parse_effect(&toks, &self.env) {
+            Ok(Some(eff)) => {
+                self.emit(Instr::Eff(eff), num);
+                return;
+            }
+            Ok(None) => {}
+            Err(msg) => {
+                self.err(num, msg);
+                return;
+            }
         }
         match crate::effects_entity_commands::parse_effect(&toks, &self.env) {
             Ok(Some(eff)) => {

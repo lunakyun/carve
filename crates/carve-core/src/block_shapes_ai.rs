@@ -923,7 +923,7 @@ fn ender_owner(toks: &[Tok], env: &Env) -> Option<Expr> {
 
 /// Whole-block position of a location value.
 pub fn block_pos(v: &Value) -> Option<BlockPos> {
-    let Value::Location { x, y, z, world } = v else {
+    let Value::Location { x, y, z, world, .. } = v else {
         return None;
     };
     if !(x.is_finite() && y.is_finite() && z.is_finite()) {
@@ -943,6 +943,7 @@ fn loc(x: i32, y: i32, z: i32, world: &Option<String>) -> Value {
         y: f64::from(y),
         z: f64::from(z),
         world: world.clone(),
+        rot: None,
     }
 }
 
@@ -1382,12 +1383,14 @@ impl Engine {
                         y: a.1,
                         z: a.2,
                         world: a.3.clone(),
+                        rot: None,
                     });
                     let pb = block_pos(&Value::Location {
                         x: b.0,
                         y: b.1,
                         z: b.2,
                         world: b.3,
+                        rot: None,
                     });
                     match (pa, pb) {
                         (Some(pa), Some(pb)) => Value::List(cuboid(&pa, &pb)?),
@@ -1405,7 +1408,13 @@ impl Engine {
             Op::Ray(d) => {
                 let v = self.eval(arg(0)?, ex, host)?;
                 match self.as_location(&v, ex, host) {
-                    Some((x, y, z, w)) => match block_pos(&Value::Location { x, y, z, world: w }) {
+                    Some((x, y, z, w)) => match block_pos(&Value::Location {
+                        x,
+                        y,
+                        z,
+                        world: w,
+                        rot: None,
+                    }) {
                         Some(p) => Value::List(ray(&p, d)),
                         None => Value::None,
                     },
@@ -1701,6 +1710,7 @@ impl Engine {
                             y: 0.0,
                             z: 0.0,
                             world: None,
+                            rot: None,
                         },
                         (v @ Value::Location { .. }, Mode::Set) => v.clone(),
                         _ => return Err("the world border center must be set to a location".into()),

@@ -552,6 +552,7 @@ fn may_fail(e: &Effect) -> bool {
             | Effect::EntityCommands(_)
             | Effect::DropsBorder(_)
             | Effect::Jukebox(_)
+            | Effect::Parity(_)
             | Effect::Sb(_)
             | Effect::Sbt(_)
             | Effect::Inv(_)
@@ -676,6 +677,8 @@ pub struct Engine {
     pub(crate) ext_out: Vec<(u8, Value)>,
     /// The suggestions being built, while a tab completion runs.
     pub(crate) tab: Option<crate::tab::Tab>,
+    /// `register a custom tag` (see `parity`).
+    pub(crate) custom_tags: crate::parity::CustomTags,
     numbers: crate::expr_numbers_metadata::State,
     pub(crate) drops_query: Box<crate::drops_border_leashes::State>,
     /// Nesting of placeholder scripts that parse placeholders themselves.
@@ -804,6 +807,7 @@ impl Engine {
             recheck: Default::default(),
             ext_out: Vec::new(),
             tab: None,
+            custom_tags: Default::default(),
             numbers: Default::default(),
             drops_query: Default::default(),
             ph_depth: 0,
@@ -1092,6 +1096,7 @@ impl Engine {
             position,
             input: typed.to_string(),
             values: Vec::new(),
+            filter: Default::default(),
         });
         if let Some(code) = &trig.suggest {
             let mut c = ctx.clone();
@@ -1114,8 +1119,8 @@ impl Engine {
             host,
         );
         let partial = partial.to_lowercase();
-        let mut out = self.tab.take().map(|t| t.values).unwrap_or_default();
-        out.retain(|v| v.to_lowercase().starts_with(&partial));
+        let (mut out, filter) = self.tab.take().map(|t| (t.values, t.filter)).unwrap_or_default();
+        out.retain(|v| filter.keeps(v, &partial));
         out
     }
 
@@ -1494,8 +1499,22 @@ impl Engine {
         ends_value_call.then_some(Step::Returned(v))
     }
 
+    /// The id of the function a script names at run time (`run function "x"`).
+    pub(crate) fn function_named(&self, name: &str) -> Option<usize> {
+        self.table
+            .functions
+            .iter()
+            .position(|f| f.as_ref().is_some_and(|f| f.sig.name.eq_ignore_ascii_case(name)))
+    }
+
     /// Evaluate arguments (filling defaults) and enter function `id`.
-    fn enter(&mut self, id: usize, args: &[Expr], ex: &mut Exec, host: &mut dyn Host) -> Result<(), String> {
+    pub(crate) fn enter(
+        &mut self,
+        id: usize,
+        args: &[Expr],
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<(), String> {
         let f = match self.table.functions.get(id) {
             Some(Some(f)) => f.clone(),
             _ => return Err("this function failed to load; see the load errors".into()),
@@ -1571,7 +1590,7 @@ impl Engine {
         host: &mut dyn Host,
     ) -> Option<(f64, f64, f64, Option<String>)> {
         match v {
-            Value::Location { x, y, z, world } => Some((*x, *y, *z, world.clone())),
+            Value::Location { x, y, z, world, .. } => Some((*x, *y, *z, world.clone())),
             Value::Player(_) | Value::Text(_) => {
                 let p = online(v, &mut ex.seen, host)?;
                 host.player_location(&p).map(|(x, y, z, w)| (x, y, z, Some(w)))
@@ -1615,7 +1634,13 @@ impl Engine {
                     Prop::Y => Value::Num(y),
                     Prop::Z => Value::Num(z),
                     Prop::World => world.map(Value::World).unwrap_or(Value::None),
-                    _ => Value::Location { x, y, z, world },
+                    _ => Value::Location {
+                        x,
+                        y,
+                        z,
+                        world,
+                        rot: None,
+                    },
                 }
             }
             Prop::Uuid => match v {
@@ -1982,6 +2007,13 @@ impl Engine {
                     Some(b) => Some(self.eval(b, ex, host)?),
                     None => None,
                 };
+                if !self.custom_tags.is_empty()
+                    && let Some(Value::Text(tag)) = &b
+                    && let Some(hit) =
+                        crate::skbee_raytrace_world::custom_tagged(&self.custom_tags, r, &a, tag, host)
+                {
+                    return Ok(hit);
+                }
                 Ok(crate::skbee_raytrace_world::check(r, &a, b.as_ref(), host))
             }
             Cond::PlayerFlag { player, flag, negate } => {
@@ -2604,7 +2636,13 @@ impl Engine {
                     },
                     None => None,
                 };
-                Value::Location { x, y, z, world }
+                Value::Location {
+                    x,
+                    y,
+                    z,
+                    world,
+                    rot: None,
+                }
             }
             Expr::Distance(a, b) => {
                 let a = self.eval(a, ex, host)?;
@@ -2623,6 +2661,7 @@ impl Engine {
             Expr::Date(op, args) => self.eval_date(*op, args, ex, host)?,
             Expr::Wt(w) => self.wt_eval(w, ex, host)?,
             Expr::JukeboxDisc(at) => self.jukebox_disc(at, ex, host)?,
+            Expr::Parity(n) => self.parity_expr(n, ex, host)?,
             Expr::Skb(s) => self.skb_eval(s, ex, host)?,
             Expr::TextDirections(w) => self.eval_text_directions(w, ex, host)?,
             Expr::Color(on, e) => {
@@ -2748,7 +2787,10 @@ impl Engine {
                 for a in &n.args {
                     vals.push(self.eval(a, ex, host)?);
                 }
-                crate::skbee_raytrace_world::apply(n.op, &vals, host)?
+                match crate::skbee_raytrace_world::custom_members(&self.custom_tags, n.op, &vals) {
+                    Some(members) => members,
+                    None => crate::skbee_raytrace_world::apply(n.op, &vals, host)?,
+                }
             }
             Expr::EntityBlockProps(n) => self.eval_entity_props(n, ex, host)?,
             Expr::BlockStateLists(n) => self.state_expr(n, ex, host)?,
@@ -2842,6 +2884,7 @@ impl Engine {
                             y: *y,
                             z: *z,
                             world: w.clone(),
+                            rot: None,
                         },
                         None => Value::None,
                     }
@@ -3074,7 +3117,13 @@ impl Engine {
                     return Err(format!("expected a location, got {} ({loc})", loc.type_name()));
                 };
                 if let Some(p) = self.player(p, ex, host)? {
-                    host.teleport_to(&p, x, y, z, world.as_deref());
+                    match loc {
+                        // `... with yaw 90`: the player turns too.
+                        Value::Location { rot: Some(rot), .. } => {
+                            host.teleport_facing(&p, (x, y, z), world.as_deref(), rot);
+                        }
+                        _ => host.teleport_to(&p, x, y, z, world.as_deref()),
+                    }
                 }
             }
             Effect::Give(p, n, item) => {
@@ -3441,6 +3490,7 @@ impl Engine {
             Effect::Bound(b) => self.bound_effect(b, ex, host)?,
             Effect::Wt(w) => self.wt_effect(w, ex, host)?,
             Effect::Jukebox(f) => self.jukebox_effect(f, ex, host)?,
+            Effect::Parity(f) => self.parity_effect(f, ex, host)?,
             Effect::Sb(s) => self.sb_effect(s, ex, host)?,
             Effect::Sbt(s) => self.sbt_effect(s, ex, host)?,
             Effect::Nbt(n) => self.nbt_effect(n, ex, host)?,

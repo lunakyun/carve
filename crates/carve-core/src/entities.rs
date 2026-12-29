@@ -891,7 +891,7 @@ impl Engine {
     fn ent_pos(&mut self, e: &Expr, ex: &mut Exec, host: &mut dyn Host) -> Result<Option<FxPos>, String> {
         let v = self.eval(e, ex, host)?;
         Ok(match &v {
-            Value::Location { x, y, z, world } => Some(FxPos {
+            Value::Location { x, y, z, world, .. } => Some(FxPos {
                 x: *x,
                 y: *y,
                 z: *z,
