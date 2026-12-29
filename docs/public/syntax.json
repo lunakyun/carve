@@ -2991,6 +2991,20 @@
     },
     {
       "category": "effect",
+      "description": "A chest menu like the skript-gui addon makes. The lines below run right away with `gui` set.",
+      "example": "create a gui with virtual chest inventory with 1 row named \"Menu\":\n    make gui slot 0 with stone\nopen the last created gui for the player",
+      "id": "create_gui",
+      "name": "Create or change a GUI",
+      "page": "syntax/gui",
+      "patterns": [
+        "create [a] [new] gui [with id %text%] with %inventory% [with removable items] [with layout %texts%] [and lock status %boolean%]:",
+        "(edit|change) gui %gui%:"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Creates a world (or loads it when it exists) or unloads one. Names are letters, digits, `_`, `-` and `.`. A refusal from the server is a script error with the reason.",
       "example": "on join:\n    create world \"arena\" with environment nether",
       "id": "create_world",
@@ -3554,6 +3568,21 @@
     },
     {
       "category": "effect",
+      "description": "Puts an item in a GUI slot. The lines below run when the slot is clicked.",
+      "example": "create a gui with virtual chest inventory with 1 row:\n    make gui slot 0 with apple:\n        give player 1 apple\nopen the last created gui to player",
+      "id": "make_gui_slot",
+      "name": "GUI slots",
+      "page": "syntax/gui",
+      "patterns": [
+        "(make|format) gui slot[s] %texts/numbers% with [removable] %item%[:]",
+        "(make|format) [the] next gui slot with [removable] %item%[:]",
+        "(remove|unmake) gui slot[s] %texts/numbers%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Heals to full health, or adds that much health up to the max.",
       "example": "heal player by 4",
       "id": "heal",
@@ -4049,6 +4078,24 @@
       "page": "syntax/inventories",
       "patterns": [
         "open [a] chest with %number% (row|rows) [(named|titled|called|with title) %text%] (to|for) %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Shows a GUI to players and changes it.",
+      "example": "open gui with id \"shop\" to player",
+      "id": "open_gui_fx",
+      "name": "Open, close and lock a GUI",
+      "page": "syntax/gui",
+      "patterns": [
+        "(open|show|display) %gui% (to|for) %players%",
+        "close gui of %player%",
+        "(lock|unlock) %gui%",
+        "set (name|rows|size|layout|lock status|id) of %gui% to %object%",
+        "cancel gui close",
+        "run on gui (open|close):"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -5715,6 +5762,58 @@
       "category": "condition",
       "description": "",
       "example": "",
+      "id": "player_is_not_isn_t_a_bedrock_player",
+      "name": "%player% (is not|isn't) [a] bedrock player",
+      "page": "",
+      "patterns": [
+        "%player% (is not|isn't) [a] bedrock player"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "player_is_not_isn_t_on_bedrock",
+      "name": "%player% (is not|isn't) on bedrock",
+      "page": "",
+      "patterns": [
+        "%player% (is not|isn't) on bedrock"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "player_is_a_bedrock_player",
+      "name": "%player% is [a] bedrock player",
+      "page": "",
+      "patterns": [
+        "%player% is [a] bedrock player"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "player_is_on_bedrock",
+      "name": "%player% is on bedrock",
+      "page": "",
+      "patterns": [
+        "%player% is on bedrock"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
       "id": "player_s_object_potion_effect_isn_t_is_not_aren_t_are_not_infinite",
       "name": "%player%'s %object% [potion] effect (isn't|is not|aren't|are not) infinite",
       "page": "",
@@ -6147,6 +6246,20 @@
     },
     {
       "category": "condition",
+      "description": "Is a GUI open, or locked.",
+      "example": "if player has a gui:\n    close gui of player",
+      "id": "gui_cond",
+      "name": "GUI conditions",
+      "page": "syntax/gui",
+      "patterns": [
+        "%player% (has|does not have) a gui [open]",
+        "%gui% (is|is not) (locked|unlocked)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "condition",
       "description": "Whether a mob has its AI turned on.",
       "example": "",
       "id": "has_ai",
@@ -6315,6 +6428,19 @@
       "patterns": [
         "%object% (has|have) metadata [(value|tag)] %text%",
         "%object% (doesn't|does not|don't|do not) have metadata [(value|tag)] %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "condition",
+      "description": "Compares a balance with an amount.",
+      "example": "if player has at least 50 money:\n    remove 50 from player's balance",
+      "id": "has_money",
+      "name": "Has money",
+      "page": "syntax/economy",
+      "patterns": [
+        "%player% (has|does not have) [at least] %number% money"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -7747,6 +7873,20 @@
     },
     {
       "category": "condition",
+      "description": "True for a player on Bedrock Edition.",
+      "example": "if player is on bedrock:\n    send \"Hi!\"",
+      "id": "is_bedrock",
+      "name": "Plays on Bedrock",
+      "page": "syntax/dialogs",
+      "patterns": [
+        "%player% (is|is not) on bedrock",
+        "%player% (is|is not) [a] bedrock player"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "condition",
       "description": "",
       "example": "",
       "id": "plugin_object_isn_t_is_not_aren_t_are_not_enabled",
@@ -9009,6 +9149,23 @@
       "patterns": [
         "(gamemode|game mode) of %player%",
         "%player%'s gamemode"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The current GUI, other GUIs and the values of a GUI click.",
+      "example": "create a gui with virtual chest inventory with 1 row:\n    make gui slot 0 with stone:\n        send \"%gui-click-type%\" to gui-player\nopen the last created gui to player",
+      "id": "gui_value",
+      "name": "GUI values",
+      "page": "syntax/gui",
+      "patterns": [
+        "gui",
+        "[the] (last|last created|last edited) gui",
+        "gui with id %text%",
+        "gui of %player%",
+        "gui(-| )(player|clicked slot|slot id|item|click type|cursor item|hotbar slot|viewers)"
       ],
       "since": "unreleased",
       "source": "hand"

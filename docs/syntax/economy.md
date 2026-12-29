@@ -12,6 +12,9 @@ starts at 0. Balances are kept by player UUID in `carve.redb` (table
 | `%player%'s balance`, `balance of %player%` | number |
 | `%player%'s money`, `money of %player%` | number |
 
+The condition `%player% has [at least] %number% money` (and `doesn't have`)
+compares the balance.
+
 ```
 send "You have $%player's balance%"
 if player's balance is greater than 100:
@@ -69,4 +72,33 @@ online-mode server.
   script with an error.
 - Changes are saved with the variables: 5 seconds after the first change, and
   right away on reload and stop.
-- No Vault API: other plugins can't read or change Carve balances.
+- No Vault API: other plugins can't read or change Carve balances. To share
+  balances with other plugins, use PVault.
+
+## PVault
+
+[PVault](https://github.com/vyPal/PVault) is a plugin that keeps one economy
+for the whole server. Set where Carve reads and writes balances in
+`plugins/data/carve/config.yml` (made at the first start, read again on
+`/carve reload`):
+
+```yaml
+economy: carve
+```
+
+| Value | Balances |
+| --- | --- |
+| `carve` | Carve's own (the default) |
+| `pvault` | PVault. Without it, a script that uses money stops with `PVault is not loaded` |
+| `auto` | PVault when it is installed, else Carve's own |
+
+With PVault every line above works the same and reads or changes the PVault
+account, also for offline players. The differences:
+
+- Amounts are rounded to the currency's digits (`fraction_digits` in PVault).
+- Removing more than the player has stops the script with `not enough money`.
+  Nothing changes. Check first with `if player has at least 50 money:`.
+- A negative amount stops the script with an error.
+- Carve's saved balances are not copied to PVault.
+- With `auto`, once PVault has answered it stays the economy until a restart,
+  so balances never switch back on their own.

@@ -110,10 +110,35 @@ The client is not trusted.
 
 Text answers are typed by the player. Take care if you put them in a command.
 
+## Bedrock players
+
+Bedrock has no dialogs. A Bedrock player gets the nearest form, and the same
+button code and answers work.
+
+| The dialog has | Bedrock shows |
+| --- | --- |
+| inputs | a custom form: text fields, sliders, toggles and dropdowns |
+| two buttons and a text, no inputs | a yes/no (modal) form |
+| anything else | a list of buttons |
+
+- A custom form has one `Submit` button. With one dialog button, Submit runs
+  it. With more, an `Action` dropdown picks which. `Close` and `Cancel` buttons
+  without code are left out: the form's X does that.
+- Closing a form runs nothing.
+- A link button sends the address in chat. In a custom form the address is
+  shown as text.
+- Items are shown as text (amount and name).
+- Tooltips, `with N columns`, `without escape`, item icons and `close dialog`
+  don't exist on Bedrock. The server log says so once.
+- A number input without a step moves in 1/100 of its range.
+
+Use `if player is on bedrock:` (or `player is a bedrock player`) to tell the
+players apart.
+
 ## Limits
 
-- Java Edition only. A Bedrock player, or a client version Carve does not know,
-  gets nothing, and the server log names the script line.
+- A Java client version Carve does not know gets nothing, and the server log
+  names the script line.
 - One player per `open` line. To show it to everyone, put it in
   `loop all players:`.
 - At most 64 texts and items, 32 inputs, 64 buttons and 64 options.

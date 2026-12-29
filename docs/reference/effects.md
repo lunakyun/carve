@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 203 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 206 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -618,6 +618,23 @@ create explosion of force 3 at player
 
 Since **unreleased** · Guide: [world-effects](../syntax/world-effects.md)
 
+## Create or change a GUI {#create_gui}
+
+```carve
+create [a] [new] gui [with id %text%] with %inventory% [with removable items] [with layout %texts%] [and lock status %boolean%]:
+(edit|change) gui %gui%:
+```
+
+A chest menu like the skript-gui addon makes. The lines below run right away with `gui` set.
+
+```carve
+create a gui with virtual chest inventory with 1 row named "Menu":
+    make gui slot 0 with stone
+open the last created gui for the player
+```
+
+Since **unreleased** · Guide: [gui](../syntax/gui.md)
+
 ## Create, load or unload a world {#create_world}
 
 ```carve
@@ -1179,6 +1196,25 @@ grow oak at location(10, 64, 10)
 
 Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
+## GUI slots {#make_gui_slot}
+
+```carve
+(make|format) gui slot[s] %texts/numbers% with [removable] %item%[:]
+(make|format) [the] next gui slot with [removable] %item%[:]
+(remove|unmake) gui slot[s] %texts/numbers%
+```
+
+Puts an item in a GUI slot. The lines below run when the slot is clicked.
+
+```carve
+create a gui with virtual chest inventory with 1 row:
+    make gui slot 0 with apple:
+        give player 1 apple
+open the last created gui to player
+```
+
+Since **unreleased** · Guide: [gui](../syntax/gui.md)
+
 ## Heal {#heal}
 
 ```carve
@@ -1694,6 +1730,25 @@ open chest with 3 rows named "Shop" to player
 ```
 
 Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+
+## Open, close and lock a GUI {#open_gui_fx}
+
+```carve
+(open|show|display) %gui% (to|for) %players%
+close gui of %player%
+(lock|unlock) %gui%
+set (name|rows|size|layout|lock status|id) of %gui% to %object%
+cancel gui close
+run on gui (open|close):
+```
+
+Shows a GUI to players and changes it.
+
+```carve
+open gui with id "shop" to player
+```
+
+Since **unreleased** · Guide: [gui](../syntax/gui.md)
 
 ## Particles {#particles}
 

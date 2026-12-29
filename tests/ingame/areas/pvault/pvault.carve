@@ -1,0 +1,30 @@
+command /vset <number>:
+    trigger:
+        set player's balance to arg-1
+        send "v:set %player's balance%"
+
+command /vadd <number>:
+    trigger:
+        add arg-1 to player's balance
+        send "v:add %player's balance%"
+
+command /vremove <number>:
+    trigger:
+        remove arg-1 from player's balance
+        send "v:remove %player's balance%"
+
+command /vhas <number>:
+    trigger:
+        if player has at least arg-1 money:
+            send "v:has yes"
+        else:
+            send "v:has no"
+
+command /vgive <offline player> <number>:
+    trigger:
+        add arg-2 to arg-1's balance
+        send "v:gave %arg-1's balance%"
+
+command /vbal:
+    trigger:
+        send "v:bal %player's balance%"

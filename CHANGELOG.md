@@ -7,6 +7,17 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+
+- GUIs with the syntax of skript-gui: `create a gui ...`, `make gui slot "a"
+  with stone:` with click code, layouts, pages, `run on gui open/close` (page:
+  `syntax/gui`). New example: `gui-shop`.
+- Dialogs work for Bedrock players: each is shown as the nearest form. New
+  conditions `player is on bedrock` and `player is a bedrock player`.
+- PVault as the economy: `economy: carve | pvault | auto` in
+  `plugins/data/carve/config.yml`.
+- `player has [at least] 50 money`.
+
 ## [0.4.2] - 2026-12-28
 
 ### Added

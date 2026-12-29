@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 190 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 191 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1207,6 +1207,27 @@ send "%gamemode of player%" to player
 ```
 
 Since **unreleased** · Guide: [gamemode](../syntax/gamemode.md)
+
+## GUI values {#gui_value}
+
+```carve
+gui
+[the] (last|last created|last edited) gui
+gui with id %text%
+gui of %player%
+gui(-| )(player|clicked slot|slot id|item|click type|cursor item|hotbar slot|viewers)
+```
+
+The current GUI, other GUIs and the values of a GUI click.
+
+```carve
+create a gui with virtual chest inventory with 1 row:
+    make gui slot 0 with stone:
+        send "%gui-click-type%" to gui-player
+open the last created gui to player
+```
+
+Since **unreleased** · Guide: [gui](../syntax/gui.md)
 
 ## Health {#health}
 

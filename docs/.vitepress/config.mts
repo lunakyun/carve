@@ -135,6 +135,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Expressions', link: '/syntax/expressions' },
       { text: 'Loops', link: '/syntax/loops' },
       { text: 'Dialogs', link: '/syntax/dialogs' },
+      { text: 'GUIs (skript-gui)', link: '/syntax/gui' },
       { text: 'Server links and transfer', link: '/syntax/server-links' },
       { text: 'Locator bar', link: '/syntax/locator-bar' },
       { text: 'Mannequins', link: '/syntax/mannequins' },

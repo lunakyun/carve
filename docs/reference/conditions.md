@@ -7,7 +7,7 @@ editLink: false
 
 # Conditions
 
-Conditions go after `if`, `else if` and `while`, or on a line of their own. 186 entries. Search all of them on the [reference home](./index.md).
+Conditions go after `if`, `else if` and `while`, or on a line of their own. 193 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -325,6 +325,46 @@ Since **unreleased**
 
 ```carve
 %object% is within %object%
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %player% (is not|isn't) [a] bedrock player {#player_is_not_isn_t_a_bedrock_player}
+
+```carve
+%player% (is not|isn't) [a] bedrock player
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %player% (is not|isn't) on bedrock {#player_is_not_isn_t_on_bedrock}
+
+```carve
+%player% (is not|isn't) on bedrock
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %player% is [a] bedrock player {#player_is_a_bedrock_player}
+
+```carve
+%player% is [a] bedrock player
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %player% is on bedrock {#player_is_on_bedrock}
+
+```carve
+%player% is on bedrock
 ```
 
 _No description yet._
@@ -761,6 +801,22 @@ Whether the current event has been cancelled.
 
 Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
+## GUI conditions {#gui_cond}
+
+```carve
+%player% (has|does not have) a gui [open]
+%gui% (is|is not) (locked|unlocked)
+```
+
+Is a GUI open, or locked.
+
+```carve
+if player has a gui:
+    close gui of player
+```
+
+Since **unreleased** · Guide: [gui](../syntax/gui.md)
+
 ## Has AI {#has_ai}
 
 ```carve
@@ -920,6 +976,21 @@ if player has metadata "frozen":
 ```
 
 Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+
+## Has money {#has_money}
+
+```carve
+%player% (has|does not have) [at least] %number% money
+```
+
+Compares a balance with an amount.
+
+```carve
+if player has at least 50 money:
+    remove 50 from player's balance
+```
+
+Since **unreleased** · Guide: [economy](../syntax/economy.md)
 
 ## Has permission {#permission}
 
@@ -2360,6 +2431,22 @@ Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs
 Whether a text contains or fully matches a regular expression.
 
 Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+
+## Plays on Bedrock {#is_bedrock}
+
+```carve
+%player% (is|is not) on bedrock
+%player% (is|is not) [a] bedrock player
+```
+
+True for a player on Bedrock Edition.
+
+```carve
+if player is on bedrock:
+    send "Hi!"
+```
+
+Since **unreleased** · Guide: [dialogs](../syntax/dialogs.md)
 
 ## plugin %object% (isn't|is not|aren't|are not) enabled {#plugin_object_isn_t_is_not_aren_t_are_not_enabled}
 

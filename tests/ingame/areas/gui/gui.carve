@@ -1,0 +1,62 @@
+# The example a user wrote, with a set_gui_page of the kind it needs.
+function set_gui_page(g: gui, items: objects, page: number):
+    edit gui {_g}:
+        set {_first} to ({_page} - 1) * 2
+        make gui slot "a" with air
+        make gui slot "b" with air
+        set {_n} to 0
+        loop {_items::*}:
+            add 1 to {_n}
+            if {_n} is {_first} + 1:
+                make gui slot "a" with loop-value
+            if {_n} is {_first} + 2:
+                make gui slot "b" with loop-value
+
+command /gshop:
+    trigger:
+        set {-page::%player%} to 1
+        set {_items::1} to diamond
+        set {_items::2} to emerald
+        set {_items::3} to apple
+        set {_last_page} to 2
+        create a gui with virtual chest inventory with 1 row named "Shop" with layout "p--abc--n":
+            make gui slot "p" with arrow named "Previous Page":
+                send "g:prev"
+                if {-page::%player%} is greater than 1:
+                    subtract 1 from {-page::%player%}
+                    set_gui_page(gui, {_items::*}, {-page::%player%})
+            make gui slot "n" with arrow named "Next Page":
+                send "g:next"
+                if {-page::%player%} is less than {_last_page}:
+                    add 1 to {-page::%player%}
+                    set_gui_page(gui, {_items::*}, {-page::%player%})
+            set_gui_page(gui, {_items::*}, {-page::%player%})
+            run on gui close:
+                send "g:closed"
+        open the last created gui for the player
+
+command /gfree:
+    trigger:
+        create a gui with id "free" with virtual chest inventory with 1 row named "Free":
+            make gui slot 0 with removable apple
+            make gui slot 8 with stick:
+                open gui with id "second" to player
+        create a gui with id "second" with virtual chest inventory with 1 row named "Second":
+            make gui slot 4 with clock:
+                send "g:second clicked"
+        open gui with id "free" to player
+
+command /ghas:
+    trigger:
+        if player has 5 stone:
+            send "g:stone kept"
+        else:
+            send "g:stone gone"
+        if player has apple:
+            send "g:has apple"
+        else if player has arrow:
+            send "g:has arrow"
+        else if player has diamond:
+            send "g:has diamond"
+        else:
+            send "g:nothing taken"

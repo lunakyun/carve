@@ -124,9 +124,8 @@ if player's inventory does not contain stone:
 close player's inventory
 ```
 
-This line loads, but it does nothing yet. Pumpkin's plugin API v0.1 has no
-call to close a window, so Carve writes a warning to the log. The newer v0.2
-API has `close-inventory`. When Carve moves to v0.2 this starts working.
+Closes the window the player has open. For menus with click code per slot, see
+[GUIs](./gui).
 
 ## Events
 

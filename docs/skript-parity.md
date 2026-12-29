@@ -2,7 +2,8 @@
 
 Every syntax element of core Skript, taken from [SkriptHub's docs](https://skripthub.net/docs/)
 (addon "Skript", entries not marked as removed, fetched 2026-11-14), and where Carve stands on each.
-Addons (SkBee, skript-reflect, ...) are not included.
+Addons (SkBee, skript-reflect, ...) are not included. Carve does have the GUI
+syntax of the skript-gui addon (see syntax/gui).
 
 **Legend:** ✅ done · 🟡 partly done (see the note) · ⬜ not started · ⛔ blocked or doesn't apply on Pumpkin ·
 ⭐ high priority (common in real scripts, including the kixa scripts)
