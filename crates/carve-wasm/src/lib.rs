@@ -1182,6 +1182,10 @@ impl WasmHost<'_> {
         }
     }
 
+    fn menu_title(&mut self, p: &PlayerRef) -> Option<String> {
+        inv::menu_info(&p.uuid).map(|m| m.1)
+    }
+
     fn inv_get(&mut self, p: &PlayerRef, current: bool, slot: i64) -> Option<(String, u32)> {
         let pl = self.get(p)?;
         inv::get(pl, &p.uuid, current, slot)
@@ -2206,6 +2210,7 @@ impl Host for TickHost<'_, '_> {
         break_block(at: &BlockPos);
         targeted_block(p: &PlayerRef, max: f64) -> Option<BlockPos>;
         open_chest(p: &PlayerRef, rows: u8, title: &str);
+        menu_title(p: &PlayerRef) -> Option<String>;
         inv_get(p: &PlayerRef, current: bool, slot: i64) -> Option<(String, u32)>;
         inv_set(p: &PlayerRef, current: bool, slot: i64, item: Option<(&str, u32)>);
         inv_set_item(p: &PlayerRef, current: bool, slot: i64, item: &Value);

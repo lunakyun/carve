@@ -233,10 +233,12 @@ pub fn parse_word(toks: &[Tok], pos: usize, env: &Env, lw: &str) -> Result<Optio
             } else {
                 return Ok(None);
             };
-            if !is(toks, at, "value") {
+            // `metadata "k" of p`, `metadata value "k"`, `metadata tag "k"`.
+            let tagged = ["value", "tag", "values", "tags"].iter().any(|w| is(toks, at, w));
+            if !tagged && !(kind == DataKind::Metadata && matches!(toks.get(at), Some(Tok::Str(_) | Tok::Var(_)))) {
                 return Ok(None);
             }
-            let (key, p) = sub(at + 1)?;
+            let (key, p) = sub(at + usize::from(tagged))?;
             if !is(toks, p, "of") {
                 return Err(format!("expected '{lw} value <key> of <player>'"));
             }

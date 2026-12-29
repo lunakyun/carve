@@ -326,9 +326,20 @@ fn particles(toks: &[Tok], env: &Env) -> Result<Option<WorldFx>, String> {
         Some((of, rest)) if is(of, "of") => rest,
         _ => name_toks,
     };
-    let Some(name) = name_of(name_toks) else {
+    let mut opts = ParticleOpts::default();
+    let Some(mut name) = name_of(name_toks) else {
         return Ok(None);
     };
+    // `purple dust`: the color of the dust.
+    if let Some(color) = name.strip_suffix("_dust")
+        && particle_id(&name).is_none()
+        && crate::skbee_particles_display::rgb_of_text(color).is_ok()
+    {
+        opts.color = Some(crate::skbee_particles_display::ColorSrc::Text(
+            crate::expr::Expr::Text(vec![crate::expr::Part::Lit(color.to_string())]),
+        ));
+        name = "dust".to_string();
+    }
     let Some(name) = particle_id(&name) else {
         return Err(format!("unknown particle '{}'", name.replace('_', " ")));
     };
@@ -338,11 +349,41 @@ fn particles(toks: &[Tok], env: &Env) -> Result<Option<WorldFx>, String> {
         return Ok(None);
     };
     let (mut spread, mut speed) = (None, None);
-    let mut opts = ParticleOpts::default();
     if using.is_some() {
         crate::skbee_particles_display::using_opt(data, env, &mut opts)?;
     }
     for seg in parts {
+        // `... to all players` at the end is who sees them by default.
+        let seg = match seg {
+            [rest @ .., to, all, players]
+                if (is(to, "to") || is(to, "for")) && is(all, "all") && is(players, "players") =>
+            {
+                rest
+            }
+            s => s,
+        };
+        // `delta vector(1, 0, 1)`: the spread on each axis.
+        if let [d, v @ ..] = seg
+            && is(d, "delta")
+        {
+            let v = match v {
+                [f, rest @ ..] if is(f, "of") => rest,
+                v => v,
+            };
+            let Ok(v) = crate::expr::parse_expr(v, env) else {
+                return Ok(None);
+            };
+            if !matches!(v.ty(env), crate::expr::Ty::Vector | crate::expr::Ty::Object) {
+                return Ok(None);
+            }
+            let axis = |p| crate::expr::Expr::Prop(p, Box::new(v.clone()));
+            opts.offset = Some(Box::new([
+                axis(crate::expr::Prop::X),
+                axis(crate::expr::Prop::Y),
+                axis(crate::expr::Prop::Z),
+            ]));
+            continue;
+        }
         let seg = match seg.split_last() {
             Some((a, v)) if is(a, "and") => v,
             _ => seg,

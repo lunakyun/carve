@@ -2057,6 +2057,38 @@ impl Cx<'_> {
         {
             return;
         }
+        // Other word orders (see `sk_effects`): a finished effect, or the
+        // line as the parsers below read it.
+        let toks = match crate::sk_effects::parse_effect(&toks, &self.env) {
+            Ok(Some(crate::sk_effects::Rewrite::Effects(all))) => {
+                for eff in all {
+                    self.emit(Instr::Eff(eff), num);
+                }
+                return;
+            }
+            Ok(Some(crate::sk_effects::Rewrite::Line(line))) => line,
+            Ok(None) => toks,
+            Err(msg) => return self.err(num, msg),
+        };
+        match crate::sk_world::parse_effect(&toks, &self.env) {
+            Ok(Some(eff)) => {
+                self.emit(Instr::Eff(eff), num);
+                return;
+            }
+            Ok(None) => {}
+            Err(msg) => return self.err(num, msg),
+        }
+        match crate::sk_items::parse_effect(&toks, &self.env) {
+            Ok(Some(eff)) => {
+                self.emit(Instr::Eff(eff), num);
+                return;
+            }
+            Ok(None) => {}
+            Err(msg) => {
+                self.err(num, msg);
+                return;
+            }
+        }
         let toks = crate::popular_syntax::rewrite_effect(&toks).unwrap_or(toks);
         let toks = crate::expr_player_state::rewrite_safe_teleport(&toks).unwrap_or(toks);
         let toks = crate::live_props::rewrite_charge_effect(&toks).unwrap_or(toks);
