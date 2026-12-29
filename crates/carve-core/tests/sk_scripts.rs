@@ -176,3 +176,11 @@ fn message_forms() {
     let h = run("set {_m} to \"a-b-c\"\nreplace all \"-\" and \"c\" with \"+\" in {_m}\nsend {_m} to player");
     assert_eq!(h.sent, vec!["a+b++"]);
 }
+
+#[test]
+fn health_and_display_wordings() {
+    assert!(!bad("set player's maximum health to 30"));
+    assert!(!bad("add 2 to maximum health of player"));
+    assert!(!bad("spawn text display 1.5 above player"));
+    assert!(bad("spawn text display somewhere nice"));
+}
