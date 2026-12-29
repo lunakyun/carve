@@ -82,13 +82,14 @@ Checks per area (2026-11-15):
 | popular | 25680 | 26 | 0 |
 | custom-items | 25620 | 58 | 1 |
 | gaps | 25730 | 86 | 0 |
+| recheck | 25840 | 57 | 0 |
 | feedback | 25800 | 32 | 0 |
 | new-content | 25780 | 43 | 0 |
 | addons | 25790 | 45 | 0 |
 | gui | 25810 | 17 | 0 |
 | pvault | 25820 | 15 | 0 |
 | `run.js` | 25565 | 68 | 0 |
-| **all** | | **1309** | **8** |
+| **all** | | **1366** | **8** |
 
 The `pvault` area needs the real plugin: build `pvault.wasm` from
 <https://github.com/vyPal/PVault> and set `PVAULT_WASM` to it. Without it only

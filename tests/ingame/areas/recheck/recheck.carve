@@ -1,0 +1,209 @@
+# Syntax rechecked on Pumpkin 0.3.1.
+
+command /rzombie:
+    trigger:
+        spawn a cow at location(3.5, 150, 3.5)
+        set {zombie} to last spawned entity
+        set ai of {zombie} to false
+        send "r:zombie" to player
+
+command /rhand:
+    trigger:
+        make {zombie} left handed
+        send "r:hand" to player
+
+command /rleash:
+    trigger:
+        leash {zombie} to player
+        send "r:leash" to player
+
+command /rtags:
+    trigger:
+        execute console command "tag %player% add runner"
+        send "r:tags" to player
+
+command /rtagcheck:
+    trigger:
+        set {_a} to "no"
+        set {_b} to "no"
+        if player has the scoreboard tag "runner":
+            set {_a} to "yes"
+        if player doesn't have scoreboard tag "walker":
+            set {_b} to "yes"
+        send "r:tagcheck %{_a}% %{_b}%" to player
+
+command /rmobfx:
+    trigger:
+        poison {zombie} for 60 seconds
+        apply speed 2 to {zombie} for 60 seconds
+        send "r:mobfx" to player
+
+command /rmobcheck:
+    trigger:
+        set {_a} to "no"
+        if {zombie} is poisoned:
+            set {_a} to "yes"
+        set {_b} to "no"
+        if {zombie} has potion effect speed:
+            set {_b} to "yes"
+        send "r:mobcheck %{_a}% %{_b}%" to player
+
+command /rmobcure:
+    trigger:
+        cure {zombie} of poison
+        remove speed potion effect from {zombie}
+        send "r:mobcure" to player
+
+command /rambient:
+    trigger:
+        set {_p} to ambient potion effect of haste for 60 seconds
+        apply {_p} to player
+        send "r:ambient" to player
+
+command /rambientcheck:
+    trigger:
+        set {_a} to "no"
+        if potion effect of haste on player is ambient:
+            set {_a} to "yes"
+        send "r:ambientcheck %{_a}%" to player
+
+command /rversion:
+    trigger:
+        set {_a} to "no"
+        if running minecraft "26.4":
+            set {_a} to "yes"
+        send "r:version %{_a}%" to player
+
+command /rfacing:
+    trigger:
+        update location(2, 150, -3) as "furnace[facing=west]"
+        wait 2 ticks
+        send "r:facing %facing of {zombie}% %horizontal facing of player% %facing of block at location(2, 150, -3)%" to player
+
+command /rupdate:
+    trigger:
+        update location(-3, 150, -3) as "redstone_lamp[lit=true]" without physics updates
+        send "r:update" to player
+
+command /rpvp [<text>]:
+    trigger:
+        if arg 1 is "on":
+            enable pvp
+        else:
+            disable PVP
+        send "r:pvp %arg 1%" to player
+
+command /rring:
+    trigger:
+        set block at location(-2, 150, 2) to "bell"
+        wait 5 ticks
+        ring block at location(-2, 150, 2) from the north
+        send "r:ring" to player
+
+command /rgame:
+    trigger:
+        play bone meal effect at location(1, 150, 1)
+        play black smoke effect in direction up at location(1, 150, 1) to player
+        play stone destroy effect at location(1, 150, 1)
+        send "r:game" to player
+
+command /rfurnace:
+    trigger:
+        set block at location(4, 150, -4) to "furnace"
+        wait 2 ticks
+        set input slot of block at location(4, 150, -4) to 3 of dirt
+        set fuel slot of block at location(4, 150, -4) to coal
+        wait 2 ticks
+        send "r:furnace %input slot of block at location(4, 150, -4)%|%fuel slot of block at location(4, 150, -4)%" to player
+        delete fuel slot of block at location(4, 150, -4)
+        wait 2 ticks
+        send "r:furnace2 %fuel slot of block at location(4, 150, -4)%" to player
+
+command /rinteraction:
+    trigger:
+        spawn an interaction at location(0.5, 150, 2.5)
+        set {box} to last spawned entity
+        wait 2 ticks
+        set interaction width of {box} to 1.5
+        set {box}'s interaction height to 2
+        wait 2 ticks
+        send "r:interaction %interaction width of {box}% %interaction height of {box}%" to player
+
+command /rclicker:
+    trigger:
+        send "r:clicker %last player to interact with {box}%|%last player that attacked {box}%" to player
+
+command /rdisplay:
+    trigger:
+        spawn item display of diamond at location(-4, 151, 4)
+        set {item} to last spawned entity
+        wait 2 ticks
+        set item display transform of {item} to "fixed"
+        rotate {item} around the y-axis by 90
+        wait 2 ticks
+        send "r:display %item display transform of {item}%" to player
+
+command /rquat:
+    trigger:
+        set {_q} to quaternion(1, 0, 0, 0)
+        rotate {_q} around the local y-axis by 180
+        send "r:quat %{_q}%" to player
+
+command /rbeacon:
+    trigger:
+        set block at location(6, 150, 6) to "beacon"
+        wait 2 ticks
+        set primary beacon effect of block at location(6, 150, 6) to "speed"
+        wait 2 ticks
+        send "r:beacon %primary beacon effect of block at location(6, 150, 6)%" to player
+
+command /rhotbar:
+    trigger:
+        set player's selected hotbar slot to 4
+        send "r:hotbar %hotbar slot of player%" to player
+
+command /rdamage:
+    trigger:
+        damage {zombie} by 2
+        wait 2 ticks
+        set {_a} to last damage of {zombie}
+        set last damage of {zombie} to 7
+        send "r:damage %{_a}% %last damage of {zombie}%" to player
+
+command /rnopick:
+    trigger:
+        forbid player from picking up items
+        send "r:nopick" to player
+
+command /rpick:
+    trigger:
+        allow player to pick up items
+        send "r:pick" to player
+
+command /rsay:
+    trigger:
+        make player say "hello <red>there"
+        force player to send the message "/rversion"
+
+on stop using item:
+    send "r:stop %event-item%" to player
+
+on stonecutting:
+    send "r:stonecutting" to player
+
+on unknown command:
+    if event-text is "rnothing":
+        set the unknown command message to "r:custom reply"
+    if event-text is "rsilent":
+        cancel event
+        send "r:silenced" to player
+
+on slime split:
+    broadcast "r:split"
+
+on area cloud effect:
+    broadcast "r:cloud %affected entities%"
+
+on piglin barter:
+    set barter drops to 3 of emerald
+    broadcast "r:barter"
