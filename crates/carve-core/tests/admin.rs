@@ -70,7 +70,6 @@ struct T {
     engine: Engine,
     store: Store,
     host: H,
-    registered: BTreeSet<String>,
 }
 
 impl T {
@@ -87,12 +86,10 @@ impl T {
             .map(|(n, s)| (n.clone(), s.clone()))
             .collect();
         engine.load(&enabled);
-        let registered = engine.table().command_names().into_iter().collect();
         T {
             engine,
             store,
             host: H::default(),
-            registered,
         }
     }
 
@@ -102,7 +99,6 @@ impl T {
         let env = AdminEnv {
             sender,
             allowed: &allowed,
-            registered: &self.registered,
             version: "0.2.0",
             api: "v0.1",
             data_folder: "plugins/data/carve",
@@ -185,11 +181,15 @@ fn reload_all_and_one_file() {
 }
 
 #[test]
-fn new_command_on_reload_needs_restart() {
+fn new_command_on_reload_counts_as_a_new_load() {
     let mut t = T::new(&[("a.carve", A)]);
     t.store.files.insert("b.carve".into(), B.into());
+    let before = t.engine.loads();
     let out = t.run("reload");
-    assert!(out.contains("New commands need a server restart: /bb"), "{out}");
+    assert!(!out.contains("restart"), "{out}");
+    // The plugin registers the new command when it sees another load.
+    assert_eq!(t.engine.loads(), before + 1);
+    assert!(t.engine.table().command("bb").is_some());
 }
 
 #[test]

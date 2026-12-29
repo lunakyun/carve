@@ -7,13 +7,9 @@ Carve itself. For the full feature-by-feature status, see the
 
 ## Commands and permissions
 
-- **New commands need a restart.** Pumpkin's plugin API registers commands
-  only while the plugin loads, and it can't unregister them. A reload updates
-  the code of existing script commands. A new command needs a restart, and a
-  removed command answers "no longer in any script" until the next restart.
-  If you change an existing command's arguments, restart as well.
-- **Permission nodes are registered only at load.** A node you add with a
-  reload isn't registered until the next restart.
+- **Removed commands stay until a restart.** Pumpkin can't unregister a
+  command. One that left the scripts answers "no longer in any script" until
+  the next restart. New commands work right after `/carve reload`.
 - **Unregistered nodes are denied, even for ops.** Nodes without a namespace
   are put in Carve's namespace (`heal` becomes `carve:heal`). Pumpkin denies
   any node that was never registered, unless it is given to the player
@@ -21,8 +17,7 @@ Carve itself. For the full feature-by-feature status, see the
   registered it.
 - **Tab completion:** `/carve` completes its subcommands, not script names.
   Script commands complete their arguments from `suggestions:` or
-  `on tab complete`. A command that gets these for the first time needs a
-  restart. After the first argument, each suggestion shows the words already
+  `on tab complete`. After the first argument, each suggestion shows the words already
   typed, because the server replaces all argument text.
 
 ## Reloading

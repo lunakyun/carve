@@ -81,7 +81,6 @@ pub mod wit {
             "import:pumpkin:plugin/boss-bar@0.2.1#[method]boss-bar.get-players",
             "import:pumpkin:plugin/boss-bar@0.2.1#[method]boss-bar.remove-all",
             "import:pumpkin:plugin/command@0.2.1#[method]command-sender.has-permission",
-            "import:pumpkin:plugin/context@0.2.1#[method]context.register-command",
             "import:pumpkin:plugin/context@0.2.1#[method]context.reload-commands-for-everyone",
             "import:pumpkin:plugin/datapack@0.2.1#[method]datapack-manager.enable-pack",
             "import:pumpkin:plugin/datapack@0.2.1#[method]datapack-manager.disable-pack",

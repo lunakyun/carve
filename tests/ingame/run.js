@@ -194,15 +194,12 @@ async function phase1 (srv) {
   check('broken reload keeps old scripts', !!await tester.waitFor(has('system', 't:counter 3'), 4000, t))
   fs.rmSync(path.join(SCRIPTS, 'broken.carve'))
 
-  // A command added by reload can't be registered until a restart (Pumpkin API limit).
+  // A command added by a reload works at once.
   fs.writeFileSync(path.join(SCRIPTS, 'late.carve'), 'command /tlate:\n    trigger:\n        send "t:late"\n')
-  t = Date.now()
-  tester.command('carve reload')
-  const lateMsg = await tester.waitFor(has('system', 'need a server restart'), 15000, t)
-  check('reload names new commands that need a restart', !!lateMsg && lateMsg.text.includes('/tlate'))
+  check('reload with a new command', !!await reload(tester, 'Successfully reloaded'))
   t = Date.now()
   tester.command('tlate')
-  check('new command is not live before restart', !await tester.waitFor(has('system', 't:late'), 2000, t))
+  check('new command is live after the reload', !!await tester.waitFor(has('system', 't:late'), 4000, t))
   fs.rmSync(path.join(SCRIPTS, 'late.carve'))
 
   // 100k+ straight-line instructions in one slice (an event trigger, so reload is enough).
@@ -318,7 +315,7 @@ async function phase1 (srv) {
   t = Date.now()
   tester.chat('one?')
   check('admin: disabled script stops', !await tester.waitFor(has('system', 't:one'), 2000, t))
-  check('admin: enable (restart note for its command)', !!await say('carve enable one', 'need a server restart'))
+  check('admin: enable', !!await say('carve enable one', 'Successfully enabled'))
   check('admin: list disabled', !!await say('carve list disabled', 'Disabled (0)'))
   fs.rmSync(path.join(SCRIPTS, 'one.carve'))
   await say('carve reload', 'Successfully reloaded')

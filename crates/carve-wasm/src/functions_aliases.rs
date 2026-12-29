@@ -93,7 +93,6 @@ pub(crate) fn auto_reload(st: &mut State, host: &mut WasmHost<'_>) -> bool {
         let env = carve_core::admin::AdminEnv {
             sender: carve_core::Recipient::Console,
             allowed: &allowed,
-            registered: &st.registered,
             version: env!("CARGO_PKG_VERSION"),
             api: "v0.1",
             data_folder: "plugins/data/carve",

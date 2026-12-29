@@ -322,7 +322,7 @@ impl EventHandler<ProjectileHitEvent> for OnProjectileHit {
     }
 }
 
-pub fn register(context: &Context, table: &carve_core::engine::ScriptTable) {
+pub fn register(context: &Listeners, table: &carve_core::engine::ScriptTable) {
     register_event::<PlayerDropItemEvent>(context, EventKind::Drop, table);
     register_event::<PlayerItemConsumeEvent>(context, EventKind::Consume, table);
     register_event::<CraftItemEvent>(context, EventKind::Craft, table);

@@ -507,7 +507,7 @@
     },
     {
       "category": "event",
-      "description": "Adds a script command. Entries: `permission:`, `description:` and the required `trigger:`. Argument types: `<text>`, `<number>`, `<player>`; `[ ]` makes one optional. New commands need a server restart.",
+      "description": "Adds a script command. Entries: `permission:`, `description:` and the required `trigger:`. Argument types: `<text>`, `<number>`, `<player>`; `[ ]` makes one optional. New commands work after `/carve reload`.",
       "example": "command /greet <player> [<text>]:\n    permission: greet\n    trigger:\n        send \"%player% says hi!\" to arg-1",
       "id": "command",
       "name": "Command",
@@ -1347,7 +1347,7 @@
     },
     {
       "category": "event",
-      "description": "A player starts a jump (the jump bit of the player input goes up). Players only. Adding the first one needs a restart.",
+      "description": "A player starts a jump (the jump bit of the player input goes up). Players only.",
       "example": "on jump:\n    send \"Boing\" to player",
       "id": "jump",
       "name": "Jump",
@@ -1497,7 +1497,7 @@
     },
     {
       "category": "event",
-      "description": "A player moves into another block (turning the head or moving inside a block does not count). `event-location` is where to, `past event-location` where from. Can be cancelled. Needs a server restart when the first `on move` script is added.",
+      "description": "A player moves into another block (turning the head or moving inside a block does not count). `event-location` is where to, `past event-location` where from. Can be cancelled.",
       "example": "on move:\n    if y of event-location < 0:\n        teleport player to spawn of world \"world\"",
       "id": "move",
       "name": "Move",
@@ -1623,7 +1623,7 @@
     },
     {
       "category": "event",
-      "description": "A player moves into another chunk. `event-chunk-x`, `event-chunk-z` and the `event-previous-chunk-x` and `event-previous-chunk-z` it came from. Adding the first one needs a restart.",
+      "description": "A player moves into another chunk. `event-chunk-x`, `event-chunk-z` and the `event-previous-chunk-x` and `event-previous-chunk-z` it came from.",
       "example": "on player chunk enter:\n    send \"chunk %event-chunk-x% %event-chunk-z%\" to player",
       "id": "player_chunk_enter",
       "name": "Player chunk enter",
@@ -2094,7 +2094,7 @@
     },
     {
       "category": "event",
-      "description": "A player moves onto a different block that is `<block>`. `event-block` is its id and `event-location` its position. Adding the first one needs a restart.",
+      "description": "A player moves onto a different block that is `<block>`. `event-block` is its id and `event-location` its position.",
       "example": "on step on stone:\n    send \"Stone!\" to player",
       "id": "step_on",
       "name": "Step on",
@@ -3043,7 +3043,7 @@
     },
     {
       "category": "effect",
-      "description": "A `suggestions:` section of a command runs while the player types an argument. `add`, `remove` and `clear` work too. `current input` is all the text typed after the command name. After the first argument, each suggestion shows the words already typed. A command that gets suggestions for the first time needs a restart.",
+      "description": "A `suggestions:` section of a command runs while the player types an argument. `add`, `remove` and `clear` work too. `current input` is all the text typed after the command name. After the first argument, each suggestion shows the words already typed.",
       "example": "command /bots [<text>]:\n    suggestions:\n        set arg-1's suggestions to \"auto\", \"alone\" and \"roles\"\n    trigger:\n        send \"ok\"",
       "id": "suggestions",
       "name": "Command suggestions",
@@ -7853,7 +7853,7 @@
     },
     {
       "category": "condition",
-      "description": "The keys a player holds, from the input packets the client sends when a key changes. Needs a restart the first time a script uses it, because Carve only listens to that event when a script asks for it.",
+      "description": "The keys a player holds, from the input packets the client sends when a key changes.",
       "example": "if player is pressing the jump key:\n    send \"jumping\"",
       "id": "mobstate_key",
       "name": "Is pressing key",

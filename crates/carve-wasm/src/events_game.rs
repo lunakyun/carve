@@ -40,7 +40,7 @@ impl<E: FromIntoEvent> EventHandler<E> for Ext<E> {
 }
 
 fn register<E: FromIntoEvent + Send + Sync + 'static>(
-    ctx: &Context,
+    ctx: &Listeners,
     ev: Ev,
     build: Build<E>,
     cancel: Option<Cancel<E>>,
@@ -82,7 +82,7 @@ macro_rules! reg {
     };
 }
 
-pub fn register_all(c: &Context) {
+pub fn register_all(c: &Listeners) {
     // ---- player events ----
     reg!(c, EnchantItemEvent, Ev::Enchant, cancel, |_s, _h, d| {
         let p = player_ref(&d.player);

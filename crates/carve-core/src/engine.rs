@@ -614,6 +614,8 @@ enum Step {
 }
 
 pub struct Engine {
+    /// How often scripts were loaded.
+    loads: u64,
     /// Registered addons (see `addons`).
     pub addons: crate::addons::Registry,
     /// (addon, script file) pairs of the loaded scripts.
@@ -781,6 +783,7 @@ impl Engine {
             vars,
             max_instructions: DEFAULT_MAX_INSTRUCTIONS,
             pending_defaults: false,
+            loads: 0,
             known_players: Vec::new(),
             caught_stash: String::new(),
             dirty_since: None,
@@ -943,6 +946,7 @@ impl Engine {
         crate::custom_items::set_loaded(&table.items);
         self.pending_defaults = !table.var_defaults.is_empty();
         self.table = Arc::new(table);
+        self.loads += 1;
         // Open dialogs belong to the code that opened them.
         self.dialogs.clear();
         self.guis.clear();
@@ -977,6 +981,11 @@ impl Engine {
         for p in players {
             self.remember_player(p);
         }
+    }
+
+    /// How often scripts were loaded. A new number means a new table.
+    pub const fn loads(&self) -> u64 {
+        self.loads
     }
 
     pub fn pending_waits(&self) -> usize {

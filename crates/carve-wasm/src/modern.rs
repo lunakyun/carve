@@ -1,8 +1,7 @@
 //! Host side of `carve_core::modern`: server links, raw packets, skins, the
 //! tick rate and the events these need.
 
-use std::sync::atomic::{AtomicBool, Ordering};
-
+use crate::live::Listeners;
 use carve_core::modern::{Link, LinkLabel, PlayPacket, TickInfo, icons, wire};
 use carve_core::{EntityRef, EventKind, ModernEv, PlayerRef};
 use pumpkin_plugin_api::common::EntityPose;
@@ -12,7 +11,7 @@ use pumpkin_plugin_api::events::{
     PlayerTransferEvent,
 };
 use pumpkin_plugin_api::wit::pumpkin::plugin::player::{KnownServerLink, ServerLink, ServerLinkLabel};
-use pumpkin_plugin_api::{Context, Player, Server, uuid};
+use pumpkin_plugin_api::{Player, Server, uuid};
 
 use super::raw::Raw;
 use super::{State, TickHost, WasmHost, player_ref, text, with_state};
@@ -220,47 +219,27 @@ impl EventHandler<PacketReceivedEvent> for OnModern {
 }
 
 /// Which of the events below got a listener at load.
-static TRANSFER_HEARD: AtomicBool = AtomicBool::new(false);
-static COOKIE_HEARD: AtomicBool = AtomicBool::new(false);
-
-/// Events a script uses that need a restart: added by `/carve reload`.
-pub(crate) fn missing_listeners(table: &carve_core::engine::ScriptTable) -> Vec<&'static str> {
-    [
-        (ModernEv::Transfer, &TRANSFER_HEARD),
-        (ModernEv::Cookie, &COOKIE_HEARD),
-    ]
-    .into_iter()
-    .filter(|(e, heard)| table.has_event(EventKind::Modern(*e)) && !heard.load(Ordering::Relaxed))
-    .map(|(e, _)| e.name())
-    .collect()
-}
 
 /// Listen to the events this module needs. Transfer and packet events only
 /// when a script uses them (every packet of a player passes the last one).
-pub(crate) fn register(context: &Context, table: &carve_core::engine::ScriptTable) {
+pub(crate) fn register(context: &Listeners, table: &carve_core::engine::ScriptTable) {
     let mut results = vec![
-        context
-            .register_event_handler::<PlayerJoinEvent, _>(OnModern, EventPriority::Low, false)
-            .map(drop),
-        context
-            .register_event_handler::<PlayerRespawnEvent, _>(OnModern, EventPriority::Lowest, false)
-            .map(drop),
+        context.register_event_handler::<PlayerJoinEvent, _>(OnModern, EventPriority::Low, false),
+        context.register_event_handler::<PlayerRespawnEvent, _>(OnModern, EventPriority::Lowest, false),
     ];
     if table.has_event(EventKind::Modern(ModernEv::Transfer)) {
-        TRANSFER_HEARD.store(true, Ordering::Relaxed);
-        results.push(
-            context
-                .register_event_handler::<PlayerTransferEvent, _>(OnModern, EventPriority::Normal, true)
-                .map(drop),
-        );
+        results.push(context.register_event_handler::<PlayerTransferEvent, _>(
+            OnModern,
+            EventPriority::Normal,
+            true,
+        ));
     }
     if table.has_event(EventKind::Modern(ModernEv::Cookie)) {
-        COOKIE_HEARD.store(true, Ordering::Relaxed);
-        results.push(
-            context
-                .register_event_handler::<PacketReceivedEvent, _>(OnModern, EventPriority::Lowest, false)
-                .map(drop),
-        );
+        results.push(context.register_event_handler::<PacketReceivedEvent, _>(
+            OnModern,
+            EventPriority::Lowest,
+            false,
+        ));
     }
     for r in results {
         if let Err(e) = r {

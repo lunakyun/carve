@@ -68,7 +68,6 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 
 - **Regions, groups, prefixes:** these come from Bukkit plugins (WorldGuard, LuckPerms). Carve could
   add its own versions later. Money is built in, or comes from the PVault plugin (see [economy](./syntax/economy)).
-- **New commands after load:** Pumpkin's API only registers commands at load, so new ones need a restart.
 
 ## Events (186)
 
@@ -177,8 +176,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 On Lightning Strike — `on lightning strike` can be cancelled; `event-location` works for lightning from Carve's `strike lightning` (verified in-game, runs after the script and can't be cancelled); Pumpkin fires its own event only for plugin lightning and skeleton traps
 - 🟡 On Loot Generate — `on loot generate` — `event-text` is the loot table; loot items are not exposed
 - ✅ On Love Mode Enter — `player` (the feeder), `event-number` (ticks in love) and `event-entity` (the animal); verified in-game
-- 🟡 On Move / Rotate ⭐ — `on move`, `event-location`, `past event-location`; only when the block changes, no rotate; a restart is needed after adding the first `on move`
-- ✅ On Move On — `on step on <block>` (also `walk on`, `move on`): runs when the player moves onto a different block that is `<block>`; `event-block`, `event-location`; verified in-game; needs a restart after adding the first one (like `on move`)
+- 🟡 On Move / Rotate ⭐ — `on move`, `event-location`, `past event-location`; only when the block changes, no rotate
+- ✅ On Move On — `on step on <block>` (also `walk on`, `move on`): runs when the player moves onto a different block that is `<block>`; `event-block`, `event-location`; verified in-game
 - ⛔ On Pathfind — Pumpkin has no pathfind event
 - ✅ On Physics — `on [block] physics` with `event-location`, can be cancelled; listened to only when a script uses it; verified in-game
 - ✅ On Pick Up ⭐ — `event-item` and `cancel event`; checked in game
@@ -188,7 +187,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Piston Retract — `event-text` is the direction and `event-location` the piston; verified in-game
 - ✅ On Place
 - ✅ On Placeholder Request — `on placeholder request for prefix "shop":` with `the identifier` and `set the result to ...` (docs/placeholders.md)
-- ✅ On Player Chunk Enter — `on player chunk enter` (`event-chunk-x`, `event-chunk-z`, `event-previous-chunk-x`, `event-previous-chunk-z`): compares the chunk of the old and new position of each move; verified in-game; needs a restart after adding the first one
+- ✅ On Player Chunk Enter — `on player chunk enter` (`event-chunk-x`, `event-chunk-z`, `event-previous-chunk-x`, `event-previous-chunk-z`): compares the chunk of the old and new position of each move; verified in-game
 - ✅ On Player Chunk Enters — same event as `on player chunk enter` (`on player chunk enters`, `on player enters chunk`); verified in-game
 - ✅ On Player Deep Sleep — `on [player] deep sleep`: the player is still in bed 100 ticks after getting in; verified in-game
 - ✅ On Player GameMode Change
@@ -542,7 +541,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Is Plugin Enabled — `plugin "x" is enabled`: probes the plugin IPC call; Carve itself and a plugin that is missing are checked in game, another plugin's answer is not
 - ✅ Is Poisoned — players and mobs, verified in-game; `poison` and `cure` work on mobs too
 - ✅ Is Preferred Tool — `diamond pickaxe is the preferred tool for <block>` (vanilla tool rules)
-- ✅ Is Pressing Key — `player is pressing the jump key` (forward, backward, left, right, jump, sneak, sprint), from the input packets; the first script that uses it needs a restart
+- ✅ Is Pressing Key — `player is pressing the jump key` (forward, backward, left, right, jump, sneak, sprint), from the input packets
 - ✅ Is Responsive — `{_interaction} is responsive`
 - 🟡 Is Riding — players and other entities, `is riding a pig` compares the vehicle's type; only the not-riding case is checked in game (the test bot can't mount)
 - 🟡 Is Riptiding — the server's spin state; only the not-riptiding case is checked in game (the test bot can't riptide)
@@ -685,7 +684,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Color of — item and entity colours are not reachable (item-meta and entities topics)
 - ✅ Colored / Uncolored ⭐ — `colored`, `uncolored`
 - ✅ Colored/Formatted/Uncolored — `colored`, `formatted`, `uncolored`, `unformatted`
-- ✅ Command — args, permission, aliases, usage, executable by; no cooldown; new commands need a restart
+- ✅ Command — args, permission, aliases, usage, executable by; no cooldown
 - ⛔ Command Block Command — needs block entity handles; no block values yet
 - ✅ Command Executor — `executor`, same as `sender`
 - ⛔ Command Info — the plugin API cannot list or inspect other commands
@@ -1164,7 +1163,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 
 - ✅ Aliases — `aliases:` replaces a name by any text (an item, say); names take `(a|b)` choices and `[optional]` parts, and every name also works in the plural unless you define it yourself
 - ✅ Auto Reload — a top-level `auto reload` line reloads that script when its file changes (checked every 2 seconds); other scripts are only reloaded by `/carve reload`
-- ✅ Command — args, permission, aliases, usage, executable by; no cooldown; new commands need a restart
+- ✅ Command — args, permission, aliases, usage, executable by; no cooldown
 - ✅ Event — see events
 - ✅ Function — also `local function` (visible in its own file only)
 - ✅ Options — `{@name}`

@@ -53,9 +53,8 @@ The new version replaces the old one even if it has errors.
   every enabled script together. `on load` triggers run after a full reload.
 - **Reload one file:** `/carve reload <script>` compiles that one file with
   the others. `on load` doesn't run for a single file.
-- **New commands** (`command /x`) can't be added while the server runs
-  (Pumpkin's plugin API only allows that at load). Carve says which commands
-  need a restart.
+- **New commands** (`command /x`) and events work right after the reload. A
+  command you removed stays known to the server until a restart, and says so.
 
 A reload looks like this:
 

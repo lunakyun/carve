@@ -2,7 +2,6 @@
 //! variables, run and timings. File access goes through [`ScriptStore`], so the
 //! whole command can be tested without a server.
 
-use std::collections::BTreeSet;
 use std::time::Instant;
 
 use crate::engine::{Engine, LoadSummary};
@@ -76,8 +75,6 @@ pub struct AdminEnv<'a> {
     pub sender: Recipient,
     /// Does the sender have this permission node (`carve:reload`)?
     pub allowed: &'a dyn Fn(&str) -> bool,
-    /// Script commands registered with the server at load.
-    pub registered: &'a BTreeSet<String>,
     pub version: &'a str,
     pub api: &'a str,
     pub data_folder: &'a str,
@@ -316,22 +313,6 @@ pub fn load_report(sum: &LoadSummary, errors: &[ScriptError], secs: f64) -> Vec<
     out
 }
 
-fn restart_note(out: &mut AdminOut, engine: &Engine, env: &AdminEnv) {
-    let new: Vec<String> = engine
-        .table()
-        .command_names()
-        .into_iter()
-        .filter(|c| !env.registered.contains(c))
-        .map(|c| format!("/{c}"))
-        .collect();
-    if !new.is_empty() {
-        out.say(format!(
-            "&eNew commands need a server restart: {}",
-            new.join(", ")
-        ));
-    }
-}
-
 /// Run `/carve <args>`.
 pub fn admin(
     engine: &mut Engine,
@@ -364,8 +345,8 @@ pub fn admin(
             }
             Ok(())
         }
-        "reload" => reload(engine, store, env, rest, &mut out),
-        "enable" | "disable" => toggle(engine, store, env, rest, sub == "enable", &mut out),
+        "reload" => reload(engine, store, rest, &mut out),
+        "enable" | "disable" => toggle(engine, store, rest, sub == "enable", &mut out),
         "list" => list(engine, store, rest, &mut out),
         "addons" => {
             addons(engine, &mut out);
@@ -432,7 +413,6 @@ fn errors(
 fn reload(
     engine: &mut Engine,
     store: &mut dyn ScriptStore,
-    env: &AdminEnv,
     rest: &str,
     out: &mut AdminOut,
 ) -> Result<(), String> {
@@ -444,7 +424,6 @@ fn reload(
         show_errors(out, &engine.warnings);
         finish(out, &errs, "reloaded", "reloading", "all scripts", t0);
         out.load_errors = errs;
-        restart_note(out, engine, env);
         out.loaded = true;
         return Ok(());
     }
@@ -472,14 +451,12 @@ fn reload(
     show_errors(out, &warns);
     finish(out, &errs, "reloaded", "reloading", &name, t0);
     out.load_errors = errs;
-    restart_note(out, engine, env);
     Ok(())
 }
 
 fn toggle(
     engine: &mut Engine,
     store: &mut dyn ScriptStore,
-    env: &AdminEnv,
     rest: &str,
     enable: bool,
     out: &mut AdminOut,
@@ -564,7 +541,6 @@ fn toggle(
             .collect();
         show_errors(out, &warns);
         finish(out, &errs, "enabled and loaded", "enabling", &what, t0);
-        restart_note(out, engine, env);
     } else {
         finish(out, &errs, "disabled", "disabling", &what, t0);
     }

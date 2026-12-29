@@ -23,6 +23,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- `/carve reload` adds new commands at once, with aliases, permissions and tab
+  completion. Events and conditions a script uses for the first time also work
+  without a restart (`on move`, `on jump`, `player is pressing ...` and others).
 - `config.sk` settings `send errors to ops` (on by default: players with
   `carve:admin` get script errors in chat), `number accuracy` and `date format`
   (page: `admin`).

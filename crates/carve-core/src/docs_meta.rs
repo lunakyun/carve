@@ -693,7 +693,7 @@ pub const DOCS: &[Doc] = &[
         NEXT,
         "syntax/events-movement",
         &["on move", "on player move", "on walk"],
-        "A player moves into another block (turning the head or moving inside a block does not count). `event-location` is where to, `past event-location` where from. Can be cancelled. Needs a server restart when the first `on move` script is added.",
+        "A player moves into another block (turning the head or moving inside a block does not count). `event-location` is where to, `past event-location` where from. Can be cancelled.",
         "on move:\n    if y of event-location < 0:\n        teleport player to spawn of world \"world\"",
     ),
     doc(
@@ -854,7 +854,7 @@ pub const DOCS: &[Doc] = &[
         V1,
         "commands",
         &["command [/]<name> [<type>] [[<type>]]"],
-        "Adds a script command. Entries: `permission:`, `description:` and the required `trigger:`. Argument types: `<text>`, `<number>`, `<player>`; `[ ]` makes one optional. New commands need a server restart.",
+        "Adds a script command. Entries: `permission:`, `description:` and the required `trigger:`. Argument types: `<text>`, `<number>`, `<player>`; `[ ]` makes one optional. New commands work after `/carve reload`.",
         "command /greet <player> [<text>]:\n    permission: greet\n    trigger:\n        send \"%player% says hi!\" to arg-1",
     ),
     doc(
@@ -2504,7 +2504,7 @@ pub const DOCS: &[Doc] = &[
         NEXT,
         "syntax/events-step-jump",
         &["on player chunk enter", "on player chunk enters"],
-        "A player moves into another chunk. `event-chunk-x`, `event-chunk-z` and the `event-previous-chunk-x` and `event-previous-chunk-z` it came from. Adding the first one needs a restart.",
+        "A player moves into another chunk. `event-chunk-x`, `event-chunk-z` and the `event-previous-chunk-x` and `event-previous-chunk-z` it came from.",
         "on player chunk enter:\n    send \"chunk %event-chunk-x% %event-chunk-z%\" to player",
     ),
     doc(
@@ -2514,7 +2514,7 @@ pub const DOCS: &[Doc] = &[
         NEXT,
         "syntax/events-step-jump",
         &["on step on <block>", "on walk on <block>"],
-        "A player moves onto a different block that is `<block>`. `event-block` is its id and `event-location` its position. Adding the first one needs a restart.",
+        "A player moves onto a different block that is `<block>`. `event-block` is its id and `event-location` its position.",
         "on step on stone:\n    send \"Stone!\" to player",
     ),
     doc(
@@ -2524,7 +2524,7 @@ pub const DOCS: &[Doc] = &[
         NEXT,
         "syntax/events-step-jump",
         &["on jump"],
-        "A player starts a jump (the jump bit of the player input goes up). Players only. Adding the first one needs a restart.",
+        "A player starts a jump (the jump bit of the player input goes up). Players only.",
         "on jump:\n    send \"Boing\" to player",
     ),
     doc(
@@ -9246,7 +9246,7 @@ send \"%{q}%\"",
             "%object% (is|are) pressing [the] sneak [key]",
             "%object% (is|are) pressing [the] sprint [key]",
         ],
-        "The keys a player holds, from the input packets the client sends when a key changes. Needs a restart the first time a script uses it, because Carve only listens to that event when a script asks for it.",
+        "The keys a player holds, from the input packets the client sends when a key changes.",
         "if player is pressing the jump key:\n    send \"jumping\"",
     ),
     doc(
@@ -9394,7 +9394,7 @@ send \"%{q}%\"",
             "set arg-1's (suggestions|tab completions) to <list>",
             "set tab completions [for position %number%] to <list>",
         ],
-        "A `suggestions:` section of a command runs while the player types an argument. `add`, `remove` and `clear` work too. `current input` is all the text typed after the command name. After the first argument, each suggestion shows the words already typed. A command that gets suggestions for the first time needs a restart.",
+        "A `suggestions:` section of a command runs while the player types an argument. `add`, `remove` and `clear` work too. `current input` is all the text typed after the command name. After the first argument, each suggestion shows the words already typed.",
         "command /bots [<text>]:\n    suggestions:\n        set arg-1's suggestions to \"auto\", \"alone\" and \"roles\"\n    trigger:\n        send \"ok\"",
     ),
     doc(

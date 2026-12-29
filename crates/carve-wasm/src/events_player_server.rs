@@ -4,9 +4,9 @@
 
 use std::marker::PhantomData;
 
+use crate::live::Listeners;
 use carve_core::events_player_server::PlayerServerEvent;
 use carve_core::{EventCtx, EventKind, FireOutcome, PlayerRef, Value};
-use pumpkin_plugin_api::Context;
 use pumpkin_plugin_api::Server;
 use pumpkin_plugin_api::deferred::defer;
 use pumpkin_plugin_api::events::{
@@ -278,7 +278,7 @@ fn is_hot(ev: PlayerServerEvent) -> bool {
 }
 
 fn reg<E: ExtEvent + Send + Sync + 'static>(
-    ctx: &Context,
+    ctx: &Listeners,
     used: &dyn Fn(PlayerServerEvent) -> bool,
     ev: PlayerServerEvent,
 ) {
@@ -296,7 +296,7 @@ fn reg<E: ExtEvent + Send + Sync + 'static>(
 
 /// Listen to the extra events. Handlers return at once when no script uses
 /// the event.
-pub fn register_all(ctx: &Context, used: &dyn Fn(PlayerServerEvent) -> bool) {
+pub fn register_all(ctx: &Listeners, used: &dyn Fn(PlayerServerEvent) -> bool) {
     reg::<PlayerKickEvent>(ctx, used, PlayerServerEvent::Kick);
     reg::<PlayerLocaleChangeEvent>(ctx, used, PlayerServerEvent::LanguageChange);
     reg::<PlayerLeashEntityEvent>(ctx, used, PlayerServerEvent::Leash);

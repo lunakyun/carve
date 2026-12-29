@@ -33,7 +33,7 @@ lastUpdated: false
 
 ## What it is
 
-Carve is a plugin for [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin), the Minecraft server written in Rust. Scripts are plain `.carve` or `.sk` files in Skript-style syntax. Edit one, run `/carve reload`, and it's live. Only new commands need a restart.
+Carve is a plugin for [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin), the Minecraft server written in Rust. Scripts are plain `.carve` or `.sk` files in Skript-style syntax. Edit one, run `/carve reload`, and it's live. New commands too.
 
 It works on [hosted servers](./getting-started#hosted-servers) too, and the code is on [GitHub](https://github.com/lunakyun/carve). Coming from Skript? See [what's covered](./skript-parity).
 

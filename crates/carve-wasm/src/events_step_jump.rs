@@ -11,12 +11,13 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::marker::PhantomData;
 
+use crate::live::Listeners;
 use carve_core::events_step_jump as logic;
 use carve_core::events_world_vehicles::{self as core_ev, ExtEvent};
 use carve_core::{EventKind, PlayerRef, Value};
+use pumpkin_plugin_api::Server;
 use pumpkin_plugin_api::events::*;
 use pumpkin_plugin_api::logging::LogLevel as ApiLevel;
-use pumpkin_plugin_api::{Context, Server};
 
 use super::{State, TickHost, WasmHost, player_ref, plog, with_state, world_name};
 
@@ -461,7 +462,7 @@ pub(crate) fn fire_unload_here(st: &mut State, host: &mut WasmHost<'_>, stopping
 
 // ---------- registration ----------
 
-fn listen<E: StepEvent + Send + Sync + 'static>(ctx: &Context) {
+fn listen<E: StepEvent + Send + Sync + 'static>(ctx: &Listeners) {
     if let Err(e) = ctx.register_event_handler::<E, _>(On::<E>(PhantomData), EventPriority::Normal, true) {
         plog(
             ApiLevel::Error,
@@ -471,7 +472,7 @@ fn listen<E: StepEvent + Send + Sync + 'static>(ctx: &Context) {
 }
 
 /// Attach the listeners for the events that loaded scripts use.
-pub(crate) fn register_all(ctx: &Context, used: &dyn Fn(ExtEvent) -> bool) {
+pub(crate) fn register_all(ctx: &Listeners, used: &dyn Fn(ExtEvent) -> bool) {
     if used(ExtEvent::PickupArrow) {
         listen::<PlayerPickupArrowEvent>(ctx);
     }

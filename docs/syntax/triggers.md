@@ -136,7 +136,7 @@ command /greet <player> [<text>]:
 - `permission:` and `description:` are optional. `trigger:` is required.
 - The name can use letters, digits, `_` and `-`. It is lowercased.
 - Two commands with the same name are a load error.
-- New commands need a server restart. See [commands](../commands.md).
+- New commands work after `/carve reload`. See [commands](../commands.md).
 
 Arguments, permissions and everything else about commands is on the
 [commands](../commands.md) page.

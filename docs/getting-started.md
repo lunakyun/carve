@@ -122,7 +122,7 @@ reload again. See [errors](errors.md) for more.
 |---|---|
 | The log says Carve was skipped, "Console readline is not available" | Allow the permissions in `pumpkin.toml` (see [hosted servers](#hosted-servers)). |
 | `/carve` is an unknown command | Carve didn't load. Check the log for the reason above, or for "unsigned" if your server has `allow_unsigned = false`. |
-| A new `command /x` doesn't work after `/carve reload` | Restart the server. Pumpkin only lets plugins add commands while they load. |
+| A new `command /x` doesn't work after `/carve reload` | Look at the reload message: a command with an error in it is left out. |
 | Scripts aren't found | They must end in `.carve` or `.sk`, not start with `-`, and be in `plugins/data/carve/scripts/`. |
 
 ## Next steps

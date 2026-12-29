@@ -33,8 +33,8 @@ if player is holding diamond sword in the off hand:
 - `silent` works for players and other entities.
 - `from a spawner` (also `spawned by a spawner`, `from a trial spawner`):
   Carve remembers the entities the spawner events report. A mob that spawned
-  before Carve loaded counts as not from a spawner. The first script that uses
-  it needs a server restart so the listener is registered.
+  before Carve loaded counts as not from a spawner. The same goes for
+  mobs from before the first script that uses it.
 - `holding` looks at both hands. Add `in the main hand` or `in the off hand` to
   pick one.
 - `climbing` is an approximation: off the ground, standing in a ladder, vine,
@@ -86,7 +86,7 @@ if player is pressing the jump key:
   The server is asked for its Minecraft version.
 - `pressing` takes `forward`, `backward`, `left`, `right`, `jump`, `sneak` and
   `sprint`, with or without `key`. It follows the input packets the client
-  sends. Like the spawner check, the first script that uses it needs a restart.
+  sends.
 
 ## Flight, bans, tables
 

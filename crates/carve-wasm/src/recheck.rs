@@ -5,6 +5,7 @@
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
+use crate::live::Listeners;
 use carve_core::engine::EventCtx;
 use carve_core::events_blocks_players::ExtEvent;
 use carve_core::recheck::{Call, EventData as WorldData};
@@ -24,9 +25,7 @@ use pumpkin_plugin_api::wit::pumpkin::plugin::java_packets::{
 use pumpkin_plugin_api::wit::pumpkin::plugin::screens::Screen;
 use pumpkin_plugin_api::wit::pumpkin::plugin::sounds::SoundCategory;
 use pumpkin_plugin_api::world::{BlockEntityType, BlockFlags, Entity, LivingEntity};
-use pumpkin_plugin_api::{
-    Block, BlockTypeExt, Context, GameRule, GameRuleValue, Player, Server, World, uuid,
-};
+use pumpkin_plugin_api::{Block, BlockTypeExt, GameRule, GameRuleValue, Player, Server, World, uuid};
 
 use super::raw::Raw;
 use super::{State, TickHost, WasmHost, player_ref, text, with_state};
@@ -576,34 +575,31 @@ fn used(table: &carve_core::engine::ScriptTable) -> [bool; 3] {
 }
 
 /// Listen for item pickups, and for packets when a script uses their events
-/// (every packet of a player passes them). Returns the events listened to.
-pub(crate) fn register(context: &Context, table: &carve_core::engine::ScriptTable) -> Vec<ExtEvent> {
+/// (every packet of a player passes them).
+pub(crate) fn register(context: &Listeners, table: &carve_core::engine::ScriptTable) {
     let [stop, cut, unknown] = used(table);
-    let mut results = vec![
-        context
-            .register_event_handler::<EntityPickupItemEvent, _>(Pickup, EventPriority::Lowest, true)
-            .map(drop),
-    ];
+    let mut results =
+        vec![context.register_event_handler::<EntityPickupItemEvent, _>(Pickup, EventPriority::Lowest, true)];
     if stop || cut || unknown {
-        results.push(
-            context
-                .register_event_handler::<PacketReceivedEvent, _>(Packets, EventPriority::Low, true)
-                .map(drop),
-        );
+        results.push(context.register_event_handler::<PacketReceivedEvent, _>(
+            Packets,
+            EventPriority::Low,
+            true,
+        ));
     }
     if cut {
-        results.push(
-            context
-                .register_event_handler::<InventoryOpenEvent, _>(Packets, EventPriority::Normal, false)
-                .map(drop),
-        );
+        results.push(context.register_event_handler::<InventoryOpenEvent, _>(
+            Packets,
+            EventPriority::Normal,
+            false,
+        ));
     }
     if unknown {
-        results.push(
-            context
-                .register_event_handler::<PacketSentEvent, _>(Packets, EventPriority::Normal, true)
-                .map(drop),
-        );
+        results.push(context.register_event_handler::<PacketSentEvent, _>(
+            Packets,
+            EventPriority::Normal,
+            true,
+        ));
     }
     for r in results {
         if let Err(e) = r {
@@ -613,13 +609,4 @@ pub(crate) fn register(context: &Context, table: &carve_core::engine::ScriptTabl
             );
         }
     }
-    [
-        ExtEvent::StopUsing,
-        ExtEvent::Stonecutting,
-        ExtEvent::UnknownCommand,
-    ]
-    .into_iter()
-    .zip([stop, cut, unknown])
-    .filter_map(|(e, on)| on.then_some(e))
-    .collect()
 }

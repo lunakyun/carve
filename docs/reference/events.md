@@ -427,7 +427,7 @@ Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 command [/]<name> [<type>] [[<type>]]
 ```
 
-Adds a script command. Entries: `permission:`, `description:` and the required `trigger:`. Argument types: `<text>`, `<number>`, `<player>`; `[ ]` makes one optional. New commands need a server restart.
+Adds a script command. Entries: `permission:`, `description:` and the required `trigger:`. Argument types: `<text>`, `<number>`, `<player>`; `[ ]` makes one optional. New commands work after `/carve reload`.
 
 ```carve
 command /greet <player> [<text>]:
@@ -1183,7 +1183,7 @@ Since **0.1.0** · Guide: [triggers](../syntax/triggers.md)
 on jump
 ```
 
-A player starts a jump (the jump bit of the player input goes up). Players only. Adding the first one needs a restart.
+A player starts a jump (the jump bit of the player input goes up). Players only.
 
 ```carve
 on jump:
@@ -1324,7 +1324,7 @@ on player move
 on walk
 ```
 
-A player moves into another block (turning the head or moving inside a block does not count). `event-location` is where to, `past event-location` where from. Can be cancelled. Needs a server restart when the first `on move` script is added.
+A player moves into another block (turning the head or moving inside a block does not count). `event-location` is where to, `past event-location` where from. Can be cancelled.
 
 ```carve
 on move:
@@ -1451,7 +1451,7 @@ on player chunk enter
 on player chunk enters
 ```
 
-A player moves into another chunk. `event-chunk-x`, `event-chunk-z` and the `event-previous-chunk-x` and `event-previous-chunk-z` it came from. Adding the first one needs a restart.
+A player moves into another chunk. `event-chunk-x`, `event-chunk-z` and the `event-previous-chunk-x` and `event-previous-chunk-z` it came from.
 
 ```carve
 on player chunk enter:
@@ -1893,7 +1893,7 @@ on step on <block>
 on walk on <block>
 ```
 
-A player moves onto a different block that is `<block>`. `event-block` is its id and `event-location` its position. Adding the first one needs a restart.
+A player moves onto a different block that is `<block>`. `event-block` is its id and `event-location` its position.
 
 ```carve
 on step on stone:

@@ -183,8 +183,6 @@ in `on_load` and `carve_addon::handle(sender, message).await` in
 - Inside a function that returns a value, an addon effect runs after the script
   and its error is only logged.
 - `on load:` can run before an addon is ready.
-- After you update an addon with new syntax, new script commands and listeners
-  for server events need a restart.
 - An addon that loops forever blocks the server, like any plugin.
 - An addon that crashes stays broken until a restart.
 

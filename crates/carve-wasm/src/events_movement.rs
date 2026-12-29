@@ -6,11 +6,11 @@ use std::collections::HashMap;
 use std::marker::PhantomData;
 use std::sync::Mutex;
 
+use crate::live::Listeners;
 use carve_core::events_movement::{self as mv, MvEvent};
 use carve_core::persist::Seen;
 use carve_core::value::Value;
 use carve_core::{EventCtx, EventKind};
-use pumpkin_plugin_api::Context;
 use pumpkin_plugin_api::Server;
 use pumpkin_plugin_api::events::{
     EventData, EventHandler, EventPriority, FromIntoEvent, PlayerChangedWorldEvent,
@@ -232,7 +232,7 @@ impl EventHandler<PlayerJoinEvent> for OnFirstJoin {
     }
 }
 
-fn reg<E: MvAccess + Send + Sync + 'static>(ctx: &Context) {
+fn reg<E: MvAccess + Send + Sync + 'static>(ctx: &Listeners) {
     if let Err(e) = ctx.register_event_handler::<E, _>(OnMv::<E>(PhantomData), EventPriority::Normal, true) {
         log(
             ApiLevel::Error,
@@ -244,7 +244,7 @@ fn reg<E: MvAccess + Send + Sync + 'static>(ctx: &Context) {
 /// Listen to the events. `on move` fires for every movement packet, so the
 /// server only calls into the plugin when a script uses it at startup
 /// (adding the first `on move` script needs a restart).
-pub fn register_all(ctx: &Context, move_used: bool) {
+pub fn register_all(ctx: &Listeners, move_used: bool) {
     reg::<PlayerCommandPreprocessEvent>(ctx);
     reg::<PlayerTeleportEvent>(ctx);
     reg::<PlayerSwapHandsEvent>(ctx);

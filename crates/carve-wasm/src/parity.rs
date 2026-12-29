@@ -3,6 +3,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
+use crate::live::Listeners;
 use carve_core::events_blocks_players::ExtEvent;
 use carve_core::parity::{HostOp, SlotEdit};
 use carve_core::{EntityRef, PlayerRef, Value};
@@ -16,7 +17,7 @@ use pumpkin_plugin_api::wit::pumpkin::plugin::java_packets::{
 };
 use pumpkin_plugin_api::wit::pumpkin::plugin::screens::Screen;
 use pumpkin_plugin_api::world::{self as wapi, BlockFlags, Entity};
-use pumpkin_plugin_api::{Context, EntityDisplayExt, Player, Server, uuid};
+use pumpkin_plugin_api::{EntityDisplayExt, Player, Server, uuid};
 
 use super::{EventCtx, EventKind, TickHost, WasmHost, player_ref, with_state, world_name};
 use crate::raw::Raw;
@@ -691,15 +692,9 @@ impl EventHandler<ev::EntityUnleashEvent> for OnUnleash {
     }
 }
 
-/// Listen only to what the loaded scripts use. Answers the script events that
-/// are now listened to.
-pub(super) fn register(
-    ctx: &Context,
-    table: &carve_core::engine::ScriptTable,
-    data_dir: &str,
-) -> Vec<ExtEvent> {
+/// Listen only to what the loaded scripts use.
+pub(super) fn register(ctx: &Listeners, table: &carve_core::engine::ScriptTable, data_dir: &str) {
     DATA_DIR.with(|d| *d.borrow_mut() = data_dir.to_string());
-    let mut done = Vec::new();
     macro_rules! on {
         ($ty:ty, $h:expr) => {
             if let Err(e) = ctx.register_event_handler::<$ty, _>($h, EventPriority::Normal, true) {
@@ -713,15 +708,12 @@ pub(super) fn register(
     let used = |e: ExtEvent| table.has_event(EventKind::Ext(e));
     if used(ExtEvent::EndermanEnrage) {
         on!(ev::EntityTargetEvent, OnEnrage);
-        done.push(ExtEvent::EndermanEnrage);
     }
     if used(ExtEvent::Trade) {
         on!(ev::InventoryClickEvent, OnTrade);
-        done.push(ExtEvent::Trade);
     }
     if used(ExtEvent::DeepSleep) {
         on!(ev::PlayerBedEnterEvent, OnBed);
-        done.push(ExtEvent::DeepSleep);
     }
     if carve_core::parity::uses_clicks() {
         on!(ev::PlayerInteractEntityEvent, OnClicked);
@@ -733,5 +725,4 @@ pub(super) fn register(
         on!(ev::PlayerLeashEntityEvent, OnLeash);
         on!(ev::EntityUnleashEvent, OnUnleash);
     }
-    done
 }

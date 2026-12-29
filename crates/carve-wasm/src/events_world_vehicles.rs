@@ -5,11 +5,12 @@
 
 use std::marker::PhantomData;
 
+use crate::live::Listeners;
 use carve_core::events_world_vehicles::{self as core_ev, ExtEvent};
 use carve_core::{EventKind, PlayerRef, Value};
+use pumpkin_plugin_api::Server;
 use pumpkin_plugin_api::events::*;
 use pumpkin_plugin_api::logging::LogLevel as ApiLevel;
-use pumpkin_plugin_api::{Context, Server};
 
 use super::{State, TickHost, WasmHost, player_ref, plog, text, with_state, world_name};
 
@@ -747,14 +748,14 @@ impl ExtAccess for EntityBreakDoorEvent {
 
 // ---------- registration and the clock ----------
 
-fn listen<E: ExtAccess + Send + Sync + 'static>(ctx: &Context) {
+fn listen<E: ExtAccess + Send + Sync + 'static>(ctx: &Listeners) {
     let h = OnExt::<E>(PhantomData);
     if let Err(e) = ctx.register_event_handler::<E, _>(h, EventPriority::Normal, true) {
         plog(ApiLevel::Error, &format!("could not listen to an event: {e}"));
     }
 }
 
-pub(crate) fn register_all(ctx: &Context) {
+pub(crate) fn register_all(ctx: &Listeners) {
     listen::<ServerListPingEvent>(ctx);
     listen::<PrepareItemCraftEvent>(ctx);
     listen::<SheepRegrowWoolEvent>(ctx);

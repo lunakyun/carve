@@ -588,7 +588,7 @@ set arg-1's (suggestions|tab completions) to <list>
 set tab completions [for position %number%] to <list>
 ```
 
-A `suggestions:` section of a command runs while the player types an argument. `add`, `remove` and `clear` work too. `current input` is all the text typed after the command name. After the first argument, each suggestion shows the words already typed. A command that gets suggestions for the first time needs a restart.
+A `suggestions:` section of a command runs while the player types an argument. `add`, `remove` and `clear` work too. `current input` is all the text typed after the command name. After the first argument, each suggestion shows the words already typed.
 
 ```carve
 command /bots [<text>]:

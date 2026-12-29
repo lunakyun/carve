@@ -15,8 +15,7 @@ on unknown command:
     set the unknown command message to "no such command: /%event-text%"
 ```
 
-These are read from the player's packets, so they need a server restart (not
-only `/carve reload`) when a script first uses them. `stonecutting` does not
+These are read from the player's packets. `stonecutting` does not
 say which recipe was picked: Pumpkin does not tell a plugin.
 
 ## Mobs and players

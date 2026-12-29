@@ -130,10 +130,9 @@ Not fully. Carve looks a lot like Skript and covers about 70% of core Skript
 (about 90% of what Pumpkin allows), but it is its own language. Many Skript
 scripts need changes. See the [Skript parity checklist](docs/skript-parity.md).
 
-**Why does my new command need a restart?**
-Pumpkin lets a plugin register commands only while the plugin loads, and it
-has no way to remove them. `/carve reload` updates the code of commands that
-already exist. New commands show up after a restart. See
+**Do new commands need a restart?**
+No. `/carve reload` adds them, with aliases, permissions and tab completion.
+Only a command you removed stays known to the server until a restart. See
 [commands](docs/commands.md#reloading-and-restarting).
 
 **My permission doesn't work, even for ops.**

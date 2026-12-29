@@ -34,8 +34,7 @@ folder. A player who joined before Carve was installed counts as new once.
 `on move` runs only when the player enters another block. Turning the head or
 moving inside a block does not count. `event-location` is where to and
 `past event-location` is where from. Pumpkin calls the plugin for every move
-packet, so Carve only listens when a script uses `on move` at startup. Adding
-the first `on move` script needs a restart.
+packet, so Carve only listens when a script uses `on move`.
 
 ## Swap hand items
 

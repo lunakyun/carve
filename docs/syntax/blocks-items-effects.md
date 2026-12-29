@@ -120,9 +120,8 @@ reset {_display}'s left rotation
 | `hide player from the server list` | in `on server list ping`: one less on the online count |
 | `make the egg hatch`, `make the egg not hatch` | in `on egg throw` |
 
-Click times, login times and leash holders are only collected when a loaded
-script reads them at server start, so a first use added by `/carve reload`
-needs a restart.
+Click times, login times and leash holders are only collected from the moment
+a loaded script reads them.
 
 ## Events
 

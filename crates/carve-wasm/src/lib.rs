@@ -24,7 +24,6 @@ macro_rules! global {
 
 mod events_world_vehicles;
 
-use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
 
 use carve_core::block_ops::BlockPos;
@@ -108,10 +107,12 @@ mod events_step_jump;
 mod expr_item_damage_facts;
 mod expr_player_state;
 mod functions_aliases;
+mod live;
 mod parsing_loot_components;
 mod potions_particles_queues;
 mod pvault;
 mod quaternions_protocol;
+use live::Listeners;
 mod recheck;
 
 mod v02;
@@ -134,8 +135,10 @@ struct State {
     config: carve_core::config::Config,
     hs: HostState,
     data_dir: String,
-    /// Script commands registered with the server (only possible at load).
-    registered: BTreeSet<String>,
+    /// Commands and permission nodes the server knows.
+    known: live::Known,
+    /// The load of the scripts that [`live::sync`] handled last.
+    synced: u64,
     /// entity id -> player uuid, rebuilt at most once per tick on a miss.
     entity_players: Vec<(i32, String)>,
     entity_map_tick: u64,
@@ -148,8 +151,6 @@ struct State {
     late_hit: Option<combat::LateHit>,
     /// Victim and tick of a wind charge hit, for `on projectile hit`.
     wind_hit: Option<(i32, u64)>,
-    /// Extra events (`events_blocks_players`) that have a listener on the server.
-    ext_registered: Vec<carve_core::events_blocks_players::ExtEvent>,
     /// Tick at which an addon's new syntax is compiled in.
     addon_reload_at: Option<u64>,
     /// World time of the previous tick, for `at <time>:` triggers.
@@ -3100,7 +3101,7 @@ fn server_priority(prio: Option<u8>) -> EventPriority {
 }
 
 fn register_event<E: EventAccess + Send + Sync + 'static>(
-    ctx: &Context,
+    ctx: &Listeners,
     kind: EventKind,
     table: &carve_core::engine::ScriptTable,
 ) {
@@ -3523,20 +3524,116 @@ ext_event!(
     |d| d.cancelled = true
 );
 
+/// Listen to the events Carve needs, and to the rarer ones the loaded scripts
+/// use. Runs at startup and after every reload.
+fn listen_all(ctx: &Listeners, engine: &Engine, data_dir: &str) {
+    register_event::<PlayerJoinEvent>(ctx, EventKind::Join, engine.table());
+    register_event::<PlayerLeaveEvent>(ctx, EventKind::Quit, engine.table());
+    register_event::<PlayerChatEvent>(ctx, EventKind::Chat, engine.table());
+    register_event::<BlockBreakEvent>(ctx, EventKind::Break, engine.table());
+    register_event::<BlockPlaceEvent>(ctx, EventKind::Place, engine.table());
+    register_event::<PlayerRespawnEvent>(ctx, EventKind::Respawn, engine.table());
+    register_event::<PlayerToggleSneakEvent>(ctx, EventKind::SneakToggle, engine.table());
+    register_event::<PlayerToggleSprintEvent>(ctx, EventKind::SprintToggle, engine.table());
+    register_event::<PlayerToggleFlightEvent>(ctx, EventKind::FlightToggle, engine.table());
+    events_items::register(ctx, engine.table());
+    register_event::<InventoryClickEvent>(ctx, EventKind::InventoryClick, engine.table());
+    register_event::<PlayerAdvancementDoneEvent>(ctx, EventKind::AdvancementDone, engine.table());
+    register_event::<PlayerRecipeDiscoverEvent>(ctx, EventKind::RecipeDiscover, engine.table());
+    events_game::register_all(ctx);
+    events_player_server::register_all(ctx, &|ev| engine.table().has_event(EventKind::PlayerServer(ev)));
+    events_world_vehicles::register_all(ctx);
+    events_step_jump::register_all(ctx, &|k| engine.table().has_event(EventKind::WorldVehicles(k)));
+    if carve_core::conditions_mob_block_state::keys_used() {
+        let _ = ctx.register_event_handler::<pumpkin_plugin_api::events::PlayerInputEvent, _>(
+            conditions_mob_block_state::OnInput,
+            EventPriority::Normal,
+            true,
+        );
+    }
+    if carve_core::conditions_mob_block_state::spawner_used() {
+        let _ = ctx.register_event_handler::<pumpkin_plugin_api::events::SpawnerSpawnEvent, _>(
+            conditions_mob_block_state::OnSpawner,
+            EventPriority::Normal,
+            true,
+        );
+        let _ = ctx.register_event_handler::<pumpkin_plugin_api::events::TrialSpawnerSpawnEvent, _>(
+            conditions_mob_block_state::OnTrialSpawner,
+            EventPriority::Normal,
+            true,
+        );
+    }
+    events_movement::register_all(
+        ctx,
+        engine
+            .table()
+            .has_event(EventKind::Mv(carve_core::events_movement::MvEvent::Move))
+            || carve_core::expr_player_state::idle_used(),
+    );
+    for r in [
+        ctx.register_event_handler::<pumpkin_plugin_api::events::DialogClickActionEvent, _>(
+            dialogs::OnDialogClick,
+            EventPriority::Normal,
+            true,
+        ),
+        ctx.register_event_handler::<pumpkin_plugin_api::events::BedrockFormResponseEvent, _>(
+            dialogs::OnFormResponse,
+            EventPriority::Normal,
+            false,
+        ),
+        ctx.register_event_handler::<PlayerLeaveEvent, _>(dialogs::OnLeave, EventPriority::Lowest, false),
+        ctx.register_event_handler::<PlayerInteractEvent, _>(OnInteract, EventPriority::Normal, true),
+        ctx.register_event_handler::<InventoryCloseEvent, _>(OnInvClose, EventPriority::Normal, true),
+        ctx.register_event_handler::<EntityDamageEvent, _>(
+            combat::OnDamage,
+            server_priority(engine.table().event_priority(EventKind::Damage)),
+            true,
+        ),
+        ctx.register_event_handler::<PlayerDeathEvent, _>(
+            combat::OnDeath,
+            server_priority(engine.table().event_priority(EventKind::Death)),
+            true,
+        ),
+        ctx.register_event_handler::<pumpkin_plugin_api::events::EntityDeathEvent, _>(
+            gaps::OnMobDeath,
+            EventPriority::Normal,
+            true,
+        ),
+        ctx.register_event_handler::<pumpkin_plugin_api::events::PlayerResourcePackStatusEvent, _>(
+            OnPackStatus,
+            EventPriority::Lowest,
+            false,
+        ),
+        ctx.register_event_handler::<EntityDamageByEntityEvent, _>(
+            combat::OnDamageByEntity,
+            server_priority(engine.table().event_priority(EventKind::Damage)),
+            true,
+        ),
+    ] {
+        if let Err(e) = r {
+            plog(ApiLevel::Error, &format!("could not listen to an event: {e}"));
+        }
+    }
+
+    register_ext_events(ctx, engine);
+    recheck::register(ctx, engine.table());
+    parity::register(ctx, engine.table(), data_dir);
+    modern::register(ctx, engine.table());
+    ctx.finish_pass();
+}
+
 /// Attach the listeners for the extra events that the loaded scripts use.
 /// Listeners can only be added at load, so a trigger added by a later
 /// `/carve reload` needs a restart (see [`missing_ext_listeners`]).
-fn register_ext_events(ctx: &Context, engine: &Engine) -> Vec<ExtEvent> {
+fn register_ext_events(ctx: &Listeners, engine: &Engine) {
     let table = engine.table();
-    let mut done = Vec::new();
     macro_rules! reg {
         ($ty:ty, $($k:expr),+) => {{
             let kinds = [$($k),+];
             if kinds.iter().any(|k| table.has_event(EventKind::Ext(*k))) {
                 let h = OnExt::<$ty>(std::marker::PhantomData);
-                match ctx.register_event_handler::<$ty, _>(h, EventPriority::Normal, true) {
-                    Ok(_) => done.extend(kinds),
-                    Err(e) => plog(ApiLevel::Error, &format!("could not listen to {}: {e}", kinds[0].name())),
+                if let Err(e) = ctx.register_event_handler::<$ty, _>(h, EventPriority::Normal, true) {
+                    plog(ApiLevel::Error, &format!("could not listen to {}: {e}", kinds[0].name()));
                 }
             }
         }};
@@ -3568,51 +3665,7 @@ fn register_ext_events(ctx: &Context, engine: &Engine) -> Vec<ExtEvent> {
     reg!(ev::BlockDispenseEvent, ExtEvent::Dispense);
     reg!(ev::PlayerEggThrowEvent, ExtEvent::EggThrow);
     reg!(ev::PlayerElytraBoostEvent, ExtEvent::ElytraBoost);
-    done
 }
-
-/// Names of used extra events that have no listener (added after startup).
-fn missing_ext_listeners(engine: &Engine, registered: &[ExtEvent]) -> Vec<&'static str> {
-    let table = engine.table();
-    ALL_EXT
-        .iter()
-        .filter(|k| table.has_event(EventKind::Ext(**k)) && !registered.contains(k))
-        .map(|k| k.name())
-        .collect()
-}
-
-const ALL_EXT: [ExtEvent; 30] = [
-    ExtEvent::StopUsing,
-    ExtEvent::Stonecutting,
-    ExtEvent::UnknownCommand,
-    ExtEvent::AnvilPrepare,
-    ExtEvent::ArmSwing,
-    ExtEvent::BedEnter,
-    ExtEvent::BedLeave,
-    ExtEvent::BellRing,
-    ExtEvent::BlockDamage,
-    ExtEvent::BlockDrop,
-    ExtEvent::BlockFertilize,
-    ExtEvent::BlockGrowth,
-    ExtEvent::BookEdit,
-    ExtEvent::BookSign,
-    ExtEvent::BrewingComplete,
-    ExtEvent::BrewingFuel,
-    ExtEvent::BrewingStart,
-    ExtEvent::Broadcast,
-    ExtEvent::BucketCatch,
-    ExtEvent::BucketEmpty,
-    ExtEvent::BucketFill,
-    ExtEvent::Burn,
-    ExtEvent::CanBuild,
-    ExtEvent::ChunkGenerate,
-    ExtEvent::ChunkUnload,
-    ExtEvent::Combust,
-    ExtEvent::Connect,
-    ExtEvent::Dispense,
-    ExtEvent::EggThrow,
-    ExtEvent::ElytraBoost,
-];
 
 /// World clock handling for `at <time>:` triggers, once per tick.
 fn tick_at_time(server: &Server, st: &mut State, host: &mut WasmHost) {
@@ -3836,7 +3889,6 @@ impl CommandHandler for AdminCommand {
             let env = carve_core::admin::AdminEnv {
                 sender: recipient,
                 allowed: &allowed,
-                registered: &st.registered,
                 version: env!("CARGO_PKG_VERSION"),
                 api: API,
                 data_folder: "plugins/data/carve",
@@ -3845,24 +3897,16 @@ impl CommandHandler for AdminCommand {
                 inner: host,
                 hs: &mut st.hs,
             };
-            let mut out = carve_core::admin::admin(&mut st.engine, &mut store, &mut th, &env, &raw);
+            let out = carve_core::admin::admin(&mut st.engine, &mut store, &mut th, &env, &raw);
             let seen_by = sender.as_player().map(|p| player_ref(&p).uuid);
             st.engine.feed.load(&out.load_errors, seen_by);
-            let mut missing = missing_ext_listeners(&st.engine, &st.ext_registered);
-            missing.extend(modern::missing_listeners(st.engine.table()));
-            if out.loaded && !missing.is_empty() {
-                out.lines.push(format!(
-                    "Restart the server to listen to: {}.",
-                    missing.join(", ")
-                ));
-            }
-
             out
         });
         let Some(out) = out else {
             return Err(CommandError::CommandFailed(text("Carve is busy, try again.")));
         };
         if out.loaded {
+            live::sync(&server);
             fire_load(&server);
         }
         for l in &out.lines {
@@ -3918,19 +3962,9 @@ fn reload_for_addons(server: &Server) {
         for (is_err, line) in carve_core::admin::load_report(&sum, &errors, t0.elapsed().as_secs_f64()) {
             plog(if is_err { ApiLevel::Error } else { ApiLevel::Info }, &line);
         }
-        let new: Vec<&String> = sum
-            .commands
-            .iter()
-            .filter(|c| !st.registered.contains(*c))
-            .collect();
-        if !new.is_empty() {
-            plog(
-                ApiLevel::Warn,
-                &format!("Restart the server to use the new commands: {new:?}"),
-            );
-        }
     });
     if done.is_some() {
+        live::sync(server);
         fire_load(server);
     }
 }
@@ -3994,6 +4028,7 @@ fn tick(server: Server) {
         p.send_system_message(TextComponent::text(&line), false);
     }
     if reloaded == Some(true) {
+        live::sync(&server);
         fire_load(&server);
     }
     if addons_changed {
@@ -4240,162 +4275,20 @@ impl Plugin for Carve {
                     ),
             );
         }
-        context.register_command(admin, COMMAND_PERM);
+        context.register_command(admin, COMMAND_PERM.to_string()).await;
 
-        let mut registered = BTreeSet::new();
-        let mut perms_done = BTreeSet::new();
-        for name in &sum.commands {
-            let Some(def) = engine.table().command(name) else {
-                continue;
-            };
-            // Unregistered nodes are always denied by Pumpkin, so register ours.
-            if let Some(node) = def.permission.as_deref().map(full_node)
-                && node.starts_with("carve:")
-                && perms_done.insert(node.clone())
-            {
-                let p = Permission {
-                    node: node.clone(),
-                    description: format!("Use /{name}"),
-                    default: PermissionDefault::Op(PermissionLevel::Two),
-                    children: vec![],
-                };
-                if let Err(e) = context.register_permission(&p) {
-                    plog(ApiLevel::Warn, &format!("permission {node}: {e}"));
-                }
-            }
-            let desc = def.description.clone().unwrap_or_else(|| def.usage());
-            let mut cmd = Command::new(std::slice::from_ref(name), &desc);
-            if def.args.iter().all(|a| a.optional) {
-                cmd = cmd.execute(ScriptCommand {
-                    name: name.clone(),
-                    with_args: false,
-                });
-            }
-            if !def.args.is_empty() {
-                let node = CommandNode::argument("args", &ArgumentType::String(StringType::Greedy)).execute(
-                    ScriptCommand {
-                        name: name.clone(),
-                        with_args: true,
-                    },
-                );
-                // The handler is only asked for when a script has something to say.
-                let node = if engine.has_suggestions(name) {
-                    node.suggest(ScriptSuggest { name: name.clone() })
-                } else {
-                    node
-                };
-                cmd = cmd.then(node);
-            }
-            context.register_command(cmd, COMMAND_PERM);
-            registered.insert(name.clone());
-        }
-
-        register_event::<PlayerJoinEvent>(&context, EventKind::Join, engine.table());
-        register_event::<PlayerLeaveEvent>(&context, EventKind::Quit, engine.table());
-        register_event::<PlayerChatEvent>(&context, EventKind::Chat, engine.table());
-        register_event::<BlockBreakEvent>(&context, EventKind::Break, engine.table());
-        register_event::<BlockPlaceEvent>(&context, EventKind::Place, engine.table());
-        register_event::<PlayerRespawnEvent>(&context, EventKind::Respawn, engine.table());
-        register_event::<PlayerToggleSneakEvent>(&context, EventKind::SneakToggle, engine.table());
-        register_event::<PlayerToggleSprintEvent>(&context, EventKind::SprintToggle, engine.table());
-        register_event::<PlayerToggleFlightEvent>(&context, EventKind::FlightToggle, engine.table());
-        events_items::register(&context, engine.table());
-        register_event::<InventoryClickEvent>(&context, EventKind::InventoryClick, engine.table());
-        register_event::<PlayerAdvancementDoneEvent>(&context, EventKind::AdvancementDone, engine.table());
-        register_event::<PlayerRecipeDiscoverEvent>(&context, EventKind::RecipeDiscover, engine.table());
-        events_game::register_all(&context);
-        events_player_server::register_all(&context, &|ev| {
-            engine.table().has_event(EventKind::PlayerServer(ev))
-        });
-        events_world_vehicles::register_all(&context);
-        events_step_jump::register_all(&context, &|k| {
-            engine.table().has_event(EventKind::WorldVehicles(k))
-        });
-        if carve_core::conditions_mob_block_state::keys_used() {
-            let _ = context.register_event_handler::<pumpkin_plugin_api::events::PlayerInputEvent, _>(
-                conditions_mob_block_state::OnInput,
-                EventPriority::Normal,
-                true,
-            );
-        }
-        if carve_core::conditions_mob_block_state::spawner_used() {
-            let _ = context.register_event_handler::<pumpkin_plugin_api::events::SpawnerSpawnEvent, _>(
-                conditions_mob_block_state::OnSpawner,
-                EventPriority::Normal,
-                true,
-            );
-            let _ = context.register_event_handler::<pumpkin_plugin_api::events::TrialSpawnerSpawnEvent, _>(
-                conditions_mob_block_state::OnTrialSpawner,
-                EventPriority::Normal,
-                true,
-            );
-        }
-        events_movement::register_all(
-            &context,
-            engine
-                .table()
-                .has_event(EventKind::Mv(carve_core::events_movement::MvEvent::Move))
-                || carve_core::expr_player_state::idle_used(),
-        );
-        for r in [
-            context.register_event_handler::<pumpkin_plugin_api::events::DialogClickActionEvent, _>(
-                dialogs::OnDialogClick,
-                EventPriority::Normal,
-                true,
-            ),
-            context.register_event_handler::<pumpkin_plugin_api::events::BedrockFormResponseEvent, _>(
-                dialogs::OnFormResponse,
-                EventPriority::Normal,
-                false,
-            ),
-            context.register_event_handler::<PlayerLeaveEvent, _>(
-                dialogs::OnLeave,
-                EventPriority::Lowest,
-                false,
-            ),
-            context.register_event_handler::<PlayerInteractEvent, _>(OnInteract, EventPriority::Normal, true),
-            context.register_event_handler::<InventoryCloseEvent, _>(OnInvClose, EventPriority::Normal, true),
-            context.register_event_handler::<EntityDamageEvent, _>(
-                combat::OnDamage,
-                server_priority(engine.table().event_priority(EventKind::Damage)),
-                true,
-            ),
-            context.register_event_handler::<PlayerDeathEvent, _>(
-                combat::OnDeath,
-                server_priority(engine.table().event_priority(EventKind::Death)),
-                true,
-            ),
-            context.register_event_handler::<pumpkin_plugin_api::events::EntityDeathEvent, _>(
-                gaps::OnMobDeath,
-                EventPriority::Normal,
-                true,
-            ),
-            context.register_event_handler::<pumpkin_plugin_api::events::PlayerResourcePackStatusEvent, _>(
-                OnPackStatus,
-                EventPriority::Lowest,
-                false,
-            ),
-            context.register_event_handler::<EntityDamageByEntityEvent, _>(
-                combat::OnDamageByEntity,
-                server_priority(engine.table().event_priority(EventKind::Damage)),
-                true,
-            ),
-        ] {
-            if let Err(e) = r {
-                plog(ApiLevel::Error, &format!("could not listen to an event: {e}"));
-            }
-        }
-
-        let mut ext_registered = register_ext_events(&context, &engine);
-        ext_registered.extend(recheck::register(&context, engine.table()));
-        ext_registered.extend(parity::register(&context, engine.table(), &data_dir));
-        modern::register(&context, engine.table());
+        let (server, for_ipc, shared) = (context.get_server(), context.get_server(), context.get_server());
+        let ctx = std::rc::Rc::new(live::Listeners::new(context));
+        listen_all(&ctx, &engine, &data_dir);
+        let mut known = live::Known::default();
+        live::plan(&engine, &mut known).register(&ctx).await;
+        live::keep(ctx);
         modern::load(&mut engine, &data_dir);
+        let loads = engine.loads();
         if let Ok(mut g) = STATE.try_lock() {
             *g = Some(State {
                 config,
                 addon_reload_at: None,
-                ext_registered,
                 at_prev: None,
                 engine,
                 hs: HostState {
@@ -4404,7 +4297,8 @@ impl Plugin for Carve {
                     facts: expr_item_damage_facts::FactState::default(),
                 },
                 data_dir,
-                registered,
+                known,
+                synced: loads,
                 entity_players: Vec::new(),
                 entity_map_tick: u64::MAX,
                 last_minute: 0,
@@ -4415,12 +4309,12 @@ impl Plugin for Carve {
         }
         schedule_repeating_task(1, 1, |server| async move { tick(server) });
         if carve_core::conditions_mob_block_state::version_used() {
-            let _ = conditions_mob_block_state::version(&context.get_server());
+            let _ = conditions_mob_block_state::version(&server);
         }
-        PH_SERVER.with(|s| *s.borrow_mut() = Some(context.get_server()));
-        let _ = SERVER.set(SharedServer(context.get_server()));
+        PH_SERVER.with(|s| *s.borrow_mut() = Some(for_ipc));
+        let _ = SERVER.set(SharedServer(shared));
         pumpkin_plugin_api::deferred::set_resume_hook(resume_paused);
-        fire_load(&context.get_server());
+        fire_load(&server);
         Ok(())
     }
 
@@ -4455,6 +4349,7 @@ impl Plugin for Carve {
         {
             persist_now(st);
         }
+        live::forget();
         Ok(())
     }
 }

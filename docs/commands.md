@@ -74,7 +74,7 @@ Too many arguments. Usage: /pay <player> <number>
 | `permission: node` | no | Only players with this permission can use the command. |
 | `permission message: text` | no | Sent to a player who lacks the `permission:`, instead of the default refusal. Colour codes work. |
 | `description: text` | no | Shown in the server's command help. Without it, the usage line is used. |
-| `aliases: /h, /hi` | no | Other names for the command. Like the command itself, they need a restart to appear. |
+| `aliases: /h, /hi` | no | Other names for the command. |
 | `usage: text` | no | Sent instead of the generated usage line when the arguments are wrong. |
 | `executable by: players` | no | `players` or `console`. Others get an error message. |
 | `cooldown: 1 minute` | no | How long a player waits between uses. Per player; the console has none. |
@@ -141,17 +141,14 @@ You don't have permission to use this command.
 script again. Like Skript, broken lines and triggers are skipped and the rest
 loads; the errors are shown to you and written to the log.
 
-**New commands need a restart.** Pumpkin lets a plugin register commands only
-while it loads, and it can't remove them. So after a reload:
+New commands work right after the reload, with their aliases, permissions and
+tab completion. Pumpkin sends every player the new command list.
 
-- An existing command runs its new code right away.
-- A new command is listed in the reload message as needing a restart.
-- A command you removed from the scripts still exists until the restart. It
-  answers "/name is no longer in any script. Restart the server to remove it."
+Pumpkin has no way to take a command away again. A command you removed from
+the scripts still exists until the restart and answers "/name is no longer in
+any script. Restart the server to remove it."
 
-If you change the arguments of an existing command, restart too. Pumpkin keeps
-the shape the command had at load time, such as whether it takes arguments at
-all, so a reload alone can leave the command unusable in its new form.
+You can also change the arguments of an existing command.
 
 ## Messages to the sender
 

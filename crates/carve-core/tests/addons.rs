@@ -592,7 +592,6 @@ fn info_and_addons_list_them() {
     let env = AdminEnv {
         sender: Recipient::Console,
         allowed: &|_| true,
-        registered: &BTreeSet::new(),
         version: "0",
         api: "0",
         data_folder: "d",

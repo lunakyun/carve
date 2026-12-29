@@ -1878,7 +1878,7 @@ Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-
 %object% (is|are) pressing [the] sprint [key]
 ```
 
-The keys a player holds, from the input packets the client sends when a key changes. Needs a restart the first time a script uses it, because Carve only listens to that event when a script asks for it.
+The keys a player holds, from the input packets the client sends when a key changes.
 
 ```carve
 if player is pressing the jump key:

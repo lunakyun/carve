@@ -5,9 +5,8 @@ Pumpkin's plugin API and the server source. Most are verified in-game by
 `tests/ingame/areas/events-step-jump.js`.
 
 Events that watch very busy server events (`on jump`, `on player chunk enter`,
-`on step on <block>`, `on pressure plate`, `on experience spawn`) only attach
-at startup when a script uses them, like `on move`. Adding the first script for
-one of them needs a restart.
+`on step on <block>`, `on pressure plate`, `on experience spawn`) are only
+listened to when a script uses them, like `on move`.
 
 ## New events
 
