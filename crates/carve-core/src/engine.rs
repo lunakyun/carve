@@ -4061,6 +4061,17 @@ impl Engine {
         player: Option<&PlayerRef>,
         host: &mut dyn Host,
     ) -> Option<String> {
+        self.local_placeholder(name, player, host)
+            .or_else(|| self.pie_value(name, player, host))
+    }
+
+    /// The placeholders Carve and its scripts know.
+    pub(crate) fn local_placeholder(
+        &mut self,
+        name: &str,
+        player: Option<&PlayerRef>,
+        host: &mut dyn Host,
+    ) -> Option<String> {
         if let Some(v) = crate::placeholders::builtin(name, player, &self.vars, host) {
             return Some(v);
         }
@@ -4078,7 +4089,27 @@ impl Engine {
         if text.len() > crate::placeholders::MAX_PARSE_LEN {
             return text.to_string();
         }
-        crate::placeholders::replace_all(text, |n| self.placeholder(n, player, host))
+        let out = crate::placeholders::replace_all(text, |n| self.local_placeholder(n, player, host));
+        self.pie_fill(out, player, host)
+    }
+
+    /// The prefixes of the `on placeholder request for prefix "x"` triggers.
+    pub(crate) fn placeholder_prefixes(&self) -> std::collections::BTreeSet<String> {
+        use crate::compile::{CmpOp, Instr};
+        use crate::events_world_vehicles::ExtEvent;
+        let kind = EventKind::WorldVehicles(ExtEvent::PlaceholderRequest);
+        let mut out = std::collections::BTreeSet::new();
+        for trig in self.table.events.get(&kind).into_iter().flatten() {
+            for i in &trig.code.instrs {
+                if let Instr::JumpIfNot(Cond::Cmp(Expr::WorldEventVal(2), CmpOp::Eq, Expr::Text(parts)), _) =
+                    i
+                    && let [crate::expr::Part::Lit(p)] = parts.as_slice()
+                {
+                    out.insert(p.clone());
+                }
+            }
+        }
+        out
     }
 
     /// Ask the `on placeholder request` triggers. The first one that sets

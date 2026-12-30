@@ -7,6 +7,7 @@
 //! left alone for a few seconds.
 
 mod general;
+mod pie;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -40,6 +41,7 @@ pub enum PluginError {
 pub(crate) struct State {
     /// Plugin name -> do not ask before this time.
     missing: HashMap<String, u64>,
+    pie: pie::State,
     /// Script lines that already logged a warning.
     warned: HashSet<(Arc<str>, usize)>,
 }
@@ -170,6 +172,11 @@ impl Engine {
         }
         if message.len() > MAX_MESSAGE {
             return Err(PluginError::Refused("the message is larger than 64 KiB".into()));
+        }
+        if plugin == pie::PIE && self.plugins.pie.answering {
+            return Err(PluginError::Refused(
+                "it can't be asked while Carve answers a request for placeholders".into(),
+            ));
         }
         Ok(())
     }

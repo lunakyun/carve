@@ -190,3 +190,177 @@ fn general_near_misses() {
         "if plugin \"A\" is loaded:\n    stop\nif plugin \"A\" isn't installed:\n    stop\nif the plugin \"A\" is enabled:\n    stop",
     );
 }
+
+const SHOP: &str = "on placeholder request for prefix \"shop\":
+    if the identifier is \"sales\":
+        set the result to \"7\"
+    if the identifier is \"loop\":
+        set {_a} to placeholder \"rank_name\" for player
+        set {_b} to parse placeholders in \"%%rank_name%%\" for player
+        set the result to \"[%{_a}%|%{_b}%]\"
+        send plugin message \"x\" to \"PumpkinPIE\"
+        set {pie} to reply of plugin \"PumpkinPIE\" to \"{\"\"op\"\":\"\"ping\"\"}\"
+        if plugin \"PumpkinPIE\" is loaded:
+            set the result to \"[%{_a}%|%{_b}%] loaded\"
+command /t:
+    trigger:
+        send parse placeholders in \"%%rank_name%% sold %%shop_sales%% %%shop_no%% %%server_online%%\" for player
+        send placeholder \"rank_name\" for player
+        send \"%placeholder \"rank_none\" for player%\"
+";
+
+fn pie() -> Mock {
+    Mock::default()
+        .with(
+            "PumpkinPIE",
+            "unregister_expansion",
+            r#"{"ok":true,"unregistered":{"namespaces":[]}}"#,
+        )
+        .with(
+            "PumpkinPIE",
+            "register_expansion",
+            r#"{"ok":true,"registered_expansion":{"namespace":"x"}}"#,
+        )
+        .with(
+            "PumpkinPIE",
+            "get_registered",
+            r#"{"ok":true,"registered":{"placeholders":[]}}"#,
+        )
+        .with(
+            "PumpkinPIE",
+            "rank_none",
+            r#"{"ok":true,"resolved":{"text":"%rank_none%","unresolved":["rank_none"]}}"#,
+        )
+        .with(
+            "PumpkinPIE",
+            "sold",
+            "{\"ok\":true,\"resolved\":{\"text\":\"Admin sold 7 \u{E000}0\u{E001} 1\",\"unresolved\":[]}}",
+        )
+        .with(
+            "PumpkinPIE",
+            "rank_name",
+            r#"{"ok":true,"resolved":{"text":"Admin","unresolved":[]}}"#,
+        )
+}
+
+#[test]
+fn unknown_placeholders_are_asked_from_pumpkinpie_once_a_text() {
+    let mut e = load(SHOP);
+    let mut m = pie();
+    assert_eq!(
+        run(&mut e, &mut m),
+        ["Admin sold 7 %shop_no% 1", "Admin", "<none>"]
+    );
+    assert_eq!(m.asked.len(), 3, "{:?}", m.asked);
+    let first: serde_json::Value = serde_json::from_str(&m.asked[0].1).unwrap();
+    assert_eq!(first["op"], "set_placeholders");
+    assert_eq!(first["viewer"], "Steve");
+    let text = first["text"].as_str().unwrap();
+    assert!(!text.contains("shop"), "Carve's own placeholder was sent: {text}");
+}
+
+#[test]
+fn without_pumpkinpie_texts_stay() {
+    let mut e = load(SHOP);
+    let mut m = Mock::default();
+    assert_eq!(
+        run(&mut e, &mut m),
+        ["%rank_name% sold 7 %shop_no% 1", "<none>", "<none>"]
+    );
+    assert_eq!(m.asked.len(), 1);
+    assert!(m.logs.is_empty(), "{:?}", m.logs);
+}
+
+#[test]
+fn carve_registers_its_namespaces_and_again_when_forgotten() {
+    let mut e = load(&format!(
+        "{SHOP}on placeholder request for prefix \"server\":\n    set the result to \"x\"\n"
+    ));
+    let mut m = pie();
+    e.pie_register(&mut m);
+    let names: Vec<String> = m
+        .asked
+        .iter()
+        .filter_map(|(_, t)| {
+            let v: serde_json::Value = serde_json::from_str(t).unwrap();
+            v["namespace"].as_str().map(str::to_string)
+        })
+        .collect();
+    assert_eq!(names, ["carve", "shop"]);
+    assert!(m.asked[0].1.contains("unregister_expansion"));
+    assert!(m.logs.iter().any(|l| l.contains("\"server\"")), "{:?}", m.logs);
+    // The list does not have `carve`: everything is registered again.
+    m.asked.clear();
+    e.pie_tick(10, &mut m);
+    assert_eq!(m.asked.len(), 4, "{:?}", m.asked);
+    e.pie_tick(11, &mut m);
+    assert_eq!(m.asked.len(), 4);
+    let mut m = Mock::default().with(
+        "PumpkinPIE",
+        "*",
+        r#"{"ok":true,"registered":{"placeholders":[{"id":"carve_var","namespace":"carve"}]}}"#,
+    );
+    e.pie_tick(1000, &mut m);
+    assert_eq!(m.asked.len(), 1);
+}
+
+/// PumpkinPIE asks from inside its own handler: asking it back would stop the
+/// server, so nothing is sent to it while Carve answers.
+#[test]
+fn pumpkinpie_is_never_asked_while_carve_answers_it() {
+    let mut e = load(SHOP);
+    let mut m = pie();
+    e.pie_register(&mut m);
+    m.asked.clear();
+    let ask = |e: &mut Engine, m: &mut Mock, id: &str| {
+        let request = format!(
+            r#"{{"op":"on_request","namespace":"x","id":"{id}","name":"n","viewer":"Steve","argument":null}}"#
+        );
+        String::from_utf8(e.pie_request(request.as_bytes(), m).unwrap()).unwrap()
+    };
+    assert_eq!(
+        ask(&mut e, &mut m, "shop_sales"),
+        r#"{"ok":true,"on_request":{"value":"7"}}"#
+    );
+    assert_eq!(
+        ask(&mut e, &mut m, "shop_nothing"),
+        r#"{"ok":true,"on_request":{}}"#
+    );
+    assert_eq!(ask(&mut e, &mut m, "other_x"), r#"{"ok":true,"on_request":{}}"#);
+    let looped = ask(&mut e, &mut m, "shop_loop");
+    assert!(looped.contains("[<none>|%rank_name%] loaded"), "{looped}");
+    assert!(
+        m.asked.is_empty() && m.later.is_empty(),
+        "{:?} {:?}",
+        m.asked,
+        m.later
+    );
+    // Another plugin's plain request is answered without PumpkinPIE too.
+    let out = carve_core::placeholders::handle_ipc(&mut e, b"carve:parse\n\n%rank_name%", &mut m).unwrap();
+    assert_eq!(out, b"%rank_name%");
+    assert!(m.asked.is_empty());
+    assert!(
+        e.pie_request(br#"{"carve":1,"type":"register"}"#, &mut m)
+            .is_none()
+    );
+    assert!(e.pie_request(b"carve:parse", &mut m).is_none());
+    // Afterwards it is asked again.
+    assert_eq!(run(&mut e, &mut m)[1], "Admin");
+}
+
+#[test]
+fn a_waiting_message_that_would_loop_back_is_not_sent() {
+    for message in [
+        "{\"\"op\"\":\"\"set_placeholders\"\",\"\"text\"\":\"\"%%carve_var_x%%\"\"}",
+        "{\"\"op\"\":\"\"get_placeholder_value\"\",\"\"id\"\":\"\"carve_var_x\"\"}",
+        "{\"\"op\"\":\"\"set_placeholders_batch\"\",\"\"requests\"\":[{\"\"text\"\":\"\"%%CARVE_var_x%%\"\"}]}",
+    ] {
+        let mut e = engine(&format!("send reply of plugin \"PumpkinPIE\" to \"{message}\""));
+        let mut m = pie();
+        assert_eq!(run(&mut e, &mut m), ["<none>"]);
+        assert!(m.asked.is_empty(), "{:?}", m.asked);
+    }
+    let mut e = engine("send reply of plugin \"PumpkinPIE\" to \"{\"\"op\"\":\"\"ping\"\"}\"");
+    let mut m = Mock::default().with("PumpkinPIE", "ping", "pong");
+    assert_eq!(run(&mut e, &mut m), ["pong"]);
+}

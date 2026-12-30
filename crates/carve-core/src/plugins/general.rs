@@ -69,7 +69,16 @@ impl Engine {
     ) -> Result<Value, String> {
         let plugin = self.text(plugin, ex, host)?;
         let message = self.text(text, ex, host)?;
-        Ok(match self.plugin_ask(plugin.trim(), message.as_bytes(), host) {
+        // Waiting for this would stop the server.
+        let reply = if plugin.trim() == super::pie::PIE && self.asks_carve_back(message.as_bytes()) {
+            Err(PluginError::Refused(
+                "Carve's own placeholders can't be read through it, use placeholder or parse placeholders"
+                    .into(),
+            ))
+        } else {
+            self.plugin_ask(plugin.trim(), message.as_bytes(), host)
+        };
+        Ok(match reply {
             Ok(reply) => String::from_utf8(reply).map_or(Value::None, Value::Text),
             Err(PluginError::NotLoaded) => Value::None,
             Err(e) => {

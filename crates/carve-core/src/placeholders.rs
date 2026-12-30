@@ -279,7 +279,7 @@ pub fn handle_ipc(
             name,
         })
     };
-    match verb {
+    engine.answering(|engine| match verb {
         "carve:parse" => Ok(engine
             .parse_placeholders(body, player.as_ref(), host)
             .into_bytes()),
@@ -290,5 +290,5 @@ pub fn handle_ipc(
         other => Err(format!(
             "unknown request '{other}', use 'carve:parse' or 'carve:get' (see docs/placeholders.md)"
         )),
-    }
+    })
 }

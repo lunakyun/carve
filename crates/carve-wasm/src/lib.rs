@@ -4168,6 +4168,13 @@ fn tick(server: Server) {
         events_step_jump::tick(&server, st, host, now);
         parity::tick(&server, st, host, now);
         modern::tick(st, host, now);
+        st.engine.pie_tick(
+            now,
+            &mut TickHost {
+                inner: &mut *host,
+                hs: &mut st.hs,
+            },
+        );
         errors = error_chat(&server, st);
         // One transaction per tick, and only when something changed.
         store_flush(st.engine.persist_due(now * 50));
@@ -4193,6 +4200,10 @@ fn tick(server: Server) {
 fn fire_load(server: &Server) {
     plugins::forget_warnings();
     with_state(server, None, |st, host| {
+        st.engine.pie_register(&mut TickHost {
+            inner: &mut *host,
+            hs: &mut st.hs,
+        });
         if st.engine.table().has_event(EventKind::Load) {
             let mut th = TickHost {
                 inner: host,
@@ -4483,6 +4494,15 @@ impl Plugin for Carve {
             with_state(server, None, |st, host| {
                 // Addons speak JSON, placeholder requests are plain lines.
                 if message.first() == Some(&b'{') {
+                    if sender == "PumpkinPIE" {
+                        let mut th = TickHost {
+                            inner: &mut *host,
+                            hs: &mut st.hs,
+                        };
+                        if let Some(reply) = st.engine.pie_request(&message, &mut th) {
+                            return Ok(reply);
+                        }
+                    }
                     return addons::message(st, host, &sender, &message);
                 }
                 let mut th = TickHost {
@@ -4499,6 +4519,16 @@ impl Plugin for Carve {
         PH_SERVER.with(|s| {
             if let Some(server) = s.borrow().as_ref() {
                 events_step_jump::fire_unload(server, true);
+            }
+        });
+        PH_SERVER.with(|s| {
+            if let Some(server) = s.borrow().as_ref() {
+                with_state(server, None, |st, host| {
+                    st.engine.pie_unregister(&mut TickHost {
+                        inner: host,
+                        hs: &mut st.hs,
+                    });
+                });
             }
         });
         if let Ok(mut g) = STATE.try_lock()

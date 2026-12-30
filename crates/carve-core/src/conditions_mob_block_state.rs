@@ -827,6 +827,8 @@ impl Engine {
         };
         let hit = match c.kind {
             Kind::Plugin => match &a {
+                // Asked by PumpkinPIE itself: it is there, and must not be asked.
+                Value::Text(n) if n.trim() == "PumpkinPIE" && self.pie_answering() => Some(true),
                 Value::Text(n) => as_bool(host.mob_block_check(Q::Plugin(n.trim()))),
                 _ => None,
             },
