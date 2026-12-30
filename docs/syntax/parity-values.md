@@ -105,3 +105,29 @@ command /lists:
 - `<list> transformed using [..]` (also `mapped`, `with`, round brackets) runs
   the expression for each `input`. The result is numbered 1, 2, 3; the old
   indices are not kept.
+
+## Colour, rarity, banner patterns and fire resistance
+
+```
+command /kit:
+    trigger:
+        set {_i} to leather chestplate
+        set colour of {_i} to red
+        set item rarity of {_i} to "epic"
+        give {_i} to player
+        set {_b} to white banner
+        add a creeper banner pattern colored red to banner patterns of {_b}
+        give {_b} to player
+        give stick with fire resistance to player
+```
+
+- `colour of <item>` (dyed items): a colour, or `#rrggbb` text when set.
+- `item rarity of <item>`: `common`, `uncommon`, `rare` or `epic`.
+- `banner patterns of <item>`: set, add, remove, reset; a pattern is
+  `[a] <type> [banner pattern] colored <dye colour>`.
+- `<item> with[out] fire resistance`, `fire resistant <item>`.
+- Changes work on an item variable or `player's tool`.
+
+**Limits:** items only (not banner blocks, entities or blocks' colours), and no
+numbered pattern positions. Fire resistance sets the component on the item, but
+Pumpkin does not read it, so the dropped item can still burn.

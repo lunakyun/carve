@@ -66,6 +66,7 @@ pub mod hashing;
 pub mod health_food;
 pub mod host;
 pub mod inventories;
+pub mod item_comps;
 pub mod item_meta;
 pub mod items;
 pub mod jukebox;

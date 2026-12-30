@@ -1,0 +1,35 @@
+command /cgive:
+    trigger:
+        clear player's inventory
+        set {_i} to leather chestplate
+        set colour of {_i} to red
+        set item rarity of {_i} to "epic"
+        give {_i} to player
+
+command /cread:
+    trigger:
+        send "k:%colour of player's tool%|%item rarity of player's tool%|" to player
+
+command /cheld:
+    trigger:
+        set colour of player's tool to blue
+
+command /creset:
+    trigger:
+        reset colour of player's tool
+
+command /cbanner:
+    trigger:
+        clear player's inventory
+        set {_b} to white banner
+        add a creeper banner pattern colored red to banner patterns of {_b}
+        give {_b} to player
+
+command /cbread:
+    trigger:
+        send "k:%banner patterns of player's tool%|" to player
+
+command /cfire:
+    trigger:
+        clear player's inventory
+        give stick with fire resistance to player

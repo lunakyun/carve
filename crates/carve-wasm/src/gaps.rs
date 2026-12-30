@@ -104,6 +104,10 @@ fn stored_component(key: &str) -> Option<DataComponent> {
         "custom_model_data" => DataComponent::CustomModelData,
         "potion_contents" => DataComponent::PotionContents,
         "equippable" => DataComponent::Equippable,
+        "dyed_color" => DataComponent::DyedColor,
+        "rarity" => DataComponent::Rarity,
+        "banner_patterns" => DataComponent::BannerPatterns,
+        "damage_resistant" => DataComponent::DamageResistant,
         _ => return None,
     })
 }
@@ -189,6 +193,19 @@ impl WasmHost<'_> {
             return false;
         };
         apply_meta(&stack, m);
+        // A reset leaves no entry: take the component off the stack as well.
+        for (key, _) in stored_comps(&stack) {
+            let ours = matches!(
+                key.as_str(),
+                "dyed_color" | "rarity" | "banner_patterns" | "damage_resistant"
+            );
+            if ours
+                && !m.comps.iter().any(|(k, _)| *k == key)
+                && let Some(component) = stored_component(&key)
+            {
+                stack.remove_component(component);
+            }
+        }
         pumpkin_plugin_api::deferred::defer(move || async move {
             pl.set_item_in_hand(Hand::Right, Some(stack)).await;
         });

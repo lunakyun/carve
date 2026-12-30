@@ -191,4 +191,24 @@ t.run(async () => {
 
   // ---- text displays ----
   await expect('the text of a text display is set, read and reset', cmd('dtext'), ['t:hello display|', 't:second|', 't:[]|'])
+
+  // ---- colour, rarity, banner patterns, fire resistance ----
+  bot.command('cgive')
+  await sleep(1200)
+  await expect('a dyed, epic item reaches the inventory', cmd('cread'), ['k:#b02e26|epic|'])
+  bot.command('cheld')
+  await sleep(800)
+  await expect('the held item is dyed', cmd('cread'), ['k:#3c44aa|epic|'])
+  bot.command('creset')
+  await sleep(800)
+  const reset = await expect('the held colour is reset', cmd('cread'), ['|epic|'])
+  t.check('no colour is left after the reset', !reset.some((l) => l.includes('#')), reset.join(' '))
+  bot.command('cbanner')
+  await sleep(1200)
+  await expect('a banner keeps its pattern', cmd('cbread'), ['k:red creeper banner pattern|'])
+  const since = Date.now()
+  bot.command('cfire')
+  await sleep(1500)
+  const given = bot.packets.filter((p) => p.t >= since && /container_set|set_player_inventory/.test(p.name)).map((p) => p.buffer.toString('latin1')).join('')
+  t.check('a fire resistant item is given', given.includes('minecraft:is_fire'))
 })

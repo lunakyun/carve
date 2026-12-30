@@ -32,6 +32,7 @@ pub enum Obj {
     Source(Box<crate::damage_source::DamageSrc>),
     /// An equippable component (`equip_values`).
     Node(Box<crate::config_nodes::Node>),
+    Pattern(crate::item_comps::Pattern),
     Equip(Box<crate::equip_values::Equip>),
 }
 
@@ -72,6 +73,7 @@ impl Obj {
             Obj::Source(_) => "damage source",
             Obj::Equip(_) => "equippable component",
             Obj::Node(_) => "node",
+            Obj::Pattern(_) => "banner pattern",
         }
     }
 
@@ -99,6 +101,7 @@ impl Obj {
             Obj::Firework(f) => f.push_to(out),
             Obj::Source(s) => s.push_to(out),
             Obj::Node(n) => n.push_to(out),
+            Obj::Pattern(p) => p.push_to(out),
             Obj::Equip(e) => {
                 out.push_str(e.slot_name());
                 out.push_str(" equippable component");
@@ -382,7 +385,8 @@ pub fn effect_of(v: &Value) -> Option<&'static str> {
             | Obj::Firework(_)
             | Obj::Source(_)
             | Obj::Equip(_)
-            | Obj::Node(_) => {
+            | Obj::Node(_)
+            | Obj::Pattern(_) => {
                 return None;
             }
         },
@@ -404,7 +408,8 @@ fn potion(v: &Value) -> Option<&PotionVal> {
             | Obj::Firework(_)
             | Obj::Source(_)
             | Obj::Equip(_)
-            | Obj::Node(_) => None,
+            | Obj::Node(_)
+            | Obj::Pattern(_) => None,
         },
         _ => None,
     }
@@ -419,7 +424,8 @@ fn particle(v: &Value) -> Option<&PartVal> {
             | Obj::Firework(_)
             | Obj::Source(_)
             | Obj::Equip(_)
-            | Obj::Node(_) => None,
+            | Obj::Node(_)
+            | Obj::Pattern(_) => None,
         },
         Value::Enum(e) if e.type_name() == "particle" => None,
         _ => None,

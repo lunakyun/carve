@@ -1014,11 +1014,15 @@ impl Engine {
 // ------------------------------------------- components kept on a stack
 
 /// The components a host can write on a stack itself, by their `give` name.
-pub const STORED: [&str; 4] = [
+pub const STORED: [&str; 8] = [
     "unbreakable",
     "custom_model_data",
     "potion_contents",
     crate::equip_values::KEY,
+    crate::item_comps::COLOR,
+    crate::item_comps::RARITY,
+    crate::item_comps::PATTERN_KEY,
+    crate::item_comps::RESISTANT,
 ];
 
 const WATER: &str = "{potion:\"minecraft:water\"}";
@@ -1040,6 +1044,9 @@ pub fn stored_bytes(key: &str, text: &str) -> Option<Vec<u8>> {
             comp.encode(&Value::Num(n)).ok().flatten()
         }
         "potion_contents" if text == WATER => Some(WATER_BYTES.to_vec()),
+        "dyed_color" | "rarity" | "banner_patterns" | "damage_resistant" => {
+            crate::item_comps::to_bytes(key, text)
+        }
         crate::equip_values::KEY => crate::equip_values::Equip::from_text(text).map(|e| e.to_bytes()),
         _ => None,
     }
@@ -1056,6 +1063,9 @@ pub fn stored_text(key: &str, bytes: &[u8]) -> Option<String> {
             Some(format!("{{floats:[{n}f]}}"))
         }
         "potion_contents" if bytes == WATER_BYTES => Some(WATER.into()),
+        "dyed_color" | "rarity" | "banner_patterns" | "damage_resistant" => {
+            crate::item_comps::from_bytes(key, bytes)
+        }
         crate::equip_values::KEY => crate::equip_values::Equip::from_bytes(bytes).map(|e| e.to_text()),
         _ => None,
     }

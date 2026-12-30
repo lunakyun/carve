@@ -8,6 +8,7 @@ use crate::engine::{Engine, Exec};
 use crate::equip_values::{self as eq, EqExpr, EqFx};
 use crate::expr::{Env, Expr, P, Ty};
 use crate::host::Host;
+use crate::item_comps::{self as ic, CompExpr, CompFx};
 use crate::lexer::Tok;
 use crate::list_values::ListExpr;
 use crate::value::Value;
@@ -18,6 +19,7 @@ pub enum VExpr {
     Equip(EqExpr),
     Node(Box<NodeExpr>),
     List(Box<ListExpr>),
+    Comp(Box<CompExpr>),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -29,6 +31,7 @@ pub enum VCond {
 pub enum VFx {
     Source(SrcFx),
     Equip(EqFx),
+    Comp(Box<CompFx>),
 }
 
 impl VExpr {
@@ -38,6 +41,7 @@ impl VExpr {
             VExpr::Source(_) | VExpr::Equip(_) => Ty::Object,
             VExpr::Node(n) => n.ty(),
             VExpr::List(l) => l.ty(),
+            VExpr::Comp(c) => c.ty(),
         }
     }
 }
@@ -50,7 +54,10 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
     if let Some(e) = ds::parse_effect(toks, env)? {
         return Ok(Some(e));
     }
-    eq::parse_effect(toks, env)
+    if let Some(e) = eq::parse_effect(toks, env)? {
+        return Ok(Some(e));
+    }
+    ic::parse_effect(toks, env)
 }
 
 pub fn parse_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
@@ -96,6 +103,9 @@ impl P<'_> {
         if let Some(e) = self.within_head(lw)? {
             return Ok(Some(e));
         }
+        if let Some(e) = self.comp_head(lw)? {
+            return Ok(Some(e));
+        }
         if let Some(e) = self.equip_head(lw)? {
             return Ok(Some(e));
         }
@@ -134,8 +144,9 @@ impl P<'_> {
     /// `x's causing entity`.
     pub(crate) fn vals_post(&mut self, mut e: Expr) -> Result<Expr, String> {
         self.transform_post(&mut e)?;
+        while self.comp_post(&mut e) {}
         while self.word_at(self.pos, "'s") {
-            if self.node_post(&mut e)? {
+            if self.comp_post(&mut e) || self.node_post(&mut e)? {
                 continue;
             }
             if let Some((part, n)) = eq::part_at(self.toks, self.pos + 1) {
@@ -223,6 +234,7 @@ impl Engine {
             VExpr::Equip(q) => self.equip_eval(q, ex, host),
             VExpr::Node(n) => self.node_eval(n, ex, host),
             VExpr::List(l) => self.list_value_eval(l, ex, host),
+            VExpr::Comp(c) => self.comp_eval(c, ex, host),
         }
     }
 
@@ -246,6 +258,7 @@ impl Engine {
         match f {
             VFx::Source(f) => self.source_effect(f, ex, host),
             VFx::Equip(f) => self.equip_effect(f, ex, host),
+            VFx::Comp(f) => self.comp_effect(f, ex, host),
         }
     }
 }

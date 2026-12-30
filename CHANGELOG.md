@@ -29,6 +29,8 @@ custom items, vehicle damage and the `player_health` placeholder.
 
 ### Added
 
+- Item colour, item rarity, banner patterns and fire resistance on item
+  values and `player's tool`.
 - `text of` a text display, `<type>s within` a list and
   `transformed using [..]` with `input`.
 - Config nodes over `config.sk`: `the skript config`, `node "x" of`,

@@ -634,9 +634,9 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Attack Cooldown — the plugin API has no attack cooldown
 - ✅ Attacked — `victim`
 - ✅ Attacker — the attacking player or entity; in `on death` the last hit within 5 seconds
-- ⛔ Banner Pattern — the banner block entity API has no patterns
+- ✅ Banner Pattern — `[a] <type> [banner pattern] colored <dye colour>`: a value to add to a banner item (in-game)
 - ✅ Banner Pattern Item — `banner pattern item of "creeper"` (the 10 patterns that have a loom item)
-- ⛔ Banner Patterns — the banner block entity API has no patterns
+- 🟡 Banner Patterns — of banner items only: list, set, add, remove, reset on a variable or `player's tool` (in-game); no banner blocks, no numbered positions
 - ✅ Barter Drops — `barter drops` in `on piglin barter`; changed drops are thrown in place of the server's, verified in-game
 - ✅ Barter Input — `barter input` in `on piglin barter`
 - ✅ Beacon Effects — `primary beacon effect of {_b}`, can be set (and deleted: not verified in-game); set and read verified in-game
@@ -681,7 +681,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Chunk — `chunk x of loc`, `chunk z of loc` (numbers only, no chunk value)
 - 🟡 Clicked Block/Entity/Inventory/Slot — `clicked block`, `clicked slot` (counts through the whole window), `clicked item`, `clicked inventory` (the window or the player's inventory); no clicked entity
 - ✅ Color from Hex Code ⭐ — `<#rrggbb>`, `&#rrggbb` and `&x&r...` in text; `rgb(r, g, b)` colors (`"<%rgb(255, 0, 0)%>red"`, `with color rgb(0, 255, 0)` on particles)
-- ⛔ Color of — item and entity colours are not reachable (item-meta and entities topics)
+- 🟡 Color of — the dyed colour of items only: get, set, reset on a variable or `player's tool` (in-game); not entities, blocks, fireworks or displays
 - ✅ Colored / Uncolored ⭐ — `colored`, `uncolored`
 - ✅ Colored/Formatted/Uncolored — `colored`, `formatted`, `uncolored`, `unformatted`
 - ✅ Command — args, permission, aliases, usage, executable by; no cooldown
@@ -848,7 +848,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Item Flags — set with `with item flags ...`; the flags of an item cannot be listed
 - 🟡 Item Model — the API only exposes raw component bytes, not typed access; note: ItemComp::ItemModel encodes and decodes the item_model component (skbee_nbt.rs on feat/gaps, lines 960-1130) and is wired in carve-wasm lib.rs:3100
 - 🟡 Item of an Entity — `item inside of <dropped item or item display>`; plain `item of` is not read; item frames and projectiles not done; dropped items checked in game
-- 🟡 Item Rarity — get, set and reset on `player's tool` only (not done yet: ItemComp::Rarity already exists (skbee_nbt.rs:1062), and inventory slots are reachable through get-inventory-item and set-inventory-item (player.wit:1083-1088))
+- 🟡 Item Rarity — `item rarity of` any item value; set and reset on a variable or `player's tool` (in-game), not other inventory slots
 - ✅ Item with Custom Model Data — `<item> with custom model data 5`; the client item carries custom_model_data
 - ✅ Item with Enchantment Glint — `<item> with enchantment glint true|false`; the client item carries enchantment_glint_override
 - ✅ Item with Item Flags — `<item> with item flags hide enchants and hide dye`, `with all item flags`; checked in game
@@ -1131,7 +1131,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Weather ⭐ — `weather in world "w"`, `set weather to rain for 5 minutes`
 - 🟡 Whether — `whether a is b` with is, is not, is set, is not set, greater, less, at least, at most
 - ✅ Whitelist — `add player to the whitelist`, `whitelist player`, `unwhitelist player`, `whitelist enabled`, `set whitelist to true|false|on|off`, `whitelisted players`
-- ⛔ With Fire Resistance — not built: Carve does not set the damage resistant component, and Pumpkin 0.3.1 does not act on it
+- 🟡 With Fire Resistance — `x with[out] fire resistance`, `fire resistant x` set the component (client gets it, in-game); Pumpkin 0.3.1 does not use it (no `DamageResistantImpl` in pumpkin-core)
 - ✅ World — `world of`
 - ✅ World Border — `world border [of <world|player|location>]`, `<x>'s world border`
 - ✅ World Environment — `environment of world "x"` (normal, nether, the end)
@@ -1226,7 +1226,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Anything with Contents — an abstract type with no value of its own; a function parameter of this type accepts any value (in-game: a function with this parameter type is called)
 - ✅ Attribute Type — a named value: plain words or `"text" parsed as attribute type`; compares with text; usable as a function parameter type
 - ✅ Audience — an abstract type with no value of its own; a function parameter of this type accepts any value (in-game: a function with this parameter type is called)
-- ⛔ Banner Pattern — the banner block entity API has no patterns
+- ✅ Banner Pattern — a value: type and dye colour; usable as a function parameter type
 - ✅ Banner Pattern Type — a named value: plain words or `"text" parsed as banner pattern type`; compares with text; usable as a function parameter type
 - ✅ Biome — `biome at {loc}`, `biome of player`: a text like `birch_forest`
 - 🟡 Block ⭐ — a block is a location with whole numbers
@@ -1265,7 +1265,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Equippable Components — a value (see Expressions); usable as a function parameter type
 - 🟡 Executable — a function parameter type only; functions are called by name, there is no function value
 - 🟡 Experience ⭐ — works as a function parameter type (no extra checks); no value of its own
-- ⛔ Firework Effect — firework effects are not in the plugin API
+- ✅ Firework Effect — the firework effect value; usable as a function parameter type
 - ✅ Firework Type — a named value: plain words or `"text" parsed as firework type`; compares with text; usable as a function parameter type
 - ✅ Fishing State — a named value: plain words or `"text" parsed as fishing state`; compares with text; usable as a function parameter type
 - ✅ Frog Variant — a named value: plain words or `"text" parsed as frog variant`; compares with text; usable as a function parameter type
@@ -1286,7 +1286,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Item Component — a named value: plain words or `"text" parsed as item component`; compares with text; usable as a function parameter type
 - ✅ Item Display Transforms — a named value: plain words or `"text" parsed as item display transforms`; compares with text; usable as a function parameter type
 - ✅ Item Flag — a named value: plain words or `"text" parsed as item flag`; compares with text; usable as a function parameter type
-- ⛔ Item Rarity — the API only exposes raw component bytes, not typed access
+- 🟡 Item Rarity — a text value (`common` to `epic`), no own type; usable as a function parameter type
 - ✅ Item Type — Minecraft ids, checked at load; usable as a function parameter type (in-game: called with `diamond sword`)
 - 🟡 Living Entity — works as a function parameter type (no extra checks); no value of its own
 - ✅ Location — no yaw/pitch
