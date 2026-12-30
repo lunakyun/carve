@@ -354,6 +354,7 @@ impl Engine {
                     None => "Chest".to_string(),
                 };
                 if let Some(p) = self.player(to, ex, host)? {
+                    self.formats_drop(&p.uuid);
                     host.open_chest(&p, rows.floor() as u8, &title);
                 }
             }
@@ -381,7 +382,14 @@ impl Engine {
                 let value = self.eval(item, ex, host)?;
                 let value = self.as_item(value, ex, host);
                 let custom = crate::custom_items::id_of(&value).map(str::to_string);
-                if let (Some((id, count)), Some(p)) = (item_of(value)?, self.player(who, ex, host)?) {
+                // `{_inv}` may hold a player's inventory: the player then.
+                let who = match self.eval(who, ex, host)? {
+                    Value::Inventory(i) if i.window.as_ref().is_some_and(|w| w.is_player()) => i
+                        .viewer
+                        .and_then(|u| crate::engine::online(&Value::Text(u), &mut ex.seen, host)),
+                    _ => self.player(who, ex, host)?,
+                };
+                if let (Some((id, count)), Some(p)) = (item_of(value)?, who) {
                     match custom {
                         Some(c) => host.custom_remove(&p, &c, count),
                         None => host.inv_remove(&p, &id, count),

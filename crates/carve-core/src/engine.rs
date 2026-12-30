@@ -1048,6 +1048,14 @@ impl Engine {
                 self.gui_close(id, &p, &ctx, host);
             }
         }
+        if let Some(p) = ctx.player.clone() {
+            match kind {
+                EventKind::InventoryClick => cancelled |= self.format_click(&ctx, host),
+                EventKind::InventoryClose => self.formats_closed(&p, host),
+                EventKind::Quit => self.formats_drop(&p.uuid),
+                _ => {}
+            }
+        }
         let table = self.table.clone();
         self.ext_out.clear();
         let trigs = table.events.get(&kind).map(Vec::as_slice).unwrap_or_default();

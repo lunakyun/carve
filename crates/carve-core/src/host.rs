@@ -215,6 +215,11 @@ pub trait Host {
     }
 
     /// Id, title and rows of the Carve menu the player has open.
+    /// Id, title and rows of the menu that is about to be open: the one being
+    /// opened right now, else [`Host::open_menu_info`].
+    fn coming_menu(&mut self, player: &PlayerRef) -> Option<(u64, String, u8)> {
+        self.open_menu_info(player)
+    }
     fn open_menu_info(&mut self, _player: &PlayerRef) -> Option<(u64, String, u8)> {
         None
     }

@@ -1,0 +1,561 @@
+//! More of the ways Skript scripts write an effect: `wait for 1 tick`,
+//! `set {a} and {b} to 1`, an effect on a list of players, `format slot 3 of
+//! player with ... to run ...`. Only tried when the line does not compile as
+//! written, so nothing that already has a meaning changes.
+
+use std::borrow::Cow;
+
+use crate::blocks::Line;
+use crate::compile::{Cond, Cx, Effect, Instr, LoopSrc};
+use crate::list_ops::ListSrc;
+use crate::gui::GuiFx;
+use crate::expr::{Env, Expr, LoopKind, Ty, parse_expr};
+use crate::inventories::InvEff;
+use crate::lexer::Tok;
+
+/// Longest line that is tried in another way.
+const MAX_TOKS: usize = 160;
+/// The most variables of one `set {a}, {b} and {c} to x`.
+const MAX_TARGETS: usize = 8;
+
+fn lit(t: &[Tok], i: usize, w: &str) -> bool {
+    t.get(i).is_some_and(|x| x.is_lit(w))
+}
+
+fn any(t: &[Tok], i: usize, ws: &[&str]) -> bool {
+    ws.iter().any(|w| lit(t, i, w))
+}
+
+fn word(w: &str) -> Tok {
+    Tok::Word(w.into())
+}
+
+fn words(ws: &str) -> Vec<Tok> {
+    ws.split(' ').map(word).collect()
+}
+
+fn join(parts: &[&[Tok]]) -> Vec<Tok> {
+    parts.iter().flat_map(|p| p.iter().cloned()).collect()
+}
+
+/// The first `w` outside brackets, from `from` on.
+fn top(t: &[Tok], from: usize, ws: &[&str]) -> Option<usize> {
+    let mut depth = 0i32;
+    for (i, x) in t.iter().enumerate() {
+        if x.is_lit("(") || x.is_lit("[") {
+            depth += 1;
+        } else if x.is_lit(")") || x.is_lit("]") {
+            depth -= 1;
+        } else if depth == 0 && i >= from && ws.iter().any(|w| x.is_lit(w)) {
+            return Some(i);
+        }
+    }
+    None
+}
+
+fn typed(t: &[Tok], env: &Env, want: &[Ty]) -> Option<Expr> {
+    if t.is_empty() {
+        return None;
+    }
+    let e = parse_expr(t, env).ok()?;
+    (want.contains(&e.ty(env))).then_some(e)
+}
+
+/// Compile the line as these words. False (and nothing changed) if it fails.
+fn try_line(cx: &mut Cx, num: usize, toks: Vec<Tok>) -> bool {
+    let mark = cx.mark();
+    cx.effect_line(num, "", toks);
+    cx.keep_if_ok(mark)
+}
+
+/// Other words for one line: `wait for 1 tick`, `make server execute command`.
+fn reworded(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
+    let first = t.first()?;
+    let rest = |i: usize| t.get(i..).unwrap_or_default();
+    if first.is_lit("wait") || first.is_lit("halt") {
+        let mut i = 1 + usize::from(lit(t, 1, "for"));
+        let mut out = words("wait");
+        // `wait a tick`
+        if any(t, i, &["a", "an"]) {
+            out.push(Tok::Num(1.0));
+            i += 1;
+        }
+        out.extend_from_slice(rest(i));
+        return (out != t).then_some(out);
+    }
+    // `make server execute command "x"`
+    if (first.is_lit("make") || first.is_lit("let"))
+        && any(t, 1, &["server", "console"])
+        && lit(t, 2, "execute")
+    {
+        let i = 3 + usize::from(lit(t, 3, "command"));
+        return Some(join(&[&words("execute console command"), rest(i)]));
+    }
+    // `set action bar of player to "x"`
+    if first.is_lit("set") {
+        let to = top(t, 1, &["to"])?;
+        let head = t.get(1..to)?;
+        let h = usize::from(lit(head, 0, "the"));
+        let bar = if lit(head, h, "actionbar") {
+            Some(h + 1)
+        } else if lit(head, h, "action") && lit(head, h + 1, "bar") {
+            Some(h + 2)
+        } else {
+            None
+        };
+        if let Some(b) = bar
+            && lit(head, b, "of")
+        {
+            return Some(join(&[
+                &words("send action bar"),
+                rest(to + 1),
+                &words("to"),
+                head.get(b + 1..)?,
+            ]));
+        }
+        // `set world of player to {w}`: the same place in that world.
+        if lit(head, h, "world") && lit(head, h + 1, "of") {
+            let who = head.get(h + 2..)?;
+            typed(who, env, &[Ty::Player])?;
+            let mut out = join(&[&words("teleport"), who, &words("to location")]);
+            out.push(Tok::Sym("("));
+            for (i, axis) in ["x-coordinate", "y-coordinate", "z-coordinate"]
+                .into_iter()
+                .enumerate()
+            {
+                if i > 0 {
+                    out.push(Tok::Sym(","));
+                }
+                out.extend(words(&format!("{axis} of")));
+                out.extend_from_slice(who);
+            }
+            out.push(Tok::Sym(","));
+            out.extend_from_slice(rest(to + 1));
+            out.push(Tok::Sym(")"));
+            return Some(out);
+        }
+        return None;
+    }
+    // `delete event-entity`, `clear all slimes`: entities go without dying.
+    if (first.is_lit("delete") || first.is_lit("clear")) && !matches!(t.get(1), Some(Tok::Var(_))) {
+        return Some(join(&[&words("despawn"), rest(1)]));
+    }
+    None
+}
+
+/// `apply [potion of] speed 2 without particles to X for 10 seconds`: a potion
+/// effect value made without particles, then applied.
+fn hidden_potion(t: &[Tok]) -> Option<Vec<Tok>> {
+    if !(lit(t, 0, "apply") || lit(t, 0, "add")) {
+        return None;
+    }
+    let w = (1..t.len()).find(|i| lit(t, *i, "without"))?;
+    let mut n = 1 + usize::from(lit(t, w + n_any(t, w + 1), "particles"));
+    if !any(t, w + n, &["particles", "particle", "icon", "icons"]) {
+        return None;
+    }
+    n += 1;
+    let mut line = t.to_vec();
+    line.drain(w..w + n);
+    let to = top(&line, 1, &["to", "on"])?;
+    let dur = top(&line, to + 1, &["for"]);
+    let effect = line.get(1..to)?;
+    let who = line.get(to + 1..dur.unwrap_or(line.len()))?;
+    // Where the duration goes in the value: after the effect's name.
+    let (effect, early) = match top(effect, 0, &["for"]) {
+        Some(f) => (effect.get(..f)?, effect.get(f..)),
+        None => (effect, None),
+    };
+    let time = early.or_else(|| dur.and_then(|d| line.get(d..)));
+    let mut out = words("apply");
+    out.push(Tok::Sym("("));
+    let e = usize::from(any(effect, 0, &["a", "an", "the"]));
+    let ambient = lit(effect, e, "ambient");
+    if ambient {
+        out.push(word("ambient"));
+    }
+    let name = effect.get(e + usize::from(ambient)..)?;
+    let name = match name {
+        [a, b, rest @ ..] if a.is_lit("potion") && b.is_lit("of") => rest,
+        _ => name,
+    };
+    out.extend(words("potion of"));
+    out.extend_from_slice(name);
+    out.extend(words("without particles"));
+    out.extend_from_slice(time.unwrap_or_default());
+    out.push(Tok::Sym(")"));
+    out.push(word("to"));
+    out.extend_from_slice(who);
+    Some(out)
+}
+
+/// How many filler words (`any`) stand at `t[i..]`, counted from `without`.
+fn n_any(t: &[Tok], i: usize) -> usize {
+    1 + usize::from(lit(t, i, "any"))
+}
+
+/// `set {a}, {b} and {c} to 1`, `remove 1 from {a} and {b}`: one line each.
+fn each_target(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
+    let start = match t.first() {
+        Some(f) if f.is_lit("set") => 1,
+        Some(f) if f.is_lit("add") => match top(t, 1, &["to"]) {
+            Some(i) => i + 1,
+            None => return false,
+        },
+        Some(f) if f.is_lit("remove") => match top(t, 1, &["from"]) {
+            Some(i) => i + 1,
+            None => return false,
+        },
+        _ => return false,
+    };
+    let mut vars = Vec::new();
+    let mut i = start;
+    while let Some(v @ Tok::Var(_)) = t.get(i) {
+        vars.push(v.clone());
+        i += 1;
+        let before = i;
+        while any(t, i, &[",", "and"]) {
+            i += 1;
+        }
+        if before == i {
+            break;
+        }
+    }
+    let ends = if start == 1 { lit(t, i, "to") } else { i == t.len() };
+    if vars.len() < 2 || vars.len() > MAX_TARGETS || !ends {
+        return false;
+    }
+    let mark = cx.mark();
+    for v in vars {
+        let line = join(&[t.get(..start).unwrap_or_default(), &[v], t.get(i..).unwrap_or_default()]);
+        cx.effect_line(num, "", line);
+    }
+    cx.keep_if_ok(mark)
+}
+
+/// `remove 2 sticks from {_p}`: the variable holds a player or their inventory.
+fn take_items(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
+    if !lit(t, 0, "remove") {
+        return false;
+    }
+    let Some(from) = top(t, 1, &["from"]) else {
+        return false;
+    };
+    let Some(who @ [Tok::Var(_)]) = t.get(from + 1..) else {
+        return false;
+    };
+    let item = t.get(1..from).and_then(|x| typed(x, &cx.env, &[Ty::Item]));
+    let who = parse_expr(who, &cx.env).ok();
+    let (Some(item), Some(who)) = (item, who) else {
+        return false;
+    };
+    if matches!(&who, Expr::Var(v) if v.is_list()) {
+        return false;
+    }
+    cx.emit(
+        Instr::Eff(Effect::Inv(Box::new(InvEff::Remove { item, who }))),
+        num,
+    );
+    true
+}
+
+/// Verbs whose effect on a list is the effect on each of its values.
+const EACH: &[&str] = &[
+    "apply", "clear", "close", "damage", "draw", "extinguish", "feed", "give", "heal", "hide", "ignite",
+    "kick", "kill", "open", "play", "push", "reveal", "send", "show", "strike", "teleport",
+];
+
+/// `hide player from all players`, `give {_items::*} to player`: the effect
+/// once for each value of the list.
+fn each_value(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
+    let Some(Tok::Word(first)) = t.first() else {
+        return false;
+    };
+    let set = first.eq_ignore_ascii_case("set");
+    if !(set || EACH.iter().any(|v| first.eq_ignore_ascii_case(v))) || t.iter().any(is_loop_word) {
+        return false;
+    }
+    let players = |i: usize| {
+        (lit(t, i, "all") && lit(t, i + 1, "players")) || (lit(t, i, "players") && any(t, i + 1, &["in", "where"]))
+    };
+    let mut found = None;
+    for i in 1..t.len() {
+        // `set` only changes a property of players, never a variable.
+        let start = players(i) || (!set && (lit(t, i, "all") || matches!(t.get(i), Some(Tok::Var(v)) if v.ends_with("::*"))));
+        if !start {
+            continue;
+        }
+        let span = (i + 1..=t.len()).rev().find_map(|j| {
+            let e = typed(t.get(i..j)?, &cx.env, &[Ty::List])?;
+            Some((i, j, e))
+        });
+        if span.is_some() {
+            found = span;
+            break;
+        }
+    }
+    let Some((i, j, list)) = found else {
+        return false;
+    };
+    if set && matches!(t.get(1), Some(Tok::Var(_))) {
+        return false;
+    }
+    let src = match list {
+        Expr::Var(v) => LoopSrc::List(v),
+        e => LoopSrc::Items(ListSrc::One(e)),
+    };
+    let line = join(&[
+        t.get(..i).unwrap_or_default(),
+        &words("loop-value"),
+        t.get(j..).unwrap_or_default(),
+    ]);
+    let mark = cx.mark();
+    cx.emit(Instr::LoopInit(src), num);
+    let next = cx.emit(Instr::LoopNext(usize::MAX), num);
+    cx.env.loops.push(LoopKind::List);
+    cx.effect_line(num, "", line);
+    cx.env.loops.pop();
+    cx.emit(Instr::Jump(next), num);
+    let end = cx.code.len();
+    if let Some(Instr::LoopNext(to)) = cx.code.get_mut(next) {
+        *to = end;
+    }
+    cx.keep_if_ok(mark)
+}
+
+fn is_loop_word(t: &Tok) -> bool {
+    matches!(t, Tok::Word(w) if w.get(..5).is_some_and(|p| p.eq_ignore_ascii_case("loop-")))
+}
+
+/// `format slot 3 of player with stone named "x" to close then run [...]`,
+/// SkQuery's way to put a button into the chest a player has open.
+fn format_slot(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
+    if !(lit(t, 0, "format") || lit(t, 0, "make")) {
+        return false;
+    }
+    let mut i = 1 + usize::from(any(t, 1, &["a", "an", "the"]));
+    i += usize::from(lit(t, i, "gui"));
+    if !any(t, i, &["slot", "slots"]) {
+        return false;
+    }
+    let Some(of) = top(t, i + 1, &["of", "for"]) else {
+        return false;
+    };
+    let number = [Ty::Number, Ty::List, Ty::Object];
+    let Some(slot) = t.get(i + 1..of).and_then(|x| typed(x, &cx.env, &number)) else {
+        return false;
+    };
+    let mut at = of;
+    let (who, with) = loop {
+        let Some(w) = top(t, at + 1, &["with"]) else {
+            return false;
+        };
+        let players = [Ty::Player, Ty::List, Ty::Object];
+        if let Some(who) = t.get(of + 1..w).and_then(|x| typed(x, &cx.env, &players)) {
+            break (who, w);
+        }
+        at = w;
+    };
+    // Loop values and arguments are read now, not when the slot is clicked.
+    let mut line = t.to_vec();
+    let mut kept = Vec::new();
+    for (k, tok) in line.iter_mut().enumerate().skip(with) {
+        let now = is_loop_word(tok) || matches!(tok, Tok::Word(w) if w.to_ascii_lowercase().starts_with("arg-"));
+        if now {
+            let var = Tok::Var(format!("_carve_format{k}"));
+            kept.push(join(&[&words("set"), &[var.clone()], &words("to"), &[tok.clone()]]));
+            *tok = var;
+        }
+    }
+    let item_of = |x: &[Tok], env: &Env| typed(x, env, &[Ty::Item, Ty::Object]);
+    // The last `to` that leaves an item before it and an action after it.
+    let mut ends = vec![line.len()];
+    ends.extend((with + 1..line.len()).rev().filter(|k| lit(&line, *k, "to")));
+    for end in ends {
+        let Some(item) = line.get(with + 1..end).and_then(|x| item_of(x, &cx.env)) else {
+            continue;
+        };
+        let Some(action) = Action::parse(line.get(end + 1..).unwrap_or_default(), end == line.len()) else {
+            continue;
+        };
+        let mark = cx.mark();
+        for set in &kept {
+            cx.effect_line(num, "", set.clone());
+        }
+        let fx = GuiFx::Format {
+            slot: slot.clone(),
+            who: who.clone(),
+            item,
+            removable: action.removable,
+            close: action.close,
+        };
+        cx.emit(Instr::Eff(Effect::Gui(Box::new(fx))), num);
+        let jump = cx.emit(Instr::Jump(usize::MAX), num);
+        if !action.run.is_empty() {
+            let body = crate::gui::body_env(&cx.env, true);
+            let env = std::mem::replace(&mut cx.env, body);
+            cx.effect_line(num, "", action.run);
+            cx.env = env;
+        }
+        cx.emit(Instr::Stop, num);
+        let past = cx.code.len();
+        if let Some(Instr::Jump(to)) = cx.code.get_mut(jump) {
+            *to = past;
+        }
+        if cx.keep_if_ok(mark) {
+            return true;
+        }
+    }
+    false
+}
+
+/// What follows `to` in [`format_slot`].
+struct Action {
+    close: bool,
+    removable: bool,
+    run: Vec<Tok>,
+}
+
+impl Action {
+    fn parse(t: &[Tok], none: bool) -> Option<Action> {
+        let mut a = Action {
+            close: false,
+            removable: false,
+            run: Vec::new(),
+        };
+        if none {
+            return Some(a);
+        }
+        let text: Vec<String> = t
+            .iter()
+            .map(|x| match x {
+                Tok::Word(w) => w.to_ascii_lowercase(),
+                _ => String::new(),
+            })
+            .collect();
+        match text.join(" ").as_str() {
+            "be unstealable" | "be unmovable" | "do nothing" | "nothing" => return Some(a),
+            "be stealable" | "be removable" | "be movable" | "allow stealing" => {
+                a.removable = true;
+                return Some(a);
+            }
+            _ => {}
+        }
+        let mut t = t;
+        if lit(t, 0, "close") {
+            a.close = true;
+            t = t.get(1 + usize::from(lit(t, 1, "then"))..)?;
+            if t.is_empty() {
+                return Some(a);
+            }
+        }
+        if !lit(t, 0, "run") {
+            return None;
+        }
+        t = t.get(1..)?;
+        t = t.get(usize::from(lit(t, 0, "function"))..)?;
+        if t.first()?.is_lit("[") && t.last()?.is_lit("]") {
+            t = t.get(1..t.len() - 1)?;
+        }
+        a.run = t.to_vec();
+        (!a.run.is_empty()).then_some(a)
+    }
+}
+
+/// The line in another way. False when none of them compiles.
+pub(crate) fn effect(cx: &mut Cx, num: usize, toks: &[Tok]) -> bool {
+    if toks.len() > MAX_TOKS {
+        return false;
+    }
+    if let Some(line) = reworded(toks, &cx.env)
+        && try_line(cx, num, line)
+    {
+        return true;
+    }
+    if let Some(line) = hidden_potion(toks)
+        && try_line(cx, num, line)
+    {
+        return true;
+    }
+    format_slot(cx, num, toks) || each_target(cx, num, toks) || take_items(cx, num, toks) || each_value(cx, num, toks)
+}
+
+/// `x is in {list::*}`, `executor is not a op`: a condition in other words.
+pub(crate) fn condition(cx: &Cx, t: &[Tok]) -> Option<Cond> {
+    if t.len() > MAX_TOKS {
+        return None;
+    }
+    // `"a" is in {list::*}` is `{list::*} contains "a"`.
+    for i in 1..t.len() {
+        if !lit(t, i, "in") || !matches!(t.get(i + 1..), Some([Tok::Var(v)]) if v.ends_with("::*")) {
+            continue;
+        }
+        let (end, verb) = if lit(t, i - 1, "is") {
+            (i - 1, "contains")
+        } else if lit(t, i - 1, "isn't") {
+            (i - 1, "doesn't contain")
+        } else if i > 1 && lit(t, i - 1, "not") && lit(t, i - 2, "is") {
+            (i - 2, "doesn't contain")
+        } else {
+            continue;
+        };
+        let line = join(&[t.get(i + 1..)?, &words(verb), t.get(..end)?]);
+        return cx.parse_cond(&line);
+    }
+    // `executor is not a op`
+    let op = t.len().checked_sub(1)?;
+    if lit(t, op, "op") && op > 0 && lit(t, op - 1, "a") {
+        let mut line = t.to_vec();
+        line.remove(op - 1);
+        return cx.parse_cond(&line);
+    }
+    None
+}
+
+/// Event lines Skript writes in other ways. `None`: keep the trigger as it is.
+fn trigger_heads(head: &str) -> Option<Vec<String>> {
+    let lower = head.to_ascii_lowercase();
+    if let Some(ev) = lower.strip_prefix("on ") {
+        return matches!(ev.trim(), "player eat" | "player eating" | "eating")
+            .then(|| vec!["on consume".to_string()]);
+    }
+    // The main world is the one whose time `at` and `every` watch.
+    let (lower, main) = match [" in \"world\"", " in world \"world\""]
+        .iter()
+        .find_map(|w| lower.strip_suffix(w))
+    {
+        Some(l) => (l.to_string(), true),
+        None => (lower, false),
+    };
+    if main && lower.starts_with("every ") {
+        return Some(vec![lower]);
+    }
+    let rest = lower.strip_prefix("at ")?;
+    let (times, real) = match rest.strip_suffix(" in real time") {
+        Some(t) => (t, " in real time"),
+        None => (rest, ""),
+    };
+    let times: Vec<&str> = times.split(" and ").collect();
+    ((main || times.len() > 1) && times.len() <= MAX_TARGETS)
+        .then(|| times.iter().map(|t| format!("at {}{real}", t.trim())).collect())
+}
+
+/// The triggers of a file with such lines rewritten; one with several times is
+/// one trigger for each.
+pub(crate) fn triggers(tree: &[Line]) -> Cow<'_, [Line]> {
+    if tree.iter().all(|l| !l.opens_block() || trigger_heads(l.head()).is_none()) {
+        return Cow::Borrowed(tree);
+    }
+    let mut out = Vec::new();
+    for line in tree {
+        match trigger_heads(line.head()).filter(|_| line.opens_block()) {
+            Some(heads) => out.extend(heads.into_iter().map(|h| Line {
+                num: line.num,
+                text: format!("{h}:"),
+                children: line.children.clone(),
+            })),
+            None => out.push(line.clone()),
+        }
+    }
+    Cow::Owned(out)
+}

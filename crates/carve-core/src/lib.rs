@@ -93,6 +93,7 @@ pub mod senders;
 pub mod server_misc;
 pub mod sk_effects;
 pub mod sk_items;
+mod sk_more;
 pub mod sk_world;
 pub mod skbee_bound;
 pub mod skbee_nbt;

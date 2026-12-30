@@ -1196,6 +1196,10 @@ impl WasmHost<'_> {
         windows::get(&p.uuid)
     }
 
+    fn coming_menu(&mut self, p: &PlayerRef) -> Option<(u64, String, u8)> {
+        inv::coming_menu(&p.uuid)
+    }
+
     fn open_menu_info(&mut self, p: &PlayerRef) -> Option<(u64, String, u8)> {
         inv::menu_info(&p.uuid)
     }
@@ -2176,6 +2180,7 @@ impl Host for TickHost<'_, '_> {
     delegate! {
         open_window(player: &PlayerRef) -> Option<carve_core::windows::Window>;
         open_menu_info(player: &PlayerRef) -> Option<(u64, String, u8)>;
+        coming_menu(player: &PlayerRef) -> Option<(u64, String, u8)>;
         window_get(player: &PlayerRef, window: &carve_core::windows::Window, slot: u32) -> Option<Value>;
         window_set(player: &PlayerRef, window: &carve_core::windows::Window, slot: u32, item: &Value);
         saved_get(namespace: &str, key: &str) -> Option<String>;

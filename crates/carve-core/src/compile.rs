@@ -1766,6 +1766,9 @@ impl Cx<'_> {
         if let Some(c) = self.parse_cond(&toks) {
             return Some(c);
         }
+        if let Some(c) = crate::sk_more::condition(self, &toks) {
+            return Some(c);
+        }
         if let Some(why) = crate::modern::unsupported_cond(&toks) {
             self.err(num, why);
             return None;
@@ -1815,7 +1818,7 @@ impl Cx<'_> {
     }
 
     /// `a or b`, `a and b`, `a, b and c`, `(a or b) and c`, `x is a or b`, or one condition.
-    fn parse_cond(&self, toks: &[Tok]) -> Option<Cond> {
+    pub(crate) fn parse_cond(&self, toks: &[Tok]) -> Option<Cond> {
         let toks = strip_parens(toks);
         if let Some(c) = crate::logic::simple(self, toks) {
             return Some(c);
@@ -2168,7 +2171,11 @@ impl Cx<'_> {
                     self.emit(Instr::Eff(eff), num);
                 }
             }
-            Ok(_) => self.errors.extend(first),
+            Ok(_) => {
+                if !crate::sk_more::effect(self, num, toks) {
+                    self.errors.extend(first);
+                }
+            }
             // A wording that was recognized says what is wrong with it.
             Err(msg) => self.err(num, msg),
         }
@@ -2182,7 +2189,23 @@ impl Cx<'_> {
         Ok(found.into_iter().collect())
     }
 
-    fn effect_line(&mut self, num: usize, text: &str, toks: Vec<Tok>) {
+    /// Where the errors and the code are now, to go back there.
+    pub(crate) fn mark(&self) -> (usize, usize) {
+        (self.errors.len(), self.code.len())
+    }
+
+    /// Whether everything since `mark` compiled; if not, it is taken back.
+    pub(crate) fn keep_if_ok(&mut self, (errors, code): (usize, usize)) -> bool {
+        if !self.errors.iter().skip(errors).any(|e| !e.warning) {
+            return true;
+        }
+        self.errors.truncate(errors);
+        self.code.truncate(code);
+        self.lines.truncate(code);
+        false
+    }
+
+    pub(crate) fn effect_line(&mut self, num: usize, text: &str, toks: Vec<Tok>) {
         match crate::plugins::parse_effect(&toks, &self.env) {
             Ok(Some(eff)) => {
                 self.emit(Instr::Eff(eff), num);
@@ -3617,7 +3640,7 @@ pub(crate) fn compile_triggers(
     let mut triggers = Vec::new();
     let mut errors = Vec::new();
     let mut click_filters: Vec<(&'static str, String)> = Vec::new();
-    for top in tree {
+    for top in crate::sk_more::triggers(tree).iter() {
         click_filters.clear();
         let lower = top.head().to_ascii_lowercase();
         if crate::structures::function_head(top.head()).is_some() {

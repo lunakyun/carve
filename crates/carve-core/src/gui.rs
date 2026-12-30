@@ -102,6 +102,30 @@ pub enum GuiFx {
     },
     /// `cancel gui close` / `uncancel gui close`.
     KeepOpen(bool),
+    /// `format slot 3 of player with ... to run ...`: a slot of the chest the
+    /// player has open. The lines after the jump run when it is clicked.
+    Format {
+        slot: Expr,
+        who: Expr,
+        item: Expr,
+        removable: bool,
+        close: bool,
+    },
+}
+
+/// The slots a script formatted in the chest a player has open.
+#[derive(Debug, Default)]
+struct Formatted {
+    /// Title and rows of that chest: another window has other slots.
+    shape: (String, u8),
+    slots: HashMap<u32, FormatSlot>,
+}
+
+#[derive(Debug, Clone)]
+struct FormatSlot {
+    removable: bool,
+    close: bool,
+    click: Body,
 }
 
 /// A value of the click or close that runs.
@@ -530,7 +554,7 @@ fn open_close_head(toks: &[Tok]) -> Option<bool> {
 
 /// The names the code of a slot or an open/close section can use. Local
 /// variables are copied at run time.
-fn body_env(outer: &Env, click: bool) -> Env {
+pub(crate) fn body_env(outer: &Env, click: bool) -> Env {
     Env {
         trigger_name: if click { "a gui slot" } else { "a gui section" }.into(),
         functions: outer.functions.clone(),
@@ -977,6 +1001,8 @@ pub(crate) struct Guis {
     orphans: Vec<String>,
     keep_open: bool,
     open_depth: u8,
+    /// Player uuid to their formatted slots.
+    formats: HashMap<String, Formatted>,
 }
 
 impl Guis {
@@ -1033,7 +1059,53 @@ impl Guis {
 impl Engine {
     /// GUIs that exist.
     pub fn gui_count(&self) -> usize {
-        self.guis.map.len()
+        self.guis.map.len() + self.guis.formats.len()
+    }
+
+    /// A click in a chest whose slots were formatted: whether to cancel it.
+    pub(crate) fn format_click(&mut self, ctx: &EventCtx, host: &mut dyn Host) -> bool {
+        let (Some(p), Some(c)) = (ctx.player.clone(), ctx.inv.as_deref()) else {
+            return false;
+        };
+        let Some((_, title, rows)) = &c.menu else {
+            return false;
+        };
+        let Some(f) = self.guis.formats.get(&p.uuid) else {
+            return false;
+        };
+        if f.shape.0 != *title || f.shape.1 != *rows {
+            return false;
+        }
+        // Double clicking collects items from other slots too.
+        if c.click == "double click" && f.slots.values().any(|s| !s.removable) {
+            return true;
+        }
+        let Some(s) = u32::try_from(c.slot).ok().and_then(|n| f.slots.get(&n)).cloned() else {
+            return false;
+        };
+        let (code, pc, locals) = s.click;
+        let gui = c.menu.as_ref().map(|m| m.0).filter(|id| self.guis.map.contains_key(id));
+        if s.close {
+            host.close_inventory(&p);
+        }
+        let (budget, slice) = (self.budget, self.slice_t0);
+        self.run_from_gui(gui, code, pc, locals, ctx.clone(), host);
+        self.budget = budget;
+        self.slice_t0 = slice;
+        !s.removable
+    }
+
+    /// The player's window closed, or they left.
+    pub(crate) fn formats_closed(&mut self, p: &PlayerRef, host: &mut dyn Host) {
+        // A menu that replaces it keeps what was formatted for it.
+        if self.guis.formats.contains_key(&p.uuid) && host.coming_menu(p).is_none() {
+            self.guis.formats.remove(&p.uuid);
+        }
+    }
+
+    /// A new chest is opened for this player.
+    pub(crate) fn formats_drop(&mut self, uuid: &str) {
+        self.guis.formats.remove(uuid);
     }
 
     /// Players whose GUI window was left by scripts that are gone. The host
@@ -1168,6 +1240,7 @@ impl Engine {
             self.guis.reopening.insert((p.uuid.clone(), id));
         }
         self.guis.viewing.insert(p.uuid.clone(), id);
+        self.formats_drop(&p.uuid);
         host.open_inventory(p, &inv);
         if again || self.guis.open_depth >= MAX_OPEN_DEPTH {
             return;
@@ -1319,6 +1392,57 @@ impl Engine {
                 }
             }
             GuiFx::End => ex.gui = ex.gui_stack.pop().flatten(),
+            GuiFx::Format {
+                slot,
+                who,
+                item,
+                removable,
+                close,
+            } => {
+                let slots = match self.eval(slot, ex, host)? {
+                    Value::List(l) => l,
+                    v => vec![v],
+                };
+                let item = self.eval(item, ex, host)?;
+                let item = self.as_item(item, ex, host);
+                let item = crate::gaps::slot_item(item)?;
+                let click = ex.click_body();
+                let players = match self.eval(who, ex, host)? {
+                    Value::List(l) => l,
+                    v => vec![v],
+                };
+                for who in players {
+                    let Some(p) = crate::engine::online(&who, &mut ex.seen, host) else {
+                        continue;
+                    };
+                    let Some((_, title, rows)) = host.coming_menu(&p) else {
+                        return Err(format!("{} has no chest open to format", p.name));
+                    };
+                    let f = self.guis.formats.entry(p.uuid.clone()).or_default();
+                    if f.shape != (title.clone(), rows) {
+                        f.shape = (title, rows);
+                        f.slots.clear();
+                    }
+                    for n in &slots {
+                        let Value::Num(n) = n else {
+                            return Err("a slot is a number".into());
+                        };
+                        if !(0.0..f64::from(rows) * 9.0).contains(n) {
+                            return Err(format!("that chest has no slot {n}"));
+                        }
+                        let n = *n as u32;
+                        f.slots.insert(
+                            n,
+                            FormatSlot {
+                                removable: *removable,
+                                close: *close,
+                                click: click.clone(),
+                            },
+                        );
+                        host.menu_set(&p, n, &item);
+                    }
+                }
+            }
             GuiFx::Make {
                 slots,
                 item,
