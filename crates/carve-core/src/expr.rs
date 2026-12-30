@@ -2314,6 +2314,18 @@ impl P<'_> {
                 if let Some(e) = self.prop_head(&lw)? {
                     return Ok(e);
                 }
+                // Their words (`lines of hologram`) are also used on their own.
+                match crate::plugins::parse_word(self.toks, self.pos, self.env, &lw) {
+                    Ok(Some((e, end))) => {
+                        self.pos = end;
+                        return Ok(e);
+                    }
+                    Ok(None) => {}
+                    Err(m) => {
+                        self.hit_end.set(true);
+                        return Err(m);
+                    }
+                }
                 if let Some(e) = self.quat_head(&lw)? {
                     return Ok(e);
                 }
@@ -2422,17 +2434,6 @@ impl P<'_> {
                 }
                 if let Some(e) = self.util_prefix(&lw)? {
                     return Ok(e);
-                }
-                match crate::plugins::parse_word(self.toks, self.pos, self.env, &lw) {
-                    Ok(Some((e, end))) => {
-                        self.pos = end;
-                        return Ok(e);
-                    }
-                    Ok(None) => {}
-                    Err(m) => {
-                        self.hit_end.set(true);
-                        return Err(m);
-                    }
                 }
                 match crate::placeholders::parse_word(self.toks, self.pos, self.env, &lw) {
                     Ok(Some((e, end))) => {

@@ -463,3 +463,101 @@ fn the_prefix_setting_says_where_prefixes_come_from() {
     assert_eq!(carve_core::config::Config::default().prefixes, PrefixMode::Carve);
     assert_eq!(carve_core::config::Config::parse("prefixes: x").1.len(), 1);
 }
+
+fn holograms(exists: bool) -> Mock {
+    let get = if exists {
+        r#"{"ok":true,"exists":true,"name":"shop","lines":["Buy","Sell"],"linked_npc":null}"#
+    } else {
+        r#"{"ok":true,"exists":false}"#
+    };
+    Mock::default().with("SimpleHolograms", "\"get\"", get)
+}
+
+fn sent(m: &Mock) -> Vec<serde_json::Value> {
+    m.later
+        .iter()
+        .map(|(p, t)| {
+            assert_eq!(p, "SimpleHolograms");
+            serde_json::from_str(t).unwrap()
+        })
+        .collect()
+}
+
+#[test]
+fn hologram_changes_are_queued_and_reads_wait() {
+    let mut e = engine(
+        "set {_l::*} to \"two\" and \"three\"\n\
+         create a hologram \"shop\" at player with lines \"&aone\" and {_l::*}\n\
+         move hologram \"shop\" to location of player\n\
+         set the lines of hologram \"shop\" to \"x\"\n\
+         delete hologram \"shop\"",
+    );
+    let mut m = holograms(true);
+    run(&mut e, &mut m);
+    let s = sent(&m);
+    assert_eq!(s.len(), 4, "{s:?}");
+    assert_eq!(
+        s[0],
+        serde_json::json!({"op": "upsert", "name": "shop", "world": "world", "x": 1.0, "y": 64.0, "z": 2.0,
+            "lines": ["§aone", "two", "three"]})
+    );
+    assert_eq!(s[1]["y"], 64.0);
+    assert!(s[1].get("lines").is_none());
+    assert_eq!(
+        s[2],
+        serde_json::json!({"op": "upsert", "name": "shop", "lines": ["x"]})
+    );
+    assert_eq!(s[3], serde_json::json!({"op": "remove", "name": "shop"}));
+    assert!(
+        m.asked.iter().all(|(_, t)| t.contains("\"get\"")),
+        "{:?}",
+        m.asked
+    );
+
+    let mut e = engine(
+        "send \"%lines of hologram \"shop\"%\"\n\
+         if hologram \"shop\" exists:\n    send \"yes\"\n\
+         if the hologram \"shop\" does not exist:\n    send \"no\"",
+    );
+    assert_eq!(run(&mut e, &mut holograms(true)), ["Buy and Sell", "yes"]);
+    assert_eq!(run(&mut e, &mut holograms(false)), ["<none>", "no"]);
+    // No plugin: neither.
+    assert_eq!(run(&mut e, &mut Mock::default()), ["<none>"]);
+}
+
+#[test]
+fn a_new_hologram_can_be_changed_in_the_same_run_and_an_unknown_one_not() {
+    let mut e = engine(
+        "create hologram \"new\" at player\n\
+         set lines of hologram \"new\" to \"a\"\n\
+         move hologram \"other\" to player\n\
+         delete hologram \"other\"",
+    );
+    let mut m = holograms(false);
+    run(&mut e, &mut m);
+    assert_eq!(sent(&m).len(), 2);
+    assert!(
+        m.logs.iter().any(|l| l.contains("no hologram named 'other'")),
+        "{:?}",
+        m.logs
+    );
+}
+
+#[test]
+fn without_simpleholograms_each_line_warns_once() {
+    let mut e = engine("create hologram \"a\" at player\ndelete hologram \"a\"");
+    let mut m = Mock::default();
+    run(&mut e, &mut m);
+    run(&mut e, &mut m);
+    assert!(m.later.is_empty());
+    assert_eq!(m.asked.len(), 1);
+    assert_eq!(m.logs.len(), 2, "{:?}", m.logs);
+}
+
+#[test]
+fn hologram_near_misses() {
+    assert!(errors("create hologram \"a\"").contains("create hologram"));
+    assert!(errors("move hologram \"a\"").contains("hologram"));
+    // Taking the word out of a list stays a list line.
+    engine("set {_x::*} to \"hologram\"\nremove \"hologram\" from {_x::*}");
+}

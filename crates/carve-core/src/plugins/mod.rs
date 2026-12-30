@@ -7,6 +7,7 @@
 //! left alone for a few seconds.
 
 mod general;
+mod holograms;
 pub mod perms;
 mod pie;
 
@@ -44,6 +45,7 @@ pub(crate) struct State {
     missing: HashMap<String, u64>,
     pie: pie::State,
     perms: perms::State,
+    holograms: holograms::State,
     /// Script lines that already logged a warning.
     warned: HashSet<(Arc<str>, usize)>,
 }
@@ -61,13 +63,15 @@ pub enum PExpr {
     Reply(Expr, Expr),
     /// `primary group of %player%`, or with `true` `groups of %player%`.
     Groups(Expr, bool),
+    /// `lines of hologram %text%`
+    HologramLines(Expr),
 }
 
 impl PExpr {
     pub fn ty(&self) -> Ty {
         match self {
             PExpr::Reply(..) | PExpr::Groups(_, false) => Ty::Text,
-            PExpr::Groups(_, true) => Ty::List,
+            PExpr::Groups(_, true) | PExpr::HologramLines(_) => Ty::List,
         }
     }
 }
@@ -76,12 +80,22 @@ impl PExpr {
 pub enum PCond {
     /// `%player% is in group %text%`; `true` when negated.
     InGroup(Expr, Expr, bool),
+    /// `hologram %text% exists`
+    HologramExists(Expr, bool),
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum PEff {
     /// `send plugin message %text% to %text%`
     Send(Expr, Expr),
+    /// Create, move or change the lines of a hologram.
+    Hologram {
+        name: Expr,
+        at: Option<Expr>,
+        lines: Option<Vec<Expr>>,
+        create: bool,
+    },
+    HologramRemove(Expr),
 }
 
 /// `%player%'s group`, `%player%'s groups`.
@@ -104,15 +118,21 @@ pub(crate) fn parse_word(
     if let Some(found) = general::parse_word(toks, pos, env, lw)? {
         return Ok(Some(found));
     }
-    perms::parse_word(toks, pos, env, lw)
+    if let Some(found) = perms::parse_word(toks, pos, env, lw)? {
+        return Ok(Some(found));
+    }
+    holograms::parse_word(toks, pos, env, lw)
 }
 
 pub(crate) fn parse_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
-    perms::parse_cond(toks, env)
+    perms::parse_cond(toks, env).or_else(|| holograms::parse_cond(toks, env))
 }
 
 pub(crate) fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
-    let found = general::parse_effect(toks, env)?;
+    let found = match general::parse_effect(toks, env)? {
+        Some(f) => Some(f),
+        None => holograms::parse_effect(toks, env)?,
+    };
     Ok(found.map(|f| Effect::Plugin(Box::new(f))))
 }
 
@@ -214,26 +234,6 @@ impl Engine {
         self.plugin_warn(&text, ex, host);
     }
 
-    /// Ask with a JSON request. `None` when the plugin is missing (quietly) or
-    /// refuses (warned once per line).
-    pub(crate) fn plugin_json(
-        &mut self,
-        plugin: &str,
-        request: &Json,
-        ex: &Exec,
-        host: &mut dyn Host,
-    ) -> Option<Json> {
-        let reply = self.plugin_ask(plugin, request.to_string().as_bytes(), host);
-        match reply.and_then(|r| json_reply(&r).map_err(PluginError::Refused)) {
-            Ok(v) => Some(v),
-            Err(PluginError::NotLoaded) => None,
-            Err(e) => {
-                self.plugin_failed(plugin, &e, ex, host);
-                None
-            }
-        }
-    }
-
     pub(crate) fn plugin_value(
         &mut self,
         e: &PExpr,
@@ -244,6 +244,7 @@ impl Engine {
         match e {
             PExpr::Reply(plugin, text) => self.general_reply(plugin, text, ex, host),
             PExpr::Groups(who, list) => self.perms_groups(who, *list, ex, host),
+            PExpr::HologramLines(name) => self.hologram_lines(name, ex, host),
         }
     }
 
@@ -256,6 +257,7 @@ impl Engine {
         self.charge(crate::engine::PLUGIN_COST)?;
         let (hit, negate) = match c {
             PCond::InGroup(who, group, negate) => (self.perms_in_group(who, group, ex, host)?, *negate),
+            PCond::HologramExists(name, negate) => (self.hologram_exists(name, ex, host)?, *negate),
         };
         // A question nobody can answer is false, negated or not.
         Ok(hit.is_some_and(|h| h != negate))
@@ -270,6 +272,13 @@ impl Engine {
         self.charge(crate::engine::PLUGIN_COST)?;
         match f {
             PEff::Send(message, plugin) => self.general_send(message, plugin, ex, host),
+            PEff::Hologram {
+                name,
+                at,
+                lines,
+                create,
+            } => self.hologram_change(name, at.as_ref(), lines.as_deref(), *create, ex, host),
+            PEff::HologramRemove(name) => self.hologram_remove(name, ex, host),
         }
     }
 }

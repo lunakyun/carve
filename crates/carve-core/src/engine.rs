@@ -2367,7 +2367,12 @@ impl Engine {
     /// Evaluate list items: whole lists and `indices of` spread into their
     /// values, everything else gives one value.
     #[inline(never)]
-    fn many(&mut self, es: &[Expr], ex: &mut Exec, host: &mut dyn Host) -> Result<Vec<Value>, String> {
+    pub(crate) fn many(
+        &mut self,
+        es: &[Expr],
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<Vec<Value>, String> {
         let mut out = Vec::with_capacity(es.len());
         for e in es {
             match e {
