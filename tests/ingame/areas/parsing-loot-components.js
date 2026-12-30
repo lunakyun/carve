@@ -55,6 +55,14 @@ t.run(async () => {
   t.check('Item with Enchantment Glint: component true on the client item', !!g && g.item.components.enchantment_glint_override === true, g ? JSON.stringify(g.item.components) : r.text)
   const m = await withComp('stick', 'item_model', r.since)
   t.check('Item with Model: item_model component on the client item', !!m && /blaze_rod/.test(JSON.stringify(m.item.components.item_model)), m ? JSON.stringify(m.item.components) : r.text)
+  r = await run('plcitem3', 'it3:')
+  const u = await withComp('iron_sword', 'unbreakable', r.since)
+  t.check('a given unbreakable item is unbreakable on the client', !!u, r.text)
+  // The test client can't read this component, it only names its number: 54 is potion_contents.
+  const w = await slotItem('potion', r.since)
+  t.check('a given water bottle carries its potion contents', !!w && w.item.unknownComponent === 54, w ? JSON.stringify(w.item) : r.text)
+  const st = await bot.waitPacket('container_set_slot', (d) => d.item && d.item.name === 'stone' && d.item.count === 5, 4000, r.since)
+  t.check('equal items with a component stack', !!st, st ? '' : 'no stack of 5')
   r = await run('plcmisc', 'hx:')
   t.check('Hex Code of a color name and #rrggbb', r.text === 'hx:FF5555|00FF7F', r.text)
   const rest = []

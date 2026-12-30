@@ -189,7 +189,7 @@ on enderman enrage:
 on inventory item move:
     if {moved} is not set:
         set {moved} to true
-        broadcast "b:initiator %block at initiator inventory%"
+        broadcast "b:initiator %location of block at initiator inventory%"
 
 on piston extend:
     broadcast "b:moved %size of moved blocks%"

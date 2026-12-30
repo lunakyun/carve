@@ -166,12 +166,7 @@ fn comp_snbt(c: Comp, v: &Value) -> Result<(&'static str, String), String> {
                 .as_num()
                 .filter(|n| n.is_finite())
                 .ok_or("custom model data must be a number")?;
-            let mut f = String::new();
-            push_num(&mut f, n);
-            if !f.contains('.') {
-                f.push_str(".0");
-            }
-            ("custom_model_data", format!("{{floats:[{f}f]}}"))
+            ("custom_model_data", format!("{{floats:[{}f]}}", n as f32))
         }
         Comp::Glint => match v {
             Value::Bool(b) => ("enchantment_glint_override", b.to_string()),

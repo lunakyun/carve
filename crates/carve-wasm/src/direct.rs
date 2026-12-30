@@ -627,6 +627,7 @@ fn apply_given_meta(stack: &ItemStack, m: &ItemMeta) {
         }
     }
     super::block_shapes_ai::set_damage(stack, m.damage);
+    gaps::apply_stored(stack, m);
 }
 
 /// Change one setting of a team. `false`: the API has no field for it.

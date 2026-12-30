@@ -82,6 +82,11 @@ pub fn apply_meta(stack: &ItemStack, m: &ItemMeta) {
         }
     }
     super::block_shapes_ai::set_damage(stack, m.damage);
+    apply_stored(stack, m);
+}
+
+/// Write the components a stack can carry by itself, such as `unbreakable`.
+pub fn apply_stored(stack: &ItemStack, m: &ItemMeta) {
     for key in carve_core::sk_items::STORED {
         let Some(component) = stored_component(key) else {
             continue;
