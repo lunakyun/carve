@@ -1535,6 +1535,7 @@ impl Cx<'_> {
         }
         match parse_expr(&toks, &self.env) {
             Ok(e) if want.accepts(e.ty(&self.env)) => {
+                let e = if want == Ty::Object { kept_block(e) } else { e };
                 self.emit(Instr::Return(Some(e)), num);
             }
             Ok(e) => self.err(
@@ -3321,6 +3322,15 @@ pub(crate) fn kept_block(e: Expr) -> Expr {
     }
 }
 
+/// A function's parameter or return type. A `block` is a place or an item type.
+fn value_type(name: &str) -> Option<Ty> {
+    if name.trim().eq_ignore_ascii_case("block") {
+        Some(Ty::Object)
+    } else {
+        type_from_name(name)
+    }
+}
+
 pub fn type_from_name(name: &str) -> Option<Ty> {
     Some(match name.trim().to_ascii_lowercase().as_str() {
         "text" | "string" => Ty::Text,
@@ -3392,7 +3402,7 @@ fn parse_function_header(
                 "unexpected '{tail}' after the parameters (use ':: type' for the return type)"
             ))
         })?;
-        Some(type_from_name(t).ok_or_else(|| err(format!("unknown return type '{}'", t.trim())))?)
+        Some(value_type(t).ok_or_else(|| err(format!("unknown return type '{}'", t.trim())))?)
     };
     let mut params = Vec::new();
     let mut defaults = Vec::new();
@@ -3409,13 +3419,7 @@ fn parse_function_header(
                 ))
             })?;
             let pname = pname.trim().to_ascii_lowercase();
-            // A block parameter takes a block (a place) or an item type.
-            let ty = if pty.trim().eq_ignore_ascii_case("block") {
-                Some(Ty::Object)
-            } else {
-                type_from_name(pty)
-            };
-            let ty = ty.ok_or_else(|| {
+            let ty = value_type(pty).ok_or_else(|| {
                 err(format!("unknown type '{}' for parameter {pname} (use text, number, player, boolean, item, location, world or object; for lists use numbers, texts, players, objects and so on)", pty.trim()))
             })?;
             params.push((format!("_{pname}"), ty, default.is_some()));

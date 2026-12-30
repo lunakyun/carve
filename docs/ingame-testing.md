@@ -92,8 +92,9 @@ Checks per area (2026-11-15):
 | pvault | 25820 | 15 | 0 |
 | config | 25830 | 8 | 0 |
 | reload-live | 25880 | 23 | 0 |
+| essentials | 25890 | 47 | 0 |
 | `run.js` | 25565 | 68 | 0 |
-| **all** | | **1366** | **8** |
+| **all** | | **1413** | **8** |
 
 The `pvault` area needs the real plugin: build `pvault.wasm` from
 <https://github.com/vyPal/PVault> and set `PVAULT_WASM` to it. Without it only

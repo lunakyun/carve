@@ -148,3 +148,11 @@ fn a_block_being_placed_reads_as_what_was_placed() {
     let (_, m) = run_with(src, ctx, EventKind::Place, &[]);
     assert_eq!(m.out, ["oak log"]);
 }
+
+#[test]
+fn a_function_returns_a_block() {
+    let (_, m) = run(
+        "    set {_b} to here()\n    broadcast \"%{_b}%\"\nfunction here() :: block:\n    return block at location(1, 2, 3)\n",
+    );
+    assert_eq!(m.out, ["stone"]);
+}
