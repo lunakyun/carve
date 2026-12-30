@@ -136,6 +136,13 @@ fn reworded(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
         }
         return None;
     }
+    // `send message "x"`, `message command sender "x"`
+    if first.is_lit("send") && any(t, 1, &["message", "messages"]) {
+        return Some(join(&[&words("send"), rest(2)]));
+    }
+    if (first.is_lit("message") || first.is_lit("send")) && lit(t, 1, "command") && lit(t, 2, "sender") {
+        return Some(join(&[&words("send"), rest(3), &words("to sender")]));
+    }
     // `make arg 1 invincible`
     if first.is_lit("make") && any(t, t.len().saturating_sub(1), &["invincible", "vincible"]) {
         let last = if t.last()?.is_lit("invincible") {
@@ -303,8 +310,10 @@ fn each_value(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
     for i in 1..t.len() {
         // `give argument to player` with a list argument.
         let argument = any(t, i, &["argument", "arguments", "arg", "args"]);
-        // `set` only changes a property of players, never a variable.
-        let start = players(i) || (!set && (argument || lit(t, i, "all") || matches!(t.get(i), Some(Tok::Var(v)) if v.ends_with("::*"))));
+        // `set` only changes a property of players or several slots, never a
+        // variable.
+        let slots = set && lit(t, i, "integers") && i > 0 && lit(t, i - 1, "(");
+        let start = slots || players(i) || (!set && (argument || lit(t, i, "all") || matches!(t.get(i), Some(Tok::Var(v)) if v.ends_with("::*"))));
         if !start {
             continue;
         }
@@ -648,7 +657,14 @@ fn places(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
             i += 1;
             continue;
         }
-        if x.is_lit("event-block") && i > 0 && any(t, i - 1, &["above", "below", "under", "infront", "behind", "of"])
+        // `custom name of x` is its name.
+        if x.is_lit("custom") && lit(t, i + 1, "name") && lit(t, i + 2, "of") {
+            i += 1;
+            continue;
+        }
+        if x.is_lit("head") && lit(t, i + 1, "of") && i > 0 && lit(t, i - 1, "with") {
+            out.push(word("skull"));
+        } else if x.is_lit("event-block") && i > 0 && any(t, i - 1, &["above", "below", "under", "infront", "behind", "of"])
             && i > 1
             && (matches!(t.get(i - 2), Some(Tok::Num(_))) || any(t, i - 2, &["block", "location", "infront"]))
         {
