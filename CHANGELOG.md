@@ -29,6 +29,8 @@ custom items, vehicle damage and the `player_health` placeholder.
 
 ### Added
 
+- `text of` a text display, `<type>s within` a list and
+  `transformed using [..]` with `input`.
 - Config nodes over `config.sk`: `the skript config`, `node "x" of`,
   `nodes of`, `name of` and `text`/`number`/`integer`/`boolean value of`.
 - Equippable component values: slot, sounds, model, camera overlay, allowed

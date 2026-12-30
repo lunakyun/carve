@@ -19,6 +19,7 @@ struct Mock {
     target: Option<EntityRef>,
     camera: Option<EntityRef>,
     align: String,
+    content: String,
     width: f64,
     opacity: f64,
     warn_dist: f64,
@@ -138,6 +139,7 @@ impl Host for Mock {
             Get::Text(_, TextField::Alignment) => Value::Text(self.align.clone()),
             Get::Text(_, TextField::LineWidth) => Value::Num(self.width),
             Get::Text(_, TextField::Opacity) => Value::Num(self.opacity),
+            Get::Text(_, TextField::Content) => Value::Text(self.content.clone()),
             Get::Warning(_, Warn::Distance) => Value::Num(self.warn_dist),
             Get::Warning(_, Warn::Time) => Value::Num(self.warn_time),
             Get::BarTitle(id) => Value::Text(format!("title of {id}")),
@@ -165,6 +167,7 @@ impl Host for Mock {
             Set::Target(_, t) => self.target = t.cloned(),
             Set::Camera(_, t) => self.camera = t.cloned(),
             Set::Text(_, TextField::Alignment, v) => self.align = v.to_string(),
+            Set::Text(_, TextField::Content, v) => self.content = v.to_string(),
             Set::Text(_, TextField::LineWidth, Value::Num(n)) => self.width = *n,
             Set::Text(_, TextField::Opacity, Value::Num(n)) => self.opacity = *n,
             Set::Warning(_, Warn::Distance, n) => self.warn_dist = n,
@@ -385,6 +388,16 @@ fn text_display_fields() {
     assert_eq!(out, vec!["left/80/200", "left"]);
     assert_eq!(h.width, 200.0);
     assert_eq!(h.opacity, 255.0);
+}
+
+#[test]
+fn text_of_a_text_display() {
+    let mut h = Mock::default();
+    let out = run_with(
+        &mut h,
+        "spawn text display at location(0, 64, 0)\nset {_d} to last spawned entity\nset text of {_d} to \"hi\"\nsend \"%text of {_d}%\"\nset {_d}'s text to \"there\"\nsend \"%{_d}'s text%\"\nreset text of {_d}\nsend \"[%text of {_d}%]\"",
+    );
+    assert_eq!(out, vec!["hi", "there", "[]"]);
 }
 
 #[test]

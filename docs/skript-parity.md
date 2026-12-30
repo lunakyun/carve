@@ -1007,7 +1007,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Regions At — `bounds at <location>` (Carve bounds, not WorldGuard)
 - ✅ Remaining Air — `remaining air of player`, set / add / remove with a timespan
 - ✅ Repeat String — `"ab" repeated 3 times`; capped at 1,000,000 characters
-- ⛔ Resolve Text Component — no text component values in Carve
+- ⛔ Resolve Text Component — no text component values in Carve, and Pumpkin's plugin API has no call that resolves one for a player (text.wit: component builders, `get-text` and `encode` only)
 - ⛔ Resonating Time — the bell block entity only has `is-ringing` and `get-ring-ticks`; Pumpkin keeps no resonate timer
 - ✅ Respawn Anchor Charges — read and set, 0 to 4
 - ✅ Respawn Location — `respawn location of player`, `set respawn location of player to <location>`
@@ -1068,7 +1068,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Text Display Alignment — `text alignment of <text display>`: left, center, right
 - ✅ Text Display Line Width — `line width of <text display>`; set, add, remove, reset (200)
 - ✅ Text Display Opacity — `text opacity of <text display>` 0 to 255; set, add, remove, reset
-- ⛔ Text Of — no text component values in Carve
+- ✅ Text Of — `text of <text display>` and `'s text`: read, set, reset (in-game); reads back as plain text
 - ✅ Text Replacement ⭐ — `x with all "a" replaced with "b"`, `x with all regex "[0-9]" replaced with "_"`
 - ⛔ The Egg — needs entity values and an egg-throw trigger, which Carve does not have yet
 - ✅ Time ⭐ — `time in world "w"`, `set time to 6:00 pm`, `add 5 minutes to time`; time is a number of ticks
@@ -1081,7 +1081,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Total Experience — `total experience of player`
 - 🟡 TPS (ticks per second) — `tps`, `server tps`, `mspt`; one current value, not the 1/5/15 minute averages
 - ⛔ Transform Reason — needs entity transform events and entity values
-- ⛔ Transformed List — needs lambdas (experimental); use `where` filters instead
+- 🟡 Transformed List — `transformed/mapped using/with [..]` with `input`; the result is renumbered, indices are not kept
 - 🟡 Type of — blocks only: `type of block at <loc>`
 - 🟡 Unbreakable Items — `set unbreakable of player's tool to true` (main-hand item only)
 - ✅ Unix Date
@@ -1092,7 +1092,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Value — `text/number/integer/boolean value of` a config node (in-game); nodes are the only things with a value
 - 🟡 Value (Experimental) — the same syntax as Value: config nodes only
 - 🟡 Value of Subnode — `text/number/integer/boolean value at "x" from <node>`; one level, as `config.sk` has no sections
-- ⛔ Value Within — needs ranges and objects with an inner value, which Carve does not have
+- 🟡 Value Within — `texts/strings, numbers, integers, booleans, values within {list::*}` (and singular); no other types
 - ✅ Vector/Quaternion - WXYZ Component — `w of q`, `x of q`, `y of q`, `z of q` read; `set w of {q} to ...`, `add`, `remove` change a variable
 - ✅ Vectors - Angle Between — `angle between v and w` (degrees)
 - ✅ Vectors - Arithmetic — `v + w`, `v - w`, `v * n`, `v / n`, `v * w`, `-v`, `loc + v`

@@ -9,6 +9,7 @@ use crate::equip_values::{self as eq, EqExpr, EqFx};
 use crate::expr::{Env, Expr, P, Ty};
 use crate::host::Host;
 use crate::lexer::Tok;
+use crate::list_values::ListExpr;
 use crate::value::Value;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -16,6 +17,7 @@ pub enum VExpr {
     Source(Src),
     Equip(EqExpr),
     Node(Box<NodeExpr>),
+    List(Box<ListExpr>),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -35,6 +37,7 @@ impl VExpr {
             VExpr::Equip(EqExpr::Part(eq::Part::Entities, _)) => Ty::List,
             VExpr::Source(_) | VExpr::Equip(_) => Ty::Object,
             VExpr::Node(n) => n.ty(),
+            VExpr::List(l) => l.ty(),
         }
     }
 }
@@ -90,6 +93,9 @@ impl P<'_> {
         if let Some(e) = self.node_head(lw)? {
             return Ok(Some(e));
         }
+        if let Some(e) = self.within_head(lw)? {
+            return Ok(Some(e));
+        }
         if let Some(e) = self.equip_head(lw)? {
             return Ok(Some(e));
         }
@@ -127,6 +133,7 @@ impl P<'_> {
 
     /// `x's causing entity`.
     pub(crate) fn vals_post(&mut self, mut e: Expr) -> Result<Expr, String> {
+        self.transform_post(&mut e)?;
         while self.word_at(self.pos, "'s") {
             if self.node_post(&mut e)? {
                 continue;
@@ -215,6 +222,7 @@ impl Engine {
             VExpr::Source(s) => self.source_eval(s, ex, host),
             VExpr::Equip(q) => self.equip_eval(q, ex, host),
             VExpr::Node(n) => self.node_eval(n, ex, host),
+            VExpr::List(l) => self.list_value_eval(l, ex, host),
         }
     }
 

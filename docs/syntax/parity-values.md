@@ -81,3 +81,27 @@ command /eco:
   (`values` for a list of nodes), or `... at "x" from <node>`. A setting that
   is not of that type gives nothing.
 - `/carve reload` rereads the file.
+
+## Text display text, `within` and `transformed`
+
+```
+command /sign:
+    trigger:
+        spawn text display at player
+        set text of last spawned entity to "&ahello"
+
+command /lists:
+    trigger:
+        set {_l::*} to "a", 10, "b" and 2.5
+        send "%strings within {_l::*}%"
+        set {_n::*} to numbers within {_l::*}
+        send "%{_n::*} transformed using [input * 2]%"
+```
+
+- `text of <text display>` (also `<display>'s text`) is read, set and reset.
+  It reads back as plain text.
+- `texts/strings, numbers, integers, booleans, values within <list variable>`;
+  the singular forms give the first one.
+- `<list> transformed using [..]` (also `mapped`, `with`, round brackets) runs
+  the expression for each `input`. The result is numbered 1, 2, 3; the old
+  indices are not kept.

@@ -15,6 +15,8 @@ const DIR = path.join(__dirname, 'parity-values')
 
 t.run(async () => {
   const scripts = fs.readdirSync(DIR).filter((f) => f.endsWith('.carve')).map((f) => path.join(DIR, f))
+  // A run before this one may have left its settings.
+  fs.rmSync(path.join(t.dir, 'plugins', 'data', 'carve', 'config.sk'), { force: true })
   const srv = await startServer({ dir: t.dir, port: t.port, ops: [NAME], scripts })
   t.cleanup(async () => t.check('server stops cleanly', await srv.stop(60000)))
   t.check('carve loads the scripts', !!await srv.waitLog(/\[Carve\] Loaded \d+ script/, 5000))
@@ -186,4 +188,7 @@ t.run(async () => {
   bot.command('carve reload')
   await sleep(2500)
   await expect('a reload rereads the nodes', cmd('cfg'), ['g:number accuracy=2;auto;2|'])
+
+  // ---- text displays ----
+  await expect('the text of a text display is set, read and reset', cmd('dtext'), ['t:hello display|', 't:second|', 't:[]|'])
 })

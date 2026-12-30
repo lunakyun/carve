@@ -1,0 +1,10 @@
+command /dtext:
+    trigger:
+        spawn text display at player
+        set {_d} to last spawned entity
+        set text of {_d} to "&ahello display"
+        send "t:%text of {_d}%|" to player
+        set {_d}'s text to "second"
+        send "t:%{_d}'s text%|" to player
+        reset text of {_d}
+        send "t:[%text of {_d}%]|" to player

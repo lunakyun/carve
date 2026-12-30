@@ -51,6 +51,8 @@ pub enum TextField {
     Alignment,
     LineWidth,
     Opacity,
+    /// `text of <text display>`: the text itself.
+    Content,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -114,6 +116,7 @@ impl Op {
             Op::Text(TextField::Alignment) => "text alignment",
             Op::Text(TextField::LineWidth) => "line width",
             Op::Text(TextField::Opacity) => "text opacity",
+            Op::Text(TextField::Content) => "text",
             Op::Title | Op::BarTitle => "title",
             Op::BarStyle => "style",
             Op::Viewers | Op::BarViewers => "viewers",
@@ -561,6 +564,7 @@ const HEADS: &[&str] = &[
     "temperature",
     "temperatures",
     "text",
+    "texts",
     "line",
     "display",
     "opacity",
@@ -703,6 +707,9 @@ impl P<'_> {
                 self.c_unary(Op::Target, Ty::Object, implicit)
             }
             "temperature" | "temperatures" => self.c_unary(Op::Temperature, Ty::Number, None),
+            "text" | "texts" if self.prop_lit(0, "of") => {
+                self.c_unary(Op::Text(TextField::Content), Ty::Text, None)
+            }
             "text" if self.prop_lit(0, "alignment") || self.prop_lit(0, "alignments") => {
                 self.pos += 1;
                 self.c_unary(Op::Text(TextField::Alignment), Ty::Object, None)
@@ -924,6 +931,10 @@ pub(crate) fn possessive(toks: &[Tok], at: usize, base: &Expr) -> Option<(Expr, 
     if w(0, "text") && w(1, "opacity") {
         return one(Op::Text(TextField::Opacity), Ty::Number, 2);
     }
+    // Not `'s text value`, which is a config node's.
+    if (w(0, "text") || w(0, "texts")) && !w(1, "value") && !w(1, "values") {
+        return one(Op::Text(TextField::Content), Ty::Text, 1);
+    }
     if w(0, "spawn") && w(1, "egg") && w(2, "entity") {
         return one(Op::SpawnEgg, Ty::Text, 3);
     }
@@ -1042,6 +1053,7 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Option<Result<Effect, String>> {
         (Op::Live(lp), _) => matches!(change, Change::Set) || lp.counts(),
         (Op::Text(TextField::Alignment), Change::Set) => true,
         (Op::Text(TextField::Alignment), _) => false,
+        (Op::Text(TextField::Content), how) => matches!(how, Change::Set),
         (Op::Text(_), _) => true,
         (_, Change::Set) => true,
         _ => false,
@@ -1524,6 +1536,8 @@ fn change(
                     }
                     Value::Text(if t == "centered" { "center".into() } else { t })
                 }
+                (TextField::Content, Change::Reset) => Value::Text(String::new()),
+                (TextField::Content, _) => Value::Text(value.to_string()),
                 (TextField::LineWidth, Change::Reset) => Value::Num(DEFAULT_LINE_WIDTH),
                 (TextField::Opacity, Change::Reset) => Value::Num(DEFAULT_OPACITY),
                 (_, _) => {

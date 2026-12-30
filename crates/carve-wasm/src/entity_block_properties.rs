@@ -98,6 +98,7 @@ impl WasmHost<'_> {
                     TextField::Alignment => Value::Text(align_name(t.get_alignment()).into()),
                     TextField::LineWidth => Value::Num(f64::from(t.get_line_width())),
                     TextField::Opacity => Value::Num(f64::from(t.get_text_opacity() as u8)),
+                    TextField::Content => Value::Text(t.get_text().get_text()),
                 })
             }
             Get::Warning(world, w) => {
@@ -192,6 +193,7 @@ impl WasmHost<'_> {
                     }),
                     TextField::LineWidth => t.set_line_width(v.as_num().unwrap_or(200.0) as i32),
                     TextField::Opacity => t.set_text_opacity(v.as_num().unwrap_or(255.0) as u8 as i8),
+                    TextField::Content => t.set_text(crate::text(&v.to_string())),
                 }
                 true
             }
