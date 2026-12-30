@@ -82,6 +82,11 @@ async fn answer(m: &Json) -> Json {
             }
             json!({"ok": true})
         }
+        // Asks Carve something before it answers.
+        (_, "fake_callback") => {
+            call_carve().await;
+            json!({"ok": true})
+        }
         (_, "fake_login") => {
             if let Ok(mut n) = NAMES.lock() {
                 n.insert(uuid);

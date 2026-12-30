@@ -107,8 +107,10 @@ if plugin "SomePlugin" is loaded:
 The name is the one the plugin registers, with the same capital letters.
 Messages and replies are text of at most 64 KiB. `send plugin message` goes out
 after the trigger's code has run. `reply of plugin` waits for the answer: use it
-only for questions the plugin answers by itself. A plugin that calls Carve
-back before it answers would stop the server. A script can't send messages in
+only for questions the plugin answers by itself. The server stands still while
+it waits, so the wait ends after half a second: the reply is then `<none>`, the
+log says so once, and that plugin is not asked again for 30 seconds. This
+happens when a plugin asks Carve something before it answers. A script can't send messages in
 another plugin's name.
 
 ## What is not possible

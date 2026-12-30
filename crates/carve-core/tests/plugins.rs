@@ -77,6 +77,9 @@ impl Host for Mock {
             return Err(PluginError::NotLoaded);
         };
         for (when, reply) in replies {
+            if *when == "silent" {
+                return Err(PluginError::NoAnswer);
+            }
             if *when == "*" || text.contains(when) {
                 return reply
                     .clone()
@@ -142,6 +145,20 @@ fn any_plugin_text_in_text_out() {
     assert_eq!(run(&mut e, &mut m), ["hi", "got: hi"]);
     assert_eq!(m.later, [("Other".into(), "{\"op\":\"ping\"}".into())]);
     assert_eq!(m.asked[0], ("Other".into(), "hello".into()));
+}
+
+#[test]
+fn a_silent_plugin_is_left_alone_for_a_while() {
+    let mut e = engine("send \"%reply of plugin \"Slow\" to \"a\"%\"");
+    let mut m = Mock::default().with("Slow", "silent", "");
+    assert_eq!(run(&mut e, &mut m), ["<none>"]);
+    m.now += 29_000;
+    assert_eq!(run(&mut e, &mut m), ["<none>"]);
+    assert_eq!(m.asked.len(), 1);
+    assert_eq!(m.logs.len(), 1, "{:?}", m.logs);
+    m.now += 2_000;
+    run(&mut e, &mut m);
+    assert_eq!(m.asked.len(), 2);
 }
 
 #[test]

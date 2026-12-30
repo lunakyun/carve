@@ -29,6 +29,9 @@ use crate::value::Value;
 pub const MAX_MESSAGE: usize = 64 * 1024;
 /// How long a plugin that did not answer at all is not asked again.
 const MISSING_MS: u64 = 5_000;
+/// How long a plugin that kept Carve waiting for nothing is not asked again:
+/// every such wait stops the server for a moment.
+const SILENT_MS: u64 = 30_000;
 /// Most missing plugin names remembered (a script can make names up).
 const MAX_MISSING: usize = 256;
 
@@ -37,6 +40,8 @@ const MAX_MISSING: usize = 256;
 pub enum PluginError {
     /// No plugin of that name is loaded.
     NotLoaded,
+    /// It did not answer in time.
+    NoAnswer,
     /// The plugin, or Carve, refused; the text says why.
     Refused(String),
 }
@@ -45,6 +50,8 @@ pub enum PluginError {
 pub(crate) struct State {
     /// Plugin name -> do not ask before this time.
     missing: HashMap<String, u64>,
+    /// The same for plugins that did not answer in time.
+    silent: HashMap<String, u64>,
     pie: pie::State,
     perms: perms::State,
     holograms: holograms::State,
@@ -202,7 +209,15 @@ impl Engine {
         if self.plugins.missing.get(plugin).is_some_and(|until| now < *until) {
             return Err(PluginError::NotLoaded);
         }
+        if self.plugins.silent.get(plugin).is_some_and(|until| now < *until) {
+            return Err(PluginError::NoAnswer);
+        }
         let reply = host.plugin_message(plugin, message);
+        if reply == Err(PluginError::NoAnswer) {
+            self.plugins.silent.insert(plugin.to_string(), now + SILENT_MS);
+        } else {
+            self.plugins.silent.remove(plugin);
+        }
         match &reply {
             Err(PluginError::NotLoaded) => {
                 if self.plugins.missing.len() >= MAX_MISSING {
@@ -250,6 +265,12 @@ impl Engine {
     pub(crate) fn plugin_failed(&mut self, plugin: &str, e: &PluginError, ex: &Exec, host: &mut dyn Host) {
         let text = match e {
             PluginError::NotLoaded => format!("the plugin {plugin} is not loaded"),
+            PluginError::NoAnswer => {
+                format!(
+                    "{plugin} did not answer in time; it is asked again in {} seconds",
+                    SILENT_MS / 1000
+                )
+            }
             PluginError::Refused(why) => format!("{plugin}: {why}"),
         };
         self.plugin_warn(&text, ex, host);

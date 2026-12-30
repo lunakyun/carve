@@ -12,6 +12,12 @@ command /pgen:
         if plugin "Nobody" is loaded:
             send "p:wrong|"
 
+command /pcallback:
+    trigger:
+        send "p:back %reply of plugin "Other" to "{""op"":""fake_callback""}"%|"
+        send "p:again %reply of plugin "Other" to "hi"%|"
+        send "p:backdone|"
+
 command /ppie:
     trigger:
         set {_t} to parse placeholders in "%%fake_rank%% %%shop_x%% %%no_such%%" for player

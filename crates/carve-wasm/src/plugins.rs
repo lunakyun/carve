@@ -5,11 +5,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use carve_core::PluginError;
-use pumpkin_plugin_api::deferred::{defer, wait_for};
+use pumpkin_plugin_api::deferred::{defer, wait_at_most};
 use pumpkin_plugin_api::ipc::send_ipc_message;
 use pumpkin_plugin_api::logging::LogLevel;
 
 use crate::{WasmHost, plog};
+
+/// How long a script line waits for another plugin.
+const ANSWER_MS: u64 = 500;
 
 /// Script lines whose queued message already failed once.
 static WARNED: Mutex<BTreeSet<(Arc<str>, usize, String)>> = Mutex::new(BTreeSet::new());
@@ -52,7 +55,10 @@ impl WasmHost<'_> {
         plugin: &str,
         message: &[u8],
     ) -> Result<Vec<u8>, PluginError> {
-        answer(wait_for(send_ipc_message(plugin.to_string(), message.to_vec())))
+        // While Carve waits, nothing can enter it. A plugin that asks Carve
+        // something before it answers would stop the server, so the wait ends.
+        wait_at_most(ANSWER_MS, send_ipc_message(plugin.to_string(), message.to_vec()))
+            .map_or(Err(PluginError::NoAnswer), answer)
     }
 
     pub(crate) fn plugin_message_later(&mut self, plugin: &str, message: Vec<u8>) {
@@ -62,6 +68,7 @@ impl WasmHost<'_> {
             let reply = answer(send_ipc_message(plugin.clone(), message).await);
             let why = match reply {
                 Err(PluginError::NotLoaded) => format!("the plugin {plugin} is not loaded"),
+                Err(PluginError::NoAnswer) => format!("{plugin} did not answer"),
                 Err(PluginError::Refused(why)) => format!("{plugin}: {why}"),
                 // Plugins that answer in JSON say so when they refuse.
                 Ok(bytes) => match carve_core::plugins::refusal(&bytes) {

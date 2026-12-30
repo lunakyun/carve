@@ -11,6 +11,7 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::future::Future;
 use std::sync::Mutex;
+use std::task::Poll;
 
 use crate::registry::LocalBoxFuture;
 
@@ -27,6 +28,42 @@ static HOOK: Mutex<Option<fn() -> bool>> = Mutex::new(None);
 /// it returns, so only for calls that can't lead back into it.
 pub fn wait_for<T>(call: impl Future<Output = T>) -> T {
     wit_bindgen::block_on(call)
+}
+
+mod clock {
+    wit_bindgen::generate!({
+        inline: "
+            package carve:clock;
+            world timer { import wasi:clocks/monotonic-clock@0.3.0; }
+            package wasi:clocks@0.3.0 {
+                interface types { type duration = u64; }
+                interface monotonic-clock {
+                    use types.{duration};
+                    wait-for: async func(how-long: duration);
+                }
+            }
+        ",
+        world: "carve:clock/timer",
+        generate_all,
+    });
+    pub use wasi::clocks::monotonic_clock::wait_for as sleep_nanos;
+}
+
+/// [`wait_for`] that gives up after `millis`: `None` then. The call may still
+/// have done its work. For calls whose other side might want to enter this
+/// plugin first, which would otherwise stop the server for good.
+pub fn wait_at_most<T>(millis: u64, call: impl Future<Output = T>) -> Option<T> {
+    wit_bindgen::block_on(async {
+        let mut call = std::pin::pin!(call);
+        let mut timer = std::pin::pin!(clock::sleep_nanos(millis.saturating_mul(1_000_000)));
+        std::future::poll_fn(|cx| {
+            if let Poll::Ready(v) = call.as_mut().poll(cx) {
+                return Poll::Ready(Some(v));
+            }
+            timer.as_mut().poll(cx).map(|()| None)
+        })
+        .await
+    })
 }
 
 /// Queue a host call. It runs, in order, before the current export returns.

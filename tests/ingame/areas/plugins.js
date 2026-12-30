@@ -147,6 +147,12 @@ t.run(async () => {
   r = await run(bot, 'pauth', 'p:authed')
   t.check('logged in', /p:authed\|/.test(r.text) && !/p:notauthed/.test(r.text), r.text)
 
+  at = srv.mark()
+  const asked = Date.now()
+  r = await run(bot, 'pcallback', 'p:backdone')
+  t.check('a plugin that asks Carve before it answers does not freeze the server', r.ok && Date.now() - asked < 4000 && /p:back <none>\|/.test(r.text) && /p:again <none>\|/.test(r.text), r.text)
+  t.check('and the log says so', !!await srv.waitLog(/Other did not answer in time/, 3000, at))
+  t.check('its question is answered afterwards', !!await srv.waitLog(/\[fake Other\] called Carve back: true/, 5000, at), logs(/fake Other/, at).join(' / '))
   r = await run(bot, 'palive', 'p:alive')
   t.check('the server still answers', r.ok, r.text)
   const bad = srv.lines.find((l) => /panicked|store driver/.test(l))

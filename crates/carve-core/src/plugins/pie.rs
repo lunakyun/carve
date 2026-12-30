@@ -107,6 +107,10 @@ impl Engine {
                 Some((out, unresolved.is_some_and(|u| !u.is_empty())))
             }
             Err(PluginError::NotLoaded) => None,
+            Err(PluginError::NoAnswer) => {
+                self.pie_warn(format!("{PIE} did not answer in time"), host);
+                None
+            }
             Err(PluginError::Refused(why)) => {
                 self.pie_warn(format!("{PIE}: {why}"), host);
                 None
@@ -201,6 +205,7 @@ impl Engine {
                     self.plugins.pie.registered.insert(ns);
                 }
                 Err(PluginError::NotLoaded) => return,
+                Err(PluginError::NoAnswer) => return,
                 Err(PluginError::Refused(why)) => self.pie_warn(format!("{PIE}: {why}"), host),
             }
         }
