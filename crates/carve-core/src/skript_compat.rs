@@ -363,6 +363,7 @@ impl P<'_> {
             {
                 Some((crate::plugins::groups(e.clone(), false), 2))
             }
+            "skin" if e.ty(self.env) == crate::expr::Ty::Player => Some((crate::plugins::skin(e.clone()), 1)),
             "offhand" | "off" => {
                 let skip = usize::from(lw == "off" && self.compat_lit(2, "hand"));
                 let w = self.toks.get(self.pos + 2 + skip);

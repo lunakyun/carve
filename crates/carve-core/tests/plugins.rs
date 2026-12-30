@@ -561,3 +561,90 @@ fn hologram_near_misses() {
     // Taking the word out of a list stays a list line.
     engine("set {_x::*} to \"hologram\"\nremove \"hologram\" from {_x::*}");
 }
+
+fn skins() -> Mock {
+    Mock::default()
+        .with(
+            "PumpkinSkins",
+            "get_skin_id_of_player",
+            r#"{"ok":true,"skin":{"identifier":"hero","type":"CUSTOM"}}"#,
+        )
+        .with("PumpkinSkins", "\"nobody\"", r#"{"ok":true,"property":null}"#)
+        .with(
+            "PumpkinSkins",
+            "get_skin_data_by_identifier",
+            r#"{"ok":true,"property":{"value":"v","signature":"s"}}"#,
+        )
+        .with("PumpkinSkins", "*", r#"{"ok":true}"#)
+}
+
+fn skin_requests(body: &str) -> (Vec<serde_json::Value>, Mock) {
+    let mut e = engine(body);
+    let mut m = skins();
+    run(&mut e, &mut m);
+    let asked = m
+        .asked
+        .iter()
+        .map(|(_, t)| serde_json::from_str(t).unwrap())
+        .collect();
+    (asked, m)
+}
+
+#[test]
+fn skins_are_stored_while_the_line_waits_and_applied_after() {
+    for (value, identifier, kind) in [
+        ("hero", "hero", "CUSTOM"),
+        ("https://example.com/a.png", "https://example.com/a.png", "URL"),
+        ("steve", STEVE, "PLAYER"),
+        ("8667BA71B85A4004AF54457A9734EED7", STEVE, "PLAYER"),
+    ] {
+        let (asked, m) = skin_requests(&format!("set skin of player to \"{value}\""));
+        let set = asked.last().unwrap();
+        assert_eq!(set["op"], "set_skin_id_of_player", "{value}");
+        assert_eq!(set["uuid"], STEVE);
+        assert_eq!(
+            set["skin"],
+            serde_json::json!({"identifier": identifier, "type": kind})
+        );
+        assert_eq!(m.later.len(), 1);
+        assert!(m.later[0].1.contains("\"apply_skin\""));
+    }
+    let (asked, m) = skin_requests("reset player's skin");
+    assert_eq!(asked[0]["op"], "remove_skin_id_of_player");
+    assert_eq!(m.later.len(), 1);
+    let (_, m) = skin_requests("set player's skin to \"nobody\"");
+    assert!(m.later.is_empty());
+    assert!(m.logs[0].contains("no custom skin 'nobody'"), "{:?}", m.logs);
+    let mut e = engine("send \"%player's skin% %skin of player%\"");
+    assert_eq!(run(&mut e, &mut skins()), ["hero hero"]);
+    assert_eq!(run(&mut e, &mut Mock::default()), ["<none> <none>"]);
+    let mut e = engine("set player's skin to \"hero\"");
+    let mut m = Mock::default();
+    run(&mut e, &mut m);
+    assert!(m.later.is_empty() && m.logs.len() == 1, "{:?}", m.logs);
+}
+
+#[test]
+fn logged_in_asks_pumboauth() {
+    let mut e = engine(
+        "if player is logged in:\n    send \"in\"\n\
+         if player isn't logged in:\n    send \"out\"\n\
+         if player is not logged in:\n    send \"out\"",
+    );
+    let state = |s: &'static str| Mock::default().with("pumboauth", "holding", s);
+    let mut m = state(r#"{"ok":true,"state":"free"}"#);
+    assert_eq!(run(&mut e, &mut m), ["in"]);
+    let request: serde_json::Value = serde_json::from_str(&m.asked[0].1).unwrap();
+    assert_eq!(request, serde_json::json!({"op": "holding", "uuid": STEVE}));
+    for held in [
+        r#"{"ok":true,"state":"holding"}"#,
+        r#"{"ok":true,"state":"unknown"}"#,
+    ] {
+        assert_eq!(run(&mut e, &mut state(held)), ["out", "out"]);
+    }
+    // Nobody can tell: neither way.
+    assert!(run(&mut e, &mut Mock::default()).is_empty());
+    for broken in [r#"{"ok":false,"error":"bad request"}"#, "?", r#"{"ok":true}"#] {
+        assert!(run(&mut e, &mut state(broken)).is_empty(), "{broken}");
+    }
+}

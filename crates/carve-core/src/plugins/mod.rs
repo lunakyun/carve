@@ -6,10 +6,12 @@
 //! script code has returned. A plugin that is not there is asked once and then
 //! left alone for a few seconds.
 
+pub mod auth;
 mod general;
 mod holograms;
 pub mod perms;
 mod pie;
+mod skins;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -65,12 +67,14 @@ pub enum PExpr {
     Groups(Expr, bool),
     /// `lines of hologram %text%`
     HologramLines(Expr),
+    /// `skin of %player%`
+    Skin(Expr),
 }
 
 impl PExpr {
     pub fn ty(&self) -> Ty {
         match self {
-            PExpr::Reply(..) | PExpr::Groups(_, false) => Ty::Text,
+            PExpr::Reply(..) | PExpr::Groups(_, false) | PExpr::Skin(_) => Ty::Text,
             PExpr::Groups(_, true) | PExpr::HologramLines(_) => Ty::List,
         }
     }
@@ -82,6 +86,8 @@ pub enum PCond {
     InGroup(Expr, Expr, bool),
     /// `hologram %text% exists`
     HologramExists(Expr, bool),
+    /// `%player% is logged in`
+    LoggedIn(Expr, bool),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -96,6 +102,13 @@ pub enum PEff {
         create: bool,
     },
     HologramRemove(Expr),
+    /// Set a player's skin, or reset it with `None`.
+    Skin(Expr, Option<Expr>),
+}
+
+/// `%player%'s skin`.
+pub(crate) fn skin(who: Expr) -> Expr {
+    Expr::Plugin(Box::new(PExpr::Skin(who)))
 }
 
 /// `%player%'s group`, `%player%'s groups`.
@@ -121,17 +134,25 @@ pub(crate) fn parse_word(
     if let Some(found) = perms::parse_word(toks, pos, env, lw)? {
         return Ok(Some(found));
     }
-    holograms::parse_word(toks, pos, env, lw)
+    if let Some(found) = holograms::parse_word(toks, pos, env, lw)? {
+        return Ok(Some(found));
+    }
+    skins::parse_word(toks, pos, env, lw)
 }
 
 pub(crate) fn parse_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
-    perms::parse_cond(toks, env).or_else(|| holograms::parse_cond(toks, env))
+    perms::parse_cond(toks, env)
+        .or_else(|| holograms::parse_cond(toks, env))
+        .or_else(|| auth::parse_cond(toks, env))
 }
 
 pub(crate) fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
     let found = match general::parse_effect(toks, env)? {
         Some(f) => Some(f),
-        None => holograms::parse_effect(toks, env)?,
+        None => match holograms::parse_effect(toks, env)? {
+            Some(f) => Some(f),
+            None => skins::parse_effect(toks, env)?,
+        },
     };
     Ok(found.map(|f| Effect::Plugin(Box::new(f))))
 }
@@ -245,6 +266,7 @@ impl Engine {
             PExpr::Reply(plugin, text) => self.general_reply(plugin, text, ex, host),
             PExpr::Groups(who, list) => self.perms_groups(who, *list, ex, host),
             PExpr::HologramLines(name) => self.hologram_lines(name, ex, host),
+            PExpr::Skin(who) => self.skin_value(who, ex, host),
         }
     }
 
@@ -258,6 +280,7 @@ impl Engine {
         let (hit, negate) = match c {
             PCond::InGroup(who, group, negate) => (self.perms_in_group(who, group, ex, host)?, *negate),
             PCond::HologramExists(name, negate) => (self.hologram_exists(name, ex, host)?, *negate),
+            PCond::LoggedIn(who, negate) => (self.logged_in(who, ex, host)?, *negate),
         };
         // A question nobody can answer is false, negated or not.
         Ok(hit.is_some_and(|h| h != negate))
@@ -279,6 +302,7 @@ impl Engine {
                 create,
             } => self.hologram_change(name, at.as_ref(), lines.as_deref(), *create, ex, host),
             PEff::HologramRemove(name) => self.hologram_remove(name, ex, host),
+            PEff::Skin(who, skin) => self.skin_change(who, skin.as_ref(), ex, host),
         }
     }
 }
