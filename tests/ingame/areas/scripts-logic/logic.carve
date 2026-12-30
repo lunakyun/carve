@@ -1,0 +1,65 @@
+command /lcond:
+    trigger:
+        set {_n} to 3
+        if all:
+            {_n} is 3
+            player is a offline player
+        then:
+            set {_a} to "all"
+        if any:
+            {_n} is 9
+            {_n} is 3
+        then:
+            set {_b} to "any"
+        {_n} <= 4:
+            set {_c} to "small"
+        else:
+            set {_c} to "big"
+        send "l:cond %{_a}% %{_b}% %{_c}%" to player
+
+command /llist:
+    trigger:
+        set {_x} to "apple"
+        set {_r} to ""
+        if {_x} contains "z" or "pp":
+            set {_r} to "%{_r}%a"
+        if {_x} does not contain "z" or "q":
+            set {_r} to "%{_r}%b"
+        if {_x} and {_r} are set:
+            set {_r} to "%{_r}%c"
+        send "l:list %{_r}%" to player
+
+command /lmath:
+    trigger:
+        set {_t} to "3 apples" parsed as item type
+        set {_b} to type of block 2 blocks below player
+        send "l:math %2 + 3 * 2 ^ 2% %{_missing} otherwise 7% %{_t}% %{_b}% %5s%" to player
+
+command /lnums <numbers> <what: text>:
+    trigger:
+        set {_sum} to 0
+        loop arg-1:
+            add loop-value to {_sum}
+        send "l:nums %{_sum}% %{_what}%" to player
+
+command /lopt [<number>] <text>:
+    trigger:
+        send "l:opt %arg-1 otherwise 0% %arg-text%" to player
+
+command /lfor:
+    trigger:
+        set {_l::a} to 1
+        set {_l::b} to 2
+        set {_r} to ""
+        for {_k}, {_v} in {_l::*}:
+            set {_r} to "%{_r}%%{_k}%%{_v}%"
+        send "l:for %{_r}%" to player
+
+on right click on any trapdoor:
+    send "l:trapdoor" to player
+
+on drop of a barrier:
+    send "l:dropped" to player
+
+on skript start:
+    broadcast "l:started"

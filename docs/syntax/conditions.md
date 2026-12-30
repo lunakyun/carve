@@ -32,6 +32,12 @@ Each heading below is the exact pattern Carve matches. See
 
 ### `%object% is not set`
 
+### `%object% (exist|exists|are set)`
+
+### `%object% (does not|doesn't|do not|don't) exist`
+
+### `%object% (isn't|aren't|are not) set`
+
 ```
 if {home::%player%} is set:
     send "You have a home."
@@ -45,9 +51,9 @@ has no player.
 
 ## Equal and not equal
 
-### `%object% (is|=) %object%`
+### `%object% (is|are|=) %object%`
 
-### `%object% (is not|!=) %object%`
+### `%object% (is not|isn't|are not|aren't|!=) %object%`
 
 ```
 if message is "hello":
@@ -199,6 +205,38 @@ if {_c} is not "red" or "blue":
 
 `x is a or b` is true when x equals any option. `x is not a or b` is true when
 x equals none of them. This is the Skript meaning.
+
+## One condition for several values
+
+Write the values once, joined with `or`, `and` or commas:
+
+```
+if player has permission "chat.all" or "chat.hug":
+if {_type} does not contain "cow" or "pig":
+if {_a} and {_b} are set:
+```
+
+`or` needs one value to match, `and` needs all of them. With `not`, `a or b`
+means neither and `a and b` means not both. `is set` and `is not set` are
+checked value by value.
+
+## if all and if any
+
+```
+if any:
+    player's health < 5
+    {hurt::%uuid of player%} is set
+then:
+    send "Careful!" to player
+else:
+    send "All good." to player
+```
+
+The lines under `if all:` or `if any:` are conditions, and `then:` holds what
+runs. `else if all:` and `else if any:` work the same way.
+
+`true` and `false` are conditions too (`while true:`), and so is
+`time in "world" is day`, `dusk`, `night` or `dawn`.
 
 ## Chance
 

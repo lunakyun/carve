@@ -945,7 +945,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Online Player Count ⭐ — `online players count`, `amount of players`, `player count`
 - 🟡 Opened Inventory — `current inventory` of a player, for menus opened by Carve (not done yet: Vanilla containers are reachable: track the block a player right-clicked (player-interact-event) and use the container block-entity get-inventory, kept until inventory-close-event (event.wit:225))
 - ⛔ Panda Gene — the plugin API has no panda access
-- 🟡 Parse — `parsed as number`, `integer` (whole numbers only), `boolean` (true/yes/on, false/no/off), `player` (online name) and `text`; not item, location, world or date text
+- 🟡 Parse — `parsed as number`, `integer` (whole numbers only), `boolean` (true/yes/on, false/no/off), `player` (online name), `offline player`, `item type`, `timespan` and `text`; not location, world or date text
 - ✅ Parse Error — `parse error` after a failed `parsed as number`
 - ✅ Particle Count — of particle values; settable
 - ✅ Particle Distribution — of particle values; settable

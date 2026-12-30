@@ -63,6 +63,9 @@ pub enum Kind {
     Integer,
     Boolean,
     Player,
+    OfflinePlayer,
+    Item,
+    Timespan,
     Text,
 }
 
@@ -76,6 +79,8 @@ pub enum Comp {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Op {
     ParseAs(Kind),
+    /// item, with this amount.
+    Amount(u32),
     /// timespan.
     HumanSpan,
     /// text key.
@@ -191,8 +196,24 @@ pub fn apply(op: Op, vals: &[Value], host: &mut dyn Host) -> Result<Value, Strin
                 Kind::Boolean => parse_bool(&t).map_or(Value::None, Value::Bool),
                 Kind::Text => Value::Text(t),
                 Kind::Player => host.find_player(t.trim()).map_or(Value::None, Value::Player),
+                Kind::OfflinePlayer => match (a, t.trim()) {
+                    (Value::Player(_), _) => a.clone(),
+                    (_, "") | (Value::None, _) => Value::None,
+                    (_, name) => Value::Player(crate::popular_syntax::offline_player(name, &[], host)),
+                },
+                Kind::Item => parse_item(&t),
+                Kind::Timespan => crate::popular_syntax::parse_timespan(&t)
+                    .map_or(Value::None, |millis| Value::Timespan { millis }),
             }
         }
+        Op::Amount(count) => match a {
+            Value::Item { id, meta, .. } => Value::Item {
+                id: id.clone(),
+                count,
+                meta: meta.clone(),
+            },
+            _ => Value::None,
+        },
         Op::HumanSpan => match a {
             Value::Timespan { millis } => Value::Text(human_span(*millis)),
             _ => Value::None,
@@ -269,24 +290,65 @@ fn word(t: Option<&Tok>) -> Option<String> {
 
 /// `integer`, `boolean`, ... after `parsed as`: the kind and tokens used.
 pub fn parse_kind(toks: &[Tok], at: usize) -> Option<(Kind, usize)> {
+    // `parsed as a number`, `parsed as an offline player`.
+    let skip = usize::from(matches!(toks.get(at), Some(t) if t.is_lit("a") || t.is_lit("an")));
+    let at = at + skip;
+    let next = word(toks.get(at + 1));
+    let two = match (word(toks.get(at))?.as_str(), next.as_deref()) {
+        ("offline", Some("player")) => Some(Kind::OfflinePlayer),
+        ("item", Some("type")) => Some(Kind::Item),
+        ("time", Some("span")) => Some(Kind::Timespan),
+        _ => None,
+    };
+    if let Some(k) = two {
+        return Some((k, skip + 2));
+    }
     let k = match word(toks.get(at))?.as_str() {
+        "offlineplayer" => Kind::OfflinePlayer,
+        "itemtype" | "item" => Kind::Item,
+        "timespan" => Kind::Timespan,
         "integer" | "int" => Kind::Integer,
         "boolean" | "bool" => Kind::Boolean,
         "player" => Kind::Player,
         "text" | "string" => Kind::Text,
         _ => return None,
     };
-    Some((k, 1))
+    Some((k, skip + 1))
+}
+
+/// `diamond sword`, `3 apples`, `minecraft:stone`: an item written as text.
+fn parse_item(text: &str) -> Value {
+    let t = text.trim().to_ascii_lowercase();
+    let (count, name) = match t.split_once(' ') {
+        Some((n, rest)) if n.parse::<u32>().is_ok_and(|n| n > 0) => (n.parse().unwrap_or(1), rest),
+        _ => (1, t.as_str()),
+    };
+    let id = name.trim().trim_start_matches("minecraft:").replace(' ', "_");
+    let known = [Some(id.as_str()), id.strip_suffix('s')]
+        .into_iter()
+        .flatten()
+        .find(|id| crate::items::is_known(id));
+    known.map_or(Value::None, |id| Value::Item {
+        id: id.to_string(),
+        count,
+        meta: None,
+    })
 }
 
 pub fn parsed(e: Expr, k: Kind) -> Expr {
     let ty = match k {
         Kind::Integer => Ty::Number,
         Kind::Boolean => Ty::Boolean,
-        Kind::Player => Ty::Player,
+        Kind::Player | Kind::OfflinePlayer => Ty::Player,
+        Kind::Item => Ty::Item,
+        Kind::Timespan => Ty::Timespan,
         Kind::Text => Ty::Text,
     };
     node(Op::ParseAs(k), vec![e], ty)
+}
+
+pub fn amount_of(count: u32, item: Expr) -> Expr {
+    node(Op::Amount(count), vec![item], Ty::Item)
 }
 
 /// `human-readable` after `formatted`: the number of tokens it uses.

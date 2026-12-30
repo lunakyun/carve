@@ -9,6 +9,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- `isn't`, `aren't` and `are` work in comparisons.
+- A default before a parameter without one no longer stops a function from loading.
+- `a if <condition>, else b`, `1 of {_item}`, `loop entities`, `loop player's inventory`, `number of players in {_world}` and the old name `zombie pigman` load.
 - `random element of`, `first element of`, `element N of`, `size of` and `join`
   take any list, such as `all players in radius 5 around event-location`.
 - A list variable set from an entity or player list keeps one item per entity
@@ -20,12 +23,31 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - `make player say` shows as normal chat instead of a `say` message.
 - `running minecraft` asks the server for its version.
 - Changed `barter drops` now change what the piglin throws.
+- A broken `if` or an unknown section gives one error, not a second one for
+  its `else`.
 
 ### Added
 
 - `/carve reload` adds new commands at once, with aliases, permissions and tab
   completion. Events and conditions a script uses for the first time also work
   without a restart (`on move`, `on jump`, `player is pressing ...` and others).
+- Conditions: `if all:` and `if any:` with `then:`, one condition for several
+  values (`has permission "a" or "b"`, `{_a} and {_b} is set`), `exists`,
+  `true` and `false`, `is a offline player`, `time is night`, and any condition
+  as its own section.
+- Expressions: `^`, `~`, `otherwise`, `modulo`, `parsed as` offline player, item
+  type and timespan, short time spans (`5s`), `block 2 blocks below`,
+  `number arg`, `arg-text`, `args-1`, `x-coord`, `lowercase {_x}`.
+- Commands: plural arguments (`<items>`, `<numbers>`), named arguments
+  (`<name: text>` is also `{_name}`) and an optional argument before a required
+  one.
+- `for {_x} in {list::*}:`, with `{_key}, {_value}` too.
+- Functions may give their return type with `->` or `returns`; `variables:`
+  names may leave out the braces.
+- Events: `on skript start`, `on enable`, `on inventory-click`, `holding` in
+  click events, an item after drop, pick up, consume and craft events, and
+  kinds like `any trapdoor`, `sign` or `ore`.
+
 - `config.sk` settings `send errors to ops` (on by default: players with
   `carve:admin` get script errors in chat), `number accuracy` and `date format`
   (page: `admin`).

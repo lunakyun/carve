@@ -1211,6 +1211,23 @@ impl Engine {
                 *slot = v;
             }
         }
+        // `<name: text>` is also `{_name}` (`{_name::*}` for a plural one).
+        for (i, a) in def.args.iter().enumerate() {
+            let (Some(name), Some(v)) = (&a.name, ex.ctx.args.get(i)) else {
+                continue;
+            };
+            match v {
+                Value::None => {}
+                Value::List(items) => {
+                    for (n, item) in items.iter().enumerate() {
+                        ex.locals.set(&format!("_{name}::{}", n + 1), item.clone());
+                    }
+                }
+                v => {
+                    ex.locals.set(&format!("_{name}"), v.clone());
+                }
+            }
+        }
         self.start(ex, host);
         if def.cooldown.is_some() {
             self.drops_command_done();
@@ -2401,6 +2418,7 @@ impl Engine {
                     BinOp::Add => x + y,
                     BinOp::Sub => x - y,
                     BinOp::Mul => x * y,
+                    BinOp::Pow => x.powf(y),
                     BinOp::Div => {
                         if y == 0.0 {
                             return Err("division by zero".into());
@@ -2938,6 +2956,7 @@ impl Engine {
                     BinOp::Add => x + y,
                     BinOp::Sub => x - y,
                     BinOp::Mul => x * y,
+                    BinOp::Pow => x.powf(y),
                     BinOp::Div => {
                         if y == 0.0 {
                             return Err("division by zero".into());
@@ -3643,28 +3662,64 @@ fn parse_args(
             }
             return Err(format!("Usage: {}", def.usage()));
         }
+        // An optional argument before required ones only takes a word that they
+        // don't need and that is of its type, like Skript's pattern.
+        let needed = def.args.iter().skip(i + 1).filter(|b| !b.optional).count();
+        if a.optional && needed > 0 && rest.split_whitespace().count() <= needed {
+            out.push(Value::None);
+            continue;
+        }
         let last = i + 1 == n;
-        let word = if last && matches!(a.ty, ArgTy::Text | ArgTy::Timespan | ArgTy::Item) {
-            let w = rest;
-            rest = "";
-            w
+        let takes_all = last && (a.plural || matches!(a.ty, ArgTy::Text | ArgTy::Timespan | ArgTy::Item));
+        let (word, after) = if takes_all {
+            (rest, "")
+        } else if a.plural {
+            split_group(rest)
         } else {
             let (w, r) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
-            rest = r.trim_start();
-            w
+            (w, r.trim_start())
         };
-        out.push(crate::popular_syntax::parse_arg(
-            a.ty,
-            word,
-            &def.usage(),
-            known,
-            host,
-        )?);
+        let parsed = if a.plural {
+            word.replace(" and ", ",")
+                .split(',')
+                .map(str::trim)
+                .filter(|w| !w.is_empty())
+                .map(|w| crate::popular_syntax::parse_arg(a.ty, w, &def.usage(), known, host))
+                .collect::<Result<Vec<_>, _>>()
+                .map(Value::List)
+        } else {
+            crate::popular_syntax::parse_arg(a.ty, word, &def.usage(), known, host)
+        };
+        match parsed {
+            Ok(v) => {
+                out.push(v);
+                rest = after;
+            }
+            Err(_) if a.optional && needed > 0 => out.push(Value::None),
+            Err(e) => return Err(e),
+        }
     }
     if !rest.is_empty() {
         return Err(format!("Too many arguments. Usage: {}", def.usage()));
     }
     Ok(out)
+}
+
+/// The first `a, b and c` of the text, and what follows it.
+fn split_group(text: &str) -> (&str, &str) {
+    let mut end = 0;
+    let mut joined = true;
+    for word in text.split_whitespace() {
+        let start = word.as_ptr() as usize - text.as_ptr() as usize;
+        let and = word.eq_ignore_ascii_case("and") || word == ",";
+        if !joined && !and && !word.starts_with(',') {
+            break;
+        }
+        joined = and || word.ends_with(',');
+        end = start + word.len();
+    }
+    let (head, tail) = text.split_at(end);
+    (head, tail.trim_start())
 }
 
 /// A location from a value: a location itself, or an online player's position.

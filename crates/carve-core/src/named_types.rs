@@ -762,6 +762,7 @@ pub static ENUMS: &[EnumDef] = &[
 /// entity, player or thing the script already holds, so a parameter of this
 /// type is not checked.
 const LOOSE: &[&str] = &[
+    "nbt compound",
     "entity",
     "living entity",
     "projectile",

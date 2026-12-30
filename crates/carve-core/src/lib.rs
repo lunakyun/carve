@@ -68,6 +68,7 @@ pub mod lexer;
 pub mod list_literals;
 pub mod list_ops;
 pub mod live_props;
+mod logic;
 pub mod modern;
 pub mod named_types;
 pub mod nbt_write;

@@ -138,11 +138,16 @@ impl EventKind {
                 }
             }
             "leftclick" | "left click" => EventKind::LeftClick,
-            "load" | "script load" | "server start" | "skript load" => EventKind::Load,
+            "load" | "script load" | "script init" | "script enable" | "init" | "enable" | "server start"
+            | "server load" | "server enable" | "skript start" | "skript load" | "skript enable" => {
+                EventKind::Load
+            }
             "sneak toggle" | "toggle sneak" | "player toggle sneak" => EventKind::SneakToggle,
             "sprint toggle" | "toggle sprint" | "player toggle sprint" => EventKind::SprintToggle,
             "flight toggle" | "toggle flight" | "player toggle flight" => EventKind::FlightToggle,
-            "inventory click" | "inventory clicking" | "inventory click event" => EventKind::InventoryClick,
+            "inventory click" | "inventory-click" | "inventory clicking" | "inventory click event" => {
+                EventKind::InventoryClick
+            }
             "inventory close" | "inventory closing" | "inventory close event" | "close inventory" => {
                 EventKind::InventoryClose
             }
@@ -212,6 +217,10 @@ pub enum ArgTy {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ArgDef {
     pub ty: ArgTy,
+    /// `<items>`: several values, typed with commas or `and`.
+    pub plural: bool,
+    /// `<name: text>`: the value is also the local variable `{_name}`.
+    pub name: Option<String>,
     pub optional: bool,
     /// `<number=5>`, `<player=%player%>`: used when the argument is left out.
     pub default: Option<Expr>,
@@ -239,7 +248,11 @@ impl CommandDef {
     pub fn usage(&self) -> String {
         let mut s = format!("/{}", self.name);
         for a in &self.args {
-            let t = a.ty.name();
+            let s_end = if a.plural { "s" } else { "" };
+            let t = match &a.name {
+                Some(n) => format!("{n}: {}{s_end}", a.ty.name()),
+                None => format!("{}{s_end}", a.ty.name()),
+            };
             if a.optional {
                 s.push_str(&format!(" [<{t}>]"));
             } else {
@@ -788,8 +801,11 @@ pub const EFFECT_PATTERNS: &[(&str, EffKind)] = &[
 pub const CONDITION_PATTERNS: &[(&str, CondKind)] = &[
     ("%object% is set", CondKind::IsSet),
     ("%object% is not set", CondKind::NotSet),
-    ("%object% (is not|!=) %object%", CondKind::Ne),
-    ("%object% (is|=) %object%", CondKind::Eq),
+    ("%object% (exist|exists|are set)", CondKind::IsSet),
+    ("%object% (does not|doesn't|do not|don't) exist", CondKind::NotSet),
+    ("%object% (isn't|aren't|are not) set", CondKind::NotSet),
+    ("%object% (is not|isn't|are not|aren't|!=) %object%", CondKind::Ne),
+    ("%object% (is|are|=) %object%", CondKind::Eq),
     ("%number% >= %number%", CondKind::Ge),
     ("%number% <= %number%", CondKind::Le),
     ("%number% > %number%", CondKind::Gt),
@@ -1154,11 +1170,15 @@ impl Cx<'_> {
             let _ = crate::error::take_compile_warns();
             let lower = line.text.to_ascii_lowercase();
             if lower.starts_with("if ") && line.opens_block() {
-                self.if_chain(lines, &mut i, 3);
+                if !self.if_chain(lines, &mut i, 3) {
+                    skip_elses(lines, &mut i);
+                }
                 i += 1;
                 continue;
             }
-            if lower.starts_with("for each ")
+            if (lower.starts_with("for each ")
+                || lower.starts_with("for {")
+                || lower.starts_with("for key {"))
                 && line.opens_block()
                 && let Some(l) = crate::functions_aliases::for_each_line(line)
             {
@@ -1177,7 +1197,9 @@ impl Cx<'_> {
             }
             // A header that is only a condition works like `if`.
             if line.opens_block() && self.implicit_if(line, &lower) {
-                self.if_chain(lines, &mut i, 0);
+                if !self.if_chain(lines, &mut i, 0) {
+                    skip_elses(lines, &mut i);
+                }
                 i += 1;
                 continue;
             }
@@ -1197,6 +1219,8 @@ impl Cx<'_> {
                         line.head()
                     ),
                 );
+                // One broken line, one error: its `else` goes with it.
+                skip_elses(lines, &mut i);
                 i += 1;
                 continue;
             }
@@ -1228,7 +1252,7 @@ impl Cx<'_> {
             "delay",
             "every ",
             "on ",
-            "command",
+            "command /",
             "function",
             "options",
             "variables",
@@ -1240,27 +1264,71 @@ impl Cx<'_> {
         let Ok(toks) = lex(line.head()) else {
             return false;
         };
-        crate::popular_syntax::looks_like_condition(&toks) && self.parse_cond(&toks).is_some()
+        self.parse_cond(&toks).is_some()
     }
 
     /// The `if` / `else if` / `else` chain starting at `lines[*i]`. `prefix` is
-    /// the length of the `if ` keyword (0 when it is left out).
-    fn if_chain(&mut self, lines: &[Line], i: &mut usize, prefix: usize) {
-        let Some(line) = lines.get(*i) else { return };
+    /// the length of the `if ` keyword (0 when it is left out). False when a
+    /// condition (or a missing `then:`) broke the chain.
+    fn if_chain(&mut self, lines: &[Line], i: &mut usize, prefix: usize) -> bool {
+        let Some(line) = lines.get(*i) else { return true };
         let mut ends = Vec::new();
         let mut cur = line;
         let mut cond_text = line.head().get(prefix..).unwrap_or("");
-        // Like Skript: a section whose condition fails to parse is
-        // reported and its whole block skipped. The chain ends there,
-        // so a following `else` is reported instead of attaching.
-        while let Some(c) = self.cond(cur.num, cond_text) {
-            let jif = self.emit(Instr::JumpIfNot(c, usize::MAX), cur.num);
+        let mut whole = true;
+        loop {
+            // `if any:` / `if all:`: the conditions are the lines inside, the
+            // code is in the `then:` that follows.
+            let (cond, body) = match multi_cond(cond_text) {
+                Some(any) => {
+                    let mut parts = Vec::new();
+                    let mut broken = cur.children.is_empty();
+                    if broken {
+                        self.err(cur.num, "this section needs conditions inside it");
+                    }
+                    for c in &cur.children {
+                        match self.cond(c.num, &c.text) {
+                            Some(c) => parts.push(c),
+                            None => broken = true,
+                        }
+                    }
+                    let then = lines.get(*i + 1).filter(|n| is_then(n));
+                    if then.is_some() {
+                        *i += 1;
+                    } else {
+                        self.err(
+                            cur.num,
+                            format!("'{}' needs a 'then:' section after it", cur.text),
+                        );
+                    }
+                    match then.filter(|_| !broken) {
+                        Some(then) => {
+                            let c = if any { Cond::Any(parts) } else { Cond::All(parts) };
+                            (c, then)
+                        }
+                        None => {
+                            whole = false;
+                            break;
+                        }
+                    }
+                }
+                None => match self.cond(cur.num, cond_text) {
+                    Some(c) => (c, cur),
+                    // Like Skript: a section whose condition fails to parse is
+                    // reported and its whole block skipped.
+                    None => {
+                        whole = false;
+                        break;
+                    }
+                },
+            };
+            let jif = self.emit(Instr::JumpIfNot(cond, usize::MAX), cur.num);
             self.secs.push(SecCx {
                 loop_idx: None,
                 jumps: Vec::new(),
                 catch: self.catch_depth,
             });
-            self.block(&cur.children);
+            self.block(&body.children);
             if let Some(sec) = self.secs.pop() {
                 ends.extend(sec.jumps);
             }
@@ -1301,6 +1369,7 @@ impl Cx<'_> {
                 *t = end;
             }
         }
+        whole
     }
 
     /// `stop`, `stop loop` / `exit loop`, `continue`. Returns true if handled.
@@ -1625,6 +1694,14 @@ impl Cx<'_> {
         if let Some(e) = crate::entities::parse_list(&toks, &self.env) {
             return Some((LoopSrc::Items(ListSrc::One(e)), LoopKind::List));
         }
+        // `loop player's inventory:` is `loop items in player's inventory:`.
+        if toks.iter().any(|t| t.is_lit("inventory")) {
+            let mut whole = vec![Tok::Word("items".into()), Tok::Word("in".into())];
+            whole.extend_from_slice(&toks);
+            if let Ok(e @ Expr::Gap(_)) = parse_expr(&whole, &self.env) {
+                return Some((LoopSrc::Items(ListSrc::One(e)), LoopKind::List));
+            }
+        }
         // `loop items in {_gui}:`
         if toks.first().is_some_and(|t| t.is_lit("items") || t.is_lit("all"))
             && let Ok(e @ Expr::Gap(_)) = parse_expr(&toks, &self.env)
@@ -1732,6 +1809,9 @@ impl Cx<'_> {
     /// `a or b`, `a and b`, `a, b and c`, `(a or b) and c`, `x is a or b`, or one condition.
     fn parse_cond(&self, toks: &[Tok]) -> Option<Cond> {
         let toks = strip_parens(toks);
+        if let Some(c) = crate::logic::simple(self, toks) {
+            return Some(c);
+        }
         if let Some(c) = crate::skript_compat::damage_cause_cond(toks, &self.env) {
             return Some(c);
         }
@@ -1763,10 +1843,10 @@ impl Cx<'_> {
         if let Some(c) = self.single_cond(toks) {
             return Some(c);
         }
-        self.alternatives(toks)
+        self.alternatives(toks).or_else(|| crate::logic::list(self, toks))
     }
 
-    fn single_cond(&self, toks: &[Tok]) -> Option<Cond> {
+    pub(crate) fn single_cond(&self, toks: &[Tok]) -> Option<Cond> {
         self.single_cond_builtin(toks)
             .or_else(|| crate::addons::condition(toks, &self.env).map(|c| Cond::Addon(Box::new(c))))
     }
@@ -2484,6 +2564,33 @@ impl Cx<'_> {
     }
 }
 
+/// `any` / `all` of `if any:` and `if all:`: true for any.
+fn multi_cond(text: &str) -> Option<bool> {
+    let words: Vec<String> = text.split_whitespace().map(str::to_ascii_lowercase).collect();
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    match words.as_slice() {
+        ["any"] | ["any", "of"] | ["at", "least", "one"] | ["at", "least", "one", "of"] => Some(true),
+        ["all"] | ["all", "of"] => Some(false),
+        _ => None,
+    }
+}
+
+fn is_then(line: &Line) -> bool {
+    let head = line.head().trim().to_ascii_lowercase();
+    line.opens_block() && matches!(head.as_str(), "then" | "then run")
+}
+
+/// Move past the `else` sections that belong to a section that was refused.
+fn skip_elses(lines: &[Line], i: &mut usize) {
+    while let Some(next) = lines.get(*i + 1).filter(|l| l.opens_block()) {
+        let lower = next.text.to_ascii_lowercase();
+        if !(lower == "else:" || lower.starts_with("else if ") || is_then(next)) {
+            break;
+        }
+        *i += 1;
+    }
+}
+
 /// Says that a line matched the syntax of an addon that is not loaded.
 fn note_gone(msg: String) -> String {
     if !crate::addons::active() {
@@ -2896,7 +3003,31 @@ fn parse_command_header(file: &str, num: usize, head: &str) -> Result<CommandDef
             Some((t, d)) => (t.trim(), Some(d.trim())),
             None => (inner.trim(), None),
         };
-        let Some(ty) = ArgTy::from_name(ty_text) else {
+        // `name: type`; a `:` after `=` belongs to the default.
+        let (arg_name, ty_text) = match ty_text.split_once(':') {
+            Some((n, t)) if !n.trim().is_empty() => (Some(n.trim().to_ascii_lowercase()), t.trim()),
+            _ => (None, ty_text),
+        };
+        if let Some(n) = &arg_name
+            && (n.contains("::") || n.contains(['{', '}', '%']))
+        {
+            return Err(ScriptError::new(
+                file,
+                num,
+                format!("'{n}' is not a name for an argument's variable"),
+            ));
+        }
+        let (parsed, plural) = match ArgTy::from_name(ty_text) {
+            Some(t) => (Some(t), false),
+            None => (
+                ty_text
+                    .to_ascii_lowercase()
+                    .strip_suffix('s')
+                    .and_then(ArgTy::from_name),
+                true,
+            ),
+        };
+        let Some(ty) = parsed else {
             return Err(ScriptError::new(
                 file,
                 num,
@@ -2913,15 +3044,10 @@ fn parse_command_header(file: &str, num: usize, head: &str) -> Result<CommandDef
             None => None,
         };
         let optional = in_brackets || default.is_some();
-        if !optional && args.iter().any(|a: &ArgDef| a.optional) {
-            return Err(ScriptError::new(
-                file,
-                num,
-                "required arguments can't come after optional ones",
-            ));
-        }
         args.push(ArgDef {
             ty,
+            plural,
+            name: arg_name,
             optional,
             default,
         });
@@ -3187,7 +3313,8 @@ pub fn type_from_name(name: &str) -> Option<Ty> {
         "date" => Ty::Date,
         "object" => Ty::Object,
         "numbers" | "integers" | "texts" | "strings" | "players" | "booleans" | "items" | "itemtypes"
-        | "locations" | "worlds" | "objects" => Ty::List,
+        | "item types" | "locations" | "worlds" | "objects" | "blocks" | "entities" | "living entities"
+        | "offlineplayers" | "offline players" | "vectors" | "dates" | "timespans" => Ty::List,
         _ => return crate::named_types::ty_from_name(name),
     })
 }
@@ -3237,7 +3364,8 @@ fn parse_function_header(
     let ret = if tail.is_empty() {
         None
     } else {
-        let t = tail.strip_prefix("::").ok_or_else(|| {
+        let t = ["::", "->", "returns "].iter().find_map(|p| tail.strip_prefix(p));
+        let t = t.ok_or_else(|| {
             err(format!(
                 "unexpected '{tail}' after the parameters (use ':: type' for the return type)"
             ))
@@ -3262,11 +3390,6 @@ fn parse_function_header(
             let ty = type_from_name(pty).ok_or_else(|| {
                 err(format!("unknown type '{}' for parameter {pname} (use text, number, player, boolean, item, location, world or object; for lists use numbers, texts, players, objects and so on)", pty.trim()))
             })?;
-            if default.is_none() && defaults.iter().any(Option::is_some) {
-                return Err(err(format!(
-                    "parameter {pname} needs a default, because the one before it has one"
-                )));
-            }
             params.push((format!("_{pname}"), ty, default.is_some()));
             defaults.push(default);
         }
@@ -3287,19 +3410,28 @@ fn split_click_filters(ev: &str) -> (&str, Vec<(&'static str, String)>) {
     let mut base = ev;
     let mut filters = Vec::new();
     // Find the first ` with ` / ` on ` and split from there.
-    let first = [" with ", " on "].iter().filter_map(|k| ev.find(k)).min();
+    // `holding` and `using` are `with`, but only for clicks: `stop using item`.
+    let click = ev.contains("click");
+    let first = [" with ", " on ", " holding ", " using "]
+        .iter()
+        .take(if click { 4 } else { 2 })
+        .filter_map(|k| ev.find(k))
+        .min();
     if let Some(i) = first {
         base = ev.get(..i).unwrap_or(ev).trim();
         let mut rest = ev.get(i..).unwrap_or("").trim();
         while !rest.is_empty() {
-            let (key, after) = if let Some(r) = rest.strip_prefix("with ") {
+            let (key, after) = if let Some(r) = ["with ", "holding ", "using "]
+                .iter()
+                .find_map(|k| rest.strip_prefix(k))
+            {
                 ("with", r)
             } else if let Some(r) = rest.strip_prefix("on ") {
                 ("on", r)
             } else {
                 break;
             };
-            let next = [" with ", " on "]
+            let next = [" with ", " on ", " holding ", " using "]
                 .iter()
                 .filter_map(|k| after.find(k))
                 .min()
@@ -3309,6 +3441,21 @@ fn split_click_filters(ev: &str) -> (&str, Vec<(&'static str, String)>) {
         }
     }
     (base, filters)
+}
+
+/// `a, b or c` of an event header.
+fn name_list(text: &str) -> Vec<&str> {
+    text.split(',')
+        .flat_map(|p| p.split(" or "))
+        .flat_map(|p| p.split(" and "))
+        .map(|p| p.trim())
+        .map(|p| {
+            p.strip_prefix("or ")
+                .or_else(|| p.strip_prefix("and "))
+                .unwrap_or(p)
+        })
+        .filter(|p| !p.is_empty())
+        .collect()
 }
 
 /// Priority of a trigger with no `with priority`.
@@ -3642,7 +3789,11 @@ pub(crate) fn compile_triggers(
                 ));
                 continue;
             };
-            let arg_types = def.args.iter().map(|a| a.ty.ty()).collect();
+            let arg_types = def
+                .args
+                .iter()
+                .map(|a| if a.plural { Ty::List } else { a.ty.ty() })
+                .collect();
             let env = Env {
                 has_message: false,
                 arg_types,
@@ -3772,7 +3923,7 @@ pub(crate) fn compile_triggers(
             if what == "on" && matches!(kind, TriggerKind::Event(EventKind::Break | EventKind::Place)) {
                 // `on break of stone or oak log:` matches any of the blocks.
                 let mut alts = Vec::new();
-                for part in text.split(" or ") {
+                for part in name_list(&text) {
                     match lex(part.trim()).and_then(|t| parse_expr(&t, &cx.env)) {
                         Ok(e) if e.ty(&cx.env) == Ty::Item => {
                             alts.push(Cond::Cmp(Expr::ClickedBlock, CmpOp::Eq, e));
@@ -3793,7 +3944,7 @@ pub(crate) fn compile_triggers(
             let parts: Vec<&str> = if matches!(what, "prefix" | "mode") {
                 vec![text.as_str()]
             } else {
-                text.split(" or ").map(str::trim).collect()
+                name_list(&text)
             };
             let mut items = Vec::new();
             let mut bad = false;

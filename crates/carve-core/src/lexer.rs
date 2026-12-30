@@ -24,8 +24,8 @@ impl Tok {
 }
 
 const SYMS2: [&str; 3] = [">=", "<=", "!="];
-const SYMS1: [&str; 15] = [
-    ",", "[", "]", "(", ")", "+", "-", "*", "/", "=", "<", ">", ":", "?", "%",
+const SYMS1: [&str; 17] = [
+    "^", "~", ",", "[", "]", "(", ")", "+", "-", "*", "/", "=", "<", ">", ":", "?", "%",
 ];
 
 pub fn lex(s: &str) -> Result<Vec<Tok>, String> {
@@ -74,6 +74,10 @@ pub fn lex(s: &str) -> Result<Vec<Tok>, String> {
                 i += 1;
                 word = "o'".to_string();
             }
+            // `args-1` is `arg-1`; `arg-text`, `arg-player`: the argument of that type.
+            if word.eq_ignore_ascii_case("args") && i + 1 < n && c[i] == '-' && c[i + 1].is_ascii_digit() {
+                word = "arg".to_string();
+            }
             // `arg-1`, `arg-2`: one word.
             if word.eq_ignore_ascii_case("arg") && i + 1 < n && c[i] == '-' && c[i + 1].is_ascii_digit() {
                 i += 1;
@@ -83,6 +87,14 @@ pub fn lex(s: &str) -> Result<Vec<Tok>, String> {
                 }
                 let digits: String = c[ds..i].iter().collect();
                 word = format!("arg-{digits}");
+            }
+            if word.eq_ignore_ascii_case("arg") && i + 1 < n && c[i] == '-' && c[i + 1].is_alphabetic() {
+                i += 1;
+                word.push('-');
+                while i < n && c[i].is_alphabetic() {
+                    word.push(c[i].to_ascii_lowercase());
+                    i += 1;
+                }
             }
             // `event-block`, `event-max-players`, `event-line-1`: one word.
             if word.eq_ignore_ascii_case("event") && i + 1 < n && c[i] == '-' && c[i + 1].is_alphabetic() {

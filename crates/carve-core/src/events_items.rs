@@ -122,6 +122,25 @@ pub const NAMES: &str =
 /// Splits `spawn of zombie` and `gamemode change to creative` into the event
 /// name and a filter `(what, text)`. Other names come back unchanged.
 pub fn split_filter(ev: &str) -> (&str, Option<(&'static str, String)>) {
+    // `consume of potion`, `player eat bread`, `drop of a barrier`: the item.
+    let item_kind = |base: &str| {
+        matches!(
+            parse_kind(base),
+            Some(EventKind::Drop | EventKind::PickUp | EventKind::Consume | EventKind::Craft)
+        )
+    };
+    if parse_kind(ev).is_none() {
+        for (i, _) in ev.match_indices(' ') {
+            let base = ev.get(..i).unwrap_or(ev);
+            let rest = ev.get(i + 1..).unwrap_or("").trim();
+            let rest = rest.strip_prefix("of ").unwrap_or(rest).trim();
+            let player = base.strip_prefix("player ").unwrap_or(base);
+            if rest != "item" && !rest.is_empty() && (item_kind(base) || item_kind(player)) {
+                let base = if item_kind(base) { base } else { player };
+                return (base, Some(("item", rest.to_string())));
+            }
+        }
+    }
     for (what, marker) in [
         ("entity", " of "),
         ("mode", " to "),
@@ -202,6 +221,10 @@ pub fn filter_ok(k: EventKind, what: &str) -> bool {
                 | EventKind::EntityAnyClick
         ),
         "victim" => matches!(k, EventKind::Damage | EventKind::Death),
+        "item" => matches!(
+            k,
+            EventKind::Drop | EventKind::PickUp | EventKind::Consume | EventKind::Craft
+        ),
         "mode" => k == EventKind::GamemodeChange,
         "prefix" => k == EventKind::WorldVehicles(crate::events_world_vehicles::ExtEvent::PlaceholderRequest),
         "command" => k == EventKind::Mv(crate::events_movement::MvEvent::Command),
@@ -245,6 +268,7 @@ pub fn filter_lhs(what: &str) -> Option<Expr> {
         "victim" => Some(crate::entities::victim_type()),
         "mode" => Some(Expr::EventVal(EventVal::NewMode)),
         "prefix" => Some(Expr::WorldEventVal(2)),
+        "item" => Some(Expr::EventVal(EventVal::Item)),
         _ => None,
     }
 }

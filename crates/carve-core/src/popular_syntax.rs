@@ -183,6 +183,11 @@ pub fn parse_timespan(s: &str) -> Option<i64> {
     let words: Vec<&str> = s
         .split(|c: char| c.is_whitespace() || c == ',')
         .filter(|w| !w.is_empty() && !w.eq_ignore_ascii_case("and"))
+        // `5s` is `5 s`.
+        .flat_map(|w| match w.find(|c: char| c.is_alphabetic()) {
+            Some(at) if at > 0 && w[..at].parse::<f64>().is_ok() => vec![&w[..at], &w[at..]],
+            _ => vec![w],
+        })
         .collect();
     if words.is_empty() || !words.len().is_multiple_of(2) {
         return None;

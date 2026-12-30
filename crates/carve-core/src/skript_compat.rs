@@ -354,7 +354,7 @@ impl P<'_> {
 
     /// `a` / `an` before an item (`an egg`), `a random number`: the last thing tried.
     pub(crate) fn compat_article(&mut self, lw: &str) -> Result<Option<Expr>, String> {
-        if lw != "a" && lw != "an" {
+        if lw != "a" && lw != "an" && lw != "any" {
             return Ok(None);
         }
         let Some(Tok::Word(w)) = self.toks.get(self.pos).cloned() else {

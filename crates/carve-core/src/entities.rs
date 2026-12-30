@@ -102,6 +102,8 @@ pub fn kind_of(name: &str) -> Option<&'static str> {
         "primed_tnt" | "tnt_primed" | "primed_tnts" => "tnt",
         "fire_ball" => "fireball",
         "endermen" => "enderman",
+        // Names from before 1.16, still accepted by Skript.
+        "zombie_pigman" | "zombie_pigmen" | "pig_zombie" | "pig_zombies" => "zombified_piglin",
         n => n,
     };
     find(name)
@@ -355,7 +357,7 @@ fn all_of(toks: &[Tok], s: usize, env: &Env) -> Parsed {
             .get(from)
             .is_some_and(|t| !is(t, "radius") && !matches!(t, Tok::Num(_)))
             && let Ok(w) = sub(toks, from, toks.len(), env)
-            && w.ty(env) == Ty::World
+            && (w.ty(env) == Ty::World || matches!(w, Expr::Var(_)) && toks.len() == from + 1)
         {
             let at = Expr::Loc(
                 Box::new(Expr::Num(0.0)),
@@ -415,6 +417,16 @@ fn count(toks: &[Tok], s: usize, env: &Env) -> Parsed {
             None => Ok(None),
         };
     }
+    // `number of players in {_world}`: the `all` is left out here too.
+    if toks.get(s + 1).is_some_and(|t| is(t, "of"))
+        && toks.get(s + 2).is_some_and(|t| is(t, "players"))
+        && toks.get(s + 3).is_some_and(|t| is(t, "in") || is(t, "within"))
+    {
+        return match all_of(toks, s + 1, env)? {
+            Some((list, end)) => Ok(Some((ent(EntExpr::Count(list)), end))),
+            None => Ok(None),
+        };
+    }
     if !(toks.get(s + 1).is_some_and(|t| is(t, "of")) && toks.get(s + 2).is_some_and(|t| is(t, "all"))) {
         return Ok(None);
     }
@@ -457,10 +469,22 @@ pub(crate) fn ty(e: &EntExpr) -> Ty {
 /// Entity list expressions for `loop`.
 pub fn parse_list(toks: &[Tok], env: &Env) -> Option<Expr> {
     let hit = std::cell::Cell::new(false);
-    match parse_expr_at(toks, 0, env, &hit) {
+    let whole = |toks: &[Tok]| match parse_expr_at(toks, 0, env, &hit) {
         Ok(Some((e @ Expr::Ent(_), end))) if end == toks.len() => Some(e),
         _ => None,
-    }
+    };
+    whole(toks).or_else(|| {
+        // `loop entities`, `loop zombies in radius 5 of player`: `all` left out.
+        let plural = matches!(toks.first(), Some(Tok::Word(w))
+            if w.eq_ignore_ascii_case("entities")
+                || w.ends_with('s') && kind_of(&w[..w.len() - 1].to_ascii_lowercase()).is_some());
+        if !plural {
+            return None;
+        }
+        let mut all = vec![Tok::Word("all".into())];
+        all.extend_from_slice(toks);
+        whole(&all)
+    })
 }
 
 // ---------- effects ----------
