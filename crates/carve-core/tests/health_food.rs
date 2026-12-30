@@ -126,7 +126,7 @@ fn registry_ok() {
 #[test]
 fn set_each_vital() {
     let h = run(
-        "set health of player to 6\nset max health of player to 30\nset food level of player to 15\nset saturation of player to 5",
+        "set health of player to 3\nset max health of player to 15\nset food level of player to 15\nset saturation of player to 5",
     );
     assert_eq!((h.health, h.max, h.food, h.sat), (6.0, 30.0, 15.0, 5.0));
 }
@@ -134,7 +134,7 @@ fn set_each_vital() {
 #[test]
 fn possessive_and_aliases() {
     let h = run(
-        "set player's health to 4\nset player's hunger to 3\nset hunger of player to 9\nset player's max health to 40",
+        "set player's health to 2\nset player's hunger to 3\nset hunger of player to 9\nset player's max health to 20",
     );
     assert_eq!((h.health, h.food, h.max), (4.0, 9.0, 40.0));
 }
@@ -142,7 +142,7 @@ fn possessive_and_aliases() {
 #[test]
 fn add_and_remove() {
     let h = run(
-        "add 5 to health of player\nremove 2 from food level of player\nadd 3 to player's saturation\nadd 10 to max health of player",
+        "add 2.5 to health of player\nremove 2 from food level of player\nadd 3 to player's saturation\nadd 5 to max health of player",
     );
     assert_eq!((h.health, h.food, h.sat, h.max), (15.0, 6.0, 5.0, 30.0));
 }
@@ -171,10 +171,10 @@ fn remove_to_zero_kills() {
 
 #[test]
 fn damage_heal_by_feed() {
-    let h = run("damage player by 3");
+    let h = run("damage player by 1.5");
     assert_eq!(h.health, 7.0);
     assert_eq!(h.calls, vec!["damage 3"]);
-    let h = run("heal player by 4");
+    let h = run("heal player by 2");
     assert_eq!(h.health, 14.0);
     let h = run("heal player by 400");
     assert_eq!(h.health, 20.0);
@@ -197,7 +197,7 @@ fn read_each_vital() {
     let h = run(
         "send \"%max health of player% %player's max health% %food level of player% %player's food level% %hunger of player% %saturation of player% %player's saturation level% %health of player%\"",
     );
-    assert_eq!(h.calls, vec!["send 20 20 8 8 8 2 2 10"]);
+    assert_eq!(h.calls, vec!["send 10 10 8 8 8 2 2 5"]);
 }
 
 #[test]
@@ -205,7 +205,20 @@ fn read_in_conditions_and_math() {
     let h = run(
         "if food level of player < 10:\n    send \"hungry\"\nset {x} to max health of player - health of player\nsend \"%{x}%\"",
     );
-    assert_eq!(h.calls, vec!["send hungry", "send 10"]);
+    assert_eq!(h.calls, vec!["send hungry", "send 5"]);
+}
+
+/// Reading, setting, healing, damage and max health all count in hearts.
+#[test]
+fn everything_counts_in_hearts() {
+    let h = run(
+        "set max health of player to 15\nset health of player to 6\nheal player by 1.5\ndamage player by 2\nadd 1 to player's health\nsend \"%health of player% of %max health of player%\"",
+    );
+    assert_eq!(h.calls, vec!["damage 4", "send 6.5 of 15"]);
+    assert_eq!((h.health, h.max), (13.0, 30.0));
+    // The word is optional and does not count twice.
+    let h = run("damage player by 1 heart\nheal player by 2 hearts\nsend \"%player's health%\"");
+    assert_eq!(h.calls, vec!["damage 2", "send 6"]);
 }
 
 #[test]

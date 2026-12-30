@@ -162,7 +162,7 @@ async function phase1 (srv) {
 
   t = Date.now()
   tester.command('thealth')
-  check('set health of player to 7', !!await tester.waitFor((e) => e.kind === 'health' && Number(e.text) === 7, 4000, t))
+  check('set health of player to 3.5 hearts', !!await tester.waitFor((e) => e.kind === 'health' && Number(e.text) === 7, 4000, t))
   t = Date.now()
   tester.command('theal')
   check('heal player (to max)', !!await tester.waitFor((e) => e.kind === 'health' && Number(e.text) === 20, 4000, t))
@@ -258,7 +258,7 @@ async function phase1 (srv) {
   t = Date.now()
   srv.console('damage Tester 3')
   const dmg = await tester.waitFor(has('system', 't:dmg'), 4000, t)
-  check('v2 on damage (damage, no attacker)', !!dmg && dmg.text.includes('t:dmg 3 by <none>'), dmg ? dmg.text.slice(0, 60) : 'no event')
+  check('v2 on damage (damage, no attacker)', !!dmg && dmg.text.includes('t:dmg 1.5 by <none>'), dmg ? dmg.text.slice(0, 60) : 'no event')
   t = Date.now()
   srv.console('kill Tester')
   check('v2 on death', !!await tester.waitFor(has('system', 't:died'), 4000, t))

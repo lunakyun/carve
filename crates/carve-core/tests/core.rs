@@ -357,7 +357,7 @@ fn templates_and_effects() {
             "actionbar Steve bar",
             "broadcast Steve joined",
             "heal Steve",
-            "health Steve 5",
+            "health Steve 10",
             "tp Steve 1 5 -4",
             "cmd say hi Steve",
             "kill Steve",
@@ -1538,7 +1538,7 @@ fn locations_worlds_and_properties() {
             "tp Steve 1 2 3 nether",
             "tp Steve 1.5 64 -3 world",
             "send Steve 5",
-            "send Steve u1 u1 Steve 17",
+            "send Steve u1 u1 Steve 8.5",
             "send Steve same world",
         ]
     );
@@ -1603,7 +1603,7 @@ fn random_numbers_stay_in_range() {
 #[test]
 fn damage_death_respawn_events() {
     let mut e = engine(
-        "on damage:\n    send \"hit %damage% by %attacker%\" to victim\n    if damage > 5:\n        cancel event\non death of player:\n    broadcast \"%player% was killed by %attacker%\"\non respawn:\n    send \"welcome back\" to player\n",
+        "on damage:\n    send \"hit %damage% by %attacker%\" to victim\n    if damage > 2.5:\n        cancel event\non death of player:\n    broadcast \"%player% was killed by %attacker%\"\non respawn:\n    send \"welcome back\" to player\n",
     );
     let mut h = with_alex(Mock::with_steve());
     let mut ctx = EventCtx::player(steve());
@@ -1621,8 +1621,8 @@ fn damage_death_respawn_events() {
     assert_eq!(
         h.take(),
         [
-            "send Steve hit 3 by Alex",
-            "send Steve hit 7.5 by <none>",
+            "send Steve hit 1.5 by Alex",
+            "send Steve hit 3.75 by <none>",
             "broadcast Steve was killed by <none>",
             "send Steve welcome back"
         ]

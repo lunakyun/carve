@@ -335,7 +335,7 @@ fn tab_list(t: &[Tok]) -> Option<Vec<Tok>> {
     (out != t).then_some(out)
 }
 
-/// `damage player by 2 hearts`: one heart is two health points.
+/// `damage player by 2 hearts`: amounts are in hearts already.
 fn hearts(t: &[Tok]) -> Option<Vec<Tok>> {
     if !(t.last()?.is_lit("heart") || t.last()?.is_lit("hearts")) {
         return None;
@@ -349,11 +349,7 @@ fn hearts(t: &[Tok]) -> Option<Vec<Tok>> {
     if amount.is_empty() {
         return None;
     }
-    out.push(Tok::Sym("("));
     out.extend(amount.iter().cloned());
-    out.push(Tok::Sym(")"));
-    out.push(Tok::Sym("*"));
-    out.push(Tok::Num(2.0));
     Some(out)
 }
 
@@ -604,10 +600,7 @@ mod tests {
     }
 
     #[test]
-    fn hearts_are_two_points() {
-        assert_eq!(
-            line("damage the player by 0.5 heart"),
-            "damage player by ( 0.5 ) * 2"
-        );
+    fn hearts_word_is_optional() {
+        assert_eq!(line("damage the player by 0.5 heart"), "damage player by 0.5");
     }
 }

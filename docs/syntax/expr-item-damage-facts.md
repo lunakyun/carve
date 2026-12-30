@@ -45,7 +45,7 @@ It gives `<none>` when the text has no color.
 Carve starts remembering these when the plugin loads. A restart forgets them.
 
 ```
-last damage of player             # number: how much the last hit took
+last damage of player             # number: hearts the last hit took
 last damage cause of player       # text like fall, player_attack, arrow
 last attacker of player           # the player who hit, <none> for mobs and the world
 last death location of player     # a location

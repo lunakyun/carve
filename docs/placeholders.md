@@ -31,7 +31,7 @@ so text with a normal percent sign is safe. Text over 64 KiB is left alone.
 | Placeholder | Value |
 |---|---|
 | `player_name`, `player_displayname`, `player_uuid` | name, display name, UUID |
-| `player_health`, `player_level`, `player_gamemode` | health, XP level, game mode |
+| `player_health`, `player_level`, `player_gamemode` | health (20 is a full bar), XP level, game mode |
 | `player_world`, `player_x`, `player_y`, `player_z` | world and block position |
 | `player_ping` | latency in ms (when the host knows it) |
 | `server_online`, `server_max_players` | players now, player limit |

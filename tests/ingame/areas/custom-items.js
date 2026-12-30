@@ -178,11 +178,11 @@ t.run(async () => {
     return { dmg: m && parseFloat(m.split('ci:damage ')[1]), from }
   }
   let h = await hitPig()
-  t.check('plain diamond sword hits for 7', h.dmg === 7, String(h.dmg))
+  t.check('plain diamond sword hits for 3.5 hearts', h.dmg === 3.5, String(h.dmg))
   t.check('no on hit for a plain sword', !await text(h.from, 'ci:hit', 500))
   await only('ruby_sword')
   h = await hitPig()
-  t.check('ruby sword hits for 9', h.dmg === 9, String(h.dmg))
+  t.check('ruby sword hits for 4.5 hearts', h.dmg === 4.5, String(h.dmg))
   const hitMsg = await text(h.from, 'ci:hit', 2000)
   t.check('on hit has attacker and victim', !!hitMsg && hitMsg.includes(NAME) && /pig/i.test(hitMsg), hitMsg || 'none')
   srv.console('kill @e[type=pig]')

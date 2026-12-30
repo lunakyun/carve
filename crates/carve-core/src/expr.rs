@@ -152,8 +152,10 @@ pub enum Expr {
     Random(bool, Box<Expr>, Box<Expr>),
     /// `event-<name>` of a `events_world_vehicles` event: index into the event values.
     WorldEventVal(u8),
-    /// `damage` in `on damage`.
+    /// `damage` in `on damage`, in hearts.
     Damage,
+    /// The number of a player or server event.
+    EventNumber,
     /// A value of one of the extra events (`events_game`).
     GameEventVal(crate::events_game::Slot),
     /// `attacker` in `on damage` / `on death` (a player, or `<none>`).
@@ -499,7 +501,7 @@ impl Expr {
                 crate::weather_time::WtKind::Weather | crate::weather_time::WtKind::Difficulty => Ty::Text,
                 crate::weather_time::WtKind::Gamerule(_) => Ty::Object,
             },
-            Expr::Distance(..) | Expr::Random(..) | Expr::Damage => Ty::Number,
+            Expr::Distance(..) | Expr::Random(..) | Expr::Damage | Expr::EventNumber => Ty::Number,
             Expr::Attacker => Ty::Object,
             Expr::GameEventVal(s) => s.ty(),
             Expr::WorldEventVal(_) => Ty::Object,
@@ -2585,7 +2587,13 @@ impl P<'_> {
                     }
                     "victim" if self.env.has_damage || self.env.has_attacker => Ok(Expr::Player),
                     "damage" | "event-number" if self.env.has_damage && !self.env.in_function => {
-                        Ok(Expr::Damage)
+                        // Only `on damage` has an attacker; other events keep
+                        // their own number here, which is not in hearts.
+                        Ok(if self.env.has_attacker {
+                            Expr::Damage
+                        } else {
+                            Expr::EventNumber
+                        })
                     }
                     "event-text" if self.env.has_message && !self.env.in_function => Ok(Expr::Message),
                     "attacker" | "damager" if self.env.has_attacker && !self.env.in_function => {

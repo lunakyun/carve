@@ -289,7 +289,7 @@ t.run(async () => {
   t.check('on right click does not run for a left click', !await text(s, 'g:use', 500))
   await sleep(1500)
   const hurt = await run('ghealth', 'g:health')
-  t.check('the attack does damage', !!hurt && parseFloat(hurt.split(' ')[1]) < 20, hurt || 'no message')
+  t.check('the attack does damage', !!hurt && parseFloat(hurt.split(' ')[1]) < 10, hurt || 'no message')
   s = Date.now()
   bot.interact(z.entityId)
   t.check('on right click on a zombie', (await text(s, 'g:use')) === 'g:use zombie')

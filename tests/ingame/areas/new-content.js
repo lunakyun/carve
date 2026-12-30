@@ -83,7 +83,7 @@ t.run(async () => {
   got = bot.packets.filter((p) => p.name === 'system_chat' && p.t >= since).map((p) => p.data.text).filter((l) => l.startsWith('n:'))
   let hit = got.find((l) => l.startsWith('n:dmg'))
   t.check('mace smash: attacker, victim, cause', !!hit && /v=pig /i.test(hit) && hit.includes(`a=${NAME}`) && /c=mace_smash/.test(hit), show(got))
-  t.check('mace smash: fall damage bonus', !!hit && parseFloat(hit.split(' d=')[1]) > 10, hit || show(got))
+  t.check('mace smash: fall damage bonus', !!hit && parseFloat(hit.split(' d=')[1]) > 5, hit || show(got))
 
   // ---- spear jab ----
   await arena()
@@ -111,7 +111,7 @@ t.run(async () => {
   await sleep(2500)
   got = bot.packets.filter((p) => p.name === 'system_chat' && p.t >= since).map((p) => p.data.text).filter((l) => l.startsWith('n:'))
   hit = got.find((l) => l.startsWith('n:dmg') && /v=pig /i.test(l))
-  t.check('thrown wind charge: attacker, victim, damage, cause', !!hit && hit.includes(`a=${NAME}`) && /c=wind_charge/.test(hit) && / d=1/.test(hit), show(got))
+  t.check('thrown wind charge: attacker, victim, damage, cause', !!hit && hit.includes(`a=${NAME}`) && /c=wind_charge/.test(hit) && / d=0\.5/.test(hit), show(got))
   t.check('thrown wind charge: on projectile hit on an entity', got.some((l) => l.startsWith('n:phit')), show(got))
 
   // ---- shoot and spawn ----

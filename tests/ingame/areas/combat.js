@@ -94,7 +94,7 @@ t.run(async () => {
   let s = Date.now()
   srv.console(`damage ${NAME} 3`)
   let m = await text(s, 'c:pdmg')
-  t.check('on damage of player: victim, damage, no attacker', !!m && m.includes(`victim=${NAME}`) && m.includes('attacker=<none>') && m.includes('dmg=3'), m || 'no message')
+  t.check('on damage of player: victim, damage, no attacker', !!m && m.includes(`victim=${NAME}`) && m.includes('attacker=<none>') && m.includes('dmg=1.5'), m || 'no message')
   t.check('damage cause in on damage', !!m && /cause=\w+/.test(m) && !m.includes('cause=<none>'), m || '')
   let h = await health(s, (d) => d.health < 20)
   t.check('/damage 3 lowers health to 17', !!h && Math.abs(h.health - 17) < 0.01, h ? `health ${h.health}` : 'no set_health')
@@ -143,7 +143,7 @@ t.run(async () => {
   t.check('set name of entity reaches the client', !!named, pig ? `entity ${pig.entityId}` : 'no pig')
 
   m = await run('einfo', 'e:info')
-  t.check('health/location/world of entity', !!m && /health=10\b/.test(m) && /x=-?[\d.]+ y=-?[\d.]+ z=-?[\d.]+/.test(m) && !m.includes('world=<none>'), m || 'no message')
+  t.check('health/location/world of entity', !!m && /health=5\b/.test(m) && /x=-?[\d.]+ y=-?[\d.]+ z=-?[\d.]+/.test(m) && !m.includes('world=<none>'), m || 'no message')
   m = await text(Date.now() - 2000, 'e:vel')
   t.check('x/y/z velocity of entity', !!m && /x=-?[\d.]+ y=-?[\d.]+ z=-?[\d.]+/.test(m), m || 'no message')
 
@@ -162,9 +162,9 @@ t.run(async () => {
 
   if (pig) {
     m = await run('ehp', 'e:hp')
-    t.check('set health of entity', !!m && m.includes('e:hp 8'), m || '')
+    t.check('set health of entity', !!m && m.includes('e:hp 4'), m || '')
     m = await text(Date.now() - 3000, 'e:hp2')
-    t.check('remove from / add to health of entity', !!m && m.includes('e:hp2 6'), m || '')
+    t.check('remove from / add to health of entity', !!m && m.includes('e:hp2 3'), m || '')
 
     // ---- mob victim attacked by the player ----
     await mode('none')

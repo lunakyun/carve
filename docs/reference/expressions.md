@@ -724,7 +724,7 @@ attacker
 victim
 ```
 
-In `on damage` and `on death`: the damage of the hit, the attacking player or entity and the hurt player or entity. `attacker is a zombie`, `type of attacker` and `name of attacker` (the custom name, else the type) work on entities.
+In `on damage` and `on death`: the damage of the hit in hearts, the attacking player or entity and the hurt player or entity. `attacker is a zombie`, `type of attacker` and `name of attacker` (the custom name, else the type) work on entities.
 
 ```carve
 on damage:
@@ -1356,7 +1356,7 @@ max health of %player%
 %player%'s max health
 ```
 
-Current or max health (20 = 10 hearts).
+Current or max health, in hearts (a full bar is 10).
 
 ```carve
 send "%health of player% / %max health of player%" to player

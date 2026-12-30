@@ -1745,7 +1745,10 @@ impl Engine {
                 .and_then(|p| crate::op_kick_ban::read_prop(host, prop, &p))
                 .unwrap_or(Value::None),
             Prop::Health | Prop::MaxHealth | Prop::Food | Prop::Saturation => online(v, &mut ex.seen, host)
-                .and_then(|p| host.vital(&p, crate::health_food::Vital::of_prop(prop)?))
+                .and_then(|p| {
+                    let v = crate::health_food::Vital::of_prop(prop)?;
+                    host.vital(&p, v).map(|n| n / v.unit())
+                })
                 .map(Value::Num)
                 .unwrap_or(Value::None),
             // Read in `eval_rare`, where a failure can stop the script.
@@ -2670,7 +2673,11 @@ impl Engine {
             },
             Expr::Console => Value::Console,
             Expr::Message => ex.ctx.message.clone().map(Value::Text).unwrap_or(Value::None),
-            Expr::Damage => ex.ctx.damage.map(Value::Num).unwrap_or(Value::None),
+            Expr::Damage => ex
+                .ctx
+                .damage
+                .map_or(Value::None, |n| Value::Num(n / crate::health_food::HEART)),
+            Expr::EventNumber => ex.ctx.damage.map_or(Value::None, Value::Num),
             Expr::GameEventVal(s) => crate::events_game::read(&ex.ctx, *s),
             Expr::Attacker => match ex.ctx.attacker.clone() {
                 Some(a) => online(&Value::Player(a), &mut ex.seen, host)
@@ -3263,7 +3270,7 @@ impl Engine {
                 }
             }
             Effect::SetHealth(p, n) => {
-                let n = self.num(n, ex, host)?;
+                let n = self.num(n, ex, host)? * crate::health_food::HEART;
                 if let Expr::Player = p {
                     if let Some(p) = self.player(p, ex, host)? {
                         host.set_health(&p, n.max(0.0));

@@ -182,7 +182,7 @@ impl Engine {
     ) -> Result<(), String> {
         let (slot, v) = match f {
             CombatFx::Damage(mode, e) => {
-                let n = self.num(e, ex, host)?;
+                let n = self.num(e, ex, host)? * crate::health_food::HEART;
                 let old = ex.ctx.damage.unwrap_or(0.0);
                 let new = match mode {
                     Mode::Set => n,

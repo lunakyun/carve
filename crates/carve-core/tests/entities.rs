@@ -569,10 +569,10 @@ fn entity_in_a_variable_despawn_name_teleport() {
 fn entity_health_set_add_remove() {
     let h = run(concat!(
         "spawn a pig at player\nset {_e} to last spawned entity\n",
-        "set health of {_e} to 8\nremove 3 from health of {_e}\nadd 1 to health of {_e}\n",
+        "set health of {_e} to 4\nremove 1.5 from health of {_e}\nadd 0.5 to health of {_e}\n",
         "send \"%health of {_e}%\"\nset health of {_e} to 0"
     ));
-    assert_eq!(h.msgs, ["6"]);
+    assert_eq!(h.msgs, ["3"]);
     let tail: Vec<_> = h.calls.iter().skip(1).map(String::as_str).collect();
     assert_eq!(tail, ["hp e1 8", "hp e1 5", "hp e1 6", "kill e1"]);
 }

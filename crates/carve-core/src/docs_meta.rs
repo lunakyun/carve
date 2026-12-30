@@ -783,8 +783,8 @@ pub const DOCS: &[Doc] = &[
         NEXT,
         "syntax/triggers",
         &["on damage", "on damage of %entity type%", "on player damage"],
-        "A player or mob takes damage. `on damage of player` / `on damage of zombie` run for that victim type only. Has `damage` (settable), `damage cause`, `attacker` (a player or entity, `<none>` for falls and the like) and `victim`; `player` is `<none>` when the victim is a mob. Can be cancelled.",
-        "on damage of zombie:\n    if attacker is a player:\n        add 2 to damage",
+        "A player or mob takes damage. `on damage of player` / `on damage of zombie` run for that victim type only. Has `damage` (in hearts, settable), `damage cause`, `attacker` (a player or entity, `<none>` for falls and the like) and `victim`; `player` is `<none>` when the victim is a mob. Can be cancelled.",
+        "on damage of zombie:\n    if attacker is a player:\n        add 1 to damage",
     ),
     doc(
         Ev,
@@ -2664,8 +2664,8 @@ pub const DOCS: &[Doc] = &[
         V1,
         "syntax/health-food",
         &["heal %player%", "heal %player% by %number%"],
-        "Heals to full health, or adds that much health up to the max.",
-        "heal player by 4",
+        "Heals to full health, or adds that many hearts up to the max.",
+        "heal player by 2",
     ),
     doc(
         Ef,
@@ -2681,8 +2681,8 @@ pub const DOCS: &[Doc] = &[
             "remove %number% from health of %player%",
             "remove %number% from %player%'s health",
         ],
-        "Sets, raises or lowers health (20 = 10 hearts). Values are kept between 0 and max health; 0 kills.",
-        "set health of player to 10",
+        "Sets, raises or lowers health, in hearts (a full bar is 10). Values are kept between 0 and max health; 0 kills.",
+        "set health of player to 5",
     ),
     doc(
         Ef,
@@ -2698,8 +2698,8 @@ pub const DOCS: &[Doc] = &[
             "remove %number% from max health of %player%",
             "remove %number% from %player%'s max health",
         ],
-        "Changes max health. Lowering it also lowers current health when needed.",
-        "set max health of player to 40",
+        "Changes max health, in hearts. Lowering it also lowers current health when needed.",
+        "set max health of player to 20",
     ),
     doc(
         Ef,
@@ -2742,8 +2742,8 @@ pub const DOCS: &[Doc] = &[
         NEXT,
         "syntax/health-food",
         &["damage %player% by %number%"],
-        "Hurts the player with generic damage.",
-        "damage player by 2",
+        "Hurts the player with generic damage, in hearts.",
+        "damage player by 1",
     ),
     doc(
         Ef,
@@ -4315,8 +4315,8 @@ pub const DOCS: &[Doc] = &[
             "add %number% to [the] damage",
             "remove %number% from [the] damage",
         ],
-        "Changes the damage of the hit in `on damage` (never below 0). Only a change before the first `wait` reaches the server.",
-        "on damage of player:\n    if damage > 6:\n        set damage to 6",
+        "Changes the damage of the hit in `on damage`, in hearts (never below 0). Only a change before the first `wait` reaches the server.",
+        "on damage of player:\n    if damage > 3:\n        set damage to 3",
     ),
     doc(
         Ef,
@@ -4395,7 +4395,7 @@ pub const DOCS: &[Doc] = &[
             "%number% <= %number%",
         ],
         "Compares numbers, timespans or dates.",
-        "if health of player < 6:\n    send \"Careful!\" to player",
+        "if health of player < 3:\n    send \"Careful!\" to player",
     ),
     doc(
         Co,
@@ -5866,7 +5866,7 @@ pub const DOCS: &[Doc] = &[
         NEXT,
         "syntax/triggers",
         &["damage", "attacker", "victim"],
-        "In `on damage` and `on death`: the damage of the hit, the attacking player or entity and the hurt player or entity. `attacker is a zombie`, `type of attacker` and `name of attacker` (the custom name, else the type) work on entities.",
+        "In `on damage` and `on death`: the damage of the hit in hearts, the attacking player or entity and the hurt player or entity. `attacker is a zombie`, `type of attacker` and `name of attacker` (the custom name, else the type) work on entities.",
         "on damage:\n    if attacker is a player:\n        send \"%attacker% hit you for %damage%\" to victim",
     ),
     doc(
@@ -6107,7 +6107,7 @@ pub const DOCS: &[Doc] = &[
             "max health of %player%",
             "%player%'s max health",
         ],
-        "Current or max health (20 = 10 hearts).",
+        "Current or max health, in hearts (a full bar is 10).",
         "send \"%health of player% / %max health of player%\" to player",
     ),
     doc(

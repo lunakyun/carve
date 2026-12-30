@@ -693,7 +693,7 @@ Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
 Compares numbers, timespans or dates.
 
 ```carve
-if health of player < 6:
+if health of player < 3:
     send "Careful!" to player
 ```
 

@@ -147,12 +147,12 @@ Arguments, permissions and everything else about commands is on the
 on damage of player:
     if attacker is a player:
         send "%attacker% hit you for %damage%" to victim
-    if damage > 10:
-        set damage to 10
+    if damage > 5:
+        set damage to 5
 
 on damage of zombie:
     if attacker is a player:
-        add 2 to damage
+        add 1 to damage
 
 on death:
     if attacker is a zombie:
@@ -161,7 +161,7 @@ on death:
 
 | Expression | Where | Meaning |
 |---|---|---|
-| `damage` | `on damage` | Damage of this hit, a number (2 = one heart). |
+| `damage` | `on damage` | Damage of this hit, in hearts. |
 | `attacker` | `on damage`, `on death` | The attacking player or entity, `<none>` for falls, fire and the like. |
 | `victim` | `on damage`, `on death` | The hurt player or entity. |
 
@@ -175,8 +175,8 @@ type) work.
 
 | Effect | Where | Meaning |
 |---|---|---|
-| `set damage to 4` | `on damage` | Change the damage of this hit. |
-| `add 2 to damage`, `remove 1 from damage` | `on damage` | Raise or lower it (not below 0). |
+| `set damage to 2` | `on damage` | Change the damage of this hit, in hearts. |
+| `add 1 to damage`, `remove 0.5 from damage` | `on damage` | Raise or lower it (not below 0). |
 | `set death message to "..."` | `on death` | Replace the death message. Colors work. |
 
 The damage and death message reach the server only when set before the first

@@ -74,11 +74,11 @@ Sets the player's health to their maximum health.
 ### `set health of %player% to %number%`
 
 ```
-set health of player to 10
+set health of player to 5
 ```
 
 Health below 0 becomes 0. In the plugin, health above the player's maximum
-health becomes the maximum. A full health bar is 20.
+health becomes the maximum. Health is in hearts: a full bar is 10.
 
 ### `kill %player%`
 

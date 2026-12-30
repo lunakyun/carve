@@ -158,7 +158,7 @@ fn case_a() -> String {
         r#"set {last::%player%} to player"#,
         r#"send "Last seen: %{last::%player%}%" to player"#,
         r#"heal player"#,
-        r#"set health of player to 20"#,
+        r#"set health of player to 10"#,
         r#"send "Health restored, %player%.""#,
     ];
     // 1 + 19 = 20 effects

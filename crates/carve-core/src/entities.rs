@@ -1159,7 +1159,7 @@ impl Engine {
         }
     }
 
-    /// `set health of <player or entity> to n`.
+    /// `set health of <player or entity> to n`, with `n` in health points.
     #[inline(never)]
     pub(crate) fn set_health_any(
         &mut self,
@@ -1198,6 +1198,7 @@ impl Engine {
             }
             return Ok(());
         };
+        let amount = amount * crate::health_food::HEART;
         if h.op == HfOp::Damage {
             host.entity_damage(r, amount.max(0.0));
             return Ok(());
@@ -1373,7 +1374,9 @@ impl Engine {
         Some(match prop {
             Prop::Uuid => Value::Text(e.uuid.clone()),
             Prop::Name => Value::Text(host.entity_name(e).unwrap_or_else(|| e.kind.replace('_', " "))),
-            Prop::Health => host.entity_health(e).map_or(Value::None, Value::Num),
+            Prop::Health => host
+                .entity_health(e)
+                .map_or(Value::None, |n| Value::Num(n / crate::health_food::HEART)),
             _ => return None,
         })
     }

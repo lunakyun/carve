@@ -288,5 +288,5 @@ fn final_damage_in_damage_event() {
     let mut ctx = EventCtx::player(steve());
     ctx.damage = Some(6.0);
     e.fire(EventKind::Damage, ctx, &mut h);
-    assert_eq!(h.sent, vec!["6"]);
+    assert_eq!(h.sent, vec!["3"]);
 }

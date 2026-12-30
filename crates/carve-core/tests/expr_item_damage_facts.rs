@@ -227,7 +227,7 @@ fn cooldown_read_and_write() {
 
 #[test]
 fn last_hit_facts() {
-    assert_eq!(run("send \"%last damage of player%\""), vec!["3.5"]);
+    assert_eq!(run("send \"%last damage of player%\""), vec!["1.75"]);
     assert_eq!(
         run("send \"%last damage cause of player%\""),
         vec!["player_attack"]

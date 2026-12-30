@@ -19,7 +19,19 @@ pub enum Vital {
     Saturation,
 }
 
+/// Health points in one heart. Scripts count health and damage in hearts, like
+/// Skript; the host and the game count points.
+pub const HEART: f64 = 2.0;
+
 impl Vital {
+    /// How many of the host's units make one unit in a script.
+    pub fn unit(self) -> f64 {
+        match self {
+            Vital::Health | Vital::MaxHealth => HEART,
+            Vital::Food | Vital::Saturation => 1.0,
+        }
+    }
+
     pub fn of_prop(p: Prop) -> Option<Vital> {
         Some(match p {
             Prop::Health => Vital::Health,
@@ -180,8 +192,14 @@ fn store(host: &mut dyn Host, p: &PlayerRef, v: Vital, x: f64) {
     }
 }
 
-/// Run one of these effects on an online player.
+/// Run one of these effects on an online player. `amount` is what the script
+/// wrote: hearts for health, points for food.
 pub fn run(eff: &HfEffect, amount: f64, p: &PlayerRef, host: &mut dyn Host) {
+    let amount = match eff.op {
+        Set(v) | Add(v) | Remove(v) => amount * v.unit(),
+        HfOp::HealBy | HfOp::Damage => amount * HEART,
+        HfOp::Feed => amount,
+    };
     match eff.op {
         Set(v) => store(host, p, v, amount),
         Add(v) | Remove(v) => {

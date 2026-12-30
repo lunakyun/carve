@@ -222,10 +222,13 @@ pub fn apply(op: FactOp, args: &[Value], host: &mut dyn Host) -> Value {
             .and_then(|d| d.attacker)
             .map_or(Value::None, Value::Player),
         LastDamage => match a0 {
-            Value::Entity(e) => host.recheck(crate::recheck::Call::LastDamage(e)),
+            Value::Entity(e) => match host.recheck(crate::recheck::Call::LastDamage(e)) {
+                Value::Num(n) => Value::Num(n / crate::health_food::HEART),
+                other => other,
+            },
             _ => player
                 .and_then(|p| host.last_damage(p))
-                .map_or(Value::None, |d| Value::Num(d.amount)),
+                .map_or(Value::None, |d| Value::Num(d.amount / crate::health_food::HEART)),
         },
         LastDamageCause => player
             .and_then(|p| host.last_damage(p))

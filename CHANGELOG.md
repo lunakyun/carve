@@ -7,6 +7,26 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Breaking: health and damage are in hearts
+
+**Halve the health and damage numbers in your scripts.** Carve counted a full
+health bar as 20. It is now 10, one per heart, like in Skript, so Skript
+scripts do what they say.
+
+| Before | Now |
+|---|---|
+| `set health of player to 20` | `set health of player to 10` |
+| `damage player by 4` | `damage player by 2` |
+| `if damage > 6:` | `if damage > 3:` |
+
+This covers health, max health, `heal ... by`, `damage ... by`, `damage`,
+`final damage` and `last damage`, for players and mobs, when read and when
+changed. `damage player by 2 hearts` still takes two hearts. A health number
+stored in a variable by an older version is still the old number.
+
+Not changed: `heal amount`, attributes, the `attack damage` and `max health` of
+custom items, vehicle damage and the `player_health` placeholder.
+
 ### Added
 
 - Other plugins (docs: Other plugins). `send plugin message` and
@@ -63,8 +83,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   block there now. In messages a block is its type, not its coordinates; use
   `location of` for those.
 
-- Player prefix and suffix: `set player's prefix to "..."`, `suffix`, `reset`\n  and `delete`, saved in `carve.redb`, shown in chat. `player's prefix` no longer\n  loads with a warning.\n
-- `event-inventory` for chests, barrels, shulker boxes, hoppers, furnaces,\n  ender chests, the player inventory and other windows Carve did not open, with\n  its name, type, holder and slots. `clicked inventory` is now the player's\n  inventory for a click below a menu (it was `<none>`).\n
+- Player prefix and suffix: `set player's prefix to "..."`, `suffix`, `reset`
+  and `delete`, saved in `carve.redb`, shown in chat. `player's prefix` no longer
+  loads with a warning.
+- `event-inventory` for chests, barrels, shulker boxes, hoppers, furnaces,
+  ender chests, the player inventory and other windows Carve did not open, with
+  its name, type, holder and slots. `clicked inventory` is now the player's
+  inventory for a click below a menu (it was `<none>`).
 - `use player UUIDs in variable names` in `config.sk` (off by default), and
   `/carve uuids [confirm]` to move variables saved under player names, after a
   backup of `carve.redb`.

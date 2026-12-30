@@ -389,12 +389,12 @@ add %number% to [the] damage
 remove %number% from [the] damage
 ```
 
-Changes the damage of the hit in `on damage` (never below 0). Only a change before the first `wait` reaches the server.
+Changes the damage of the hit in `on damage`, in hearts (never below 0). Only a change before the first `wait` reaches the server.
 
 ```carve
 on damage of player:
-    if damage > 6:
-        set damage to 6
+    if damage > 3:
+        set damage to 3
 ```
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
@@ -467,10 +467,10 @@ remove %number% from health of %player%
 remove %number% from %player%'s health
 ```
 
-Sets, raises or lowers health (20 = 10 hearts). Values are kept between 0 and max health; 0 kills.
+Sets, raises or lowers health, in hearts (a full bar is 10). Values are kept between 0 and max health; 0 kills.
 
 ```carve
-set health of player to 10
+set health of player to 5
 ```
 
 Since **0.1.0** · Guide: [health-food](../syntax/health-food.md)
@@ -528,10 +528,10 @@ remove %number% from max health of %player%
 remove %number% from %player%'s max health
 ```
 
-Changes max health. Lowering it also lowers current health when needed.
+Changes max health, in hearts. Lowering it also lowers current health when needed.
 
 ```carve
-set max health of player to 40
+set max health of player to 20
 ```
 
 Since **unreleased** · Guide: [health-food](../syntax/health-food.md)
@@ -779,10 +779,10 @@ Since **unreleased** · Guide: [effects](../syntax/effects.md)
 damage %player% by %number%
 ```
 
-Hurts the player with generic damage.
+Hurts the player with generic damage, in hearts.
 
 ```carve
-damage player by 2
+damage player by 1
 ```
 
 Since **unreleased** · Guide: [health-food](../syntax/health-food.md)
@@ -1429,10 +1429,10 @@ heal %player%
 heal %player% by %number%
 ```
 
-Heals to full health, or adds that much health up to the max.
+Heals to full health, or adds that many hearts up to the max.
 
 ```carve
-heal player by 4
+heal player by 2
 ```
 
 Since **0.1.0** · Guide: [health-food](../syntax/health-food.md)

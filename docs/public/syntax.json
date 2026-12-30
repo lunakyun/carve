@@ -609,8 +609,8 @@
     },
     {
       "category": "event",
-      "description": "A player or mob takes damage. `on damage of player` / `on damage of zombie` run for that victim type only. Has `damage` (settable), `damage cause`, `attacker` (a player or entity, `<none>` for falls and the like) and `victim`; `player` is `<none>` when the victim is a mob. Can be cancelled.",
-      "example": "on damage of zombie:\n    if attacker is a player:\n        add 2 to damage",
+      "description": "A player or mob takes damage. `on damage of player` / `on damage of zombie` run for that victim type only. Has `damage` (in hearts, settable), `damage cause`, `attacker` (a player or entity, `<none>` for falls and the like) and `victim`; `player` is `<none>` when the victim is a mob. Can be cancelled.",
+      "example": "on damage of zombie:\n    if attacker is a player:\n        add 1 to damage",
       "id": "damage",
       "name": "Damage",
       "page": "syntax/triggers",
@@ -2857,8 +2857,8 @@
     },
     {
       "category": "effect",
-      "description": "Changes the damage of the hit in `on damage` (never below 0). Only a change before the first `wait` reaches the server.",
-      "example": "on damage of player:\n    if damage > 6:\n        set damage to 6",
+      "description": "Changes the damage of the hit in `on damage`, in hearts (never below 0). Only a change before the first `wait` reaches the server.",
+      "example": "on damage of player:\n    if damage > 3:\n        set damage to 3",
       "id": "damage_change",
       "name": "Change damage",
       "page": "syntax/triggers",
@@ -2926,8 +2926,8 @@
     },
     {
       "category": "effect",
-      "description": "Sets, raises or lowers health (20 = 10 hearts). Values are kept between 0 and max health; 0 kills.",
-      "example": "set health of player to 10",
+      "description": "Sets, raises or lowers health, in hearts (a full bar is 10). Values are kept between 0 and max health; 0 kills.",
+      "example": "set health of player to 5",
       "id": "health",
       "name": "Change health",
       "page": "syntax/health-food",
@@ -2984,8 +2984,8 @@
     },
     {
       "category": "effect",
-      "description": "Changes max health. Lowering it also lowers current health when needed.",
-      "example": "set max health of player to 40",
+      "description": "Changes max health, in hearts. Lowering it also lowers current health when needed.",
+      "example": "set max health of player to 20",
       "id": "max_health",
       "name": "Change max health",
       "page": "syntax/health-food",
@@ -3235,8 +3235,8 @@
     },
     {
       "category": "effect",
-      "description": "Hurts the player with generic damage.",
-      "example": "damage player by 2",
+      "description": "Hurts the player with generic damage, in hearts.",
+      "example": "damage player by 1",
       "id": "damage",
       "name": "Damage",
       "page": "syntax/health-food",
@@ -3876,8 +3876,8 @@
     },
     {
       "category": "effect",
-      "description": "Heals to full health, or adds that much health up to the max.",
-      "example": "heal player by 4",
+      "description": "Heals to full health, or adds that many hearts up to the max.",
+      "example": "heal player by 2",
       "id": "heal",
       "name": "Heal",
       "page": "syntax/health-food",
@@ -6781,7 +6781,7 @@
     {
       "category": "condition",
       "description": "Compares numbers, timespans or dates.",
-      "example": "if health of player < 6:\n    send \"Careful!\" to player",
+      "example": "if health of player < 3:\n    send \"Careful!\" to player",
       "id": "compare",
       "name": "Compare numbers",
       "page": "syntax/conditions",
@@ -9441,7 +9441,7 @@
     },
     {
       "category": "expression",
-      "description": "In `on damage` and `on death`: the damage of the hit, the attacking player or entity and the hurt player or entity. `attacker is a zombie`, `type of attacker` and `name of attacker` (the custom name, else the type) work on entities.",
+      "description": "In `on damage` and `on death`: the damage of the hit in hearts, the attacking player or entity and the hurt player or entity. `attacker is a zombie`, `type of attacker` and `name of attacker` (the custom name, else the type) work on entities.",
       "example": "on damage:\n    if attacker is a player:\n        send \"%attacker% hit you for %damage%\" to victim",
       "id": "damage_values",
       "name": "Damage values",
@@ -10009,7 +10009,7 @@
     },
     {
       "category": "expression",
-      "description": "Current or max health (20 = 10 hearts).",
+      "description": "Current or max health, in hearts (a full bar is 10).",
       "example": "send \"%health of player% / %max health of player%\" to player",
       "id": "health",
       "name": "Health",

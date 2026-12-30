@@ -30,7 +30,7 @@ command /tperm <text>:
 
 command /thealth:
     trigger:
-        set health of player to 7
+        set health of player to 3.5
         send "t:health-set"
 
 command /theal:

@@ -544,12 +544,12 @@ on damage of %entity type%
 on player damage
 ```
 
-A player or mob takes damage. `on damage of player` / `on damage of zombie` run for that victim type only. Has `damage` (settable), `damage cause`, `attacker` (a player or entity, `<none>` for falls and the like) and `victim`; `player` is `<none>` when the victim is a mob. Can be cancelled.
+A player or mob takes damage. `on damage of player` / `on damage of zombie` run for that victim type only. Has `damage` (in hearts, settable), `damage cause`, `attacker` (a player or entity, `<none>` for falls and the like) and `victim`; `player` is `<none>` when the victim is a mob. Can be cancelled.
 
 ```carve
 on damage of zombie:
     if attacker is a player:
-        add 2 to damage
+        add 1 to damage
 ```
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)

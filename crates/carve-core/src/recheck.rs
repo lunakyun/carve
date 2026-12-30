@@ -1149,7 +1149,7 @@ impl Engine {
                 let Some(who) = f.args.first() else {
                     return Ok(());
                 };
-                let n = number()?.unwrap_or(0.0).clamp(0.0, 1e9);
+                let n = (number()?.unwrap_or(0.0) * crate::health_food::HEART).clamp(0.0, 1e9);
                 for body in self.rc_bodies(who, ex, host)? {
                     if host.recheck(Call::SetLastDamage(&body, n)) == Value::Bool(false) {
                         host.log(LogLevel::Warn, "could not set the last damage");

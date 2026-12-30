@@ -65,7 +65,7 @@ t.run(async () => {
 
   // ---- health ----
   let r = await run('p_hp', 'p:hp ')
-  t.check('health/max health read back', r.text === 'p:hp 30/40', r.text)
+  t.check('health/max health read back', r.text === 'p:hp 15/20', r.text)
   let h = await pkt('set_health', (d) => near(d.health, 30), r.since)
   t.check('set health of player: set_health 30', !!h, h ? `${h.health}` : 'none')
   const attr = await pkt('update_attributes', (d) => d.entityId === bot.entityId && d.attributes.max_health, r.since)
@@ -73,28 +73,28 @@ t.run(async () => {
     attr ? JSON.stringify(attr.attributes.max_health) : 'no packet')
 
   r = await run('p_hp2', 'p:hp2 ')
-  t.check('add/remove health', r.text === 'p:hp2 24', r.text)
+  t.check('add/remove health', r.text === 'p:hp2 12', r.text)
   h = await pkt('set_health', (d) => near(d.health, 24), r.since)
   t.check('add/remove health: set_health 24', !!h)
 
   r = await run('p_heal', 'p:heal ')
-  t.check('heal player fills to max', r.text === 'p:heal 40', r.text)
+  t.check('heal player fills to max', r.text === 'p:heal 20', r.text)
   t.check('heal: set_health 40', !!await pkt('set_health', (d) => near(d.health, 40), r.since))
 
   r = await run('p_maxdown', 'p:maxdown ')
-  t.check('lowering max health lowers health', r.text === 'p:maxdown 20/20', r.text)
+  t.check('lowering max health lowers health', r.text === 'p:maxdown 10/10', r.text)
   t.check('lower max health: set_health 20', !!await pkt('set_health', (d) => near(d.health, 20), r.since))
 
   r = await run('p_healby', 'p:healby ')
-  t.check('heal player by 3', r.text === 'p:healby 13', r.text)
+  t.check('heal player by 1.5 hearts', r.text === 'p:healby 6.5', r.text)
   t.check('heal by: set_health 13', !!await pkt('set_health', (d) => near(d.health, 13), r.since))
 
   r = await run('p_dmg', 'p:dmg ')
   h = await pkt('set_health', (d) => near(d.health, 8), r.since)
-  t.check('damage player by 5: set_health 8', h && near(h.health, 8), h ? `${h.health}` : 'none')
+  t.check('damage player by 2.5 hearts: set_health 8', h && near(h.health, 8), h ? `${h.health}` : 'none')
   t.check('damage player: damage_event or hurt animation',
     !!(await pkt('damage_event', (d) => d.entityId === bot.entityId, r.since, 1000) || await pkt('hurt_animation', (d) => d.entityId === bot.entityId, r.since, 1000)))
-  t.check('damage read back', r.text === 'p:dmg 8', r.text)
+  t.check('damage read back', r.text === 'p:dmg 4', r.text)
 
   await sleep(1200) // past the hurt cooldown from the damage above
   let mark = srv.mark()

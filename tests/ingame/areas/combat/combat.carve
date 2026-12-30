@@ -12,11 +12,11 @@ on damage of player:
         if {cmode} is "zkill":
             set damage to 100
     if {cmode} is "set":
-        set damage to 1
+        set damage to 0.5
     if {cmode} is "add":
-        add 2 to damage
+        add 1 to damage
     if {cmode} is "remove":
-        remove 1 from damage
+        remove 0.5 from damage
     if {cmode} is "cancel":
         cancel event
 

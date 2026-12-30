@@ -142,9 +142,9 @@ fn damage_fires_for_mob_victims() {
     assert_eq!(
         h.take(),
         [
-            "all: zombie hurt 4 player=<none>",
+            "all: zombie hurt 2 player=<none>",
             "all: zombie!",
-            "all: player hurt 2 player=Steve"
+            "all: player hurt 1 player=Steve"
         ]
     );
 }
@@ -158,7 +158,7 @@ fn victim_filters() {
     e.fire(EventKind::Damage, hit(None, 7, 3.0), &mut h);
     e.fire(EventKind::Damage, hit(Some(steve()), 0, 1.0), &mut h);
     e.fire(EventKind::Damage, hit(None, 8, 1.0), &mut h);
-    assert_eq!(h.take(), ["all: z 3", "all: p Steve", "all: s"]);
+    assert_eq!(h.take(), ["all: z 1.5", "all: p Steve", "all: s"]);
     let errs = compile_file(
         "bad.carve",
         "on damage of dragons and stuff:\n    broadcast \"x\"",
@@ -174,7 +174,7 @@ fn entity_lookup_is_lazy_and_once_per_trigger() {
     let mut h = Mock::new();
     e.fire(EventKind::Damage, hit(None, 7, 1.0), &mut h);
     assert_eq!(h.lookups, 1);
-    assert_eq!(h.take(), ["all: 1", "all: zombie zombie"]);
+    assert_eq!(h.take(), ["all: 0.5", "all: zombie zombie"]);
 }
 
 #[test]
@@ -209,16 +209,20 @@ fn entity_attackers() {
 #[test]
 fn damage_can_be_changed() {
     let mut e = engine(
-        "on damage:\n    set damage to 10\n    add 2 to damage\n    remove 5 from the damage\n    broadcast \"a %damage%\"\non damage:\n    broadcast \"b %damage%\"\n    remove 100 from damage",
+        "on damage:\n    set damage to 5\n    add 1 to damage\n    remove 2.5 from the damage\n    broadcast \"a %damage%\"\non damage:\n    broadcast \"b %damage%\"\n    remove 100 from damage",
     );
     let mut h = Mock::new();
     let o = e.fire(EventKind::Damage, hit(Some(steve()), 0, 3.0), &mut h);
-    assert_eq!(h.take(), ["all: a 7", "all: b 7"]);
+    assert_eq!(h.take(), ["all: a 3.5", "all: b 3.5"]);
     assert_eq!(num_out(&o, SLOT_DAMAGE), Some(0.0));
     // No change: nothing to write back.
     let mut e = engine("on damage:\n    broadcast \"%damage%\"");
     let o = e.fire(EventKind::Damage, hit(Some(steve()), 0, 3.0), &mut h);
     assert!(o.set.is_empty());
+    // One heart in a script is two points for the server.
+    let mut e = engine("on damage:\n    set damage to 1.5");
+    let o = e.fire(EventKind::Damage, hit(Some(steve()), 0, 8.0), &mut h);
+    assert_eq!(num_out(&o, SLOT_DAMAGE), Some(3.0));
 }
 
 #[test]
@@ -297,6 +301,6 @@ fn player_scripts_still_work() {
     let mut c = hit(None, 7, 3.0);
     c.set_entity_attacker(EntSlot::Id(8));
     e.fire(EventKind::Damage, c, &mut h);
-    assert_eq!(h.take(), ["Steve: hit 3 by Alex", "Steve: you too", "Alex: ow"]);
+    assert_eq!(h.take(), ["Steve: hit 1.5 by Alex", "Steve: you too", "Alex: ow"]);
     assert!(h.logs.iter().all(|(l, _)| *l != LogLevel::Error), "{:?}", h.logs);
 }

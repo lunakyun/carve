@@ -9,7 +9,7 @@ command /heal:
     cooldown bypass: heal.nocooldown
     trigger:
         heal player
-        if player's health is 20:
+        if player's health is 10:
             cancel the cooldown
 ```
 

@@ -56,13 +56,13 @@ Only `item:` is required. A wrong key or value is a load error.
 | `glint` | `true` or `false` |
 | `max stack` | 1 to 99 |
 | `durability` | 1 to 1000000; such an item does not stack |
-| `attack damage` | 0 to 2048, the total damage of a hit |
+| `attack damage` | 0 to 2048, the total damage of a hit, 2 is one heart |
 | `attack speed` | 0 to 1024, the total attack speed |
 | `cooldown` | a time from 0.2 seconds to 1 hour, started on right click |
 | `food` | a section, see below |
 | `wear` | `head`, `chest`, `legs`, `feet` or `off hand` |
 | `armor` | 0 to 30, needs `wear` or an armor item |
-| `max health` | -19 to 1004, added while worn (or held, if not wearable) |
+| `max health` | -19 to 1004, 2 is one heart, added while worn (or held, if not wearable) |
 | `glider` | `true` to fly like with elytra, needs `wear` |
 | `tool` | a section, see below |
 

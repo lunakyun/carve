@@ -9,13 +9,12 @@ command /heal [<player>]:
             send "You were healed by %player%." to arg
         else:
             heal player
-            set health of player to 20
             send "You feel much better."
 
-# /hurt <number> takes some health away (for testing).
+# /hurt <number> takes that many hearts away (for testing). A full bar is 10.
 command /hurt <number>:
     trigger:
-        if arg-1 > 19:
+        if arg-1 > 9:
             send "That would kill you, try less."
         else:
-            set health of player to 20 - arg-1
+            set health of player to 10 - arg-1

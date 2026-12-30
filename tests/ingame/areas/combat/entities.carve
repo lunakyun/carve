@@ -83,10 +83,10 @@ command /ehere:
 
 command /ehp:
     trigger:
-        set health of {e} to 8
+        set health of {e} to 4
         send "e:hp %health of {e}%" to player
-        remove 3 from health of {e}
-        add 1 to health of {e}
+        remove 1.5 from health of {e}
+        add 0.5 to health of {e}
         send "e:hp2 %health of {e}%" to player
 
 command /ekill:

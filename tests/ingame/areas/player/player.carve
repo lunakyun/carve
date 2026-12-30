@@ -6,14 +6,14 @@ command /p_hp:
         # Food below 18 stops natural regeneration from changing health mid-test.
         set food level of player to 10
         set saturation of player to 0
-        set max health of player to 40
-        set health of player to 30
+        set max health of player to 20
+        set health of player to 15
         send "p:hp %health of player%/%max health of player%"
 
 command /p_hp2:
     trigger:
-        add 4 to health of player
-        remove 10 from player's health
+        add 2 to health of player
+        remove 5 from player's health
         send "p:hp2 %player's health%"
 
 command /p_heal:
@@ -23,18 +23,18 @@ command /p_heal:
 
 command /p_maxdown:
     trigger:
-        set max health of player to 20
+        set max health of player to 10
         send "p:maxdown %health of player%/%player's max health%"
 
 command /p_healby:
     trigger:
-        set health of player to 10
-        heal player by 3
+        set health of player to 5
+        heal player by 1.5
         send "p:healby %health of player%"
 
 command /p_dmg:
     trigger:
-        damage player by 5
+        damage player by 2.5
         send "p:dmg %health of player%"
 
 command /p_kill:
