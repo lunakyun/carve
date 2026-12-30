@@ -1121,6 +1121,10 @@ impl<'a> Cx<'a> {
 }
 
 impl Cx<'_> {
+    pub(crate) fn warn(&mut self, line: usize, msg: impl Into<String>) {
+        self.errors.push(ScriptError::warning(self.file, line, msg));
+    }
+
     pub(crate) fn err(&mut self, line: usize, msg: impl Into<String>) {
         let msg = note_gone(msg.into());
         self.errors.push(ScriptError::new(self.file, line, msg));

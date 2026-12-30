@@ -157,8 +157,17 @@ pub fn parse_blocks(file: &str, src: &str) -> (Vec<Line>, Vec<ScriptError>) {
             && opens(pt)
             && *level <= *pl
         {
-            errors.push(empty_block(file, *pl, *pn));
-            kept.pop();
+            // An empty `if` before its `else` stays: the `else` belongs to it.
+            if *level == *pl && continues_if(pt, &item.2) {
+                errors.push(ScriptError::warning(
+                    file,
+                    *pn,
+                    "empty section: nothing is indented under this line",
+                ));
+            } else {
+                errors.push(empty_block(file, *pl, *pn));
+                kept.pop();
+            }
         }
         kept.push(item);
     }
@@ -170,6 +179,12 @@ pub fn parse_blocks(file: &str, src: &str) -> (Vec<Line>, Vec<ScriptError>) {
     }
     let mut i = 0;
     (build(&kept, &mut i, 0), errors)
+}
+
+/// Whether `next` is the `else` of the section `head`.
+fn continues_if(head: &str, next: &str) -> bool {
+    let starts = |s: &str, w: &str| s.get(..w.len()).is_some_and(|p| p.eq_ignore_ascii_case(w));
+    starts(next, "else") && (starts(head, "if ") || starts(head, "else if "))
 }
 
 /// An empty trigger is an error; an empty `if`/`loop` inside one is only a

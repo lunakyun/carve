@@ -485,7 +485,8 @@ fn max_health(t: &[Tok]) -> Option<Vec<Tok>> {
 /// `teleport <who> to <player or entity>`.
 fn teleport_to_player(t: &[Tok], env: &Env) -> Option<Effect> {
     let to = *top(t, &["to"]).first()?;
-    let who = expr(t.get(1..to)?, env).filter(|e| e.ty(env) == Ty::Player)?;
+    // `executor` is the sender of the command, who may be the console.
+    let who = expr(t.get(1..to)?, env).filter(|e| matches!(e.ty(env), Ty::Player | Ty::Object))?;
     let at = expr(t.get(to + 1..)?, env).filter(|e| e.ty(env) == Ty::Player)?;
     Some(Effect::TeleportTo(who, at))
 }

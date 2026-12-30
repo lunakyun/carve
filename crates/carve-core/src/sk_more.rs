@@ -280,8 +280,10 @@ fn each_value(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
     };
     let mut found = None;
     for i in 1..t.len() {
+        // `give argument to player` with a list argument.
+        let argument = any(t, i, &["argument", "arguments", "arg", "args"]);
         // `set` only changes a property of players, never a variable.
-        let start = players(i) || (!set && (lit(t, i, "all") || matches!(t.get(i), Some(Tok::Var(v)) if v.ends_with("::*"))));
+        let start = players(i) || (!set && (argument || lit(t, i, "all") || matches!(t.get(i), Some(Tok::Var(v)) if v.ends_with("::*"))));
         if !start {
             continue;
         }
@@ -462,6 +464,79 @@ impl Action {
     }
 }
 
+/// `broadcast "x" to {_world}`, `broadcast "a" + arg-1`.
+fn broadcast(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
+    if !lit(t, 0, "broadcast") {
+        return None;
+    }
+    let n = t.len();
+    // The world a variable holds, by its name.
+    if let [.., to, Tok::Var(v)] = t
+        && to.is_lit("to")
+        && !v.ends_with("::*")
+    {
+        let mut out = t.get(..n - 1)?.to_vec();
+        out.push(word("world"));
+        out.push(Tok::Str(format!("%{{{v}}}%")));
+        return Some(out);
+    }
+    // Texts joined with `+`.
+    let mut parts = Vec::new();
+    let mut from = 1;
+    while let Some(plus) = top(t, from, &["+"]) {
+        parts.push(t.get(from..plus)?);
+        from = plus + 1;
+    }
+    if parts.is_empty() || parts.len() > MAX_TARGETS {
+        return None;
+    }
+    parts.push(t.get(from..)?);
+    let text = [Ty::Text, Ty::Object];
+    for p in &parts {
+        typed(p, env, &text)?;
+    }
+    let mut out = words("broadcast join");
+    for (i, p) in parts.iter().enumerate() {
+        if i > 0 {
+            out.push(word("and"));
+        }
+        out.extend_from_slice(p);
+    }
+    out.push(word("with"));
+    out.push(Tok::Str(String::new()));
+    Some(out)
+}
+
+/// An entity can't have its potion particles hidden: the effect is applied and
+/// the line says what is different.
+fn shown_potion(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
+    if !(lit(t, 0, "apply")) {
+        return false;
+    }
+    let Some(w) = top(t, 1, &["without"]) else {
+        return false;
+    };
+    let n = 2 + usize::from(lit(t, w + 1, "any"));
+    if !any(t, w + n - 1, &["particles", "particle"]) {
+        return false;
+    }
+    let mut line = t.to_vec();
+    line.drain(w..w + n);
+    let name = 1 + usize::from(any(t, 1, &["a", "an", "the"]));
+    let with_potion = !(lit(&line, name, "potion") || lit(&line, name, "ambient"));
+    let mut tries = vec![line.clone()];
+    if with_potion {
+        let mut other = line;
+        other.splice(name..name, words("potion of"));
+        tries.push(other);
+    }
+    if tries.into_iter().any(|l| try_line(cx, num, l)) {
+        cx.warn(num, "the particles of this potion effect are shown: only players' can be hidden");
+        return true;
+    }
+    false
+}
+
 /// The line in another way. False when none of them compiles.
 pub(crate) fn effect(cx: &mut Cx, num: usize, toks: &[Tok]) -> bool {
     if toks.len() > MAX_TOKS {
@@ -475,6 +550,14 @@ pub(crate) fn effect(cx: &mut Cx, num: usize, toks: &[Tok]) -> bool {
     if let Some(line) = hidden_potion(toks)
         && try_line(cx, num, line)
     {
+        return true;
+    }
+    if let Some(line) = broadcast(toks, &cx.env)
+        && try_line(cx, num, line)
+    {
+        return true;
+    }
+    if shown_potion(cx, num, toks) {
         return true;
     }
     format_slot(cx, num, toks) || each_target(cx, num, toks) || take_items(cx, num, toks) || each_value(cx, num, toks)
@@ -500,6 +583,21 @@ pub(crate) fn condition(cx: &Cx, t: &[Tok]) -> Option<Cond> {
             continue;
         };
         let line = join(&[t.get(i + 1..)?, &words(verb), t.get(..end)?]);
+        return cx.parse_cond(&line);
+    }
+    // `chat message` is `message`.
+    if let Some(i) = (1..t.len()).find(|i| lit(t, *i, "message") && lit(t, i - 1, "chat")) {
+        let mut line = t.to_vec();
+        line.remove(i - 1);
+        return cx.parse_cond(&line);
+    }
+    // `(wheat or carrots) contains event-block` is `event-block is wheat or carrots`.
+    if lit(t, 0, "(")
+        && let Some(c) = top(t, 1, &["contains", "contain"])
+        && c > 2
+        && lit(t, c - 1, ")")
+    {
+        let line = join(&[t.get(c + 1..)?, &words("is"), t.get(1..c - 1)?]);
         return cx.parse_cond(&line);
     }
     // `executor is not a op`
