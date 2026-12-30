@@ -17,18 +17,18 @@ event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, pe
 
 | Category | Total | ✅ | 🟡 | ⬜ | ⛔ |
 |---|--:|--:|--:|--:|--:|
-| Events | 186 | 138 | 30 | 1 | 17 |
-| Effects | 161 | 118 | 22 | 0 | 21 |
-| Conditions | 170 | 124 | 20 | 0 | 26 |
-| Expressions | 547 | 395 | 89 | 1 | 62 |
-| Sections | 11 | 10 | 1 | 0 | 0 |
+| Events | 186 | 146 | 22 | 1 | 17 |
+| Effects | 161 | 125 | 15 | 0 | 21 |
+| Conditions | 170 | 130 | 14 | 0 | 26 |
+| Expressions | 547 | 394 | 90 | 1 | 62 |
+| Sections | 11 | 11 | 0 | 0 | 0 |
 | Structures | 8 | 8 | 0 | 0 | 0 |
 | Functions | 45 | 44 | 1 | 0 | 0 |
-| Types | 126 | 97 | 24 | 0 | 5 |
-| **All** | **1254** | **934** | **187** | **2** | **131** |
+| Types | 126 | 98 | 23 | 0 | 5 |
+| **All** | **1254** | **956** | **165** | **2** | **131** |
 
-Counting 🟡 as half, Carve covers about **82%** of core Skript by entry count.
-Leaving out the ⛔ entries that Pumpkin does not allow, it covers about **91%** of what can be done on Pumpkin.
+Counting 🟡 as half, Carve covers about **83%** of core Skript by entry count.
+Leaving out the ⛔ entries that Pumpkin does not allow, it covers about **92%** of what can be done on Pumpkin.
 By real-world use the number is much higher: the common core (events, variables, loops, conditions,
 functions, commands) is mostly done, and most ⬜ entries are niche (pandas, brewing stands, loot tables).
 
@@ -71,13 +71,13 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 
 ## Events (186)
 
-- 🟡 At Time — `at 18:00:`, `at 6pm:`, `at noon:`; first world only: `in "world"` is accepted, other worlds are refused; `at 6:00 and 21:00 in real time` makes one trigger each
+- 🟡 At Time — `at 18:00:`, `at 6pm:`, `at noon:`, `at 18:00 in world "a" and world "b"`; without `in` only the clock of the first world counts, Skript runs it for every world; `at 6:00 and 21:00 in real time`; checked in game in two worlds
 - ⛔ On Anvil Damage — Pumpkin 0.3.1 has no anvil damage event: using an anvil wears it in `AnvilBlock::damage` (called from `entity/player.rs`) without asking plugins; only `prepare-anvil` exists
 - 🟡 On Anvil Prepare — `event-text` (rename), `event-number` (cost); no result item, can't cancel
 - ✅ On AoE Cloud Effect — `on aoe cloud effect` with `event-entity` and `event-affected-entities`; checked in game
 - ✅ On Arm Swing — `event-text` is the animation type
 - ✅ On Armor Change — `on armor change` (`player`, `event-slot` as `helmet`/`chestplate`/`leggings`/`boots`, `event-item`, `past event-item`); no event exists, so Carve compares the four armor slots of every player every 4 ticks (about 0.2 s late) and only when a script uses it
-- 🟡 On Attempt Attack — no `on attempt attack` wording; `on left click on <entity>` runs before the hit and `cancel event` stops it (checked in game)
+- ✅ On Attempt Attack — `on attack attempt`, `on attempting to attack <entity types>`: `attacker`, `victim`, runs before the hit, `cancel event` stops it; checked in game
 - ⛔ On Bat Toggle Sleep — Pumpkin never fires it
 - ⛔ On Beacon Change Effect — Pumpkin has no beacon events
 - ⛔ On Beacon Effect — Pumpkin has no beacon events
@@ -97,7 +97,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Brewing Fuel — `event-number` is the fuel power
 - ✅ On Brewing Start — `event-number` is the brewing time in ticks
 - ✅ On Broadcast — `event-text` message, `event-sender`; no player
-- 🟡 On Bucket Catch Entity — `event-item` (bucket), `event-number` and `event-entity` (the caught mob); the entity value is not verified in-game
+- ✅ On Bucket Catch Entity — `on bucket catch [of <entity types>]`, `event-item` (bucket), `event-entity` (the caught mob); checked in game
 - ✅ On Bucket Empty — `event-location`, `event-item`
 - ✅ On Bucket fill — `event-location`, `event-item`
 - ✅ On Burn — `event-block` burned, `event-igniting-block`
@@ -111,11 +111,11 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Command ⭐ — `on command ["name"]`, `command`, `full command`; can be cancelled
 - ✅ On Connect — cancel refuses the login
 - 🟡 On Consume ⭐ — runs when the player starts eating or drinking (Pumpkin fires it on use, not when the item is used up); cancel stops the use
-- 🟡 On Craft — recipe id only
+- ✅ On Craft — `on craft [of <items>]`, `event-item`, `event-recipe`; checked in game
 - ✅ On Creeper Power — `on creeper power` with `event-entity` and `event-cause`; checked in game
 - ✅ On Damage — any living entity, `on damage of <type>`; `damage` (settable), `attacker`, `victim`
 - ✅ On Death — players and mobs, `on death of zombie`; `victim`, `attacker` from the last hit within 5 seconds, settable `death message` (players)
-- 🟡 On Dispense — `event-location`, `event-item` (name); the item can't be changed
+- ✅ On Dispense — `on dispense [of <items>]`, `event-location`, `event-item`; checked in game
 - ✅ On Drop ⭐
 - ✅ On Egg Throw — `event-boolean` hatching, `event-number` hatches, `event-text` type
 - ✅ On Elytra Boost — `event-number` is the firework entity id
@@ -128,7 +128,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ On Entity Jump — Pumpkin has no entity jump event
 - ✅ On Entity Mount — `player` is set when a player mounts; `vehicle id`
 - ✅ On Entity Potion Effect — `effect name`, `effect duration`, `effect amplifier`
-- 🟡 On Entity Shoot Bow — fires for mobs from Pumpkin's bow goals; players' shots come from the arrow launch event (`on shoot`, `event-entity` is the shooter, `event-projectile`); the player path is not verified in-game (the test client can't hold and release a bow)
+- 🟡 On Entity Shoot Bow — `on <entity types> shooting bow|projectile`, `shooter`, `event-item`, `event-projectile`, force for mobs; a skeleton and a player are checked in game; `event-entity` is the shooter, and only the type of the projectile is known, because Pumpkin fires before it is in the world; no `event-slot`
 - ⛔ On Entity Transform — Pumpkin declares the transform event but never fires it (`Mob::transform` in `entity/mob/mod.rs` has no callers)
 - ✅ On Experience Change — `experience amount`
 - ⛔ On Experience Cooldown Change — wired in Carve, but never fires: Pumpkin 0.3.1 declares `PlayerExpCooldownChangeEvent` and nothing creates it
@@ -170,19 +170,19 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Jump — `on jump` (`player`): a rising edge of the jump bit (16) in the player input, so it fires once per press; players only (no mob jump event); verified in-game
 - ✅ On Kick — `on kick` — `player`, `event-text` (reason); can be cancelled
 - ✅ On Language Change — `on language change` — `player`, `event-text` (new locale)
-- 🟡 On Leash / Unleash — `on leash` and `on unleash` verified in-game; Pumpkin's unleash reason is always `unleashed`
-- 🟡 On Leaves Decay — `on leaves decay` can be cancelled; `event-location` is wired but not verified in-game (decay needs a random tick)
+- 🟡 On Leash / Unleash — `on leash|unleash [of <entity types>]` verified in-game; Pumpkin's unleash reason is always `unleashed`
+- ✅ On Leaves Decay — `on leaves decay|decaying`, can be cancelled; `event-block`, `event-location`; checked in game
 - ✅ On Level Change
 - 🟡 On Lightning Strike — `on lightning strike` can be cancelled; `event-location` works for lightning from Carve's `strike lightning` (verified in-game, runs after the script and can't be cancelled); Pumpkin fires its own event only for plugin lightning and skeleton traps
 - 🟡 On Loot Generate — `on loot generate` — `event-text` is the loot table; loot items are not exposed
 - ✅ On Love Mode Enter — `player` (the feeder), `event-number` (ticks in love) and `event-entity` (the animal); verified in-game
-- 🟡 On Move / Rotate ⭐ — `on move`, `event-location`, `past event-location`; only when the block changes, no rotate
+- 🟡 On Move / Rotate ⭐ — `on move` (when the block changes), `on turning around`, `on move or turn around`, `event-location`, `past event-location`, all checked in game for players; other entities (`on skeleton move`) have no event
 - ✅ On Move On — `on step on <block>` (also `walk on`, `move on`): runs when the player moves onto a different block that is `<block>`; `event-block`, `event-location`; verified in-game
 - ⛔ On Pathfind — Pumpkin has no pathfind event
 - ✅ On Physics — `on [block] physics` with `event-location`, can be cancelled; listened to only when a script uses it; verified in-game
 - ✅ On Pick Up ⭐ — `event-item` and `cancel event`; checked in game
 - ⛔ On Pig Zap — Pumpkin never fires its pig zap event
-- 🟡 On Piglin Barter — `on piglin barter` can be cancelled; `event-item` (input), `event-items` (drops), also `barter input` and `barter drops`; not verified in-game (needs a barter)
+- ✅ On Piglin Barter — `on piglin barter|bartering|trading`, can be cancelled; `barter input` and `barter drops`; checked in game
 - ✅ On Piston Extend — `event-text` is the direction and `event-location` the piston; verified in-game
 - ✅ On Piston Retract — `event-text` is the direction and `event-location` the piston; verified in-game
 - ✅ On Place
@@ -192,17 +192,17 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Player Deep Sleep — `on [player] deep sleep`: the player is still in bed 100 ticks after getting in; verified in-game
 - ✅ On Player GameMode Change
 - ✅ On Player Input — `on player input` — `event-text` is the input bits, `event-number` the same as a number (1 forward, 2 back, 4 left, 8 right, 16 jump, 32 sneak, 64 sprint)
-- 🟡 On Player Pick Item — `on player pick item|block|entity`, cancellable, verified in-game; no type filter (`on picking a diamond block`) and no slot values
-- 🟡 On Player Pickup Arrow — `on player pickup arrow` (`player`, `event-entity` the arrow, can be cancelled) is wired to Pumpkin's real pickup event; not verified in-game (needs an arrow stuck in the ground)
+- 🟡 On Player Pick Item — `on player pick item|block|entity` and with a type (`on picking a diamond block`), cancellable, checked in game; no slot values
+- ✅ On Player Pickup Arrow — `on [player] pick up an arrow`, `on arrow pickup` (`player`, `event-projectile`, can be cancelled); checked in game
 - 🟡 On Player Trade — `on player trade` with `event-item`: a click on the result slot of a merchant window; the trade itself and the villager are not known; not verified in-game
 - ✅ On Player World Change — `on world change`, `event-world`, `past event-world`; the nether and end are named `minecraft:the_nether` and `minecraft:the_end`
 - ✅ On Portal — `on portal` — `player` when the entity is a player
-- 🟡 On Portal Create — `on portal create` — `event-text` is the portal type and `event-location` the position; not verified in-game
+- 🟡 On Portal Create — `on portal create|creation` — `event-text` is the portal type and `event-location` the position; checked in game for a lit frame; Pumpkin fires it only for flint and steel and fire charges, without the player
 - ✅ On Portal Enter — `on portal enter` — `player` when the entity is a player
 - ✅ On Prepare Craft — `on preparing craft`, `event-item` (result) and `event-recipe`; cancellable
 - 🟡 On Pressure Plate / Trip — `on pressure plate` (also `trip`, `pressure plate press`): `event-location`, `event-power`, can be cancelled; verified in-game for plates; tripwires fire no event in Pumpkin
-- 🟡 On Projectile Collide — `on projectile collide` (`event-entity` the projectile, `event-hit-entity`, `event-location`) runs when an arrow hits an entity; not verified in-game; other projectiles fire no hit event
-- 🟡 On Projectile Hit ⭐ — no projectile type
+- 🟡 On Projectile Collide — `event-projectile`, `event-hit-entity`, `event-location`; checked in game with an arrow; Pumpkin fires hits only for arrows and tridents
+- 🟡 On Projectile Hit ⭐ — `event-projectile`, `victim`, `hit player`, `event-location`; checked in game with an arrow; Pumpkin fires it only for arrows and tridents, Carve adds wind charges
 - ✅ On Quit — player still known until the first wait
 - ⛔ On Ready Arrow — Pumpkin has no ready arrow event
 - 🟡 On Redstone — `on redstone` — `event-number` is the new power and `event-location` the block; verified in-game; the server only fires it for pressure plates
@@ -210,13 +210,13 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Resource Pack Request Response — `on resource pack response` — `player`, `event-text` (status)
 - ✅ On Respawn
 - ✅ On Resurrect Attempt — `on resurrect attempt` — `player` when the entity is a player; can be cancelled
-- 🟡 On Riptide — `on riptide` (`player`, `event-item`, can be cancelled) is wired to Pumpkin's real riptide event; not verified in-game (needs a riptide trident)
+- ✅ On Riptide — `on [use of] riptide [enchantment]` (`player`, `event-item`, can be cancelled); checked in game
 - ✅ On Script Load/Unload — `on load` and `on unload` (also `on script unload`); unload runs when the server stops and before `/carve reload`; verified in-game
 - ✅ On Send Command List — `on send command list` — `player`, `event-text` (command); can be cancelled
 - ✅ On Server List Ping — `on server list ping:`; `event-motd`, `event-max-players`, `event-players` can be set
 - ✅ On Server Start/Stop — `on load` / `on server start` and `on server stop` (also `server shutdown`); stop runs from the plugin unload, verified in-game
 - ⛔ On Sheep Regrow Wool — wired in Carve, but never fires: Pumpkin 0.3.1 declares `SheepRegrowWoolEvent` and nothing creates it
-- 🟡 On Shoot — `on shoot:` for mobs' bows and, through the arrow launch event, for players (`event-entity` the shooter, `event-projectile`); the player path is not verified in-game
+- 🟡 On Shoot — `on [projectile] shoot|launch` for arrows of mobs and players and for tridents, `shooter`, `projectile` (its type); player and skeleton checked in game; Pumpkin fires nothing for snowballs, eggs, pearls or shots from scripts
 - ✅ On Sign Change — `on sign change:`; `event-line-1` to `event-line-4` can be set
 - ✅ On Slime Split — verified in-game
 - ✅ On Smelt — `on smelt:`; `event-source`, `event-result`, `event-block`
@@ -298,7 +298,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Enforce Whitelist — kicks online players who are not whitelisted or op
 - ✅ Entity Despawn — `despawn`, `remove` or `delete` an entity
 - 🟡 Entity Visibility (players only: `hide p from q`, `reveal p to q`)
-- 🟡 Equip — `equip <entity> with <up to 4 items>`, `make <entity> wear ...` for players and mobs; no `unequip`
+- ✅ Equip — `equip`, `make <entity> wear`, `unequip <items> from <entities>`, `unequip <entities>'s armor|equipment`; players and mobs, item data is kept; checked in game
 - ✅ Equippable Component - Dispense — `allow/prevent ... to be dispensed`, on an item variable or `player's tool`; verified in-game with a dispenser
 - ✅ Equippable Component - Equip On Entities — `allow ... to be equipped onto entities`, on an item variable or `player's tool`; verified in-game by right-clicking a husk
 - ✅ Equippable Component - Lose Durability — `make ... lose durability when injured` (or `not`), on an item variable or `player's tool`; verified in-game
@@ -361,7 +361,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Make Sign Glow — front text of the sign at a location
 - ✅ Message — `send ... [to ...]`, `message "x" [to ...]`, `send ... to all players`
 - ✅ op/deop ⭐ — `op player`, `deop player`
-- 🟡 Open Book — `open book of player's tool to %player%` shows a held book with its text; a book kept in a variable has no title or pages; verified in-game
+- ✅ Open Book — `open book of player's tool to %player%`, and `open book {_b} to player` for a written book in a variable, with its pages; checked in game
 - ✅ Open/Close Inventory — `open {_gui} to player`, `open chest with 3 rows named "x" to player`, `close inventory of player`, `close gui of player`
 - ✅ Open/Close Lid — `open lid of {_chest}`, `close {_chest}'s lid`: shown to players within 64 blocks; verified in-game
 - ✅ Pathfind — to a location or entity, `at speed`; Carve keeps steering for up to a minute; `stop pathfinding`
@@ -369,7 +369,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Play Dead — `make {_axolotl} start/stop playing dead` changes how it looks to players nearby; the server does not treat it as playing dead, and players who arrive later do not see it; verified in-game
 - 🟡 Play Effect — particles, plus named world effects (`play bone meal at`, `dispenser smoke`, `ender signal`, ...) and entity effects (`show love hearts on`); effects with data such as record or instrument, and the per-player and radius forms of the new names, are not there; verified in-game
 - 🟡 Play or Draw an Effect — particles with `spread`, `offset x, y, z`, `speed`, `extra`, `force`; dust color, block and item data (see syntax/skbee-particles-display.md)
-- 🟡 Play Sound ⭐ (volume, pitch, location, via `playsound`; no categories)
+- ✅ Play Sound ⭐ — volume, pitch, category, seed, several sounds, at a location or following an entity, for chosen players; category, seed and entity checked in game
 - ⛔ Player Info Visibility — Skript hides the player names and count in the server list; Pumpkin 0.3.1 `net/java/status.rs` copies only the MOTD, favicon, maximum and online count back from the ping event, and always sends the name sample from `server/connection_cache.rs`
 - ✅ Player Visibility — `hide %player% [from %player%]`, `reveal %player% [to %player%]`
 - ✅ Poison/Cure — `poison %player/entity% [for %timespan%]`, `cure %player/entity%`; verified in-game
@@ -393,7 +393,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Send Block Change — `make <player> see <location> as <block>`, `... as original block`
 - ✅ Send Resource Pack — `send resource pack "url" [with hash "sha1"] to %player%` (Java players)
 - 🟡 Shear — `shear <sheep>`, `unshear <sheep>` (sheep only; mooshrooms and snow golems have no state in the API; no wool drop)
-- 🟡 Shoot — `shoot %entitytype% from %entity% [at speed n]`, `make %entity% shoot %entitytype%` and the `shoot ... :` section (already there before); `from` is needed outside the section and there is no direction argument
+- ✅ Shoot — `shoot %entitytypes% [from %entities/locations%] [at speed n] [direction]`, `make %entity% shoot`; the shooter is the owner, so `attacker` is right; default speed is 1 (Skript: 5); no `on shoot` event for it; checked in game
 - ✅ Silence Entity — `silence <entity>`, `unsilence`, `make <entity> silent`
 - ✅ Sort — `sort {x::*} [in ascending|descending order] [by|based on <expression with input>]`
 - 🟡 Spawn ⭐ — `spawn of world "x"` (a location), `teleport player to spawn`; `set spawn of world "x" to <location>` runs `setworldspawn`, which only reaches the main world
@@ -403,7 +403,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Strider Shivering — no strider API
 - ✅ Suppress Type Hints (Experimental) — runs its body; Carve has no type hints
 - ✅ Swing Hand — `make <living entity> swing [main|off] hand`
-- 🟡 Tame / Untame — `tame <wolf or cat>` (the player who ran the trigger becomes the owner), `untame`; horses and parrots have no state in the API
+- ✅ Tame / Untame — wolf, cat, parrot, horse, donkey, mule, llama, trader llama; the player who ran the trigger becomes the owner; horse (both ways), parrot and llama checked in game
 - ✅ Teleport — to x, y, z or a location; entities too
 - ✅ Text Display Drop Shadow — `apply drop shadow to <text display>`, `remove drop shadow from ...`
 - ✅ Text Display See Through Blocks — `make <text display> visible through blocks`, `prevent ... from being visible through blocks`
@@ -418,9 +418,9 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Update Block — `update {_loc} as "..." without physics updates`, verified in-game
 - ✅ Vectors - Rotate Around Vector — `rotate {v} around vector(0, 1, 0) by 45` (variables and list variables)
 - ✅ Vectors - Rotate around XYZ — `rotate {v} around the x|y|z-axis by 90` (variables and list variables)
-- 🟡 Vehicle — `make <entity> ride <entity>`, `make <entity> dismount` for any entity; `eject` of passengers works for players only
+- ✅ Vehicle — `make <entity> ride <entity>`, `make <entity> ride a saddled pig` (spawns it), `eject passengers of <entity>`, dismount; checked in game
 - 🟡 Wake And Sleep — players only; sleeping verified in-game, waking is not; Pumpkin's tick wakes the player again when it does not count the time as night (seen in testing even after `time set`)
-- 🟡 Zombify Villager — `zombify <villager>` swaps it for a zombie villager at the same spot with its name and health (Pumpkin has no conversion call); no `unzombify ... in <timespan>`
+- ✅ Zombify Villager — `zombify <villager>` (keeps name, job, level), `unzombify <zombie villager> [in <timespan>]` through the cure of the game; checked in game
 
 ## Conditions (170)
 
@@ -482,7 +482,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Has Potion Effect ⭐ — `player has potion effect speed`, `player doesn't have potion effect speed`
 - ✅ Has Resource Pack — `player has a resource pack` (set when the pack finishes loading)
 - ✅ Has Scoreboard Tag — verified in-game
-- 🟡 Ignition Process — creepers with a lit fuse (checked in game); primed TNT is not in the plugin API
+- ✅ Ignition Process — creepers with a lit fuse (checked in game)
 - ✅ In The Past/Future
 - ✅ Is a Script Command — `command "hello" is a script command`
 - ✅ Is a Skript command — `the command "x" is a script command`, checks Carve's own command table
@@ -492,10 +492,10 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Is Banned — `"Name" is banned`, by name, UUID or IP address, read from Pumpkin's ban list
 - ✅ Is Bed/Anchor Spawn — `the respawn location is a bed spawn` / `a respawn anchor spawn`, from the block at the respawn point
 - ✅ Is Block — `block at <loc> is stone`
-- 🟡 Is Block Redstone Powered — reads the `powered`, `power` or `lit` property (levers, doors, lamps, repeaters, wire; checked in game); a solid block that is only powered through a neighbour has no such property and reads as not powered
+- 🟡 Is Block Redstone Powered — the block's own state, and power from the blocks next to it, also through a solid block; plain and `indirectly` give the same answer, so direct and indirect power are not told apart; checked in game
 - ✅ Is Blocking — `player is blocking [with a shield]`, checked in game
 - ✅ Is Burning
-- 🟡 Is Charged — creepers (struck by lightning) are checked in game; a crossbow in the main hand reads the `charged_projectiles` component, which the test bot can't load
+- 🟡 Is Charged — creepers and withers are checked in game (a wither is charged at half health, as in the game); a wither skull has no such data in the plugin API
 - ⛔ Is Charging Fireball — Pumpkin 0.3.1 keeps the charging flag in the ghast's tracked data only (`mob/ghast.rs` `set_charging`); `mob-data` has no ghast and plugins can't read tracked data
 - ✅ Is Climbing — the server's climbing state, checked on a ladder
 - ✅ Is Conditional — `{_block} is conditional`, the command block's `conditional` property
@@ -510,7 +510,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Is Fish Hook in Open Water — not done: the fishing bobber can be found by proximity and vanilla's open-water scan run with `get-block`, but the fish event's hook id is always nil, so the bobber can't be matched to the event
 - ✅ Is Flammable — table built from Pumpkin's `blocks.json` (blocks fire can burn; items count through the block they place)
 - ✅ Is Flying ⭐ — reads the live flying flag of the player
-- 🟡 Is From A Mob Spawner — `{_mob} is from a spawner`: Carve tags the entities the spawner events report, so only mobs spawned while it runs count; only the not-from-a-spawner case is checked in game (the test server has no spawner that spawns)
+- 🟡 Is From A Mob Spawner — `{_mob} is from a spawner`: both answers checked in game; Carve remembers the mobs its spawner events report, so mobs from before a restart are not known
 - ✅ Is Frozen — fully frozen at 140 freeze ticks
 - ✅ Is Fuel — table built from Pumpkin's `items.json` (fuel component)
 - ✅ Is Gliding
@@ -519,14 +519,14 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Is In Love — `ageable-data.in-love-ticks` exists, but Pumpkin's host hard-codes it to 0, so it can never read true
 - ✅ Is in World
 - ⛔ Is Incendiary — only `explosion-prime-event-data.fire` carries it, and Pumpkin fires that event for TNT only; no fireball or entity query exists
-- 🟡 Is Infinite — potion effect values (`infinite potion effect of ...`) are exact; for a player's active effect it reads duration 0, which is how Pumpkin's plugin API reports an infinite effect (not checked in game)
+- ✅ Is Infinite — potion effect values, active effects of players and mobs, and time spans (`an eternity`); checked in game
 - ⛔ Is Interactable — Skript's condition is about mannequins; the plugin API has no interactable state (mannequins themselves: see [syntax/mannequins.md](syntax/mannequins.md))
 - ✅ Is Invisible
 - ✅ Is Invulnerable
 - 🟡 Is Jumping — players: follows the jump statistic, true for 10 ticks after it grows (the first check of a player only takes a baseline); the test bot can't make the server count a jump, so only the not-jumping case is checked in game
 - ⛔ Is Leashed — the plugin API only has the leash and unleash events (no state query), so a lead made before Carve loaded can't be seen
 - ✅ Is Loaded — `world "x" is loaded`, `chunk at player is loaded` (the chunk must be loaded already, which is how `get-chunk` answers)
-- 🟡 Is Lootable — containers read the `LootTable` key of their block entity; only the no-table case is checked in game (Pumpkin's console can't give a chest a loot table); entities are not readable
+- ✅ Is Lootable — mobs, container vehicles, and blocks that can hold a loot table; both answers checked in game
 - 🟡 Is Member/Owner of Region — `is an owner of bound`, `is a member of bound` (Carve bounds, not WorldGuard)
 - ✅ Is Normalized — `vector(1, 0, 0) is normalized`
 - ✅ Is Occluding — a full cube with opacity 15, read from the placed block's state
@@ -543,8 +543,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Is Preferred Tool — `diamond pickaxe is the preferred tool for <block>` (vanilla tool rules)
 - ✅ Is Pressing Key — `player is pressing the jump key` (forward, backward, left, right, jump, sneak, sprint), from the input packets
 - ✅ Is Responsive — `{_interaction} is responsive`
-- 🟡 Is Riding — players and other entities, `is riding a pig` compares the vehicle's type; only the not-riding case is checked in game (the test bot can't mount)
-- 🟡 Is Riptiding — the server's spin state; only the not-riptiding case is checked in game (the test bot can't riptide)
+- ✅ Is Riding — anything, a type, `a saddled pig` or one entity; checked in game
+- ✅ Is Riptiding — the server's spin state; both answers checked in game
 - ✅ Is Saddled — `{_pig} is saddled` (something in the saddle slot)
 - 🟡 Is Screaming — endermen only (goats have no data in the plugin API); only the not-screaming case is checked in game
 - ✅ Is Script Loaded — `script "shop" is loaded`
@@ -564,7 +564,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Is Transparent — block or item types (opacity 0), and placed blocks by their own state
 - ✅ Is Unbreakable — any item value; slot and held items checked in game
 - 🟡 Is Using Experimental Feature — `feature "bundle" is enabled` reads the enabled datapacks (Pumpkin's feature flags come from them); `vanilla` and a disabled feature are checked in game, an enabled one is not
-- ✅ Is Valid — `x is valid` (online player, set value)
+- 🟡 Is Valid — `x is valid`: an online player or any set value; an entity that died or was removed still counts as valid (found in game), and scripts are not checked
 - ✅ Is Wearing — `player is wearing diamond helmet`; armor, body and saddle slots of players and mobs
 - ✅ Is Whitelisted — `player is whitelisted`, `"Name" is not on the whitelist`
 - ✅ Is Within — two corners, a world, a chunk (`within chunk at player`) or a world border (`within world border of world`)
@@ -578,8 +578,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Panda Is Rolling — no panda data in the plugin API
 - ⛔ Panda Is Scared — no panda data in the plugin API
 - ⛔ Panda Is Sneezing — no panda data in the plugin API
-- 🟡 Potion Effect - Has Icon — `player's speed effect has an icon`; players only, the effect is named by type
-- 🟡 Potion Effect - Has Particles — `player's speed effect has particles`; players only, the effect is named by type
+- ✅ Potion Effect - Has Icon — `{_effect} has an icon`, also `player's speed effect has an icon`; both answers checked in game
+- ✅ Potion Effect - Has Particles — `{_effect} has particles`, also `player's speed effect has particles`; players and mobs, both answers checked in game
 - ✅ Potion Effect - Is Ambient — verified in-game with `apply ambient potion effect`
 - ✅ Potion Effect Type - Is Instant — effect names as text, covers instant health, instant damage and saturation
 - ✅ PvP — `pvp is enabled [in world]`, from the pvp game rule
@@ -1031,7 +1031,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Sent Command List — `command list` in `on send command list`: remove, set, delete; nothing can be added; verified in-game
 - ✅ Server Icon — `load the server icon from file "icon.png"`, `set the server icon to the last loaded server icon` in `on server list ping`
 - ✅ Sets — `all <type>s` / `every <type>` for the named-value types (difficulties, moon phases, boss bar styles...)
-- ✅ Shooter — `shooter` in `on shoot` (the mob that shot)
+- 🟡 Shooter — `shooter` in `on shoot`; `shooter of <projectile>` does not exist: the plugin API does not give the owner
 - ✅ Shuffled List ⭐ — `shuffled {x::*}`
 - ✅ Sign Text — `line 2 of`, `1st line of`, `lines of` a sign, with `the front|back side`: read, set, delete one line with colours; the text is in the block data on the server, checked in game
 - 🟡 Simulation Distance — `simulation distance`, read only
@@ -1154,7 +1154,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ For Each Loop — `for each {_x} in {list::*}:` (sets `{_x}` every round) and `for each <type> in ...:` as `loop`
 - ✅ Locally Suppress Warning — accepted; Carve prints none of those warnings, so there is nothing to silence
 - ✅ Loop — times, lists, all players, values
-- 🟡 Shoot — `shoot <projectile> [from <entity>] [at speed <n>]:` spawns and launches it and runs the body with it; the plugin API cannot set the owner, so hits are not credited and `on shoot` does not fire; the one-line forms `shoot <kind> from <entity> [at speed n]` and `make <entity> shoot <kind> [at speed n]` spawn the projectile at the shooter's eyes with that speed and set `last shot <kind>` (players only)
+- ✅ Shoot — `shoot <projectile> [from <entities/locations>] [at speed <n>] [direction]:` runs the body for each shot with it; the shooter is the owner; default speed 5; `on shoot` does not fire for it; checked in game
 - ✅ Spawn ⭐ — `spawn <mob> at <place>:` with `event-entity` in the body
 - ✅ Suppress Type Hints (Experimental) — runs its body; Carve has no type hints to hide
 - ✅ While Loop
@@ -1286,7 +1286,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Item Component — a named value: plain words or `"text" parsed as item component`; compares with text; usable as a function parameter type
 - ✅ Item Display Transforms — a named value: plain words or `"text" parsed as item display transforms`; compares with text; usable as a function parameter type
 - ✅ Item Flag — a named value: plain words or `"text" parsed as item flag`; compares with text; usable as a function parameter type
-- 🟡 Item Rarity — a text value (`common` to `epic`), no own type; usable as a function parameter type
+- ✅ Item Rarity — a named value: `common` to `epic`, plain words or `"text" parsed as item rarity`; compares with text; usable as a function parameter type
 - ✅ Item Type — Minecraft ids, checked at load; usable as a function parameter type (in-game: called with `diamond sword`)
 - 🟡 Living Entity — works as a function parameter type (no extra checks); no value of its own
 - ✅ Location — no yaw/pitch
