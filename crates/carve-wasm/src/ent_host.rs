@@ -38,14 +38,14 @@ impl WasmHost<'_> {
                 Some(l) => defer(move || async move {
                     l.damage(1.0e9, DamageType::GenericKill).await;
                 }),
-                None => e.remove(),
+                None => take_away(e),
             }
         }
     }
 
     pub(super) fn entity_remove(&mut self, r: &EntityRef) {
         if let Some(e) = self.find_entity(&r.uuid) {
-            e.remove();
+            take_away(e);
         }
     }
 
@@ -149,4 +149,21 @@ pub(super) fn find_entity_late(id: &str) -> Option<Entity> {
         .get_all_worlds()
         .into_iter()
         .find_map(|w| w.get_entity_by_uuid(parsed))
+}
+
+/// Removing something with passengers makes the server tell plugins about each
+/// dismount, and `remove` waits for the answer: the server would lock. So the
+/// passengers get off first, through the call that does not wait.
+fn take_away(e: pumpkin_plugin_api::world::Entity) {
+    if e.get_passengers().is_empty() {
+        e.remove();
+        return;
+    }
+    defer(move || async move {
+        e.eject_passengers().await;
+        // A script that cancels the dismount keeps the vehicle.
+        if e.get_passengers().is_empty() {
+            e.remove();
+        }
+    });
 }
