@@ -515,6 +515,9 @@ ext!(
         if let Some(n) = out_num(out, 1) {
             d.num_hatches = n.clamp(0.0, 255.0) as u8;
         }
+        if let Some((_, Value::Text(kind))) = out.iter().rev().find(|(k, _)| *k == 2) {
+            d.hatching_type = crate::finish::hatch_kind(&d.hatching_type, kind);
+        }
     }
 );
 

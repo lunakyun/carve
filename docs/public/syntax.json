@@ -3185,6 +3185,19 @@
     },
     {
       "category": "effect",
+      "description": "Keeps the indices of the list, also when each value is transformed. Without `keyed` the result is numbered.",
+      "example": "set {_double::*} to keyed {_scores::*} transformed using [input * 2]",
+      "id": "set-keyed",
+      "name": "Copy a list with its indices",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "set %list variable% to keyed %list variable% [(transformed|mapped) (using|with) [<expression>]]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Copies a variable, including every item of a list, into another variable.",
       "example": "",
       "id": "copy_variable",
@@ -5625,6 +5638,19 @@
         "unsilence %object%",
         "make %object% silent",
         "make %object% not silent"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "`input` is each element and `input index` its index while the expression runs.",
+      "example": "sort {_names::*} based on length of input",
+      "id": "sort-by",
+      "name": "Sort a list by something",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "sort %list variable% [in (ascending|descending) order] (by|based on) <expression>"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9516,6 +9542,21 @@
     },
     {
       "category": "expression",
+      "description": "Every kind of block, or each kind behind an item name like `sword`.",
+      "example": "loop items of type sword:\n    give loop-value to player",
+      "id": "items-of-type",
+      "name": "Blocks and items of a type",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "all [[of] the] blocks",
+        "every block",
+        "[all [[of] the]|the|every] (block|item)[s] of type[s] %items%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The author, title and pages of a written book. They work on the held item (`player's tool`) and can be set; setting them on any held item makes it carry book content.",
       "example": "set book title of player's tool to \"Rules\"\nset page 1 of player's tool to \"Be nice\"",
       "id": "book_values",
@@ -9688,6 +9729,21 @@
         "chunk at %location%",
         "chunk at %number%, %number% [in %world%]",
         "chunks in radius %number% around %location|chunk%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The chunk each place, block, entity or player is in, or every loaded chunk of a world.",
+      "example": "loop loaded chunks of player's world:\n    broadcast \"%loop-value%\"",
+      "id": "chunks-of",
+      "name": "Chunks",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[[all [of]] the] chunks (of|at) %locations%",
+        "%locations%'s chunk[s]",
+        "[[all [of]] the] loaded chunks (of|in) %worlds%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -10674,6 +10730,21 @@
       "page": "syntax/blocks-items-effects",
       "patterns": [
         "[event-]initiator[( |-)inventory]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "In `transformed using [..]`, `where [..]`, `sorted by` and `transform`: the element, the element when it is of a type, and its index when the list is a variable.",
+      "example": "set {_names::*} to {_scores::*} transformed using [\"%input index%: %input%\"]",
+      "id": "input-index",
+      "name": "Input and its index",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "input",
+        "%type% input",
+        "input index"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -12652,6 +12723,20 @@
     },
     {
       "category": "expression",
+      "description": "The elements of a list that are of a type: players, entities, items, blocks, locations, worlds, dates, timespans, vectors, colors, chunks, inventories, game modes and the other named types.",
+      "example": "send \"%players within {_list::*}%\"",
+      "id": "typed-within",
+      "name": "Values of a type in a list",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] (%type%|value[s]) within %objects%",
+        "[the] %types% in %list variable%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "A global (saved) or local (`_`) variable. `<none>` when never set.",
       "example": "set {_x} to {coins::%uuid of player%}",
       "id": "variable",
@@ -12734,6 +12819,19 @@
       "patterns": [
         "[the] (walk[ing]|fl(y[ing]|ight)) speed of %player%",
         "%player%'s (walk[ing]|fl(y[ing]|ight)) speed"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "True or false: any condition that works after `if`.",
+      "example": "send \"flying: %whether player is flying%\"",
+      "id": "whether-condition",
+      "name": "Whether",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "whether <condition>"
       ],
       "since": "unreleased",
       "source": "hand"

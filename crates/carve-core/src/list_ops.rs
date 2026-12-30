@@ -11,6 +11,27 @@ use crate::lexer::Tok;
 /// Local variable that holds `input` while a `where` filter runs. The
 /// control character keeps scripts from clashing with it.
 pub const INPUT_KEY: &str = "_\u{1}input";
+/// Its index, when the list is a variable.
+pub const INDEX_KEY: &str = "_\u{1}input index";
+
+/// `input` and `input index` as the variables that hold them.
+pub(crate) fn input_toks(toks: &[Tok]) -> Vec<Tok> {
+    let mut out = Vec::with_capacity(toks.len());
+    let mut it = toks.iter().peekable();
+    while let Some(t) = it.next() {
+        out.push(match t {
+            Tok::Word(w) if w.eq_ignore_ascii_case("input") => {
+                if it.next_if(|n| n.is_lit("index")).is_some() {
+                    Tok::Var(INDEX_KEY.into())
+                } else {
+                    Tok::Var(INPUT_KEY.into())
+                }
+            }
+            t => t.clone(),
+        });
+    }
+    out
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ListSrc {
@@ -115,6 +136,7 @@ pub fn looks_like_list_op(toks: &[Tok], env: &Env) -> bool {
         || crate::skbee_raytrace_world::is_list_expr(toks)
         || crate::potions_particles_queues::is_list_expr(toks)
         || crate::finish::is_list_expr(toks)
+        || crate::value_forms::is_list_expr(toks)
         || crate::conditions_mobs_items::is_list_expr(toks)
         || crate::entity_block_properties::is_list_expr(toks)
         || crate::block_state_lists::is_list_expr(toks)
@@ -316,12 +338,9 @@ pub(crate) fn parse_filter(toks: &[Tok], env: &Env) -> Result<Cond, String> {
         .enumerate()
         // `player input` is just `input`.
         .filter(|(i, t)| !(t.is_lit("player") && toks.get(i + 1).is_some_and(|n| n.is_lit("input"))))
-        .map(|(_, t)| t)
-        .map(|t| match t {
-            Tok::Word(w) if w.eq_ignore_ascii_case("input") => Tok::Var(INPUT_KEY.into()),
-            t => t.clone(),
-        })
+        .map(|(_, t)| t.clone())
         .collect();
+    let toks = input_toks(&toks);
     let mut ors = Vec::new();
     for or_part in toks.split(|t| t.is_lit("or")) {
         let mut ands = Vec::new();
@@ -355,6 +374,11 @@ pub(crate) fn parse_filter(toks: &[Tok], env: &Env) -> Result<Cond, String> {
 }
 
 fn filter_atom(toks: &[Tok], env: &Env) -> Result<Cond, String> {
+    // Comparisons first, then every other condition.
+    compare_atom(toks, env).or_else(|e| crate::value_forms::any_cond(toks, env).ok_or(e))
+}
+
+fn compare_atom(toks: &[Tok], env: &Env) -> Result<Cond, String> {
     let bad = || {
         "can't understand the 'where' condition (try 'input > 2', 'input is \"a\"', 'input contains \"a\"')"
             .to_string()
@@ -445,6 +469,36 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Option<Result<Effect, String>> {
             Some(parse_src_all(toks.get(3..)?, env, true).map(|s| Effect::SetList(v, s)))
         }
         "sort" => {
+            // `sort {x::*} [in descending order] by|based on <key>`
+            if let Some(by) = toks
+                .iter()
+                .position(|t| t.is_lit("by") || t.is_lit("based"))
+                .filter(|i| *i >= 2)
+            {
+                let key = by + 1 + usize::from(toks.get(by + 1).is_some_and(|t| t.is_lit("on")));
+                let order = toks.get(2..by)?;
+                let down = order.iter().any(|t| t.is_lit("descending"));
+                if !order.iter().all(|t| {
+                    ["in", "order", "ascending", "descending"]
+                        .iter()
+                        .any(|w| t.is_lit(w))
+                }) {
+                    return None;
+                }
+                return Some(
+                    parse_expr(&input_toks(toks.get(key..).unwrap_or_default()), env).map(|key| {
+                        let sorted = ListSrc::SortedBy(Box::new(ListSrc::Var(v.clone())), Box::new(key));
+                        Effect::SetList(
+                            v,
+                            if down {
+                                ListSrc::Reversed(Box::new(sorted))
+                            } else {
+                                sorted
+                            },
+                        )
+                    }),
+                );
+            }
             let tail: Vec<String> = toks.get(2..)?.iter().filter_map(|t| word(Some(t))).collect();
             if tail.len() != toks.len() - 2 {
                 return None;

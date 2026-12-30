@@ -838,6 +838,7 @@ impl WasmHost<'_> {
             ArmorSlot::Chestplate => EquipmentSlot::Chest,
             ArmorSlot::Leggings => EquipmentSlot::Legs,
             ArmorSlot::Boots => EquipmentSlot::Feet,
+            ArmorSlot::Body | ArmorSlot::Saddle => return None,
         };
         let stack = self.get(p)?.as_entity().as_living()?.get_equipment(slot)?;
         let key = stack.get_registry_key();
@@ -3693,6 +3694,12 @@ ext_event!(
             if *b {
                 d.num_hatches = d.num_hatches.max(1);
             }
+        }
+        if let Some((_, Value::Num(n))) = o.set.iter().rev().find(|(slot, _)| *slot == 1) {
+            d.num_hatches = n.clamp(0.0, 255.0) as u8;
+        }
+        if let Some((_, Value::Text(kind))) = o.set.iter().rev().find(|(slot, _)| *slot == 2) {
+            d.hatching_type = finish::hatch_kind(&d.hatching_type, kind);
         }
     }
 );

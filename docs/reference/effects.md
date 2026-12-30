@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 251 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 253 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -700,6 +700,20 @@ request cookie "rank" from player
 ```
 
 Since **unreleased** · Guide: [server-links](../syntax/server-links.md)
+
+## Copy a list with its indices {#set-keyed}
+
+```carve
+set %list variable% to keyed %list variable% [(transformed|mapped) (using|with) [<expression>]]
+```
+
+Keeps the indices of the list, also when each value is transformed. Without `keyed` the result is numbered.
+
+```carve
+set {_double::*} to keyed {_scores::*} transformed using [input * 2]
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Copy variable {#copy_variable}
 
@@ -3148,6 +3162,20 @@ silence last spawned entity
 ```
 
 Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+
+## Sort a list by something {#sort-by}
+
+```carve
+sort %list variable% [in (ascending|descending) order] (by|based on) <expression>
+```
+
+`input` is each element and `input index` its index while the expression runs.
+
+```carve
+sort {_names::*} based on length of input
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Sort list {#sort}
 

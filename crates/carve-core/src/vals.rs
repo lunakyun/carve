@@ -24,6 +24,7 @@ pub enum VExpr {
     Comp(Box<CompExpr>),
     Server(Box<SrvExpr>),
     Fin(Box<FinExpr>),
+    Form(Box<crate::value_forms::FormExpr>),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -38,6 +39,7 @@ pub enum VFx {
     Comp(Box<CompFx>),
     Server(Box<SrvFx>),
     Fin(Box<FinFx>),
+    Keyed(Box<crate::value_forms::KeyedSet>),
 }
 
 impl VExpr {
@@ -47,6 +49,7 @@ impl VExpr {
             VExpr::Source(_) | VExpr::Equip(_) => Ty::Object,
             VExpr::Node(n) => n.ty(),
             VExpr::List(l) => l.ty(),
+            VExpr::Form(f) => f.ty(),
             VExpr::Comp(c) => c.ty(),
             VExpr::Server(s) => s.ty(),
             VExpr::Fin(f) => f.ty(),
@@ -69,6 +72,9 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
         return Ok(Some(e));
     }
     if let Some(e) = st::parse_effect(toks, env)? {
+        return Ok(Some(e));
+    }
+    if let Some(e) = crate::value_forms::parse_effect(toks, env)? {
         return Ok(Some(e));
     }
     finish::parse_effect(toks, env)
@@ -110,6 +116,9 @@ impl P<'_> {
                 }
             }
             _ => {}
+        }
+        if let Some(e) = self.form_head(lw)? {
+            return Ok(Some(e));
         }
         if let Some(e) = self.fin_head(lw)? {
             return Ok(Some(e));
@@ -260,6 +269,7 @@ impl Engine {
             VExpr::Comp(c) => self.comp_eval(c, ex, host),
             VExpr::Server(s) => self.things_eval(s, ex, host),
             VExpr::Fin(f) => self.fin_eval(f, ex, host),
+            VExpr::Form(f) => self.form_eval(f, ex, host),
         }
     }
 
@@ -286,6 +296,7 @@ impl Engine {
             VFx::Comp(f) => self.comp_effect(f, ex, host),
             VFx::Server(f) => self.things_effect(f, ex, host),
             VFx::Fin(f) => self.fin_effect(f, ex, host),
+            VFx::Keyed(k) => self.keyed_set(k, ex, host),
         }
     }
 }

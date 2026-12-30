@@ -1035,6 +1035,10 @@ impl P<'_> {
                 return Err("expected a property after 's, like player's location".into());
             };
             let lw = w.to_ascii_lowercase();
+            if let Some(ne) = self.form_poss(&e) {
+                e = ne;
+                continue;
+            }
             if let Some(ne) = self.fin_poss(&e) {
                 e = ne;
                 continue;

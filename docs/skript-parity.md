@@ -17,18 +17,18 @@ event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, pe
 
 | Category | Total | ✅ | 🟡 | ⬜ | ⛔ |
 |---|--:|--:|--:|--:|--:|
-| Events | 186 | 138 | 35 | 1 | 12 |
-| Effects | 161 | 117 | 23 | 0 | 21 |
-| Conditions | 170 | 120 | 24 | 0 | 26 |
-| Expressions | 547 | 365 | 118 | 1 | 63 |
+| Events | 186 | 138 | 30 | 1 | 17 |
+| Effects | 161 | 118 | 22 | 0 | 21 |
+| Conditions | 170 | 124 | 20 | 0 | 26 |
+| Expressions | 547 | 395 | 89 | 1 | 62 |
 | Sections | 11 | 10 | 1 | 0 | 0 |
 | Structures | 8 | 8 | 0 | 0 | 0 |
 | Functions | 45 | 44 | 1 | 0 | 0 |
-| Types | 126 | 96 | 23 | 0 | 7 |
-| **All** | **1254** | **898** | **225** | **2** | **129** |
+| Types | 126 | 97 | 24 | 0 | 5 |
+| **All** | **1254** | **934** | **187** | **2** | **131** |
 
-Counting 🟡 as half, Carve covers about **81%** of core Skript by entry count.
-Leaving out the ⛔ entries that Pumpkin does not allow, it covers about **90%** of what can be done on Pumpkin.
+Counting 🟡 as half, Carve covers about **82%** of core Skript by entry count.
+Leaving out the ⛔ entries that Pumpkin does not allow, it covers about **91%** of what can be done on Pumpkin.
 By real-world use the number is much higher: the common core (events, variables, loops, conditions,
 functions, commands) is mostly done, and most ⬜ entries are niche (pandas, brewing stands, loot tables).
 
@@ -131,11 +131,11 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 On Entity Shoot Bow — fires for mobs from Pumpkin's bow goals; players' shots come from the arrow launch event (`on shoot`, `event-entity` is the shooter, `event-projectile`); the player path is not verified in-game (the test client can't hold and release a bow)
 - ⛔ On Entity Transform — Pumpkin declares the transform event but never fires it (`Mob::transform` in `entity/mob/mod.rs` has no callers)
 - ✅ On Experience Change — `experience amount`
-- 🟡 On Experience Cooldown Change — wired; Pumpkin 0.3.1 declares `PlayerExpCooldownChangeEvent` but nothing creates it
+- ⛔ On Experience Cooldown Change — wired in Carve, but never fires: Pumpkin 0.3.1 declares `PlayerExpCooldownChangeEvent` and nothing creates it
 - ✅ On Experience Spawn — `on experience spawn` (`event-location`, `event-entity`); Pumpkin 0.2.2 sends the numeric registry id in the entity spawn event, so Carve matches id 50 for the orb; verified in-game
 - ✅ On Explode — entity and block explosions; `explosion yield`, `explosion x/y/z`
 - ✅ On Explosion Prime — `explosion radius`, `explosion fire`
-- 🟡 On Fade — wired; Pumpkin 0.3.1 declares `BlockFadeEvent` but nothing creates it
+- ⛔ On Fade — wired in Carve, but never fires: Pumpkin 0.3.1 declares `BlockFadeEvent` and nothing creates it
 - ✅ On Firework Explode — `event-entity`
 - ✅ On First Join ⭐ — `on first join`; Carve remembers players in `carve.redb`
 - ✅ On Fishing — `fishing state`, `caught type`, `fishing xp`
@@ -215,7 +215,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Send Command List — `on send command list` — `player`, `event-text` (command); can be cancelled
 - ✅ On Server List Ping — `on server list ping:`; `event-motd`, `event-max-players`, `event-players` can be set
 - ✅ On Server Start/Stop — `on load` / `on server start` and `on server stop` (also `server shutdown`); stop runs from the plugin unload, verified in-game
-- 🟡 On Sheep Regrow Wool — wired; Pumpkin 0.3.1 declares `SheepRegrowWoolEvent` but nothing creates it
+- ⛔ On Sheep Regrow Wool — wired in Carve, but never fires: Pumpkin 0.3.1 declares `SheepRegrowWoolEvent` and nothing creates it
 - 🟡 On Shoot — `on shoot:` for mobs' bows and, through the arrow launch event, for players (`event-entity` the shooter, `event-projectile`); the player path is not verified in-game
 - ✅ On Sign Change — `on sign change:`; `event-line-1` to `event-line-4` can be set
 - ✅ On Slime Split — verified in-game
@@ -238,7 +238,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Throwing of an Egg — `on throwing of an egg:`; `event-hatching` and `event-hatches` can be set
 - ✅ On Tool Change — `on tool change:` — `event-previous-slot`, `event-new-slot`, `event-item` (the new tool) and `past event-item`; verified in-game
 - ✅ On Unknown Command Execution — `on unknown command`: `event-text` is the command, cancel it or `set the unknown command message to "..."`; verified in-game
-- 🟡 On Vault Display Item — wired; Pumpkin 0.3.1 declares `VaultDisplayItemEvent` but nothing creates it
+- ⛔ On Vault Display Item — wired in Carve, but never fires: Pumpkin 0.3.1 declares `VaultDisplayItemEvent` and nothing creates it
 - ✅ On Vehicle Collision — `on vehicle collision:`; `event-entity` or `event-block`
 - ✅ On Vehicle Create — `on vehicle create:`
 - ✅ On Vehicle Damage — `on vehicle damage:`
@@ -246,7 +246,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Vehicle Enter — `on vehicle enter:`
 - ✅ On Vehicle Exit — `on vehicle exit:`
 - ✅ On Vehicle Move — `on vehicle move:`; `event-from`, `event-to`
-- 🟡 On Villager Career Change — wired; Pumpkin 0.3.1 declares `VillagerCareerChangeEvent` but nothing creates it
+- ⛔ On Villager Career Change — wired in Carve, but never fires: Pumpkin 0.3.1 declares `VillagerCareerChangeEvent` and nothing creates it
 - ✅ On Weather Change — `on weather change:` and `on weather change to rain:` / `to clear:`; Pumpkin fires it only for plugin weather changes, so Carve fires it after `set weather` (not cancellable then)
 - ✅ On World Border Bounds Change — `on world border bounds change` (`event-world`, `event-old-size`, `event-new-size`): no event exists, so Carve compares the target size of every world each tick while a script uses it; verified in-game
 - ⛔ On World Border Bounds Finish Change — Pumpkin never reports the end of a transition: `get-target-speed` is not updated by `/worldborder set ... <time>` or `set-diameter`, and the server does not lerp (only the client does), so the duration is unknown
@@ -395,7 +395,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Shear — `shear <sheep>`, `unshear <sheep>` (sheep only; mooshrooms and snow golems have no state in the API; no wool drop)
 - 🟡 Shoot — `shoot %entitytype% from %entity% [at speed n]`, `make %entity% shoot %entitytype%` and the `shoot ... :` section (already there before); `from` is needed outside the section and there is no direction argument
 - ✅ Silence Entity — `silence <entity>`, `unsilence`, `make <entity> silent`
-- ✅ Sort — `sort {x::*}`, `in descending order`; no `by`
+- ✅ Sort — `sort {x::*} [in ascending|descending order] [by|based on <expression with input>]`
 - 🟡 Spawn ⭐ — `spawn of world "x"` (a location), `teleport player to spawn`; `set spawn of world "x" to <location>` runs `setworldspawn`, which only reaches the main world
 - ✅ Sprinting — `make %player% start/stop sprinting`
 - ✅ Stop Server — `stop [the] server`
@@ -612,7 +612,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 All Tags of a Type — `minecraft block tag "logs"`, `minecraft item tag "x"`; built-in list of the vanilla block and item tags
 - ⛔ Allay Duplication Cooldown — no mob-specific API
 - ⛔ Allay Target Jukebox — no mob-specific API
-- 🟡 Alpha/Red/Green/Blue Color Value — `red value of "#ff8000"`; works on hex and named color text (no color type yet)
+- 🟡 Alpha/Red/Green/Blue Color Value — `red value of <colour>`, `<colour>'s red component`; also of a colour name or hex text. Carve's colours have no alpha, so alpha is always 255
 - ✅ Alphabetical Sort — `alphabetically sorted {x::*}`
 - ✅ Altitude — `altitude of player`, `altitude of {loc}`: the Y coordinate
 - ✅ Amount — `amount of {list::*}`
@@ -627,7 +627,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Argument — `arg`, `arg-N`, `arg N`, `argument N`; types `<text>`, `<number>`, `<integer>`, `<player>`, `<offline player>`, `<boolean>`, `<world>`, `<item>`, `<timespan>` and defaults (`<number=5>`)
 - ✅ Arithmetic — + - * /
 - ⛔ Armor Change Item — the plugin API has no equipment change event
-- 🟡 Armor Slot — `helmet|chestplate|leggings|boots of` players and mobs and `armour of` them: read, set, clear, checked in game on a husk and a player; no body armour or saddle slot
+- ✅ Armor Slot — `helmet|chestplate|leggings|boots of`, `armour of`, `body armour of` and `saddle of` players and mobs: read, set, clear; checked in game on a player, a husk, a pig and a horse
 - ⛔ Arrow Attached Block — no arrow entity API
 - ⛔ Arrow Knockback Strength — no arrow entity API
 - ⛔ Arrows Stuck — no stuck-arrow count in the plugin API, and Pumpkin never fires the arrow body count event
@@ -678,7 +678,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Chat Message — `message`, `set message to ...`, `replace all "a" in message with "b"`
 - ✅ Chat Recipients — `chat recipients` in `on chat`
 - ⛔ Choice Argument — command arguments only support text, number and player so far
-- 🟡 Chunk — `chunk x of loc`, `chunk z of loc` (numbers only, no chunk value)
+- ✅ Chunk — `chunk at <place>`, `player's chunk`, `chunks of <places>`, `loaded chunks of <world>`; compare, store in lists; checked in game
 - 🟡 Clicked Block/Entity/Inventory/Slot — `clicked block`, `clicked slot` (counts through the whole window), `clicked item`, `clicked inventory` (the window or the player's inventory); no clicked entity
 - ✅ Color from Hex Code ⭐ — `<#rrggbb>`, `&#rrggbb` and `&x&r...` in text; `rgb(r, g, b)` colors (`"<%rgb(255, 0, 0)%>red"`, `with color rgb(0, 255, 0)` on particles)
 - 🟡 Color of — items, dyed blocks, sheep, shulkers and text displays: get and set (reset for items and displays), checked in game; not firework effects, potion types or boss bars, and beds and shulker boxes can't change
@@ -739,7 +739,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Dropped Item Owner — the plugin API has no item entity owner
 - ⛔ Dropped Item Thrower — the plugin API has no item entity thrower
 - ⛔ Drops — the death events in the plugin API carry no drop list
-- 🟡 Drops Of Block — `drops of <blocks> [using <item> [as <entity>]]` and `<block>'s drops`, several blocks too; checked in game with and without a tool, `as <entity>` not checked
+- ✅ Drops Of Block — `drops of <blocks> [using <item> [as <entity>]]` and `<block>'s drops`, several blocks too; checked in game with and without a tool and as a player
 - ✅ Elements — `first element of`, `last element of`, `element N of`, `first N elements of`, `last N elements of`, `elements N to M of {list::*}`
 - ✅ Enchant Item — `enchant item` in `on enchant prepare` and `on enchant` (read only)
 - ✅ Enchanting Experience Cost — `exp cost` in `on enchant` (read only)
@@ -774,8 +774,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Experience Cooldown Change Reason — needs the experience cooldown event, which is not wired in Carve
 - ⛔ Experience Pickup Cooldown — needs the experience cooldown event, which is not wired in Carve
 - ✅ Exploded Blocks — `exploded blocks` in `on explode` (first 4096); checked in game. Read-only
-- 🟡 Explosion Block Yield — wired: `explosion yield` in `on explode` (BlockExplodeEvent.yield-rate); not re-checked in-game yet
-- 🟡 Explosion Yield — wired: `explosion yield` in `on explode` (EntityExplodeEvent.yield-rate); not re-checked in-game yet
+- 🟡 Explosion Block Yield — `block yield` in `on explode`, read in game for a block and an entity explosion; Pumpkin ignores a changed yield (explosion/mod.rs:665-705), so it can't be set
+- 🟡 Explosion Yield — `explosion yield|size|radius` in `on explosion prime`; Pumpkin fires that event for TNT only and ignores a changed radius (tnt.rs:98-107), so it can't be set; not checked in game
 - 🟡 Explosive Yield — `explosion radius` in `on explosion prime` (TNT only); creeper radius via mob data is not wired; `set explosive yield of <entity> to n` loads with a warning and does nothing (the plugin API has no explosion power on entities)
 - ✅ Facing — `facing of` / `horizontal facing of` a player, mob or block, verified in-game
 - ✅ Fall Distance — `fall distance of player`; set, add, remove; players only
@@ -797,7 +797,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Free / Max / Total Memory — `free memory`, `max memory`, `total memory` in MB; machine memory, not a JVM heap. Needs the `sys.info.ram` plugin permission, which Carve does not request (so in-game it reads `<none>`)
 - ✅ Freeze Time — `freeze time of player` as a timespan; set, add, remove
 - ✅ Function
-- 🟡 Furnace Event Items — wired for fuel burn, smelt, start smelt and furnace extract events; not re-checked in-game yet
+- 🟡 Furnace Event Items — `smelted item`, `smelting item`, `burned fuel`, `extracted item`, all read in game; `smelted item` can't be set, Pumpkin ignores a changed result (furnace_like_block_entity.rs:587-601)
 - ✅ Furnace Slot — `input slot`, `fuel slot`, `output slot` of a furnace, blast furnace or smoker: read, set, delete; input and fuel verified in-game, output not verified in-game
 - ✅ Furnace Times — `cook time`, `total cook time`, `fuel burn time of %block%`: get, set, add, remove, reset; verified in-game
 - 🟡 Game Effects with Data — `play stone break effect`, smoke with a direction, splash potion with a color, composter, bone meal, sparks, trial spawner, vault and more as world events; block, direction and particle data verified in-game. Not covered: record song, footsteps, teleports, sculk charge and destroy progress details
@@ -809,17 +809,17 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Group — `player's group`, `primary group of player`, `groups of player`, `player is in group "x"`, read from PumboPerms; verified in-game with the real plugin
 - ⛔ Hanging Entity/Remover — Pumpkin declares the hanging events but never fires them
 - ✅ Hash ⭐ — `"x" hashed with MD5` (also SHA-1, SHA-256, SHA-512), lowercase hex
-- 🟡 Hatching Entity Type — wired in `on egg throw` (hatching type slot); not re-checked in-game yet
-- 🟡 Hatching Number — wired in `on egg throw` (num-hatches slot); not re-checked in-game yet
+- ✅ Hatching Entity Type — `hatching entity type` in `on egg throw`: read and set; rabbits from an egg checked in game
+- ✅ Hatching Number — `hatching number` in `on egg throw`: read and set (0 to 255); checked in game
 - ✅ Head location — `head location of player` (eye position)
-- 🟡 Heal Amount — wired in `on heal` (EntityRegainHealthEvent); not re-checked in-game yet
+- 🟡 Heal Amount — `heal amount` in `on heal`, read in game; Pumpkin heals the first amount whatever the event says (living.rs:1476-1489), so it can't be set
 - ⛔ Heal Reason — needs the regain health event, which is not wired in Carve
 - ✅ Health — read, set, add, remove
 - ✅ Hex Code — `hex code of "red"` or of `"#00ff7f"`, gives `FF5555`; named colors and #rrggbb
 - ✅ Hidden Players — `hidden players of player`: online players that player cannot see
 - ✅ Highest Solid Block — `highest solid block at <location>`; the highest solid block of the column, as a location
 - ⛔ Horse Domestication — horses are not in the plugin API
-- 🟡 Hostname — wired in `on server list ping` (hostname slot); not re-checked in-game yet
+- 🟡 Hostname — `hostname` in `on server list ping`, read in game; not in `on connect`, where Skript has it: Pumpkin's login events carry no hostname
 - ✅ Hotbar Button — the number key (0 to 8) of an inventory click, -1 for other clicks
 - ✅ Hotbar Slot — `hotbar slot of player` (0 to 8), can be set, verified in-game
 - ⛔ Hover List — needs the server list ping event, which is not wired in Carve
@@ -830,7 +830,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Indices of Value — `first index of value x in {l::*}`, `last index ...`, `indices of value x in {l::*}`
 - ✅ Infinity — `infinity`, `positive infinity`, `negative infinity`
 - 🟡 Initiator Inventory — `initiator inventory` in `on inventory item move` is the location of the hopper that moved the item, not an inventory value; verified in-game
-- 🟡 Input — the filter/sort `input` exists (`filtered by`, `sorted by`); the player WASD state is not in the API
+- ✅ Input — `input`, `number input` (any type) and `input index` in `where [..]`, `sorted by`, `transformed using [..]` and `transform`; the index only when the list is a variable
 - ✅ Interaction Height/Width — read and set, verified in-game
 - ✅ Inventory ⭐ — `player's inventory`, `player's current inventory`, chest inventory values in variables, `event-inventory`
 - ✅ Inventory Action — `inventory action` in `on inventory click`, Bukkit's names worked out from the click
@@ -855,7 +855,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Item with Lore ⭐ — `x with lore "a" and "b"`
 - ✅ Item With Model — `<item> with item model "ns:key"`; the client item carries item_model
 - ✅ Item with Tooltip — `<item> with[out] [entire|additional] tooltip`; checked in game
-- 🟡 Items — wired: `items in <inventory>` / `items in player's inventory`; not re-checked in-game yet
+- ✅ Items — `all blocks`, `every block`, `blocks of type <items>`, `items of type <items>` (a kind like `sword` gives every sword)
 - ✅ Items In ⭐ — `items in {_gui}`, `items in player's inventory`, `items in event-inventory`
 - ✅ Join & Split ⭐
 - ✅ Join Message ⭐ — `join message`, `set join message to "..."` in `on join`
@@ -910,7 +910,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Maximum Long Value — `maximum long value` (a number, so it loses the last digits)
 - ✅ Maximum Stack Size — `max stack size of <item>` is read from the server (item-stack get-max-count); the built-in table is only a fallback
 - ✅ Me ⭐ — `me`, `myself`
-- 🟡 Mending Repair Amount — wired: `repair amount` in `on item mend`; not re-checked in-game yet
+- 🟡 Mending Repair Amount — `repair amount` in `on item mend`, read in game; Pumpkin repairs the first amount whatever the event says (player.rs:8265-8280), so it can't be set
 - ✅ Message — `send ... [to ...]`
 - ✅ Message of the Day — `motd` reads the server motd; writable as `event-motd` in `on server list ping`
 - ✅ Metadata — players, entities, blocks and worlds; in memory and lost on restart, like in Skript. Mobs and blocks checked in game
@@ -1081,7 +1081,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Total Experience — `total experience of player`
 - 🟡 TPS (ticks per second) — `tps`, `server tps`, `mspt`; one current value, not the 1/5/15 minute averages
 - ⛔ Transform Reason — Pumpkin never fires the transform event
-- 🟡 Transformed List — `transformed/mapped using/with [..]` with `input`; the result is renumbered, indices are not kept
+- ✅ Transformed List — `transformed|mapped using|with [..]` or `(..)` with `input` and `input index`; `set {a::*} to keyed {b::*} transformed using [..]` keeps the indices
 - 🟡 Type of — blocks, entities, items, inventories and potion effects; not enchantment types
 - ✅ Unbreakable Items — `unbreakable <item>`, `breakable <item>` and `make <item> [un]breakable` in a variable, a slot, worn or held; checked in game
 - ✅ Unix Date
@@ -1092,7 +1092,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Value — `text/number/integer/boolean value of` a config node (in-game); nodes are the only things with a value
 - 🟡 Value (Experimental) — the same syntax as Value: config nodes only
 - 🟡 Value of Subnode — `text/number/integer/boolean value at "x" from <node>`; one level, as `config.sk` has no sections
-- 🟡 Value Within — `texts/strings, numbers, integers, booleans, values within {list::*}` (and singular); no other types
+- ✅ Value Within — `values|players|entities|items|blocks|locations|... within {list::*}`, one or many, for every type Carve has; `in {list::*}` too, except for items
 - ✅ Vector/Quaternion - WXYZ Component — `w of q`, `x of q`, `y of q`, `z of q` read; `set w of {q} to ...`, `add`, `remove` change a variable
 - ✅ Vectors - Angle Between — `angle between v and w` (degrees)
 - ✅ Vectors - Arithmetic — `v + w`, `v - w`, `v * n`, `v / n`, `v * w`, `-v`, `loc + v`
@@ -1129,7 +1129,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Warning Distance of World Border — `world border warning distance [of <border>]`; set, add, remove, reset
 - ✅ Warning Time of World Border — `world border warning time [of <border>]` as a timespan; set, add, remove, reset
 - ✅ Weather ⭐ — `weather in world "w"`, `set weather to rain for 5 minutes`
-- 🟡 Whether — `whether a is b` with is, is not, is set, is not set, greater, less, at least, at most
+- ✅ Whether — `whether <condition>` with every condition, also joined with and/or; checked in game with a chunk and a player condition
 - ✅ Whitelist — `add player to the whitelist`, `whitelist player`, `unwhitelist player`, `whitelist enabled`, `set whitelist to true|false|on|off`, `whitelisted players`
 - 🟡 With Fire Resistance — `x with[out] fire resistance`, `fire resistant x` set the component (client gets it, in-game); Pumpkin 0.3.1 does not use it (no `DamageResistantImpl` in pumpkin-core)
 - ✅ World — `world of`

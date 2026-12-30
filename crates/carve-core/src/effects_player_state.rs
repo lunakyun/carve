@@ -8,7 +8,6 @@ use crate::compile::{EffKind, Effect};
 use crate::expr::{Env, Expr, VarRef, parse_expr, parse_varref};
 use crate::host::Host;
 use crate::lexer::Tok;
-use crate::list_ops::INPUT_KEY;
 use crate::pattern::Capture;
 use crate::value::PlayerRef;
 
@@ -172,14 +171,7 @@ pub fn parse_transform(toks: &[Tok], env: &Env) -> Option<Result<Effect, String>
     if !toks.get(2).is_some_and(|t| t.is_lit("with")) {
         return Some(Err("use 'transform {list::*} with (input * 2)'".into()));
     }
-    let rest: Vec<Tok> = toks
-        .get(3..)?
-        .iter()
-        .map(|t| match t {
-            Tok::Word(w) if w.eq_ignore_ascii_case("input") => Tok::Var(INPUT_KEY.into()),
-            t => t.clone(),
-        })
-        .collect();
+    let rest = crate::list_ops::input_toks(toks.get(3..)?);
     Some(
         parse_expr(&rest, env)
             .map(|with| Effect::PlayerTransform(Box::new(Transform { list, with })))

@@ -241,6 +241,13 @@ pub fn parse_expr_at(
         "online" if toks.get(start + 1).is_some_and(|t| is(t, "players")) => all_of(toks, start, env),
         "entity" | "type" => type_of(toks, start, env),
         "x" | "y" | "z" => velocity(toks, start, env),
+        // `size of entities within {list::*}` counts what the list holds.
+        "size" | "amount" | "number"
+            if matches!((toks.get(start + 3), toks.get(start + 4)),
+                (Some(w), Some(Tok::Var(v))) if is(w, "within") && v.ends_with("::*")) =>
+        {
+            return Ok(None);
+        }
         "size" | "amount" | "number" => count(toks, start, env),
         _ => return Ok(None),
     };
@@ -468,6 +475,13 @@ pub(crate) fn ty(e: &EntExpr) -> Ty {
 
 /// Entity list expressions for `loop`.
 pub fn parse_list(toks: &[Tok], env: &Env) -> Option<Expr> {
+    // `entities within {list::*}` picks them out of a list.
+    if let [_, within, Tok::Var(v), ..] = toks
+        && is(within, "within")
+        && v.ends_with("::*")
+    {
+        return None;
+    }
     let hit = std::cell::Cell::new(false);
     let whole = |toks: &[Tok]| match parse_expr_at(toks, 0, env, &hit) {
         Ok(Some((e @ Expr::Ent(_), end))) if end == toks.len() => Some(e),
@@ -610,6 +624,12 @@ fn kill(toks: &[Tok], env: &Env) -> Result<Option<EntFx>, String> {
     if rest.is_empty() {
         return Ok(None);
     }
+    // `delete entity within {_x}`: the entity the variable holds.
+    let rest = if said && rest.first().is_some_and(|t| is(t, "within")) {
+        toks.get(1..).unwrap_or_default()
+    } else {
+        rest
+    };
     let Ok(e) = parse_expr(rest, env) else {
         return Ok(None);
     };

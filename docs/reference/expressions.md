@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 265 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 270 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -463,6 +463,23 @@ loop blocks from player to location(0, 64, 0):
 
 Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
+## Blocks and items of a type {#items-of-type}
+
+```carve
+all [[of] the] blocks
+every block
+[all [[of] the]|the|every] (block|item)[s] of type[s] %items%
+```
+
+Every kind of block, or each kind behind an item name like `sword`.
+
+```carve
+loop items of type sword:
+    give loop-value to player
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+
 ## Book author, title and pages {#book_values}
 
 ```carve
@@ -665,6 +682,23 @@ on join:
 ```
 
 Since **unreleased** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
+
+## Chunks {#chunks-of}
+
+```carve
+[[all [of]] the] chunks (of|at) %locations%
+%locations%'s chunk[s]
+[[all [of]] the] loaded chunks (of|in) %worlds%
+```
+
+The chunk each place, block, entity or player is in, or every loaded chunk of a world.
+
+```carve
+loop loaded chunks of player's world:
+    broadcast "%loop-value%"
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Clicked block {#clicked_block}
 
@@ -1767,6 +1801,22 @@ Since **unreleased** · Guide: [text-case-substring](../syntax/text-case-substri
 In on inventory item move: where the hopper that moved the item is.
 
 Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+
+## Input and its index {#input-index}
+
+```carve
+input
+%type% input
+input index
+```
+
+In `transformed using [..]`, `where [..]`, `sorted by` and `transform`: the element, the element when it is of a type, and its index when the list is a variable.
+
+```carve
+set {_names::*} to {_scores::*} transformed using ["%input index%: %input%"]
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Interaction height and width {#interaction_size}
 
@@ -3948,6 +3998,21 @@ on join:
 
 Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 
+## Values of a type in a list {#typed-within}
+
+```carve
+[the] (%type%|value[s]) within %objects%
+[the] %types% in %list variable%
+```
+
+The elements of a list that are of a type: players, entities, items, blocks, locations, worlds, dates, timespans, vectors, colors, chunks, inventories, game modes and the other named types.
+
+```carve
+send "%players within {_list::*}%"
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+
 ## Variable {#variable}
 
 ```carve
@@ -4043,6 +4108,20 @@ set walk speed of player to 0.4
 ```
 
 Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+
+## Whether {#whether-condition}
+
+```carve
+whether <condition>
+```
+
+True or false: any condition that works after `if`.
+
+```carve
+send "flying: %whether player is flying%"
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Whitelist state and players {#z6_whitelist}
 

@@ -232,7 +232,15 @@ pub fn paint_block(at: &BlockPos, color: &Value, host: &mut dyn Host) -> Result<
     }
     let new = dye_value(color)?;
     if new != old {
+        // A banner keeps its patterns.
+        let data = match at.world.as_deref() {
+            Some(w) if kind.ends_with("banner") => host.block_entity_nbt(w, at.x, at.y, at.z),
+            _ => None,
+        };
         crate::entity_block_properties::swap_block(at, &format!("{new}_{kind}"), host)?;
+        if let Some(data) = data {
+            host.parity(crate::parity::HostOp::BlockNbt(at.clone(), data))?;
+        }
     }
     Ok(())
 }

@@ -365,7 +365,7 @@ fn loc_value(p: (i32, i32, i32), world: Option<String>) -> Value {
     }
 }
 
-fn chunk_floor(c: f64) -> i32 {
+pub(crate) fn chunk_floor(c: f64) -> i32 {
     (c / 16.0).floor().clamp(-2_000_000.0, 2_000_000.0) as i32
 }
 

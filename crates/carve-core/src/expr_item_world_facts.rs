@@ -27,6 +27,9 @@ pub enum ArmorSlot {
     Chestplate,
     Leggings,
     Boots,
+    /// Horse armour, wolf armour, a llama's carpet.
+    Body,
+    Saddle,
 }
 
 impl ArmorSlot {
@@ -36,6 +39,7 @@ impl ArmorSlot {
             "chestplate" => ArmorSlot::Chestplate,
             "leggings" => ArmorSlot::Leggings,
             "boots" => ArmorSlot::Boots,
+            "saddle" => ArmorSlot::Saddle,
             _ => return None,
         })
     }
@@ -47,6 +51,8 @@ impl ArmorSlot {
             ArmorSlot::Leggings => 37,
             ArmorSlot::Chestplate => 38,
             ArmorSlot::Helmet => 39,
+            ArmorSlot::Body => 41,
+            ArmorSlot::Saddle => 42,
         }
     }
 }
@@ -141,6 +147,8 @@ pub(crate) fn starts(lw: &str) -> bool {
             | "chestplate"
             | "leggings"
             | "boots"
+            | "body"
+            | "saddle"
             | "beacon"
             | "brewing"
             | "burn"
@@ -202,6 +210,11 @@ pub(crate) fn parse(
             };
             hit(of(0)?, &|e| WorldFact::Armor(slot, e))
         }
+        "body" if is(at(0), "armor") || is(at(0), "armour") => {
+            hit(of(1)?, &|e| WorldFact::Armor(ArmorSlot::Body, e))
+        }
+        // `saddle` alone is the item.
+        "saddle" if is(at(0), "of") => hit(of(0)?, &|e| WorldFact::Armor(ArmorSlot::Saddle, e)),
         "beacon" if is(at(0), "tier") || is(at(0), "level") => {
             hit(of(1)?, &|e| WorldFact::BlockEntity(BeField::BeaconTier, e))
         }

@@ -3570,6 +3570,9 @@ impl Engine {
                         ex.ctx.args.resize(i + 1, Value::None);
                     }
                     ex.ctx.args[i] = v.clone();
+                    if let Some(slot) = ex.ctx.ev.get_mut(i) {
+                        *slot = v.clone();
+                    }
                     self.ext_out.push((i as u8, v));
                 }
             },

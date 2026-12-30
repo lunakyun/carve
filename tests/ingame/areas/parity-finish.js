@@ -6,6 +6,7 @@ const path = require('path')
 const { area } = require('../lib/area.js')
 const { startServer } = require('../lib/server.js')
 const { joinBot } = require('../lib/bot.js')
+const { statusPing } = require('../lib/status.js')
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const t = area('parity-finish', { port: 25960 })
@@ -109,4 +110,72 @@ t.run(async () => {
   await expect('colours of a sheep, a shulker and a text display', cmd('mcolour'), ['q:#f9fffe|#3c44aa|', 'q1:#80c71f|', 'q2:#102030|', 'q3:#000000|'])
   await expect('what a mob wears', cmd('mgear'), ['z:iron helmet|golden boots|hide enchants|', 'z1:air, air, air and air|'])
   await expect('level, experience and profession of a villager', cmd('mvillager'), ['v:3|25|', 'v1:librarian|', 'v2:none|'])
+
+  // ---- values ----
+  await expect('chunks, conditions as values and kinds', cmd('vchunk'), ['A:chunks|', 'A1:mine|', 'A2:true true|', 'A3:blocks|', 'A4:'])
+  await expect('a painted banner keeps its patterns, drops as a player', cmd('vbanner'), ['B:green banner|', 'B1:cobblestone|'])
+  await expect('saddle and body armour', cmd('vsaddle'), ['C:saddle|iron horse armor|', 'C1:air|'])
+
+  // ---- event values ----
+  srv.console(`gamemode survival ${NAME}`)
+  srv.console('fill -9 150 4 -4 150 10 stone')
+  srv.console(`tp ${NAME} -7 151 4`)
+  await sleep(500)
+  let since = Date.now()
+  bot.command('vfurnace')
+  for (const part of ['D:burned coal|', 'D:start raw iron|', 'D:smelted iron ingot|']) {
+    t.check(`furnace value ${part}`, !!await bot.waitText(part, { since, ms: 20000 }))
+  }
+  since = Date.now()
+  let hit = null
+  for (let i = 0; i < 3 && !hit; i++) {
+    bot.useOn(-7, 150, 2, 1)
+    await sleep(1000)
+    bot.clickSlot(2, { mode: 1 })
+    hit = await bot.waitText('D:extracted iron_ingot|', { since, ms: 3000 })
+    if (!hit) bot.closeContainer()
+  }
+  t.check('extracted item', !!hit, texts(since).join(' | '))
+  bot.closeContainer()
+
+  await expect('eggs in hand', cmd('vegg'), ['E:ready|'])
+  bot.setHotbar(0)
+  await sleep(500)
+  since = Date.now()
+  hit = null
+  for (let i = 0; i < 4 && !hit; i++) {
+    bot.useItem(0, 0, 60)
+    hit = await bot.waitText('E1:2|rabbit|', { since, ms: 5000 })
+  }
+  t.check('hatching number and entity type are changed', !!hit, texts(since).join(' | '))
+  await sleep(1500)
+  const thrown = texts(since).filter((x) => x.startsWith('E1:')).length
+  await expect('that many of it hatch', cmd('vhatched'), [`E2:${2 * thrown}|`])
+
+  await expect('hurt first', cmd('vheal'), ['F0:hurt|'])
+  // The food bar heals: an amount above zero each time.
+  since = Date.now()
+  hit = await bot.waitText('F:', { since, ms: 15000 })
+  t.check('heal amount', !!hit && /^F:(0\.\d+|[1-9]\d*(\.\d+)?)\|/.test(hit.text), texts(since).join(' | '))
+
+  await expect('a pickaxe to mend', cmd('vmend'), ['G:ready|'])
+  bot.setHotbar(1)
+  await sleep(500)
+  since = Date.now()
+  hit = null
+  for (let i = 0; i < 4 && !hit; i++) {
+    srv.console(`execute at ${NAME} run summon minecraft:experience_orb ~ ~ ~ {Value:10}`)
+    hit = await bot.waitText('G1:', { since, ms: 4000 })
+  }
+  t.check('repair amount', !!hit && /^G1:[1-9]\d*\|/.test(hit.text), texts(since).join(' | '))
+
+  since = Date.now()
+  await statusPing(t.port)
+  t.check('hostname of a ping', !!await bot.waitText('H:127.0.0.1|', { since, ms: 5000 }), texts(since).join(' | '))
+
+  since = Date.now()
+  bot.command('vexplode')
+  await sleep(7000)
+  const yields = texts(since).filter((x) => x.startsWith('I:'))
+  t.check('block yield of a block and an entity explosion', yields.length >= 2 && yields.every((x) => /^I:[\d.]+\|/.test(x)), yields.join(' '))
 })

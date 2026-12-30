@@ -302,6 +302,8 @@ pub const SPECS: &[Spec] = &[
         counts: (5, 0, 0),
         vals: &[
             ("explosion yield", N(0)),
+            ("block yield", N(0)),
+            ("explosion block yield", N(0)),
             ("explosion x", N(1)),
             ("explosion y", N(2)),
             ("explosion z", N(3)),
@@ -317,6 +319,8 @@ pub const SPECS: &[Spec] = &[
         counts: (2, 0, 1),
         vals: &[
             ("explosion radius", N(0)),
+            ("explosion yield", N(0)),
+            ("explosion size", N(0)),
             ("explosion fire", F(0)),
             ("event-entity", N(1)),
             ("entity id", N(1)),
@@ -382,6 +386,8 @@ pub const SPECS: &[Spec] = &[
         counts: (4, 1, 0),
         vals: &[
             ("fuel item", T(0)),
+            ("burned fuel", T(0)),
+            ("burned item", T(0)),
             ("event-item", T(0)),
             ("burn time", N(3)),
             ("block x", N(0)),
@@ -397,6 +403,7 @@ pub const SPECS: &[Spec] = &[
         counts: (5, 1, 0),
         vals: &[
             ("extracted item", T(0)),
+            ("extracted items", T(0)),
             ("event-item", T(0)),
             ("extracted amount", N(3)),
             ("extracted xp", N(4)),
@@ -579,6 +586,7 @@ pub const SPECS: &[Spec] = &[
             ("mended item", T(0)),
             ("event-item", T(0)),
             ("repair amount", N(0)),
+            ("mending repair amount", N(0)),
             ("mending xp", N(1)),
         ],
     },

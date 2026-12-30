@@ -124,6 +124,7 @@ pub mod timespans;
 pub mod uuid_vars;
 pub mod vals;
 pub mod value;
+pub mod value_forms;
 pub mod vars;
 pub mod weather_time;
 pub mod windows;

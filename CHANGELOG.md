@@ -42,7 +42,16 @@ custom items, vehicle damage and the `player_health` placeholder.
   texture of placed heads, and single lines of a sign (front or back) can be
   set. `colour of` works on dyed blocks, sheep, shulkers and text displays.
 - `armour of` and `helmet of` work on mobs too. `drops of` takes several
-  blocks, and there is `<block>'s drops`.
+  blocks, and there is `<block>'s drops`. `saddle of` and `body armour of` mobs.
+- `player's chunk`, `chunks of` several places, `loaded chunks of <world>`,
+  `all blocks`, `items of type sword`, `x's red value`.
+- `whether` takes every condition. So does `where [...]`.
+- `sort {x::*} by <expression>`. `input index`, `string input`, and `set {a::*} to keyed {b::*} transformed
+  using [...]`, which keeps the indices. `players within {list::*}` and the
+  other types.
+- `hatching number` and `hatching entity type` can be set in `on egg throw`.
+  Skript's names for furnace items (`smelted item`, `smelting item`,
+  `burned fuel`), `block yield` and `hostname` work in their events.
 - Drops of a block, scoreboard tags, display width and height, charged creepers,
   sleeping and waking players, chat completions, held input keys, breeding parents,
   the thrown egg, the unleash reason, the sent command list and `on player pick item`.

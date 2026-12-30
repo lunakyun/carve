@@ -217,6 +217,14 @@ impl Host for Mock {
                 }
                 self.mob.get(key).cloned()
             }
+            FinOp::Loaded(w) => Some(Value::List(vec![
+                Value::Chunk {
+                    x: 0,
+                    z: 1,
+                    world: Some(w.into()),
+                };
+                2
+            ])),
             FinOp::WorldUuid(w) => Some(Value::Text(format!("id-{w}"))),
             FinOp::WorldOfUuid(id) => id.strip_prefix("id-").map(|w| Value::World(w.into())),
         }
@@ -728,4 +736,167 @@ send "%size of armour of player% %leggings of player%""#,
             "4 iron leggings",
         ]
     );
+}
+
+#[test]
+fn chunks_and_colour_channels() {
+    let out = run(
+        r#"send "%player's chunk% %chunk of {_e}%"
+set {_l::1} to location(20, 0, 0)
+set {_l::2} to location(0, 0, 40)
+set {_c::*} to chunks of {_l::*}
+send "%{_c::*}% %size of {_c::*}%"
+set {_w} to world of player
+set {_c::*} to all of the loaded chunks of {_w}
+send "%size of {_c::*}%"
+loop loaded chunks in {_w}:
+    send "%loop-value%"
+set {_red} to rgb(1, 2, 3)
+send "%{_red}'s red value% %{_red}'s blue component% %alpha value of {_red}% %green value of {_red}%""#,
+        &mut Mock::default(),
+    );
+    assert_eq!(
+        out,
+        [
+            "chunk 0, 0 in 'world' chunk 0, 0 in 'world'",
+            "chunk 1, 0 and chunk 0, 2 2",
+            "2",
+            "chunk 0, 1 in 'world'",
+            "chunk 0, 1 in 'world'",
+            "1 3 255 2"
+        ]
+    );
+}
+
+#[test]
+fn whether_takes_conditions() {
+    let out = run(
+        r#"set {_n} to 5
+send "%whether {_n} is 5% %whether {_n} is greater than 9%"
+send "%whether {_n} is between 1 and 9% %whether {_missing} is set%"
+send "%whether ""abc"" contains ""b""% %whether player is online%"
+set {_b} to whether {_n} is not 5 or player is online
+send "%{_b}%"
+if (whether {_n} is 5) is true:
+    send "yes""#,
+        &mut Mock::default(),
+    );
+    assert_eq!(out, ["true false", "true false", "true true", "true", "yes"]);
+}
+
+#[test]
+fn values_within_and_input() {
+    let out = run(
+        r#"set {_l::a} to "text"
+set {_l::b} to 5
+set {_l::c} to player
+set {_l::d} to {_e}
+set {_l::e} to diamond
+set {_l::f} to 5 seconds
+set {_l::g} to rgb(1, 2, 3)
+set {_l::h} to location(1, 2, 3)
+set {_l::i} to chunk of player
+send "%players within {_l::*}%|%size of entities within {_l::*}%|%items within {_l::*}%|%timespans within {_l::*}%"
+send "%colors within {_l::*}%|%the size of locations in {_l::*}%|%chunks within {_l::*}%|%entity within {_e}%|%player within {_e}%"
+set {_n::x} to 1
+set {_n::y} to 2
+set {_n::z} to 3
+set {_m::*} to {_n::*} transformed using ["%input index%:%input * 2%"]
+send "%{_m::*}%|%{_m::1}%"
+set {_k::*} to keyed {_n::*} transformed using [input * 10]
+send "%{_k::x}% %{_k::z}%"
+set {_k::*} to keyed {_n::*}
+send "%{_k::y}% %size of {_k::*}%"
+send "%{_n::*} where [input index is ""y""]%"
+send "%{_l::*} where [number input is 5]%"
+send "%sorted {_n::*} by input index%"
+set {_w::1} to "ccc"
+set {_w::2} to "a"
+set {_w::3} to "bb"
+sort {_w::*} based on length of input
+send "%{_w::*}%"
+sort {_w::*} in descending order by length of input
+send "%{_w::1}%"
+delete entity within {_e}"#,
+        &mut Mock::default(),
+    );
+    assert_eq!(
+        out,
+        [
+            "Steve|2|diamond|5 seconds",
+            "#010203|1|chunk 0, 0 in 'world'|cow|<none>",
+            "x:2, y:4 and z:6|x:2",
+            "10 30",
+            "2 3",
+            "2",
+            "5",
+            "1, 2 and 3",
+            "a, bb and ccc",
+            "ccc",
+        ]
+    );
+}
+
+#[test]
+fn saddles_and_body_armour() {
+    let out = run(
+        r#"set saddle of {_e} to saddle
+set {_e}'s body armour to iron horse armor
+send "%{_e}'s saddle% %body armor of {_e}%"
+clear saddle of {_e}
+send "%saddle of {_e}%""#,
+        &mut Mock::default(),
+    );
+    assert_eq!(out, ["saddle iron horse armor", "air"]);
+}
+
+#[test]
+fn kinds_of_items_and_blocks() {
+    let out = run(
+        r#"set {_b::*} to all blocks
+if size of {_b::*} is greater than 900:
+    send "many"
+set {_i::*} to items of type sword
+if {_i::*} contains diamond sword:
+    send "sword"
+set {_x::1} to stone
+set {_x::2} to diamond
+send "%all of the blocks of types {_x::*}%|%size of items of types {_x::*}%"
+loop every block:
+    set {_last} to loop-value
+if {_last} is set:
+    send "loop""#,
+        &mut Mock::default(),
+    );
+    assert_eq!(out, ["many", "sword", "stone|2", "loop"]);
+}
+
+#[test]
+fn event_words_load() {
+    let mut e = Engine::default();
+    let script = r#"on egg throw:
+    set hatching number to 3
+    set the hatching entity type to zombie
+    broadcast "%hatching number% %hatching entity type%"
+on smelt:
+    broadcast "%smelted item% %the result item%"
+on start smelt:
+    broadcast "%smelting item%"
+on fuel burn:
+    broadcast "%burned fuel%"
+on furnace extract:
+    broadcast "%extracted items%"
+on server list ping:
+    broadcast "%hostname%"
+on explode:
+    broadcast "%block yield%"
+on explosion prime:
+    broadcast "%explosion yield%"
+on item mend:
+    broadcast "%mending repair amount%"
+on heal:
+    broadcast "%heal amount%"
+"#;
+    let (_, errs) = e.load(&[("t.carve".into(), script.into())]);
+    assert!(errs.is_empty(), "{errs:?}");
 }

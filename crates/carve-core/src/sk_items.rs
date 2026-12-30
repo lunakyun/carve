@@ -89,6 +89,10 @@ const EQUIPMENT: &[(&[&str], Option<u8>)] = &[
     (&["chestplate"], Some(38)),
     (&["leggings"], Some(37)),
     (&["boots"], Some(36)),
+    // Mobs only: players have no such slots.
+    (&["body", "armor"], Some(41)),
+    (&["body", "armour"], Some(41)),
+    (&["saddle"], Some(42)),
     (&["main", "hand", "item"], None),
     (&["main", "hand", "tool"], None),
     (&["item", "in", "hand"], None),

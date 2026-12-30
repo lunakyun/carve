@@ -53,10 +53,12 @@ pub enum FinOp<'a> {
     /// The data scripts stored on an entity, one JSON object: read or replace.
     Data(&'a Value, Option<&'a str>),
     /// What a mob wears in a player inventory slot (36 boots to 39 helmet, 40
-    /// off hand): read or set, air to empty it.
+    /// off hand, 41 body armour, 42 saddle): read or set, air to empty it.
     Gear(&'a Value, i64, Option<&'a Value>),
     /// Read, or change, a part of a mob's own data.
     Mob(&'a Value, MobPart, Option<&'a Value>),
+    /// The loaded chunks of a world.
+    Loaded(&'a str),
     WorldUuid(&'a str),
     WorldOfUuid(&'a str),
 }
@@ -337,7 +339,11 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
             None => vec![parse_expr(v, env)?],
         },
         (Prop::Passengers | Prop::Spawner, Some(v)) => entities(v, env)?,
-        (Prop::Villager(MobPart::Profession), Some([Tok::Word(w)])) => vec![text(&w.to_ascii_lowercase())],
+        (Prop::Villager(MobPart::Profession), Some([Tok::Word(w), rest @ ..]))
+            if matches!(rest, [] | [Tok::Word(_)]) && rest.iter().all(|t| t.is_lit("profession")) =>
+        {
+            vec![text(&w.to_ascii_lowercase())]
+        }
         (_, Some(v)) => match crate::list_literals::split_items(v, env) {
             Some(items) => items,
             None => vec![parse_expr(v, env)?],
@@ -540,6 +546,16 @@ impl P<'_> {
 
     /// `x's <name>` with the position on `'s`.
     pub(crate) fn fin_poss(&mut self, e: &Expr) -> Option<Expr> {
+        if self.fin_word(self.pos + 1, "body")
+            && (self.fin_word(self.pos + 2, "armor") || self.fin_word(self.pos + 2, "armour"))
+            && matches!(e.ty(self.env), Ty::Player | Ty::Object)
+        {
+            self.pos += 3;
+            return Some(Expr::ItemWorldFacts(Box::new(WorldFact::Armor(
+                ArmorSlot::Body,
+                e.clone(),
+            ))));
+        }
         if let Some(Tok::Word(w)) = self.toks.get(self.pos + 1)
             && let Some(slot) = ArmorSlot::from_word(&w.to_ascii_lowercase())
             && matches!(e.ty(self.env), Ty::Player | Ty::Object)
@@ -1028,7 +1044,7 @@ impl Engine {
         ex: &mut Exec,
         host: &mut dyn Host,
     ) -> Result<Option<Value>, String> {
-        if !(36..=40).contains(&slot) || !matches!(who, Expr::Var(_)) {
+        if !(36..=42).contains(&slot) || !matches!(who, Expr::Var(_)) {
             return Ok(None);
         }
         let v = self.eval(who, ex, host)?;

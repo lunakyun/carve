@@ -149,6 +149,8 @@ impl WasmHost<'_> {
                     38 => EquipmentSlot::Chest,
                     39 => EquipmentSlot::Head,
                     40 => EquipmentSlot::OffHand,
+                    41 => EquipmentSlot::Body,
+                    42 => EquipmentSlot::Saddle,
                     _ => return None,
                 };
                 let e = self.thing_entity(v)?;
@@ -173,6 +175,18 @@ impl WasmHost<'_> {
                 }
             }
             FinOp::Mob(v, part, new) => self.mob_part(v, part, new),
+            FinOp::Loaded(name) => Some(Value::List(
+                self.server
+                    .get_world_by_name(name)?
+                    .get_loaded_chunks()
+                    .iter()
+                    .map(|c| Value::Chunk {
+                        x: c.get_x(),
+                        z: c.get_z(),
+                        world: Some(name.to_string()),
+                    })
+                    .collect(),
+            )),
             FinOp::WorldUuid(name) => {
                 let w = self.server.get_world_by_name(name)?;
                 Some(Value::Text(uuid::to_string(w.get_uuid())))
@@ -308,4 +322,14 @@ fn profession(id: &str) -> Option<VillagerProfession> {
     ]
     .into_iter()
     .find(|p| name(p) == id)
+}
+
+/// An entity type for the egg throw event, written the way the server wrote `old`.
+pub(crate) fn hatch_kind(old: &str, new: &str) -> String {
+    let bare = new.trim().trim_start_matches("minecraft:");
+    if old.contains(':') {
+        format!("minecraft:{bare}")
+    } else {
+        bare.to_string()
+    }
 }

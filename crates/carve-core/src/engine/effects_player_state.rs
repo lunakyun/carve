@@ -3,7 +3,6 @@
 use super::{Engine, Exec};
 use crate::effects_player_state::{Arg, Args, StateEffect, StateOp, Transform, run};
 use crate::host::Host;
-use crate::list_ops::INPUT_KEY;
 use crate::value::Value;
 
 impl Engine {
@@ -94,16 +93,12 @@ impl Engine {
         ex: &mut Exec,
         host: &mut dyn Host,
     ) -> Result<(), String> {
-        let items: Vec<Value> = self
-            .list_items(&t.list, ex, host)?
-            .into_iter()
-            .map(|(_, x)| x)
-            .collect();
-        let saved = ex.locals.get(INPUT_KEY).cloned();
+        let items = self.list_items(&t.list, ex, host)?;
+        let saved = self.input_save(ex);
         let mut out = Vec::with_capacity(items.len());
         let mut failed = None;
-        for it in items {
-            ex.locals.set(INPUT_KEY, it);
+        for (index, it) in items {
+            self.input_set(Some(&index), it, ex);
             match self.eval(&t.with, ex, host) {
                 Ok(v) => out.push(v),
                 Err(e) => {
@@ -112,7 +107,7 @@ impl Engine {
                 }
             }
         }
-        ex.locals.set(INPUT_KEY, saved.unwrap_or(Value::None));
+        self.input_restore(saved, ex);
         if let Some(e) = failed {
             return Err(e);
         }

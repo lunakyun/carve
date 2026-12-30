@@ -117,4 +117,39 @@ command /trader:
 | `villager experience of <entity>` | set, add, remove, reset | |
 | `villager profession of <entity>` | set, delete | text; villagers only |
 | `armour of <entity>`, `helmet of <entity>` and the other pieces | set, clear | players and mobs |
+| `saddle of <entity>`, `body armour of <entity>` | set, clear | mobs that can wear it |
 | `drops of <blocks> [using <item>]`, `<block>'s drops` | none | |
+
+## Chunks, conditions and lists
+
+```
+command /look:
+    trigger:
+        send "%size of loaded chunks of player's world% chunks, flying: %whether player is flying%"
+        set {_score::a} to 1
+        set {_score::b} to 2
+        set {_text::*} to {_score::*} transformed using ["%input index%: %input%"]
+        set {_twice::*} to keyed {_score::*} transformed using [input * 2]
+        send "%{_text::*}% and %{_twice::b}%"
+```
+
+| Syntax | Limits |
+|---|---|
+| `<place>'s chunk`, `chunks of <places>`, `loaded chunks of <worlds>` | |
+| `whether <condition>` | any condition that works after `if` |
+| `input`, `<type> input`, `input index` | the index only when the list is a variable |
+| `set {a::*} to keyed {b::*} [transformed using [..]]` | without `keyed` the result is numbered |
+| `<type>s within {list::*}`, `<type>s in {list::*}` | use `within` for items: `items in x` is an inventory |
+| `all blocks`, `every block`, `blocks of type x`, `items of type x` | |
+| `red value of <colour>`, `<colour>'s red value` | also green, blue; alpha is always 255 |
+
+## Eggs
+
+In `on egg throw` both values can be set.
+
+```
+on egg throw:
+    make the egg hatch
+    set hatching number to 2
+    set the hatching entity type to rabbit
+```

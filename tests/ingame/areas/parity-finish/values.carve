@@ -1,0 +1,110 @@
+# Chunks, conditions as values, lists, event values.
+
+command /vchunk:
+    trigger:
+        set {_c::*} to loaded chunks of player's world
+        if size of {_c::*} is greater than 0:
+            send "A:chunks|"
+        if {_c::*} contains player's chunk:
+            send "A1:mine|"
+        send "A2:%whether player's chunk is loaded% %whether player is online%|"
+        set {_b::*} to all blocks
+        if size of {_b::*} is greater than 900:
+            send "A3:blocks|"
+        send "A4:%items in player's inventory%|"
+
+command /vbanner:
+    trigger:
+        set {_b} to block at location(-6, 150, 3)
+        set block at location(-6, 150, 3) to white banner
+        wait 2 ticks
+        add a creeper banner pattern colored red to banner patterns of block at location(-6, 150, 3)
+        wait 5 ticks
+        set colour of block at location(-6, 150, 3) to green
+        wait 5 ticks
+        send "B:%type of {_b}%|%banner patterns of {_b}%|"
+        set block at location(-6, 150, 4) to stone
+        send "B1:%drops of block at location(-6, 150, 4) using wooden pickaxe as player%|"
+
+command /vsaddle:
+    trigger:
+        spawn a pig at location(-7, 150, 5)
+        set {_p} to last spawned entity
+        spawn a horse at location(-8, 150, 5)
+        set {_h} to last spawned entity
+        wait 5 ticks
+        set saddle of {_p} to saddle
+        set body armour of {_h} to iron horse armor
+        wait 5 ticks
+        send "C:%saddle of {_p}%|%{_h}'s body armour%|"
+        clear saddle of {_p}
+        wait 5 ticks
+        send "C1:%{_p}'s saddle%|"
+        kill {_p}
+        kill {_h}
+
+command /vfurnace:
+    trigger:
+        set block at location(-7, 150, 2) to furnace
+        wait 5 ticks
+        set input slot of block at location(-7, 150, 2) to raw iron
+        set fuel slot of block at location(-7, 150, 2) to coal
+
+on fuel burn:
+    broadcast "D:burned %burned fuel%|"
+
+on start smelt:
+    broadcast "D:start %smelting item%|"
+
+on smelt:
+    broadcast "D:smelted %smelted item%|"
+
+on furnace extract:
+    broadcast "D:extracted %extracted item%|"
+
+command /vegg:
+    trigger:
+        kill all rabbits
+        set slot 0 of player's inventory to 16 eggs
+        send "E:ready|"
+
+on egg throw:
+    make the egg hatch
+    set hatching number to 2
+    set the hatching entity type to rabbit
+    send "E1:%hatching number%|%hatching entity type%|" to player
+
+command /vhatched:
+    trigger:
+        send "E2:%size of all rabbits%|"
+
+command /vheal:
+    trigger:
+        set food level of player to 20
+        set health of player to 6
+        wait 2 ticks
+        send "F0:hurt|"
+
+on heal:
+    broadcast "F:%heal amount%|"
+
+command /vmend:
+    trigger:
+        set slot 1 of player's inventory to diamond pickaxe of mending 1
+        wait 2 ticks
+        set durability of slot 1 of player's inventory to 100
+        send "G:ready|"
+
+on item mend:
+    send "G1:%mending repair amount%|" to player
+
+on server list ping:
+    broadcast "H:%hostname%|"
+
+command /vexplode:
+    trigger:
+        create explosion of power 2 at location(20, 150, 20)
+        spawn a primed tnt at location(25, 150, 25)
+
+on explode:
+    broadcast "I:%block yield%|"

@@ -1,7 +1,7 @@
 //! Skript's `<type>s within {list::*}` and `{list::*} transformed using [..]`.
 
 use crate::engine::{Engine, Exec};
-use crate::expr::{Expr, P, Ty, parse_expr};
+use crate::expr::{Expr, P, Ty, parse_expr, parse_varref};
 use crate::host::Host;
 use crate::lexer::Tok;
 use crate::list_ops::INPUT_KEY;
@@ -15,6 +15,17 @@ pub enum Wanted {
     Number,
     Integer,
     Boolean,
+    Player,
+    Entity,
+    Item,
+    Block,
+    Location,
+    World,
+    Date,
+    Timespan,
+    Vector,
+    /// A type of `named_types`: colours, chunks, inventories, game modes, ...
+    Named(u8),
 }
 
 impl Wanted {
@@ -30,8 +41,62 @@ impl Wanted {
             "integers" => (Wanted::Integer, true),
             "boolean" => (Wanted::Boolean, false),
             "booleans" => (Wanted::Boolean, true),
+            "player" => (Wanted::Player, false),
+            "players" => (Wanted::Player, true),
+            "entity" => (Wanted::Entity, false),
+            "entities" => (Wanted::Entity, true),
+            "item" | "itemtype" | "itemstack" => (Wanted::Item, false),
+            "items" | "itemtypes" | "itemstacks" => (Wanted::Item, true),
+            "block" => (Wanted::Block, false),
+            "blocks" => (Wanted::Block, true),
+            "location" => (Wanted::Location, false),
+            "locations" => (Wanted::Location, true),
+            "world" => (Wanted::World, false),
+            "worlds" => (Wanted::World, true),
+            "date" => (Wanted::Date, false),
+            "dates" => (Wanted::Date, true),
+            "timespan" => (Wanted::Timespan, false),
+            "timespans" => (Wanted::Timespan, true),
+            "vector" => (Wanted::Vector, false),
+            "vectors" => (Wanted::Vector, true),
             _ => return None,
         })
+    }
+
+    /// A type of one or two words at `toks[at]`, and how many words it has.
+    fn at(toks: &[Tok], at: usize) -> Option<(Wanted, bool, usize)> {
+        let Some(Tok::Word(w)) = toks.get(at) else {
+            return None;
+        };
+        if let Some((wanted, plural)) = Wanted::of(&w.to_ascii_lowercase()) {
+            return Some((wanted, plural, 1));
+        }
+        let (ty, n) = crate::named_types::type_at(toks, at)?;
+        match ty {
+            Ty::T1(id) => Some((Wanted::Named(id), false, n)),
+            // The plural of a named type.
+            Ty::List => {
+                let words: Vec<&str> = toks
+                    .get(at..at + n)?
+                    .iter()
+                    .filter_map(|t| match t {
+                        Tok::Word(w) => Some(w.as_str()),
+                        _ => None,
+                    })
+                    .collect();
+                let name = words.join(" ");
+                let one = name.strip_suffix("ies").map(|s| format!("{s}y"));
+                [Some(name.strip_suffix('s')?.to_string()), one]
+                    .into_iter()
+                    .flatten()
+                    .find_map(|n| match crate::named_types::ty_from_name(&n)? {
+                        Ty::T1(id) => Some(id),
+                        _ => None,
+                    })
+                    .map(|id| (Wanted::Named(id), true, n))
+            }
+            _ => None,
+        }
     }
 
     fn takes(self, v: &Value) -> bool {
@@ -42,6 +107,17 @@ impl Wanted {
             (Wanted::Number, Value::Num(_)) => true,
             (Wanted::Integer, Value::Num(n)) => n.fract() == 0.0,
             (Wanted::Boolean, Value::Bool(_)) => true,
+            (Wanted::Player, Value::Player(_)) => true,
+            (Wanted::Entity, Value::Player(_) | Value::Entity(_)) => true,
+            (Wanted::Item, Value::Item { .. }) => true,
+            (Wanted::Block, Value::Location { block, .. }) => *block,
+            (Wanted::Location, Value::Location { block, .. }) => !*block,
+            (Wanted::World, Value::World(_)) => true,
+            (Wanted::Date, Value::Date(_)) => true,
+            (Wanted::Timespan, Value::Timespan { .. }) => true,
+            (Wanted::Vector, Value::Vector { .. }) => true,
+            (Wanted::Named(id), Value::Enum(e)) => e.ty == id,
+            (Wanted::Named(id), v) => crate::named_types::ty_name(id) == crate::named_types::type_name(v),
             _ => false,
         }
     }
@@ -74,15 +150,40 @@ fn expr(l: ListExpr) -> Expr {
 impl P<'_> {
     /// Called with the head word read. `Ok(None)`: not one of ours.
     pub(crate) fn within_head(&mut self, lw: &str) -> Result<Option<Expr>, String> {
-        let Some((wanted, plural)) = Wanted::of(lw) else {
-            return Ok(None);
-        };
-        if !(self.toks.get(self.pos).is_some_and(|t| t.is_lit("within"))
-            && matches!(self.toks.get(self.pos + 1), Some(Tok::Var(_))))
+        let start = self.pos - 1;
+        if lw == "the"
+            && !self
+                .toks
+                .iter()
+                .skip(self.pos)
+                .take(4)
+                .any(|t| t.is_lit("within"))
         {
             return Ok(None);
         }
-        self.pos += 1;
+        let Some((wanted, plural, n)) = Wanted::at(self.toks, start + usize::from(lw == "the")) else {
+            return Ok(None);
+        };
+        let at = start + usize::from(lw == "the") + n;
+        let next = self.toks.get(at);
+        // `string input`: the input when it is one.
+        if !plural && matches!(next, Some(Tok::Var(v)) if v.as_str() == INPUT_KEY)
+            || !plural && next.is_some_and(|t| t.is_lit("input"))
+        {
+            self.pos = at;
+            let of = Expr::Var(parse_varref(INPUT_KEY, self.env)?);
+            self.pos += 1;
+            return Ok(Some(expr(ListExpr::Within { wanted, plural, of })));
+        }
+        let list = matches!(self.toks.get(at + 1), Some(Tok::Var(v)) if v.ends_with("::*"));
+        let var = matches!(self.toks.get(at + 1), Some(Tok::Var(_) | Tok::Sym("(")));
+        // `items in {_inv}` are the items of an inventory.
+        let within = next.is_some_and(|t| t.is_lit("within")) && var
+            || next.is_some_and(|t| t.is_lit("in")) && plural && list && wanted != Wanted::Item;
+        if !within {
+            return Ok(None);
+        }
+        self.pos = at + 1;
         let of = self.primary()?;
         Ok(Some(expr(ListExpr::Within { wanted, plural, of })))
     }
@@ -116,16 +217,7 @@ impl P<'_> {
             self.hit_end.set(true);
             return Err(format!("missing '{close_sym}'"));
         };
-        let inner: Vec<Tok> = self
-            .toks
-            .get(open + 1..close)
-            .unwrap_or_default()
-            .iter()
-            .map(|t| match t {
-                Tok::Word(w) if w.eq_ignore_ascii_case("input") => Tok::Var(INPUT_KEY.into()),
-                t => t.clone(),
-            })
-            .collect();
+        let inner = crate::list_ops::input_toks(self.toks.get(open + 1..close).unwrap_or_default());
         let with = parse_expr(&inner, self.env)?;
         self.pos = close + 1;
         *e = expr(ListExpr::Transformed(e.clone(), with));
@@ -171,12 +263,22 @@ impl Engine {
                 }
             }
             ListExpr::Transformed(of, with) => {
-                let all = self.elements(of, ex, host)?;
-                let saved = ex.locals.get(INPUT_KEY).cloned();
+                let all: Vec<(Option<String>, Value)> = match of {
+                    Expr::Var(v) if v.list => self
+                        .list_items(v, ex, host)?
+                        .into_iter()
+                        .map(|(k, x)| (Some(k), x))
+                        .collect(),
+                    e => items(self.eval(e, ex, host)?)
+                        .into_iter()
+                        .map(|x| (None, x))
+                        .collect(),
+                };
+                let saved = self.input_save(ex);
                 let mut out = Vec::with_capacity(all.len());
                 let mut failed = None;
-                for v in all {
-                    ex.locals.set(INPUT_KEY, v);
+                for (index, v) in all {
+                    self.input_set(index.as_deref(), v, ex);
                     match self.eval(with, ex, host) {
                         Ok(v) => out.extend(items(v)),
                         Err(e) => {
@@ -185,7 +287,7 @@ impl Engine {
                         }
                     }
                 }
-                ex.locals.set(INPUT_KEY, saved.unwrap_or(Value::None));
+                self.input_restore(saved, ex);
                 if let Some(e) = failed {
                     return Err(e);
                 }

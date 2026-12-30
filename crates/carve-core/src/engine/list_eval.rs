@@ -5,7 +5,7 @@ use std::cmp::Ordering;
 use super::{Engine, Exec, to_num_opt};
 use crate::expr::VarRef;
 use crate::host::Host;
-use crate::list_ops::{Agg, INPUT_KEY, ListSrc};
+use crate::list_ops::{Agg, ListSrc};
 use crate::value::Value;
 
 /// Order for `sorted`: numbers first (by value), then text (ignoring case),
@@ -107,12 +107,12 @@ impl Engine {
             }
             ListSrc::Recursive(v) => self.recursive_items(v, ex, host)?,
             ListSrc::Filter(i, c) => {
-                let items = self.eval_list(i, ex, host)?;
-                let saved = ex.locals.get(INPUT_KEY).cloned();
+                let items = self.indexed(i, ex, host)?;
+                let saved = self.input_save(ex);
                 let mut out = Vec::new();
                 let mut failed = None;
-                for it in items {
-                    ex.locals.set(INPUT_KEY, it.clone());
+                for (index, it) in items {
+                    self.input_set(index.as_deref(), it.clone(), ex);
                     match self.cond(c, ex, host) {
                         Ok(true) => out.push(it),
                         Ok(false) => {}
@@ -122,7 +122,7 @@ impl Engine {
                         }
                     }
                 }
-                ex.locals.set(INPUT_KEY, saved.unwrap_or(Value::None));
+                self.input_restore(saved, ex);
                 if let Some(e) = failed {
                     return Err(e);
                 }
@@ -140,12 +140,12 @@ impl Engine {
         ex: &mut Exec,
         host: &mut dyn Host,
     ) -> Result<Vec<Value>, String> {
-        let items = self.eval_list(i, ex, host)?;
-        let saved = ex.locals.get(INPUT_KEY).cloned();
+        let items = self.indexed(i, ex, host)?;
+        let saved = self.input_save(ex);
         let mut keyed = Vec::with_capacity(items.len());
         let mut failed = None;
-        for it in items {
-            ex.locals.set(INPUT_KEY, it.clone());
+        for (index, it) in items {
+            self.input_set(index.as_deref(), it.clone(), ex);
             match self.eval(key, ex, host) {
                 Ok(k) => keyed.push((sort_key(k), it)),
                 Err(e) => {
@@ -154,7 +154,7 @@ impl Engine {
                 }
             }
         }
-        ex.locals.set(INPUT_KEY, saved.unwrap_or(Value::None));
+        self.input_restore(saved, ex);
         if let Some(e) = failed {
             return Err(e);
         }
@@ -216,6 +216,52 @@ impl Engine {
             self.vars.delete(&key);
             for (i, x) in items.into_iter().enumerate() {
                 self.vars.set_str(&format!("{prefix}{}", i + 1), x);
+            }
+            self.mark_dirty(host);
+        }
+        Ok(())
+    }
+
+    /// The items of a list, with their indices when it is a variable.
+    fn indexed(
+        &mut self,
+        i: &ListSrc,
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<Vec<(Option<String>, Value)>, String> {
+        Ok(match i {
+            ListSrc::Var(v) => self
+                .list_items(v, ex, host)?
+                .into_iter()
+                .map(|(k, x)| (Some(k), x))
+                .collect(),
+            i => self
+                .eval_list(i, ex, host)?
+                .into_iter()
+                .map(|x| (None, x))
+                .collect(),
+        })
+    }
+
+    /// Replace a list, keeping the given indices.
+    pub(crate) fn write_keyed(
+        &mut self,
+        v: &VarRef,
+        items: Vec<(String, Value)>,
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<(), String> {
+        let key = self.key(v, ex, host)?.into_owned();
+        let prefix = key.strip_suffix('*').unwrap_or(&key).to_string();
+        if v.local {
+            ex.locals.delete(&key);
+            for (i, x) in items {
+                ex.locals.set(&format!("{prefix}{i}"), x);
+            }
+        } else {
+            self.vars.delete(&key);
+            for (i, x) in items {
+                self.vars.set_str(&format!("{prefix}{i}"), x);
             }
             self.mark_dirty(host);
         }

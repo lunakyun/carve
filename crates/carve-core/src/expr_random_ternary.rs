@@ -236,6 +236,10 @@ impl P<'_> {
                 self.pos = end;
                 self.random_reduce_tail(src)?
             }
+            "input" if n0 == Some("index") => {
+                self.pos += 1;
+                Expr::Var(parse_varref(crate::list_ops::INDEX_KEY, self.env)?)
+            }
             "input" => Expr::Var(parse_varref(crate::list_ops::INPUT_KEY, self.env)?),
             "reduced" if n0 == Some("value") => {
                 self.pos += 1;
@@ -422,6 +426,14 @@ impl P<'_> {
                 _ => return Ok(e),
             }
         }
+    }
+
+    pub(crate) fn whether_expr(&self, cond: crate::compile::Cond) -> Expr {
+        self.random_expr(RandomExpr::Ternary(
+            Box::new(cond),
+            Expr::Bool(true),
+            Expr::Bool(false),
+        ))
     }
 
     /// `a if <condition> else b`, below `?`. Leaves `e` alone when there is no
