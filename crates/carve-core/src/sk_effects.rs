@@ -481,6 +481,29 @@ fn teleport_to_player(t: &[Tok], env: &Env) -> Option<Effect> {
     Some(Effect::TeleportTo(who, at))
 }
 
+/// `set the spawn point of <world> to x` as `set spawn of <world> to x`.
+fn world_spawn(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
+    let mut i = 1 + usize::from(lit(t, 1, "the"));
+    if !lit(t, i, "spawn") {
+        return None;
+    }
+    i += 1;
+    let point = lit(t, i, "point") || lit(t, i, "location");
+    i += usize::from(point);
+    if !lit(t, i, "of") {
+        return None;
+    }
+    // A player's spawn is the respawn location, not this.
+    let to = *top(t, &["to"]).first()?;
+    let world = expr(t.get(i + 1..to)?, env)?;
+    if matches!(world.ty(env), Ty::Player | Ty::Number) {
+        return None;
+    }
+    let mut out = words("set spawn");
+    out.extend(t.get(i..)?.iter().cloned());
+    (out != t).then_some(out)
+}
+
 pub(crate) fn parse_effect(t: &[Tok], env: &Env) -> Result<Option<Rewrite>, String> {
     let Some(Tok::Word(first)) = t.first() else {
         return Ok(None);
@@ -512,7 +535,7 @@ pub(crate) fn parse_effect(t: &[Tok], env: &Env) -> Result<Option<Rewrite>, Stri
         "damage" | "heal" => hearts(t).map(Rewrite::Line),
         "replace" => replace(t, env)?,
         "set" => {
-            if let Some(line) = tab_list(t).or_else(|| max_health(t)) {
+            if let Some(line) = tab_list(t).or_else(|| max_health(t)).or_else(|| world_spawn(t, env)) {
                 Some(Rewrite::Line(line))
             } else if lit(t, 1, "loop-block") && lit(t, 2, "to") {
                 let mut line = words("set block at");

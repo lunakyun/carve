@@ -204,3 +204,10 @@ fn script_aliases() {
     }
     assert!(!bad("break block at player"));
 }
+
+#[test]
+fn world_spawn_and_dropped_items() {
+    assert!(!bad("set the spawn point of world of player to location of player"));
+    assert!(!bad("delete all dropped items"));
+    assert!(bad("set the spawn point of player to 5"));
+}
