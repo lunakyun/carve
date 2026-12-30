@@ -181,7 +181,7 @@ fn metadata_and_inventory_names() {
 #[test]
 fn message_forms() {
     let h = run("send \"a\" and \"b\" to player\nsend \"c\" to all players");
-    assert_eq!(h.sent, vec!["a", "b", "c"]);
+    assert_eq!(h.sent, vec!["a", "b", "all:c"]);
     let h = run("send title \"T\" with subtitle \"S\" to player\nsend action bar \"bar\" to player");
     assert_eq!(h.titles, vec!["T/S"]);
     assert_eq!(h.bars, vec!["bar"]);

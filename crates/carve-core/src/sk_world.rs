@@ -151,45 +151,6 @@ impl P<'_> {
         }
     }
 
-    /// `location at (x, y, z) ["world" | in world "w"]`
-    fn location_at_coords(&mut self) -> Result<Option<Expr>, String> {
-        if !(self.sw_lit(0, "at") && self.sw_lit(1, "(")) {
-            return Ok(None);
-        }
-        self.pos += 2;
-        let mut parts = Vec::new();
-        for i in 0..3 {
-            parts.push(self.sum()?);
-            if !self.eat_sym(if i == 2 { ")" } else { "," }) {
-                return Err("expected 'location at (x, y, z)'".into());
-            }
-        }
-        let save = self.pos;
-        for w in ["in", "of"] {
-            if self.sw_lit(0, w) {
-                self.pos += 1;
-            }
-        }
-        if self.sw_lit(0, "world") {
-            self.pos += 1;
-        }
-        let world = match self.toks.get(self.pos) {
-            Some(Tok::Str(_) | Tok::Var(_)) => Some(Box::new(self.primary()?)),
-            _ => {
-                if self.pos >= self.toks.len() {
-                    self.hit_end.set(true);
-                }
-                self.pos = save;
-                None
-            }
-        };
-        let mut parts = parts.into_iter().map(Box::new);
-        match (parts.next(), parts.next(), parts.next()) {
-            (Some(x), Some(y), Some(z)) => Ok(Some(Expr::Loc(x, y, z, world))),
-            _ => Ok(None),
-        }
-    }
-
     /// `name of <inventory>`, after `name` / `inventory name`.
     fn inventory_name(&mut self) -> Option<Expr> {
         if !self.sw_lit(0, "of") {
@@ -223,12 +184,7 @@ impl P<'_> {
             self.hit_end.set(true);
         }
         match lw {
-            "location" => {
-                if let Some(e) = self.location_at_coords()? {
-                    return Ok(Some(e));
-                }
-                self.toward()
-            }
+            "location" => self.toward(),
             "block" => {
                 // `block below player` is the older block expression.
                 if !matches!(

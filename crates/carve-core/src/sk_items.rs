@@ -564,19 +564,8 @@ impl P<'_> {
     pub(crate) fn sk_head(&mut self, lw: &str) -> Result<Option<Expr>, String> {
         let start = self.pos - 1;
         // A span that stops inside one of these forms may still grow into it.
-        if matches!(
-            lw,
-            "random"
-                | "item"
-                | "off"
-                | "offhand"
-                | "main"
-                | "held"
-                | "helmet"
-                | "chestplate"
-                | "leggings"
-                | "boots"
-        ) && self.toks.len() < start + 7
+        if matches!(lw, "random" | "item" | "off" | "offhand" | "main" | "held")
+            && self.toks.len() < start + 7
         {
             self.hit_end.set(true);
         }
@@ -686,9 +675,8 @@ impl P<'_> {
                 self.pos += 1;
                 Ok(Some(node(SkExpr::WaterBottle)))
             }
-            "item" | "off" | "offhand" | "main" | "held" | "helmet" | "chestplate" | "leggings" | "boots" => {
-                Ok(self.sk_equipment_head(start))
-            }
+            // `helmet of player` and the like are `expr_item_world_facts`'s.
+            "item" | "off" | "offhand" | "main" | "held" => Ok(self.sk_equipment_head(start)),
             _ => Ok(None),
         }
     }
