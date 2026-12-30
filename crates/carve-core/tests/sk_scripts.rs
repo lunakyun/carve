@@ -211,3 +211,13 @@ fn world_spawn_and_dropped_items() {
     assert!(!bad("delete all dropped items"));
     assert!(bad("set the spawn point of player to 5"));
 }
+
+#[test]
+fn lore_lines_and_custom_nbt() {
+    let h = run(
+        "set {_b} to \"two\"\nset {_i} to stone with lore \"one\", {_b} and uncolored \"three\"\nsend \"%lore of {_i}%\" to player",
+    );
+    assert_eq!(h.sent, vec!["one, two and three"]);
+    assert!(!bad("set {_n} to string tag \"a\" of custom nbt of player's tool"));
+    assert!(bad("set {_n} to custom nbt player's tool"));
+}

@@ -1282,7 +1282,16 @@ impl P<'_> {
                     if self.pos + 1 >= self.toks.len() {
                         self.hit_end.set(true);
                     }
-                    matches!(self.toks.get(self.pos + 1), Some(Tok::Str(_)))
+                    // Another line: text, a variable, a function call or
+                    // `uncolored "x"`.
+                    match self.toks.get(self.pos + 1) {
+                        Some(Tok::Str(_) | Tok::Var(_)) => true,
+                        Some(Tok::Word(w)) => {
+                            ["uncolored", "colored", "formatted"].iter().any(|c| w.eq_ignore_ascii_case(c))
+                                || matches!(self.toks.get(self.pos + 2), Some(Tok::Sym("(")))
+                        }
+                        _ => false,
+                    }
                 } {
                     self.pos += 1;
                     meta.lore.push(self.primary()?);

@@ -2604,7 +2604,14 @@ impl Engine {
                 };
                 let mut lore = Vec::with_capacity(m.lore.len());
                 for l in &m.lore {
-                    lore.push(self.text(l, ex, host)?);
+                    // `with lore {_lines::*}`: a list gives one line each.
+                    match l {
+                        Expr::Text(_) => lore.push(self.text(l, ex, host)?),
+                        l => match self.eval(l, ex, host)? {
+                            Value::List(all) => lore.extend(all.iter().map(ToString::to_string)),
+                            v => lore.push(v.to_string()),
+                        },
+                    }
                 }
                 let mut specs = Vec::with_capacity(m.enchants.len());
                 for s in &m.enchants {
