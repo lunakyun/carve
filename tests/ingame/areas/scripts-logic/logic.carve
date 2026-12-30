@@ -32,7 +32,7 @@ command /llist:
 command /lmath:
     trigger:
         set {_t} to "3 apples" parsed as item type
-        set {_b} to block 2 blocks below player
+        set {_b} to type of block 2 blocks below player
         send "l:math %2 + 3 * 2 ^ 2% %{_missing} otherwise 7% %{_t}% %{_b}% %5s%" to player
 
 command /lnums <numbers> <what: text>:

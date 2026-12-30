@@ -28,6 +28,7 @@ t.run(async () => {
   t.cleanup(() => bot.quit())
   await sleep(1500)
   const eq = async (label, cmd, prefix, want) => {
+    await sleep(100) // or the previous reply, same millisecond, counts again
     const since = Date.now()
     bot.command(cmd)
     const got = await bot.waitText(prefix, { since, ms: 8000 }).then((m) => (m ? m.text : null))
