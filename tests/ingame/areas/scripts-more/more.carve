@@ -1,0 +1,39 @@
+command /mkit:
+    trigger:
+        open chest with 1 row named "Kit" to player
+        set {_w} to "clicked"
+        format slot 0 of player with diamond named "Stay" to be unstealable
+        format slot 1 of player with emerald named "Run" to close then run [send "m:ran %{_w}%" to player]
+        send "m:opened" to player
+
+command /mitems:
+    trigger:
+        set {_p} to player
+        give 5 wheat to player
+        wait for 10 ticks
+        remove 3 wheat from {_p}
+        wait a tick
+        send "m:wheat %amount of wheat in player's inventory%" to player
+
+command /mtargets:
+    trigger:
+        set {_a}, {_b} and {_c} to 5
+        remove 1 from {_a} and {_b}
+        send message "m:targets %{_a}% %{_b}% %{_c}%"
+
+command /mall:
+    trigger:
+        set action bar of all players to "m:bar"
+        send "m:all" to all players where [input is player]
+        set {_l::*} to "x" and "y"
+        if "y" is in {_l::*}:
+            send "m:in" to player
+
+command /mpotion:
+    trigger:
+        apply potion of speed 2 without particles to player for 60 seconds
+
+command /mmath:
+    trigger:
+        set {_v} to round(sin((1 * PI radians) / 2) * 100)
+        broadcast "m:math %{_v}% " + name of player

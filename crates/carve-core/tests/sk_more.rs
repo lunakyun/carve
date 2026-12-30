@@ -230,3 +230,16 @@ fn items_leave_the_player_a_variable_holds() {
     join("set {_p} to player\nremove 3 wheat from {_p}\nset {_i} to player's inventory\nremove 2 sugar from {_i}", &mut h);
     assert_eq!(h.removed, [("wheat".to_string(), 3), ("sugar".to_string(), 2)]);
 }
+
+#[test]
+fn a_players_potion_particles_stay_hidden() {
+    let warnings = |line: &str| {
+        let mut e = Engine::default();
+        let (_, errs) = e.load(&[("t.carve".into(), format!("on join:\n    {line}\n"))]);
+        errs.len()
+    };
+    assert_eq!(warnings("apply potion of speed 2 without particles to player for 60 seconds"), 0);
+    assert_eq!(warnings("apply speed 2 without any particles to player"), 0);
+    assert_eq!(warnings("apply speed 2 without particles to the last spawned zombie"), 0);
+    assert_eq!(warnings("apply banana without particles to player"), 1);
+}

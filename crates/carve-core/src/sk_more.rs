@@ -178,11 +178,11 @@ fn hidden_potion(t: &[Tok]) -> Option<Vec<Tok>> {
         return None;
     }
     let w = (1..t.len()).find(|i| lit(t, *i, "without"))?;
-    let mut n = 1 + usize::from(lit(t, w + n_any(t, w + 1), "particles"));
-    if !any(t, w + n, &["particles", "particle", "icon", "icons"]) {
+    // `without [any] particles`
+    let n = 2 + usize::from(lit(t, w + 1, "any"));
+    if !any(t, w + n - 1, &["particles", "particle"]) {
         return None;
     }
-    n += 1;
     let mut line = t.to_vec();
     line.drain(w..w + n);
     let to = top(&line, 1, &["to", "on"])?;
@@ -207,7 +207,7 @@ fn hidden_potion(t: &[Tok]) -> Option<Vec<Tok>> {
         [a, b, rest @ ..] if a.is_lit("potion") && b.is_lit("of") => rest,
         _ => name,
     };
-    out.extend(words("potion of"));
+    out.extend(words("potion effect of"));
     out.extend_from_slice(name);
     out.extend(words("without particles"));
     out.extend_from_slice(time.unwrap_or_default());
@@ -215,11 +215,6 @@ fn hidden_potion(t: &[Tok]) -> Option<Vec<Tok>> {
     out.push(word("to"));
     out.extend_from_slice(who);
     Some(out)
-}
-
-/// How many filler words (`any`) stand at `t[i..]`, counted from `without`.
-fn n_any(t: &[Tok], i: usize) -> usize {
-    1 + usize::from(lit(t, i, "any"))
 }
 
 /// `set {a}, {b} and {c} to 1`, `remove 1 from {a} and {b}`: one line each.
@@ -554,36 +549,6 @@ fn broadcast(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
     Some(out)
 }
 
-/// An entity can't have its potion particles hidden: the effect is applied and
-/// the line says what is different.
-fn shown_potion(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
-    if !(lit(t, 0, "apply")) {
-        return false;
-    }
-    let Some(w) = top(t, 1, &["without"]) else {
-        return false;
-    };
-    let n = 2 + usize::from(lit(t, w + 1, "any"));
-    if !any(t, w + n - 1, &["particles", "particle"]) {
-        return false;
-    }
-    let mut line = t.to_vec();
-    line.drain(w..w + n);
-    let name = 1 + usize::from(any(t, 1, &["a", "an", "the"]));
-    let with_potion = !(lit(&line, name, "potion") || lit(&line, name, "ambient"));
-    let mut tries = vec![line.clone()];
-    if with_potion {
-        let mut other = line;
-        other.splice(name..name, words("potion of"));
-        tries.push(other);
-    }
-    if tries.into_iter().any(|l| try_line(cx, num, l)) {
-        cx.warn(num, "the particles of this potion effect are shown: only players' can be hidden");
-        return true;
-    }
-    false
-}
-
 /// `event-item` of a click is the tool.
 fn click_item(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
     let click = env.trigger_name.contains("click") && !env.trigger_name.contains("inventory");
@@ -751,9 +716,6 @@ pub(crate) fn effect(cx: &mut Cx, num: usize, toks: &[Tok]) -> bool {
         if try_line(cx, num, line) {
             return true;
         }
-    }
-    if shown_potion(cx, num, toks) {
-        return true;
     }
     format_slot(cx, num, toks) || each_target(cx, num, toks) || take_items(cx, num, toks) || each_value(cx, num, toks)
 }
