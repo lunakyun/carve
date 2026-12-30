@@ -390,6 +390,15 @@ pub fn target_id(v: &crate::value::Value) -> Option<String> {
         Value::Player(p) => Some(format!("p:{}", p.uuid)),
         Value::World(w) => Some(format!("w:{w}")),
         Value::Item { id, .. } => Some(format!("i:{id}")),
+        Value::Entity(e) => Some(format!("e:{}", e.uuid)),
+        // A block.
+        Value::Location { x, y, z, world, .. } => Some(format!(
+            "b:{}:{},{},{}",
+            world.as_deref().unwrap_or_default(),
+            x.floor(),
+            y.floor(),
+            z.floor()
+        )),
         _ => None,
     }
 }

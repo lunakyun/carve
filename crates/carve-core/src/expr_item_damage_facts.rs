@@ -36,11 +36,11 @@ pub enum FactOp {
     MaxFreeze,
     /// `last death location of <player>`
     LastDeathLoc,
-    /// `last attacker of <player>`
+    /// `last attacker of <entity>`
     LastAttacker,
     /// `last damage of <player>`
     LastDamage,
-    /// `last damage cause of <player>`
+    /// `last damage cause of <entity>`
     LastDamageCause,
     /// `join message`
     JoinMessage,
@@ -72,7 +72,7 @@ impl Fact {
             LastColor | Key | Language | LastDamageCause | JoinMessage | PackResponse => Ty::Text,
             MaxUseTime | Cooldown | MaxFreeze => Ty::Timespan,
             LastDeathLoc | Highest | Lowest => Ty::Location,
-            LastAttacker => Ty::Player,
+            LastAttacker => Ty::Object,
         }
     }
 }
@@ -194,10 +194,7 @@ pub fn apply(op: FactOp, args: &[Value], host: &mut dyn Host) -> Value {
             .and_then(|id| max_use_ticks(&id))
             .map_or(Value::None, |t| span_ticks(i64::from(t))),
         Key => crate::parsing_loot_components::key_of(a0),
-        MaxFreeze => match a0 {
-            Value::None => Value::None,
-            _ => span_ticks(140),
-        },
+        MaxFreeze => crate::finish::max_freeze(a0, host),
         Language => player
             .and_then(|p| host.player_info(p, crate::skbee_utilities::Info::Locale))
             .map_or(Value::None, Value::Text),
@@ -217,10 +214,7 @@ pub fn apply(op: FactOp, args: &[Value], host: &mut dyn Host) -> Value {
                     block: false,
                 })
         }
-        LastAttacker => player
-            .and_then(|p| host.last_damage(p))
-            .and_then(|d| d.attacker)
-            .map_or(Value::None, Value::Player),
+        LastAttacker => crate::finish::last_attacker(a0, host),
         LastDamage => match a0 {
             Value::Entity(e) => match host.recheck(crate::recheck::Call::LastDamage(e)) {
                 Value::Num(n) => Value::Num(n / crate::health_food::HEART),
@@ -230,9 +224,7 @@ pub fn apply(op: FactOp, args: &[Value], host: &mut dyn Host) -> Value {
                 .and_then(|p| host.last_damage(p))
                 .map_or(Value::None, |d| Value::Num(d.amount / crate::health_food::HEART)),
         },
-        LastDamageCause => player
-            .and_then(|p| host.last_damage(p))
-            .map_or(Value::None, |d| Value::Text(d.cause)),
+        LastDamageCause => crate::finish::last_cause(a0, host),
         JoinMessage => host.join_message().map_or(Value::None, Value::Text),
         PackResponse => player
             .and_then(|p| host.resource_pack_status(p))

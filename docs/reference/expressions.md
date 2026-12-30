@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 249 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 255 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1233,6 +1233,20 @@ set entity size of {_e} to 3
 
 Since **unreleased** · Guide: [entity-values](../syntax/entity-values.md)
 
+## Entity, player or world from a UUID {#from-uuid}
+
+```carve
+[the] (entity|player|offline player|world) from [the] uuid %text%
+```
+
+Looks one up by its UUID text. Nothing when there is none.
+
+```carve
+set {_e} to entity from uuid (uuid of target entity)
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+
 ## Equippable Component {#equippable-component}
 
 ```carve
@@ -1915,6 +1929,22 @@ send join {_l::*} with ", " to player
 
 Since **unreleased** · Guide: [text-join-split](../syntax/text-join-split.md)
 
+## Last attacker and last damage cause {#hits-of-entity}
+
+```carve
+[the] last attacker of %entity%
+[the] last damage (cause|reason|type) of %entity%
+%entity%'s last damage cause
+```
+
+Who hit an entity last and how, since the plugin loaded. The cause is text like `fall` or `player_attack` and can be set or reset.
+
+```carve
+send "%last attacker of target entity% %last damage cause of target entity%"
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+
 ## Last interaction date {#last_click}
 
 ```carve
@@ -2119,6 +2149,22 @@ loop 3 times:
 ```
 
 Since **unreleased** · Guide: [loops](../syntax/loops.md)
+
+## Loot table of a block {#loot-table-block}
+
+```carve
+[the] loot table of %block%
+%block%'s loot table
+[the] loot table seed of %block%
+```
+
+The loot table a chest, barrel, dispenser, shulker box, pot or suspicious block fills itself from. Set or delete it.
+
+```carve
+set loot table of target block to "chests/simple_dungeon"
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Loot tables and loot contexts {#parse_loot}
 
@@ -2466,6 +2512,21 @@ draw {_p} at player
 
 Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
+## Passengers {#passengers-change}
+
+```carve
+[the] passenger[s] of %entity%
+%entity%'s passenger[s]
+```
+
+Who rides an entity. Set, add, remove or clear them; `add a chicken to passengers of {_e}` spawns one. Most entities carry one rider.
+
+```carve
+add a chicken to passengers of target entity
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+
 ## Permissions {#permissions}
 
 ```carve
@@ -2725,6 +2786,21 @@ send "%tier of speed of player%"
 ```
 
 Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+
+## Potion effects of an entity {#potion-effects-entity}
+
+```carve
+[the] [active] potion effects of %entity%
+%entity%'s %potion effect type% [potion] effect
+```
+
+The potion effects of any entity. Set, add, remove or reset them.
+
+```carve
+add speed to potion effects of target entity
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Potion item {#potion_item}
 
@@ -3531,6 +3607,21 @@ on egg throw:
 ```
 
 Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+
+## Time lived and max freeze time {#time-lived-entity}
+
+```carve
+[the] time (alive|lived) of %entity%
+[the] max[imum] freeze time of %entity%
+```
+
+How long an entity has been alive; it can be set, added to, removed from and reset. The most freeze time is always 7 seconds.
+
+```carve
+send "%time lived of target entity%"
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Timespan {#timespan}
 

@@ -221,12 +221,6 @@ pub const CONDITION_PATTERNS: &[(&str, Kind, bool)] = &[
         Kind::Spawner,
         true,
     ),
-    ("%object% (is|are) infinite", Kind::Infinite, false),
-    (
-        "%object% (isn't|is not|aren't|are not) infinite",
-        Kind::Infinite,
-        true,
-    ),
     ("%object% (is|are) lootable", Kind::Lootable, false),
     (
         "%object% (isn't|is not|aren't|are not) lootable",
@@ -517,12 +511,6 @@ pub const POTION_PATTERNS: &[(&str, Kind, bool)] = &[
     (
         "[the] respawn location (isn't|is not|wasn't|was not) [a] respawn anchor spawn",
         Kind::SpawnPoint(true),
-        true,
-    ),
-    ("%object% (is|are) infinite", Kind::Infinite, false),
-    (
-        "%object% (isn't|is not|aren't|are not) infinite",
-        Kind::Infinite,
         true,
     ),
     (

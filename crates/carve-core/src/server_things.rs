@@ -47,6 +47,8 @@ pub enum SrvOp<'a> {
     Sleep(&'a PlayerRef, Option<&'a BlockPos>),
     /// Change a player's custom chat completions.
     Completions(&'a PlayerRef, Change, &'a [String]),
+    /// The work of `finish`.
+    Fin(crate::finish::FinOp<'a>),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -170,7 +172,7 @@ fn expr(s: SrvExpr) -> Expr {
     Expr::Vals(Box::new(VExpr::Server(Box::new(s))))
 }
 
-fn words_at(toks: &[Tok], at: usize, words: &str) -> Option<usize> {
+pub(crate) fn words_at(toks: &[Tok], at: usize, words: &str) -> Option<usize> {
     let mut n = 0;
     for w in words.split(' ') {
         if !toks.get(at + n).is_some_and(|t| t.is_lit(w)) {
@@ -317,39 +319,37 @@ fn action(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
     Ok(None)
 }
 
+/// The change effect a line is: what it changes and the value, if any.
+pub(crate) fn split_change(toks: &[Tok]) -> Option<(Change, &[Tok], Option<&[Tok]>)> {
+    let verb = toks.first()?;
+    let at = |w: &str| toks.iter().rposition(|t| t.is_lit(w));
+    if verb.is_lit("set") {
+        let p = toks.iter().position(|t| t.is_lit("to"))?;
+        return Some((Change::Set, toks.get(1..p)?, toks.get(p + 1..)));
+    }
+    if verb.is_lit("add") {
+        let p = at("to")?;
+        return Some((Change::Add, toks.get(p + 1..)?, toks.get(1..p)));
+    }
+    if verb.is_lit("remove") {
+        let p = at("from")?;
+        return Some((Change::Remove, toks.get(p + 1..)?, toks.get(1..p)));
+    }
+    ["reset", "clear", "delete"]
+        .iter()
+        .any(|w| verb.is_lit(w))
+        .then(|| (Change::Reset, toks.get(1..).unwrap_or_default(), None))
+}
+
 /// `(set|add|remove|reset|clear|delete) <property> ...` and the actions.
 pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
     if let Some(e) = action(toks, env)? {
         return Ok(Some(e));
     }
-    let Some(verb) = toks.first() else {
+    let Some((change, head, value)) = split_change(toks) else {
         return Ok(None);
     };
-    let change = if verb.is_lit("set") {
-        Change::Set
-    } else if verb.is_lit("add") {
-        Change::Add
-    } else if verb.is_lit("remove") {
-        Change::Remove
-    } else if ["reset", "clear", "delete"].iter().any(|w| verb.is_lit(w)) {
-        Change::Reset
-    } else {
-        return Ok(None);
-    };
-    let (head, value) = match change {
-        Change::Reset => (toks.get(1..), None),
-        Change::Set => match toks.iter().position(|t| t.is_lit("to")) {
-            Some(p) => (toks.get(1..p), toks.get(p + 1..)),
-            None => return Ok(None),
-        },
-        Change::Add | Change::Remove => {
-            let joint = if change == Change::Add { "to" } else { "from" };
-            match toks.iter().rposition(|t| t.is_lit(joint)) {
-                Some(p) => (toks.get(p + 1..), toks.get(1..p)),
-                None => return Ok(None),
-            }
-        }
-    };
+    let head = Some(head);
     let value = |env: &Env| -> Result<Vec<Expr>, String> {
         let Some(v) = value else {
             return Ok(Vec::new());
@@ -755,7 +755,7 @@ impl Engine {
         })
     }
 
-    fn things_all(
+    pub(crate) fn things_all(
         &mut self,
         values: &[Expr],
         ex: &mut Exec,
@@ -768,7 +768,7 @@ impl Engine {
         Ok(out)
     }
 
-    fn things_values(
+    pub(crate) fn things_values(
         &mut self,
         value: Option<&Expr>,
         ex: &mut Exec,

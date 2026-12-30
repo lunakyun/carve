@@ -23,6 +23,7 @@ macro_rules! global {
 }
 
 mod events_world_vehicles;
+mod finish;
 
 use std::sync::{Arc, Mutex};
 
@@ -2061,7 +2062,6 @@ impl WasmHost<'_> {
                 let pl = self.get(p)?;
                 num(f64::from(pl.get_custom_statistic(CustomStatistic::PlayTime)))
             }
-            Query::LivedTicks(p) => num(f64::from(self.get(p)?.as_entity().get_ticks_lived())),
             Query::Yaw(p) => num(f64::from(self.get(p)?.get_yaw())),
             Query::Pitch(p) => num(f64::from(self.get(p)?.get_pitch())),
             Query::Environment(name) => {
@@ -2364,7 +2364,6 @@ impl Host for TickHost<'_, '_> {
         biome_at(world: &str, x: i32, y: i32, z: i32) -> Option<String>;
         armor_item(p: &PlayerRef, slot: carve_core::expr_item_world_facts::ArmorSlot) -> Option<(String, u32)>;
         block_entity_nbt(world: &str, x: i32, y: i32, z: i32) -> Option<Vec<u8>>;
-        server_op(op: carve_core::server_things::SrvOp<'_>) -> Option<Value>;
         compass_target(p: &PlayerRef) -> Option<(f64, f64, f64, Option<String>)>;
         set_compass_target(p: &PlayerRef, x: f64, y: f64, z: f64, world: Option<&str>);
     }
@@ -2406,6 +2405,17 @@ impl Host for TickHost<'_, '_> {
         let r = self.inner.entity_by_id(id);
         self.hs.facts.ent_ids.push((id, r.clone()));
         r
+    }
+
+    fn server_op(&mut self, op: carve_core::server_things::SrvOp<'_>) -> Option<Value> {
+        use carve_core::finish::FinOp;
+        use carve_core::server_things::SrvOp;
+        match op {
+            SrvOp::Fin(op @ (FinOp::LastHit(_) | FinOp::SetCause(..))) => {
+                finish::hit_op(&mut self.hs.facts, op)
+            }
+            op => self.inner.server_op(op),
+        }
     }
 
     fn entity_by_uuid(&mut self, uuid: &str) -> Option<carve_core::EntityRef> {

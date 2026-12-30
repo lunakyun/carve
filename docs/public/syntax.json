@@ -10011,6 +10011,19 @@
     },
     {
       "category": "expression",
+      "description": "Looks one up by its UUID text. Nothing when there is none.",
+      "example": "set {_e} to entity from uuid (uuid of target entity)",
+      "id": "from-uuid",
+      "name": "Entity, player or world from a UUID",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] (entity|player|offline player|world) from [the] uuid %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The component that makes an item wearable.",
       "example": "on join:\n    set {_c} to equippable component of diamond helmet\n    set {_d} to a blank equippable component:\n        set the equipment slot to chest",
       "id": "equippable-component",
@@ -10627,6 +10640,21 @@
     },
     {
       "category": "expression",
+      "description": "Who hit an entity last and how, since the plugin loaded. The cause is text like `fall` or `player_attack` and can be set or reset.",
+      "example": "send \"%last attacker of target entity% %last damage cause of target entity%\"",
+      "id": "hits-of-entity",
+      "name": "Last attacker and last damage cause",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] last attacker of %entity%",
+        "[the] last damage (cause|reason|type) of %entity%",
+        "%entity%'s last damage cause"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "When an entity was last clicked, since the server started.",
       "example": "send \"%last date target of player was attacked%\" to player",
       "id": "last_click",
@@ -10812,6 +10840,21 @@
         "loop-index",
         "loop-number",
         "loop-iteration"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The loot table a chest, barrel, dispenser, shulker box, pot or suspicious block fills itself from. Set or delete it.",
+      "example": "set loot table of target block to \"chests/simple_dungeon\"",
+      "id": "loot-table-block",
+      "name": "Loot table of a block",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] loot table of %block%",
+        "%block%'s loot table",
+        "[the] loot table seed of %block%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -11132,6 +11175,20 @@
     },
     {
       "category": "expression",
+      "description": "Who rides an entity. Set, add, remove or clear them; `add a chicken to passengers of {_e}` spawns one. Most entities carry one rider.",
+      "example": "add a chicken to passengers of target entity",
+      "id": "passengers-change",
+      "name": "Passengers",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] passenger[s] of %entity%",
+        "%entity%'s passenger[s]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Every permission registered on the server that the player has.",
       "example": "on join:\n    set {_p::*} to all permissions of player",
       "id": "permissions",
@@ -11360,6 +11417,20 @@
         "[the] [active] potion effects of %player%",
         "[the] %potion effect type% [potion] effect of %player%",
         "[the] [potion] tier of %potion effect type% (of|for|on) %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The potion effects of any entity. Set, add, remove or reset them.",
+      "example": "add speed to potion effects of target entity",
+      "id": "potion-effects-entity",
+      "name": "Potion effects of an entity",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] [active] potion effects of %entity%",
+        "%entity%'s %potion effect type% [potion] effect"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -12088,6 +12159,20 @@
       "page": "syntax/parity-server",
       "patterns": [
         "[the] [thrown] egg"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "How long an entity has been alive; it can be set, added to, removed from and reset. The most freeze time is always 7 seconds.",
+      "example": "send \"%time lived of target entity%\"",
+      "id": "time-lived-entity",
+      "name": "Time lived and max freeze time",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] time (alive|lived) of %entity%",
+        "[the] max[imum] freeze time of %entity%"
       ],
       "since": "unreleased",
       "source": "hand"

@@ -213,10 +213,7 @@ pub fn apply(op: Op, vals: &[Value], host: &mut dyn Host) -> Result<Value, Strin
             Value::Timespan { millis } => Value::Text(human_span(*millis)),
             _ => Value::None,
         },
-        Op::TableFromKey => match a {
-            Value::None => Value::None,
-            v => loot_value(Loot::Table(namespaced(&v.to_string()))),
-        },
+        Op::TableFromKey => table(a),
         Op::CtxNew => {
             let Value::Location { .. } = a else {
                 return Err("a loot context needs a location".into());
@@ -509,5 +506,21 @@ impl P<'_> {
             e = node(Op::ItemWith(c), vec![e, arg], Ty::Item);
         }
         Ok(e)
+    }
+}
+
+/// The loot table a key names. A loot table stays itself.
+pub(crate) fn table(v: &Value) -> Value {
+    table_key(v).map_or(Value::None, |k| loot_value(Loot::Table(k)))
+}
+
+pub(crate) fn table_key(v: &Value) -> Option<String> {
+    match v {
+        Value::Text(t) => Some(namespaced(t.trim())),
+        Value::Obj(o) => match &**o {
+            crate::potions_particles_queues::Obj::Loot(Loot::Table(k)) => Some(k.clone()),
+            _ => None,
+        },
+        _ => None,
     }
 }

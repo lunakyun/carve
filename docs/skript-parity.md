@@ -474,7 +474,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Has Item Cooldown — `player has cooldown on ender pearl`
 - 🟡 Has Item Tooltips — `tooltip of <item> is shown`/`hidden`; settings are not read back from inventory items
 - ✅ Has Line of Sight — `player has line of sight to {_loc}` (blocks on the way block it)
-- 🟡 Has Loot Table — blocks only (`LootTable` in the block data); only the no-table case is checked in game
+- 🟡 Has Loot Table — blocks, both answers checked in game; mobs not (the plugin API has no loot table for them)
 - ✅ Has Metadata — `player has metadata "key"`
 - ✅ Has Permission — `has permission`, `have permission`, `doesn't have permission`; `permission message:` entry for commands
 - ✅ Has Persistent Data Tag — `player has persistent data tag "key"`
@@ -695,7 +695,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Consumed Item — `consumed item` in `on consume` (read only)
 - ✅ Coordinate — `x/y/z of`, `x-coordinate of`
 - ✅ Create Boss Bar — id, title, color, style, progress; scoreboards and boss bars are in [their own page](syntax/scoreboards-bossbars.md)
-- ⛔ Create Loot Context — no loot table API in the plugin API
+- 🟡 Create Loot Context — built in one line, `loot context at <location> with luck N with looter <x> with looted entity <x>`; not as a section
 - ⬜ Create WorldBorder — needs per-player (virtual) borders, the World Border row; Pumpkin's border is per world
 - ✅ Created Damage Source — `created damage source` inside `set {_s} to a custom damage source:`
 - ✅ Created Potion Effect — `potion effect of speed of tier 2 for 10 seconds`, `ambient`, `without particles`; `apply {_e} to player`
@@ -759,7 +759,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Entity Snapshot — the plugin API has no entity snapshots
 - ⛔ Entity Sound — the plugin API cannot read an entity's sounds
 - 🟡 Entity Storage Entity Count — `[max[imum]] [stored] entity count of <hive>`; read only: Pumpkin fixes the room at 3 (`beehive.rs` `MAX_OCCUPANTS`); verified in-game
-- 🟡 Entity/Player/World from UUID — `player from uuid "..."` for online players; worlds and other entities cannot be looked up by UUID
+- ✅ Entity/Player/World from UUID — `player|offline player|entity|world from uuid "..."`, checked in game
 - ✅ Equippable Component — `equippable component of <item>`; set it on an item variable or `player's tool` (not on worn armour slots)
 - ✅ Equippable Component - Allowed Entities — read, set, reset on an item variable or `player's tool`; verified in-game
 - ✅ Equippable Component - Camera Overlay — read, set, reset on an item variable or `player's tool`; verified in-game that the client gets it
@@ -847,7 +847,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Item Enchantments — `enchantments of x`
 - 🟡 Item Flags — set with `with item flags ...`; the flags of an item cannot be listed
 - 🟡 Item Model — the API only exposes raw component bytes, not typed access; note: ItemComp::ItemModel encodes and decodes the item_model component (skbee_nbt.rs on feat/gaps, lines 960-1130) and is wired in carve-wasm lib.rs:3100
-- 🟡 Item of an Entity — `item inside of <dropped item or item display>`; plain `item of` is not read; item frames and projectiles not done; dropped items checked in game
+- 🟡 Item of an Entity — `item of <dropped item or item display>`, read and set, checked in game; item frames and projectiles not: Pumpkin's `get_item_stack` answers for dropped items only (pumpkin-plugin-host world.rs:959)
 - 🟡 Item Rarity — `item rarity of` any item value; set and reset on a variable or `player's tool` (in-game), not other inventory slots
 - ✅ Item with Custom Model Data — `<item> with custom model data 5`; the client item carries custom_model_data
 - ✅ Item with Enchantment Glint — `<item> with enchantment glint true|false`; the client item carries enchantment_glint_override
@@ -863,11 +863,11 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Keyed — `key of <item|loot table|named value>` gives `minecraft:id`; entities, blocks, biomes and worlds are plain text in Carve, so they have no key
 - ⛔ Kick Message — Pumpkin's kick event has only the on-screen reason (see On-Screen Kick Message), no chat leave message
 - ✅ Language — `language of <player>`, `locale of <player>`
-- 🟡 Last Attacker — `last attacker of <player>`; players only, remembered since the plugin loaded (not done yet: Players only today)
+- ✅ Last Attacker — any entity, checked in game; remembered since the plugin loaded
 - ✅ Last Caught Errors — the messages of `catch runtime errors`
 - ✅ Last Color — `last color of <text>`: a color name like `red`, or `#rrggbb`
 - ✅ Last Damage — players and mobs, can be set; mobs verified in-game. For players it is the last hit seen since the plugin loaded
-- 🟡 Last Damage Cause — `last damage cause of <player>`: text like `fall` or `player_attack` (not done yet: Same as Last Damage)
+- ✅ Last Damage Cause — any entity, read and set, text like `fall` or `player_attack`; checked in game
 - ✅ Last Death Location — `last death location of <player>`; remembered since the plugin loaded
 - 🟡 Last Interaction Date — `last date {_e} was attacked` / `interacted with` / `clicked`, for clicks since the server started; verified in-game
 - ✅ Last Interaction Player — `last player to attack`, `to interact with`, `to click` an interaction entity, verified in-game; `click` takes the right click first
@@ -887,13 +887,13 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Loop Iteration
 - ✅ Loop value — `loop-value[-N]`, `loop-player`, `loop-index`, `loop-number`
 - ⛔ Loot — the API cannot roll or read loot tables
-- 🟡 Loot Context — `loot context at <location> [with luck N] [with looter <player>] [with looted entity <x>]` builds a plain record; entities other than players are not script values
+- 🟡 Loot Context — `loot context at <location>` with luck, looter and looted entity (any entity) builds one; the server's own contexts are not in the API
 - ✅ Loot Location of Loot Context — `loot location of <context>`
 - ⛔ Loot of Loot Table — Pumpkin has no call that rolls a loot table; `/loot` only puts items into the world or a player and returns nothing
-- 🟡 Loot Table — `loot table from key "..."` only; the loot table of a mob or block is not available (no entity values, no API call)
+- 🟡 Loot Table — `loot table from key`, `loot table of <block>` can be read, set and removed (checked in game); mobs not, no API for theirs
 - ✅ Loot Table from Key — `loot table from key "chests/simple_dungeon"` (namespace `minecraft:` added when missing); `key of <table>` reads it back
-- 🟡 Looted Entity of Loot Context — `looted entity of <context>`; stays `<none>` unless a player was given, as Carve has no other entity values
-- 🟡 Looter of Loot Context — `looter of <context>`; players only, as Carve has no other entity values
+- 🟡 Looted Entity of Loot Context — reads any entity put in with `with looted entity`; it cannot be changed afterwards
+- 🟡 Looter of Loot Context — reads any entity put in with `with looter`; it cannot be changed afterwards
 - ✅ Lore ⭐ — `lore of x`; `set lore of player's tool to "a" and "b"`, `add "c" to lore of player's tool`
 - ⛔ Love Time — Pumpkin's host hard-codes the love ticks to 0 (`world_mob.rs`)
 - 🟡 Lowest/Highest Solid Block — `highest|lowest [solid] block at <loc>` gives a location (uses block-state is-solid); highest checked in-game, lowest not
@@ -905,7 +905,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Max Players — `max players`, `max player count` (read only)
 - ✅ Maximum Double Value — `maximum double value`
 - ✅ Maximum Float Value — `maximum float value`
-- 🟡 Maximum Freeze Time — `max freeze time of <entity>`: always 7 seconds (vanilla value)
+- ✅ Maximum Freeze Time — `max freeze time of <entity>`: 7 seconds, the game's value for every entity
 - ✅ Maximum Integer Value — `maximum integer value`
 - ✅ Maximum Long Value — `maximum long value` (a number, so it loses the last digits)
 - ✅ Maximum Stack Size — `max stack size of <item>` is read from the server (item-stack get-max-count); the built-in table is only a fallback
@@ -913,7 +913,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Mending Repair Amount — wired: `repair amount` in `on item mend`; not re-checked in-game yet
 - ✅ Message — `send ... [to ...]`
 - ✅ Message of the Day — `motd` reads the server motd; writable as `event-motd` in `on server list ping`
-- 🟡 Metadata — `metadata value "key" of <player|world|item>`; kept in memory, lost on restart; players, worlds and item types only (not done yet: Skript metadata is in-memory and lost on restart, which matches)
+- ✅ Metadata — players, entities, blocks and worlds; in memory and lost on restart, like in Skript. Mobs and blocks checked in game
 - ✅ Middle of Location — `middle of <location>` (centre of the block)
 - ✅ Midpoint — `midpoint of <a> and <b>`
 - ⛔ Minecart Derailed / Flying Velocity — the plugin API has no minecart access
@@ -954,11 +954,11 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Particle with Offset/Distribution/Velocity — velocity sends count 0 so the vector is the direction
 - ✅ Particle with Speed/Extra Value
 - 🟡 Particles with Data — dust, dust transition, block, item and color particles; checked in game. Sculk charge, shriek, vibration and trail are not sent
-- 🟡 Passenger — `passengers of <player|entity>` is a list; read only, add passengers with the `ride` command (Carve has no add passenger effect yet)
+- 🟡 Passenger — read, set, add, remove, clear, checked in game with one rider; Pumpkin does not force riders on (pumpkin-core entity/mod.rs:6956), so most entities keep only one
 - ⛔ Pathfinding Target Entity — the mob API has no getter for where the navigator is heading, and Carve's `pathfind` effect does not remember its target
 - ⛔ Pathfinding Target Location — Pumpkin has no pathfinding event, and a mob has `navigate-to-pos` and `is-navigating` but no target getter
 - ✅ Percent of — `10% of 200`, `{_x}% of 3`, `25 percent of {_y}`
-- 🟡 Persistent Data Value — `persistent data value "key" of <player|world|item>`; saved with the variables file, not in the entity
+- 🟡 Persistent Data Value — on entities it is saved in the entity (checked in game); on players and worlds in the variables file; on an item it belongs to the item type, and blocks have none
 - ✅ Pi — `pi`
 - 🟡 Picked Item/Block/Entity — `picked block` and `picked entity` verified in-game; `picked item` is only the block's type, and is unset for an entity
 - ✅ Pickup Delay — `pickup delay of <dropped item>`, up to 255 ticks; checked in game
@@ -1027,7 +1027,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Script Command Suggestions — a command's `suggestions:` section with `current input` and `set arg-1's suggestions to ...`; checked in game
 - ✅ Sea Level — `sea level of world "x"`, read only (Skript's is read only too)
 - ✅ Sea Pickles — `[min|max] [sea] pickles of <block>`; set, add, remove, reset (clamped 1 to 4)
-- 🟡 Seed of Loot Table — `loot table seed of <chest-like block>` reads `LootTableSeed` from the block entity data (blocks only, not entities); an unset chest checked in game
+- 🟡 Seed of Loot Table — blocks, read and set, checked in game; mobs not, no API for theirs
 - ✅ Sent Command List — `command list` in `on send command list`: remove, set, delete; nothing can be added; verified in-game
 - ✅ Server Icon — `load the server icon from file "icon.png"`, `set the server icon to the last loaded server icon` in `on server list ping`
 - ✅ Sets — `all <type>s` / `every <type>` for the named-value types (difficulties, moon phases, boss bar styles...)
@@ -1072,7 +1072,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Text Replacement ⭐ — `x with all "a" replaced with "b"`, `x with all regex "[0-9]" replaced with "_"`
 - ✅ The Egg — `[thrown] egg` in `on throwing of an egg`; verified in-game
 - ✅ Time ⭐ — `time in world "w"`, `set time to 6:00 pm`, `add 5 minutes to time`; time is a number of ticks
-- 🟡 Time Lived of Entity — `time lived of player` only (no entity values yet)
+- ✅ Time Lived of Entity — any entity, can be set, changed and reset; checked in game
 - ✅ Time Played — `time played of player`
 - ✅ Time Since/Until ⭐ — `time since {d}`, `time until {d}`
 - ✅ Timespan Details ⭐ — `minutes of {t}`, `total minutes of {t}`, `{t}'s minutes`
@@ -1082,7 +1082,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 TPS (ticks per second) — `tps`, `server tps`, `mspt`; one current value, not the 1/5/15 minute averages
 - ⛔ Transform Reason — Pumpkin never fires the transform event
 - 🟡 Transformed List — `transformed/mapped using/with [..]` with `input`; the result is renumbered, indices are not kept
-- 🟡 Type of — blocks only: `type of block at <loc>`
+- 🟡 Type of — blocks, entities, items, inventories and potion effects; not enchantment types
 - 🟡 Unbreakable Items — `set unbreakable of player's tool to true` (main-hand item only)
 - ✅ Unix Date
 - ✅ Unix Timestamp ⭐
@@ -1290,8 +1290,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Item Type — Minecraft ids, checked at load; usable as a function parameter type (in-game: called with `diamond sword`)
 - 🟡 Living Entity — works as a function parameter type (no extra checks); no value of its own
 - ✅ Location — no yaw/pitch
-- ⛔ Loot Context — only the loot generate event carries one; the API cannot build contexts
-- ⛔ Loot Table — only the loot generate event carries one; the API cannot build tables
+- 🟡 Loot Context — a value built with `loot context at`; the server gives none of its own
+- 🟡 Loot Table — a value from `loot table from key` or a block; `parsed as loot table` does not exist
 - ✅ Metadata Holder — an abstract type with no value of its own; a function parameter of this type accepts any value (in-game: a function with this parameter type is called)
 - 🟡 Minecraft Tag — `minecraft tag "logs"`; built-in vanilla tag list
 - ✅ Money — a balance is a plain number; Carve's own economy (see syntax/economy)
@@ -1304,7 +1304,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Particle — a named value: plain words or `"text" parsed as particle`; compares with text; usable as a function parameter type
 - ✅ Pig Variant — a named value: plain words or `"text" parsed as pig variant`; compares with text; usable as a function parameter type
 - ✅ Player — by UUID handle
-- 🟡 Potion Effect — a function parameter type only; there is no potion effect value (effects are given with `apply ... to <player>`)
+- ✅ Potion Effect — a value with type, tier and duration, on players, mobs and items made with it; checked in game
 - ✅ Potion Effect Event Action — a named value: plain words or `"text" parsed as potion effect event action`; compares with text; usable as a function parameter type
 - ✅ Potion Effect Event Cause — a named value: plain words or `"text" parsed as potion effect event cause`; compares with text; usable as a function parameter type
 - ✅ Potion Effect Type — a named value: plain words or `"text" parsed as potion effect type`; compares with text; usable as a function parameter type

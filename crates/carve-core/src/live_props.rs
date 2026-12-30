@@ -73,6 +73,7 @@ const PHRASES: &[(&str, Lp)] = &[
     ("pickup delay", Lp::PickupDelay),
     ("pick up delay", Lp::PickupDelay),
     ("item inside", Lp::ItemInside),
+    ("item", Lp::ItemInside),
     ("billboard", Lp::Billboard),
     ("billboarding", Lp::Billboard),
     ("bill board", Lp::Billboard),

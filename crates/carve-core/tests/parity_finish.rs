@@ -1,0 +1,436 @@
+//! The `finish` module: `'s` forms and changes that older properties lacked.
+
+use std::collections::HashMap;
+
+use carve_core::block_ops::BlockPos;
+use carve_core::compile::EventKind;
+use carve_core::finish::FinOp;
+use carve_core::parity::HostOp;
+use carve_core::potions_particles_queues::{Obj, PotionVal, Q};
+use carve_core::quaternions_protocol::Get;
+use carve_core::recheck::Call;
+use carve_core::server_things::SrvOp;
+use carve_core::skbee_nbt::Compound;
+use carve_core::world_effects::FxPos;
+use carve_core::*;
+
+#[derive(Default)]
+struct Mock {
+    out: Vec<String>,
+    logs: Vec<String>,
+    /// x -> (block id, block entity data)
+    blocks: HashMap<i32, (String, Compound)>,
+    /// Damage type and attacker of the last hit on the cow.
+    hit: Option<(String, Value)>,
+    /// Last damage in points.
+    damage: f64,
+    lived: i32,
+    riding: Vec<Value>,
+    data: Option<String>,
+    effects: Vec<PotionVal>,
+    spawned: u32,
+}
+
+fn cow() -> EntityRef {
+    EntityRef {
+        uuid: "m1".into(),
+        kind: "cow".into(),
+    }
+}
+
+fn steve() -> PlayerRef {
+    PlayerRef {
+        uuid: "u1".into(),
+        name: "Steve".into(),
+    }
+}
+
+impl Host for Mock {
+    fn send_message(&mut self, _to: &Recipient, text: &str) {
+        self.out.push(text.to_string());
+    }
+    fn broadcast(&mut self, text: &str) {
+        self.out.push(text.to_string());
+    }
+    fn send_title(&mut self, _p: &PlayerRef, _t: &str, _s: Option<&str>) {}
+    fn send_action_bar(&mut self, _p: &PlayerRef, _t: &str) {}
+    fn heal(&mut self, _p: &PlayerRef) {}
+    fn set_health(&mut self, _p: &PlayerRef, _h: f64) {}
+    fn kill(&mut self, _p: &PlayerRef) {}
+    fn teleport(&mut self, _p: &PlayerRef, _x: f64, _y: f64, _z: f64) {}
+    fn execute_command(&mut self, _c: &str) {}
+    fn resolve_player(&mut self, uuid: &str) -> Option<String> {
+        (uuid == "u1").then(|| "Steve".into())
+    }
+    fn has_permission(&mut self, _p: &PlayerRef, _n: &str) -> bool {
+        false
+    }
+    fn schedule_wait(&mut self, _t: u64, _k: u64) {}
+    fn now(&mut self) -> u64 {
+        0
+    }
+    fn log(&mut self, _level: LogLevel, msg: &str) {
+        self.logs.push(msg.to_string());
+    }
+    fn online_players(&mut self) -> Vec<PlayerRef> {
+        vec![steve()]
+    }
+    fn offline_players(&mut self) -> Vec<PlayerRef> {
+        vec![PlayerRef {
+            uuid: "u9".into(),
+            name: "Gone".into(),
+        }]
+    }
+    fn find_player(&mut self, name: &str) -> Option<PlayerRef> {
+        (name == "Steve").then(steve)
+    }
+    fn default_world(&mut self) -> Option<String> {
+        Some("world".into())
+    }
+    fn block_type(&mut self, at: &BlockPos) -> Option<String> {
+        self.blocks.get(&at.x).map(|b| b.0.clone())
+    }
+    fn block_entity_nbt(&mut self, _w: &str, x: i32, _y: i32, _z: i32) -> Option<Vec<u8>> {
+        self.blocks.get(&x).and_then(|b| b.1.to_bytes().ok())
+    }
+    fn player_location(&mut self, _p: &PlayerRef) -> Option<(f64, f64, f64, String)> {
+        Some((8.0, 64.0, 9.0, "world".into()))
+    }
+    fn entity_by_uuid(&mut self, uuid: &str) -> Option<EntityRef> {
+        (uuid == "m1").then(cow)
+    }
+    fn entity_location(&mut self, _e: &EntityRef) -> Option<(f64, f64, f64, String)> {
+        Some((1.0, 2.0, 3.0, "world".into()))
+    }
+    fn spawn_entity(&mut self, kind: &str, _at: &FxPos) -> Option<EntityRef> {
+        self.spawned += 1;
+        Some(EntityRef {
+            uuid: format!("s{}", self.spawned),
+            kind: kind.into(),
+        })
+    }
+    fn protocol_get(&mut self, q: Get<'_>) -> Option<Value> {
+        matches!(q, Get::Passengers(_)).then(|| Value::List(self.riding.clone()))
+    }
+    fn recheck(&mut self, call: Call<'_>) -> Value {
+        match call {
+            Call::LastDamage(_) => Value::Num(self.damage),
+            Call::SetLastDamage(_, n) => {
+                self.damage = n;
+                Value::Bool(true)
+            }
+            _ => Value::None,
+        }
+    }
+    fn potion_particle_query(&mut self, q: Q<'_>) -> Value {
+        match q {
+            Q::Effects(_) => Value::List(
+                self.effects
+                    .iter()
+                    .map(|p| Value::Obj(Box::new(Obj::Potion(p.clone()))))
+                    .collect(),
+            ),
+            Q::AddEffect(_, p) => {
+                self.effects.push(p.clone());
+                Value::Bool(true)
+            }
+            _ => Value::None,
+        }
+    }
+    fn clear_effects(&mut self, _p: &PlayerRef, effect: Option<&str>) {
+        self.effects.retain(|p| effect.is_some_and(|e| e != p.effect));
+    }
+    fn server_op(&mut self, op: SrvOp<'_>) -> Option<Value> {
+        let SrvOp::Fin(op) = op else { return None };
+        match op {
+            FinOp::LastHit(_) => {
+                let (cause, by) = self.hit.clone()?;
+                Some(Value::List(vec![Value::Text(cause), by]))
+            }
+            FinOp::SetCause(_, c) => {
+                self.hit = Some((c.unwrap_or("custom").into(), Value::None));
+                None
+            }
+            FinOp::Lived(_, new) => {
+                self.lived = new.unwrap_or(self.lived);
+                Some(Value::Num(f64::from(self.lived)))
+            }
+            FinOp::MaxFreeze(_) => Some(Value::Num(200.0)),
+            FinOp::Passenger(_, r, true) => {
+                self.riding.push(r.clone());
+                None
+            }
+            FinOp::Passenger(_, r, false) => {
+                self.riding.retain(|x| x != r);
+                None
+            }
+            FinOp::Data(_, new) => {
+                if let Some(t) = new {
+                    self.data = Some(t.into());
+                }
+                self.data.clone().map(Value::Text)
+            }
+            FinOp::WorldUuid(w) => Some(Value::Text(format!("id-{w}"))),
+            FinOp::WorldOfUuid(id) => id.strip_prefix("id-").map(|w| Value::World(w.into())),
+        }
+    }
+    fn parity(&mut self, op: HostOp) -> Result<Value, String> {
+        if let HostOp::BlockNbt(at, bytes) = op
+            && let Some(b) = self.blocks.get_mut(&at.x)
+        {
+            b.1 = Compound::from_bytes(&bytes)?;
+        }
+        Ok(Value::None)
+    }
+}
+
+fn run(body: &str, host: &mut Mock) -> Vec<String> {
+    let mut e = Engine::default();
+    let mut script = String::from("on join:\n    set {_e} to entity from uuid \"m1\"\n");
+    for l in body.lines().filter(|l| !l.trim().is_empty()) {
+        script.push_str("    ");
+        script.push_str(l);
+        script.push('\n');
+    }
+    let (_, errs) = e.load(&[("t.carve".into(), script)]);
+    assert!(errs.is_empty(), "unexpected errors: {errs:?}");
+    e.fire(EventKind::Join, EventCtx::player(steve()), host);
+    assert!(host.logs.is_empty(), "{:?}", host.logs);
+    std::mem::take(&mut host.out)
+}
+
+#[test]
+fn last_hit_of_an_entity() {
+    let mut m = Mock {
+        hit: Some(("mob_attack".into(), Value::Player(steve()))),
+        damage: 6.0,
+        ..Mock::default()
+    };
+    let out = run(
+        r#"
+send "%last attacker of {_e}% %{_e}'s last attacker%"
+send "%last damage cause of {_e}% %{_e}'s last damage reason% %last damage type of {_e}%"
+set last damage cause of {_e} to fire tick
+send "%{_e}'s last damage cause%"
+if last attacker of {_e} is not set:
+    send "nobody"
+reset {_e}'s last damage cause
+send "%last damage cause of {_e}%"
+send "%{_e}'s last damage%"
+add 1 to last damage of {_e}
+send "%last damage of {_e}%"
+remove 3.5 from {_e}'s last damage
+send "%last damage of {_e}%"
+"#,
+        &mut m,
+    );
+    assert_eq!(
+        out,
+        [
+            "Steve Steve",
+            "mob_attack mob_attack mob_attack",
+            "fire_tick",
+            "nobody",
+            "custom",
+            "3",
+            "4",
+            "0.5"
+        ]
+    );
+}
+
+#[test]
+fn time_lived_and_freeze() {
+    let mut m = Mock {
+        lived: 100,
+        ..Mock::default()
+    };
+    let out = run(
+        r#"
+send "%time lived of {_e}% %{_e}'s time alive%"
+add 10 seconds to time lived of {_e}
+send "%{_e}'s time lived%"
+remove 1 second from {_e}'s time lived
+send "%time alive of {_e}%"
+set time alive of {_e} to 1 minute
+send "%time alive of {_e}%"
+reset time lived of {_e}
+send "%max freeze time of {_e}% %{_e}'s maximum freeze time%"
+"#,
+        &mut m,
+    );
+    assert_eq!(
+        out,
+        [
+            "5 seconds 5 seconds",
+            "15 seconds",
+            "14 seconds",
+            "1 minute",
+            "10 seconds 10 seconds"
+        ]
+    );
+    assert_eq!(m.lived, 1);
+}
+
+#[test]
+fn passengers_change() {
+    let mut m = Mock::default();
+    let out = run(
+        r#"
+add player to passengers of {_e}
+add a cow and a zombie to {_e}'s passengers
+send "%size of passengers of {_e}%"
+remove player from passengers of {_e}
+send "%size of {_e}'s passengers%"
+remove all zombies from {_e}'s passengers
+loop passengers of {_e}:
+    send "%type of loop-value%"
+set {_e}'s passenger to player
+send "%passengers of {_e}%"
+clear passengers of {_e}
+send "%size of passengers of {_e}%"
+"#,
+        &mut m,
+    );
+    assert_eq!(out, ["3", "2", "cow", "Steve", "0"]);
+}
+
+#[test]
+fn potion_effects_of_an_entity() {
+    let mut m = Mock::default();
+    let out = run(
+        r#"
+add speed to potion effects of {_e}
+add potion effect of haste of tier 2 for 10 seconds to {_e}'s potion effects
+send "%size of {_e}'s active potion effects%"
+loop potion effects of {_e}:
+    send "%type of loop-value%"
+remove speed from {_e}'s active potion effects
+send "%size of potion effects of {_e}%"
+add 5 seconds to haste effect of {_e}
+send "%potion duration of {_e}'s active haste effect%"
+remove 12 seconds from {_e}'s haste effect
+send "%potion duration of active haste effect of {_e}%"
+clear {_e}'s haste effects
+send "%size of potion effects of {_e}%"
+add speed to potion effects of {_e}
+reset {_e}'s potion effects
+send "%size of potion effects of {_e}%"
+"#,
+        &mut m,
+    );
+    assert_eq!(
+        out,
+        ["2", "speed", "haste", "1", "15 seconds", "3 seconds", "0", "0"]
+    );
+}
+
+#[test]
+fn from_uuid_and_names() {
+    let out = run(
+        r#"
+send "%uuid of world "world"% %world from uuid "id-nether"%"
+send "%name of offline player from uuid "u9"% %name of offline player from uuid "u1"%"
+send "%type of entity from uuid "m1"%"
+set {_id} to "u1"
+set {_p} to player from {_id}
+send "%{_p}%"
+send "%name of world "world"%"
+send "%type of chest inventory with 1 row%"
+"#,
+        &mut Mock::default(),
+    );
+    assert_eq!(
+        out,
+        ["id-world nether", "Gone Steve", "cow", "Steve", "world", "chest"]
+    );
+}
+
+#[test]
+fn location_keeps_its_rotation() {
+    let out = run(
+        r#"
+set {_l} to location(1, 2, 3, world "world", 90, 45)
+send "%yaw of {_l}% %pitch of {_l}%"
+"#,
+        &mut Mock::default(),
+    );
+    assert_eq!(out, ["90 45"]);
+}
+
+#[test]
+fn data_of_entities_and_blocks() {
+    let mut m = Mock::default();
+    let out = run(
+        r#"
+set persistent data value "boss" of {_e} to 5
+set persistent data value "home" of {_e} to location(1, 2, 3)
+send "%persistent data value "boss" of {_e}% %x of persistent data value "home" of {_e}%"
+if {_e} has persistent data tag "boss":
+    send "has it"
+send "%persistent data keys of {_e}%"
+delete persistent data value "home" of {_e}
+send "%persistent data keys of {_e}%"
+set metadata value "a" of {_e} to "x"
+set {_b} to location(5, 6, 7)
+set metadata value "a" of {_b} to "block"
+send "%metadata value "a" of {_e}% %metadata value "a" of location(5.4, 6, 7)%"
+if {_b} has metadata "a":
+    send "marked"
+if metadata value "a" of location(5, 6, 8) is not set:
+    send "not that one"
+"#,
+        &mut m,
+    );
+    assert_eq!(
+        out,
+        [
+            "5 1",
+            "has it",
+            "boss and home",
+            "boss",
+            "x block",
+            "marked",
+            "not that one"
+        ]
+    );
+    // It lives on the entity, not in the script variables.
+    assert_eq!(m.data.as_deref(), Some(r#"{"boss":5.0}"#));
+}
+
+#[test]
+fn loot_tables_of_blocks() {
+    let mut m = Mock::default();
+    m.blocks.insert(1, ("chest".into(), Compound::default()));
+    let out = run(
+        r#"
+set {_b} to location(1, 0, 0)
+if loot table of {_b} is not set:
+    send "none"
+set loot table of {_b} to "chests/simple_dungeon"
+set loot table seed of {_b} to 77
+send "%loot table of {_b}% %{_b}'s loot table% %{_b}'s loot table seed% %seed of loot table of {_b}%"
+if {_b} has a loot table:
+    send "has one"
+set {_b}'s loot table to loot table from key "chests/igloo_chest"
+send "%loot table of {_b}%"
+delete loot table of {_b}
+if {_b}'s loot table is not set:
+    send "gone"
+set {_c} to loot context at {_b} with luck 2 with looter player with looted entity {_e}
+send "%looter of {_c}% %type of looted entity of {_c}%"
+"#,
+        &mut m,
+    );
+    assert_eq!(
+        out,
+        [
+            "none",
+            "minecraft:chests/simple_dungeon minecraft:chests/simple_dungeon 77 77",
+            "has one",
+            "minecraft:chests/igloo_chest",
+            "gone",
+            "Steve cow"
+        ]
+    );
+}

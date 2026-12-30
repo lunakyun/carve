@@ -1247,6 +1247,17 @@ impl P<'_> {
     }
 }
 
+/// `at` turned by a yaw and maybe a pitch.
+pub(crate) fn turned(at: Expr, rot: Vec<Expr>) -> Expr {
+    if rot.is_empty() {
+        return at;
+    }
+    let op = XOp::Facing(true, rot.len() > 1);
+    let mut args = vec![at];
+    args.extend(rot);
+    node(op, args)
+}
+
 // ----------------------------------------------------------------- running
 
 /// The server's biome downfall, which Skript calls humidity.

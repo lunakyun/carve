@@ -62,7 +62,6 @@ pub enum Op {
     ServerViewDistance,
     ClientViewDistance,
     TimePlayed,
-    TimeLived,
     Environment,
     ItemCount,
     Seed,
@@ -102,8 +101,6 @@ pub enum Query<'a> {
     ServerViewDistance,
     /// Play time statistic, in ticks.
     PlayTicks(&'a PlayerRef),
-    /// Ticks the player entity has existed.
-    LivedTicks(&'a PlayerRef),
     Yaw(&'a PlayerRef),
     Pitch(&'a PlayerRef),
     /// Dimension id of a world, like `minecraft:the_nether`.
@@ -407,18 +404,13 @@ impl P<'_> {
                     node(Op::ClientViewDistance, vec![p], Ty::Number)
                 }
             }
-            "time" if (self.w_lit(0, "played") || self.w_lit(0, "lived")) && self.w_lit(1, "of") => {
-                let played = self.w_lit(0, "played");
+            "time" if self.w_lit(0, "played") && self.w_lit(1, "of") => {
                 self.pos += 2;
                 let p = self.primary()?;
                 if !matches!(p.ty(self.env), Ty::Player | Ty::Object) {
                     return Err("'time played of' needs a player".into());
                 }
-                node(
-                    if played { Op::TimePlayed } else { Op::TimeLived },
-                    vec![p],
-                    Ty::Timespan,
-                )
+                node(Op::TimePlayed, vec![p], Ty::Timespan)
             }
             "environment" | "world" if self.w_env_ahead(lw) => {
                 self.pos += if lw == "world" { 2 } else { 1 };
@@ -1206,20 +1198,14 @@ pub fn apply(op: Op, a: &[Value], host: &mut dyn Host) -> Result<Value, String> 
             .and_then(|p| host.player_info(&p, crate::skbee_utilities::Info::ViewDistance))
             .and_then(|s| s.trim().parse::<f64>().ok())
             .map_or(Value::None, Value::Num),
-        Op::TimePlayed | Op::TimeLived => match player_of(first, host) {
-            Some(p) => {
-                let q = match op {
-                    Op::TimePlayed => Query::PlayTicks(&p),
-                    _ => Query::LivedTicks(&p),
-                };
-                match host.server_query(q) {
-                    Some(Value::Num(n)) => Value::Timespan {
-                        millis: (n * 50.0).round() as i64,
-                    },
-                    Some(v) => v,
-                    None => Value::None,
-                }
-            }
+        Op::TimePlayed => match player_of(first, host) {
+            Some(p) => match host.server_query(Query::PlayTicks(&p)) {
+                Some(Value::Num(n)) => Value::Timespan {
+                    millis: (n * 50.0).round() as i64,
+                },
+                Some(v) => v,
+                None => Value::None,
+            },
             None => Value::None,
         },
         Op::Environment => {

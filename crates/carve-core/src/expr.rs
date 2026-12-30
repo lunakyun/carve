@@ -400,6 +400,7 @@ impl Prop {
                     t == Ty::Player || t == Ty::Location || (t == Ty::Vector && !matches!(self, Prop::World))
                 }
                 Prop::Location => t == Ty::Player || t == Ty::Vector,
+                Prop::Uuid | Prop::Name => t == Ty::Player || t == Ty::World,
                 _ => t == Ty::Player,
             }
     }
@@ -1034,6 +1035,10 @@ impl P<'_> {
                 return Err("expected a property after 's, like player's location".into());
             };
             let lw = w.to_ascii_lowercase();
+            if let Some(ne) = self.fin_poss(&e) {
+                e = ne;
+                continue;
+            }
             if let Some(ne) = self.parity_poss(&e) {
                 e = ne;
                 continue;
@@ -1480,24 +1485,6 @@ impl P<'_> {
                     _ => MemKind::Max,
                 };
                 ext(ExtFn::Memory(k), Vec::new())
-            }
-            "player" | "entity" | "world" if next(1) == "from" && next(2) == "uuid" => {
-                if lw == "world" {
-                    return Err("worlds can't be looked up by UUID".into());
-                }
-                self.pos += 2;
-                let u = self.primary_base()?;
-                if !matches!(u.ty(self.env), Ty::Text | Ty::Object) {
-                    return Err("'player from uuid' needs the UUID as text".into());
-                }
-                ext(
-                    if lw == "entity" {
-                        ExtFn::EntityFromUuid
-                    } else {
-                        ExtFn::PlayerFromUuid
-                    },
-                    vec![u],
-                )
             }
             "safe" if next(1) == "location" && matches!(next(2).as_str(), "at" | "near") => {
                 self.pos = start + 3;
@@ -2952,8 +2939,7 @@ impl P<'_> {
                                     .into(),
                             );
                         }
-                        // Locations here have no rotation: yaw and pitch are read and dropped.
-                        parts.truncate(4);
+                        let rot = parts.split_off(parts.len().min(4));
                         for p in parts.iter().take(3) {
                             if !Ty::Number.accepts(p.ty(self.env)) {
                                 return Err("location() needs numbers for x, y and z".into());
@@ -2964,7 +2950,8 @@ impl P<'_> {
                             return Err("location(x, y, z)".into());
                         };
                         let w = it.next().map(Box::new);
-                        Ok(Expr::Loc(Box::new(x), Box::new(y), Box::new(z), w))
+                        let at = Expr::Loc(Box::new(x), Box::new(y), Box::new(z), w);
+                        Ok(crate::parity::turned(at, rot))
                     }
                     "world" if matches!(self.peek(), Some(Tok::Str(_))) => {
                         let name = self.primary()?;
@@ -4252,7 +4239,7 @@ impl P<'_> {
     fn size_of(&mut self, word: &str) -> Result<Expr, String> {
         if matches!(self.peek(), Some(t) if t.is_lit("of")) {
             let plain_var = matches!(self.toks.get(self.pos + 1), Some(Tok::Var(_)))
-                && !matches!(self.toks.get(self.pos + 2), Some(t) if t.is_lit("where"));
+                && !matches!(self.toks.get(self.pos + 2), Some(t) if t.is_lit("where") || t.is_lit("'s"));
             if !plain_var {
                 let save = self.pos;
                 self.pos += 1;

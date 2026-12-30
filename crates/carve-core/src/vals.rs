@@ -7,6 +7,7 @@ use crate::damage_source::{self as ds, Src, SrcCond, SrcFx};
 use crate::engine::{Engine, Exec};
 use crate::equip_values::{self as eq, EqExpr, EqFx};
 use crate::expr::{Env, Expr, P, Ty};
+use crate::finish::{self, FinExpr, FinFx};
 use crate::host::Host;
 use crate::item_comps::{self as ic, CompExpr, CompFx};
 use crate::lexer::Tok;
@@ -22,6 +23,7 @@ pub enum VExpr {
     List(Box<ListExpr>),
     Comp(Box<CompExpr>),
     Server(Box<SrvExpr>),
+    Fin(Box<FinExpr>),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -35,6 +37,7 @@ pub enum VFx {
     Equip(EqFx),
     Comp(Box<CompFx>),
     Server(Box<SrvFx>),
+    Fin(Box<FinFx>),
 }
 
 impl VExpr {
@@ -46,6 +49,7 @@ impl VExpr {
             VExpr::List(l) => l.ty(),
             VExpr::Comp(c) => c.ty(),
             VExpr::Server(s) => s.ty(),
+            VExpr::Fin(f) => f.ty(),
         }
     }
 }
@@ -64,7 +68,10 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
     if let Some(e) = ic::parse_effect(toks, env)? {
         return Ok(Some(e));
     }
-    st::parse_effect(toks, env)
+    if let Some(e) = st::parse_effect(toks, env)? {
+        return Ok(Some(e));
+    }
+    finish::parse_effect(toks, env)
 }
 
 pub fn parse_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
@@ -103,6 +110,9 @@ impl P<'_> {
                 }
             }
             _ => {}
+        }
+        if let Some(e) = self.fin_head(lw)? {
+            return Ok(Some(e));
         }
         if let Some(e) = self.things_head(lw)? {
             return Ok(Some(e));
@@ -246,6 +256,7 @@ impl Engine {
             VExpr::List(l) => self.list_value_eval(l, ex, host),
             VExpr::Comp(c) => self.comp_eval(c, ex, host),
             VExpr::Server(s) => self.things_eval(s, ex, host),
+            VExpr::Fin(f) => self.fin_eval(f, ex, host),
         }
     }
 
@@ -271,6 +282,7 @@ impl Engine {
             VFx::Equip(f) => self.equip_effect(f, ex, host),
             VFx::Comp(f) => self.comp_effect(f, ex, host),
             VFx::Server(f) => self.things_effect(f, ex, host),
+            VFx::Fin(f) => self.fin_effect(f, ex, host),
         }
     }
 }

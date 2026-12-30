@@ -29,6 +29,11 @@ custom items, vehicle damage and the `player_health` placeholder.
 
 ### Added
 
+- For any entity: last attacker, last damage cause, time lived, max freeze time,
+  passengers and potion effects you can change, `persistent data` saved with the
+  entity, `metadata` (blocks too), and `entity`, `world` and `offline player from
+  uuid`. Loot contexts can hold mobs.
+- `loot table of` and `loot table seed of` a block, to read, set and remove.
 - Drops of a block, scoreboard tags, display width and height, charged creepers,
   sleeping and waking players, chat completions, held input keys, breeding parents,
   the thrown egg, the unleash reason, the sent command list and `on player pick item`.

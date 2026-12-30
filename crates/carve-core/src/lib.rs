@@ -56,6 +56,7 @@ pub mod expr_player_state;
 pub mod expr_random_ternary;
 pub mod expr_text_directions;
 pub mod expr_vectors_server;
+pub mod finish;
 pub mod functions_aliases;
 pub mod functions_builtin;
 pub mod fx_names;

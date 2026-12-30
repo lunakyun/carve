@@ -49,6 +49,9 @@ impl Engine {
                 let k = numbers::data_key(kind, &id, &key);
                 Some(match kind {
                     DataKind::Metadata => self.numbers.metadata.contains_key(&k),
+                    DataKind::Persistent if matches!(a, Value::Entity(_)) => {
+                        crate::finish::data_get(&a, &key, host) != Value::None
+                    }
                     DataKind::Persistent => self.vars.get(&k) != Value::None,
                 })
             }

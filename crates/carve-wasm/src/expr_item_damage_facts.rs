@@ -23,6 +23,8 @@ pub struct FactState {
     /// entity id -> entity, looked up this tick (`ent_tick`).
     pub ent_ids: Vec<(i32, Option<carve_core::EntityRef>)>,
     pub ent_tick: u64,
+    /// entity uuid -> last hit, only while a script asks for it
+    pub last_hits: HashMap<String, super::finish::Hit>,
     /// player uuid -> last resource pack status
     pub packs: HashMap<String, String>,
     /// Join message while an `on join` trigger runs.
@@ -34,6 +36,7 @@ pub struct FactState {
 /// `PlayerAttack` -> `player_attack`.
 pub fn damage_name(t: DamageType) -> String {
     let dbg = format!("{t:?}");
+    let dbg = dbg.rsplit("::").next().unwrap_or(&dbg);
     let mut out = String::with_capacity(dbg.len() + 4);
     for (i, c) in dbg.chars().enumerate() {
         if c.is_ascii_uppercase() {
@@ -59,6 +62,7 @@ impl State {
         cause: Option<DamageType>,
         damager: Option<i32>,
     ) {
+        super::finish::remember(&mut self.hs.facts, host, victim_id, cause, damager);
         let Some(victim) = self.player_by_entity(host, victim_id) else {
             // A mob: remember who hit it, for `attacker` in `on death`.
             if let Some(id) = damager {

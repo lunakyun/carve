@@ -129,6 +129,7 @@ impl Host for Mock {
                 self.calls.push(format!("{how} {}", words.join(",")));
                 None
             }
+            SrvOp::Fin(_) => None,
         }
     }
     fn parity(&mut self, op: HostOp) -> Result<Value, String> {

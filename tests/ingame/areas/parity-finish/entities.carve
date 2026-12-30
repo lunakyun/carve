@@ -1,0 +1,121 @@
+# Values of any entity: hits, age, passengers, potion effects, stored data.
+
+command /fspawn:
+    trigger:
+        spawn a panda at location(2, 150, 2)
+        set {c} to last spawned entity
+
+command /fhit:
+    trigger:
+        send "h:%{c}'s last damage cause%|%last attacker of {c}%|"
+        send "h2:%last attacker of player%|%last damage cause of player%|"
+
+command /fcause:
+    trigger:
+        set last damage cause of {c} to fire tick
+        send "hc:%{c}'s last damage reason%|"
+        set last damage of {c} to 2
+        add 1 to last damage of {c}
+        send "hd:%{c}'s last damage%|"
+
+command /flived:
+    trigger:
+        set time lived of {c} to 1 hour
+        add 10 minutes to {c}'s time alive
+        set {_t} to time lived of {c}
+        if {_t} is less than 71 minutes:
+            send "l:ok|"
+        else:
+            send "l:%{_t}%|"
+        send "m:%{c}'s max freeze time%|"
+        reset time lived of {c}
+        wait 1 tick
+        if time lived of {c} is less than 1 second:
+            send "l2:ok|"
+
+command /friders:
+    trigger:
+        add a chicken to passengers of {c}
+        wait 5 ticks
+        loop {c}'s passengers:
+            send "r1:%type of loop-value%|"
+        remove all pigs from {c}'s passengers
+        wait 5 ticks
+        send "r:%size of {c}'s passengers%|"
+        set passengers of {c} to player
+        wait 5 ticks
+        send "r2:%{c}'s passengers%|"
+        clear passengers of {c}
+        wait 5 ticks
+        send "r3:%size of passengers of {c}%|"
+
+command /feffects:
+    trigger:
+        add speed to potion effects of {c}
+        add potion effect of haste of tier 2 for 1 minute to {c}'s potion effects
+        wait 2 ticks
+        send "e:%size of {c}'s active potion effects%|"
+        add 10 minutes to {c}'s haste effect
+        wait 2 ticks
+        if potion duration of {c}'s haste effect is greater than 10 minutes:
+            send "e1:%potion tier of {c}'s haste effect%|"
+        remove speed from {c}'s potion effects
+        wait 2 ticks
+        loop potion effects of {c}:
+            send "e2:%type of loop-value%|"
+        reset potion effects of {c}
+        wait 2 ticks
+        send "e3:%size of potion effects of {c}%|"
+
+command /fdata:
+    trigger:
+        set persistent data value "boss" of {c} to 5
+        set persistent data value "home" of {c} to location(1, 2, 3)
+        set metadata "mark" of {c} to "here"
+        set metadata "mark" of block at location(3, 150, 3) to "block"
+        send "d:%persistent data value "boss" of {c}% %y of persistent data value "home" of {c}%|"
+        send "d1:%persistent data keys of {c}%|%metadata "mark" of {c}%|%metadata "mark" of block at location(3, 150, 3)%|"
+        if {c} has persistent data tag "boss":
+            send "d2:yes|"
+        delete persistent data value "home" of {c}
+        send "d3:%persistent data keys of {c}%|"
+
+command /fuuid:
+    trigger:
+        set {_w} to uuid of player's world
+        set {_c} to uuid of {c}
+        set {_p} to uuid of player
+        send "u:%world from uuid {_w}%|%type of entity from uuid {_c}%|"
+        send "u1:%name of offline player from uuid {_p}%|%name of player's world%|"
+        teleport player to location(0.5, 150, 0.5, player's world, 90, 45)
+        wait 5 ticks
+        set {_y} to yaw of player
+        send "u2:%round({_y})%|%type of player's current inventory%|"
+
+command /floot:
+    trigger:
+        set {_b} to block at location(4, 150, 4)
+        set loot table of {_b} to "chests/simple_dungeon"
+        set loot table seed of {_b} to 77
+        send "t:%{_b}'s loot table%|%loot table seed of {_b}%|"
+        if {_b} has a loot table:
+            send "t1:yes|"
+
+command /flootoff:
+    trigger:
+        set {_b} to block at location(4, 150, 4)
+        delete {_b}'s loot table
+        if loot table of {_b} is not set:
+            send "t2:gone|"
+        set {_c} to loot context at {_b} with looter {c} with looted entity player
+        send "t3:%type of looter of {_c}%|%looted entity of {_c}%|"
+
+command /fitem:
+    trigger:
+        drop 3 diamonds at location(-6, 151, -6)
+        wait 5 ticks
+        set {_n} to nearest entity to location(-6, 151, -6)
+        send "i:%item of {_n}%|"
+        set {_n}'s item to emerald
+        wait 5 ticks
+        send "i1:%{_n}'s item%|"

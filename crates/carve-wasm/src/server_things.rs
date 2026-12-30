@@ -21,7 +21,7 @@ fn wit(at: &BlockPos) -> WitPos {
 }
 
 impl WasmHost<'_> {
-    fn thing_entity(&mut self, v: &Value) -> Option<Entity> {
+    pub(super) fn thing_entity(&mut self, v: &Value) -> Option<Entity> {
         match v {
             Value::Player(p) => self.own_player(p).map(|pl| pl.as_entity()),
             Value::Entity(e) => self.find_entity(&e.uuid),
@@ -31,6 +31,7 @@ impl WasmHost<'_> {
 
     pub(super) fn things_op(&mut self, op: SrvOp<'_>) -> Option<Value> {
         match op {
+            SrvOp::Fin(op) => self.fin_op(op),
             SrvOp::Tags(v) => {
                 let tags = self.thing_entity(v)?.get_scoreboard_tags();
                 Some(Value::List(tags.into_iter().map(Value::Text).collect()))

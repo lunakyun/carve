@@ -126,6 +126,9 @@ impl Engine {
                 };
                 let k = numbers::data_key(*kind, &id, &key);
                 match kind {
+                    DataKind::Persistent if matches!(t, Value::Entity(_)) => {
+                        crate::finish::data_get(&t, &key, host)
+                    }
                     DataKind::Metadata => self.numbers.metadata.get(&k).cloned().unwrap_or(Value::None),
                     DataKind::Persistent => self.vars.get(&k),
                 }
@@ -182,6 +185,12 @@ impl Engine {
                     None
                 };
                 match (kind, value) {
+                    (DataKind::Persistent, v) if matches!(t, Value::Entity(_)) => {
+                        crate::finish::data_set(&t, &key, v.as_ref(), host)?;
+                    }
+                    (DataKind::Persistent, _) if matches!(t, Value::Location { .. }) => {
+                        return Err("blocks can't hold persistent data, only metadata".into());
+                    }
                     (DataKind::Metadata, Some(v)) => {
                         self.numbers.metadata.insert(k, v);
                     }

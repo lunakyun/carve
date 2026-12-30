@@ -74,6 +74,16 @@ pub(crate) fn vehicle_of(e: Expr) -> Expr {
     node(Op::Vehicle, vec![e], Ty::Object)
 }
 
+/// `loot table seed of x`.
+pub(crate) fn loot_seed_of(e: Expr) -> Expr {
+    node(Op::LootSeed, vec![e], Ty::Number)
+}
+
+/// `<entity>'s passengers`.
+pub(crate) fn passengers_of(e: Expr) -> Expr {
+    node(Op::Passengers, vec![e], Ty::List)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Comp {
     X,

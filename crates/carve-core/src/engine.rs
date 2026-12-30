@@ -1720,12 +1720,14 @@ impl Engine {
                 Value::Text(_) => online(v, &mut ex.seen, host)
                     .map(|p| Value::Text(p.uuid))
                     .unwrap_or(Value::None),
+                Value::World(w) => crate::finish::world_uuid(w, host),
                 _ => Value::None,
             },
             Prop::Name => match v {
                 // `name of {_gui}`, `name of {_item}`
                 Value::Inventory(inv) => Value::Text(inv.title.clone()),
                 Value::Gui(id) => self.gui_title(*id).map_or(Value::None, Value::Text),
+                Value::World(w) => Value::Text(w.clone()),
                 Value::Item { .. } => crate::item_meta::info(crate::item_meta::ItemInfo::Name, v),
                 Value::Obj(o) if matches!(**o, crate::potions_particles_queues::Obj::Node(_)) => {
                     Value::Text(v.to_string())

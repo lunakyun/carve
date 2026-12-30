@@ -601,6 +601,10 @@ impl Engine {
             }
             Op::DataKeys => {
                 let t = self.eval(arg(0)?, ex, host)?;
+                if matches!(t, Value::Entity(_)) {
+                    let keys = crate::finish::data_keys(&t, host);
+                    return Ok(Value::List(keys.into_iter().map(Value::Text).collect()));
+                }
                 let Some(id) = crate::expr_numbers_metadata::target_id(&t) else {
                     return Ok(Value::None);
                 };

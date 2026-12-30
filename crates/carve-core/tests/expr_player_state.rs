@@ -234,7 +234,8 @@ fn players() {
     assert_eq!(eval("name of player from uuid \"u2\""), "Alex");
     let h = run("set {_p} to player from uuid \"nope\"\nif {_p} is not set:\n    send \"none\" to player");
     assert_eq!(h.sent, vec!["none"]);
-    assert!(bad("send world from uuid \"u1\" to player"));
+    // Works since `finish`; this mock knows no worlds.
+    assert_eq!(eval("world from uuid \"u1\""), "<none>");
     let h = run("loop hidden players of player:\n    send \"%loop-value%\" to player");
     assert_eq!(h.sent.len(), 1);
     assert!(h.sent[0].contains("Alex"));

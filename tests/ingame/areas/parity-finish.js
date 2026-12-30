@@ -1,0 +1,87 @@
+// The missing halves of older properties: what needs a server.
+//   node tests/ingame/areas/parity-finish.js
+'use strict'
+const fs = require('fs')
+const path = require('path')
+const { area } = require('../lib/area.js')
+const { startServer } = require('../lib/server.js')
+const { joinBot } = require('../lib/bot.js')
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const t = area('parity-finish', { port: 25960 })
+const NAME = 'Tester'
+const DIR = path.join(__dirname, 'parity-finish')
+
+t.run(async () => {
+  const scripts = fs.readdirSync(DIR).filter((f) => f.endsWith('.carve')).map((f) => path.join(DIR, f))
+  const srv = await startServer({ dir: t.dir, port: t.port, ops: [NAME], scripts })
+  t.cleanup(async () => t.check('server stops cleanly', await srv.stop(60000)))
+  t.check('carve loads the scripts', !!await srv.waitLog(/\[Carve\] Loaded \d+ script/, 5000))
+  const errLine = srv.lines.find((l) => /\[Carve\].*(error|warning|line \d+)/i.test(l))
+  t.check('no load errors or warnings', !errLine, errLine || '')
+
+  const bot = await joinBot(NAME, { port: t.port })
+  t.cleanup(() => bot.quit())
+  await sleep(1500)
+  const texts = (since) => bot.packets.filter((p) => p.t >= since && p.name === 'system_chat' && p.data).map((p) => p.data.text)
+  // Run `start` and expect each text in the chat.
+  const expect = async (label, start, parts) => {
+    const since = Date.now()
+    start()
+    const missing = []
+    for (const part of parts) {
+      if (!await bot.waitText(part, { since, ms: 8000 })) missing.push(part)
+    }
+    const got = texts(since)
+    t.check(label, missing.length === 0, missing.length ? `missing ${missing.join(' ')} got ${got.join(' | ')}` : '')
+    await sleep(700)
+    return got
+  }
+  const cmd = (c) => () => bot.command(c)
+  const logged = async (label, command, re) => {
+    const from = srv.lines.length
+    srv.console(command)
+    await sleep(1200)
+    const got = srv.lines.slice(from)
+    t.check(label, got.some((l) => re.test(l)), got.slice(-3).join(' | '))
+  }
+
+  const spawned = async (kind, command) => {
+    const from = Date.now()
+    command()
+    await sleep(1500)
+    const e = bot.packets.filter((p) => p.t >= from && p.name === 'add_entity' && p.data && p.data.type.endsWith(kind)).pop()
+    return e && e.data.entityId
+  }
+
+  // The world is normal terrain, so make room above it.
+  srv.console(`tp ${NAME} 0 150 0`)
+  srv.console('fill -12 149 -12 12 149 12 stone')
+  await sleep(1500)
+  srv.console(`tp ${NAME} 0.5 150 0.5`)
+  srv.console(`gamemode survival ${NAME}`)
+  await sleep(1000)
+
+  // ---- any entity ----
+  const panda = await spawned('panda', cmd('fspawn'))
+  srv.console('damage @e[type=panda,limit=1] 1 minecraft:fall')
+  await sleep(1000)
+  await expect('a mob hurt by nobody has a cause and no attacker', cmd('fhit'), ['h:fall|<none>|'])
+  srv.console(`tp ${NAME} 2.5 150 0.5`)
+  await sleep(1000)
+  bot.attack(panda)
+  await sleep(1000)
+  await expect('a mob knows who hit it', cmd('fhit'), [`h:player_attack|${NAME}|`])
+  await expect('the last damage and its cause can be changed', cmd('fcause'), ['hc:fire_tick|', 'hd:3|'])
+  await expect('time lived and max freeze time', cmd('flived'), ['l:ok|', 'm:7 seconds|', 'l2:ok|'])
+  await expect('passengers are added, removed and cleared', cmd('friders'), ['r1:chicken|', 'r:1|', `r2:${NAME}|`, 'r3:0|'])
+  await expect('potion effects of a mob', cmd('feffects'), ['e:2|', 'e1:2|', 'e2:haste|', 'e3:0|'])
+  await expect('data on a mob and a block', cmd('fdata'), ['d:5 2|', 'd1:boss and home|here|block|', 'd2:yes|', 'd3:boss|'])
+  await expect('worlds and entities from a uuid, a turned location', cmd('fuuid'), ['|panda|', `u1:${NAME}|`, 'u2:90|'])
+  srv.console('setblock 4 150 4 chest')
+  await sleep(700)
+  await expect('the loot table of a chest', cmd('floot'), ['t:minecraft:chests/simple_dungeon|77|', 't1:yes|'])
+  await logged('the server holds the loot table', 'data get block 4 150 4', /LootTable.*simple_dungeon/)
+  await expect('and it is taken away, loot contexts hold entities', cmd('flootoff'), ['t2:gone|', `t3:panda|${NAME}|`])
+  await expect('the item of a dropped item', cmd('fitem'), ['i:3 diamond|', 'i1:emerald|'])
+})

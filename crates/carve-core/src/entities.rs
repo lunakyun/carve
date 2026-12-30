@@ -1348,6 +1348,17 @@ impl Engine {
             EntExpr::TypeOf(x) => match self.eval(x, ex, host)? {
                 Value::Entity(e) => Value::Text(e.kind),
                 Value::Player(_) => Value::Text("player".into()),
+                Value::Inventory(i) => {
+                    let kind = i.window.as_ref().map_or("chest", |w| w.kind.as_str());
+                    crate::potions_particles_queues::named("inventory type", kind)
+                }
+                Value::Gui(_) => crate::potions_particles_queues::named("inventory type", "chest"),
+                Value::Obj(o) if matches!(*o, crate::potions_particles_queues::Obj::Potion(_)) => {
+                    let id = crate::potions_particles_queues::effect_key(&Value::Obj(o));
+                    id.map_or(Value::None, |id| {
+                        crate::potions_particles_queues::named("potion effect type", &id)
+                    })
+                }
                 _ => self.block_eval(&crate::block_ops::BlockExpr::TypeOf(x.clone()), ex, host)?,
             },
             EntExpr::Vel(axis, x) => {

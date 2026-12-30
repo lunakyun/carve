@@ -59,6 +59,10 @@ impl Host for Mock {
     fn world_names(&mut self) -> Vec<String> {
         vec!["world".into(), "nether".into()]
     }
+    fn server_op(&mut self, op: carve_core::server_things::SrvOp<'_>) -> Option<Value> {
+        use carve_core::{finish::FinOp, server_things::SrvOp};
+        matches!(op, SrvOp::Fin(FinOp::Lived(_, None))).then_some(Value::Num(1200.0))
+    }
     fn server_query(&mut self, q: Query<'_>) -> Option<Value> {
         Some(match q {
             Query::Tps => Value::Num(19.5),
@@ -66,7 +70,6 @@ impl Host for Mock {
             Query::MinecraftVersion => Value::Text("1.21.9".into()),
             Query::ServerViewDistance => Value::Num(10.0),
             Query::PlayTicks(_) => Value::Num(72000.0),
-            Query::LivedTicks(_) => Value::Num(1200.0),
             Query::Yaw(_) => Value::Num(90.0),
             Query::Pitch(_) => Value::Num(0.0),
             Query::Environment(n) => Value::Text(

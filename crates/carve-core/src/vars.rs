@@ -157,7 +157,7 @@ fn decode(bytes: &[u8]) -> Option<Value> {
 }
 
 /// The JSON a value is saved as; `None` for values that can't be saved.
-fn value_json(v: &Value) -> Option<Json> {
+pub(crate) fn value_json(v: &Value) -> Option<Json> {
     Some(match v {
         Value::None | Value::List(_) | Value::Entity(_) | Value::Queue(_) | Value::Ray(_) | Value::Obj(_) => {
             return None;
@@ -214,7 +214,7 @@ fn value_json(v: &Value) -> Option<Json> {
     })
 }
 
-fn json_value(v: Json) -> Option<Value> {
+pub(crate) fn json_value(v: Json) -> Option<Value> {
     Some(match v {
         Json::Number(n) => Value::Num(n.as_f64().unwrap_or(0.0)),
         Json::String(s) => Value::Text(s),

@@ -138,6 +138,81 @@ fn body(v: &Value) -> Option<PlayerRef> {
     }
 }
 
+/// `potion effects of x`.
+pub(crate) fn effects_of(e: Expr) -> Expr {
+    node(Op::EffectsOf, vec![e], Ty::List)
+}
+
+/// `[active] jump boost [potion] effect[s]` at `toks[at]`: the effect and how
+/// many words that is.
+pub(crate) fn effect_name_at(toks: &[Tok], at: usize) -> Option<(&'static str, usize)> {
+    let lit = |i: usize, w: &str| toks.get(i).is_some_and(|t| t.is_lit(w));
+    let mut i = at + usize::from(lit(at, "active"));
+    let mut words = String::new();
+    while !(lit(i, "effect") || lit(i, "effects") || lit(i, "potion")) {
+        let Some(Tok::Word(w)) = toks.get(i).filter(|_| i < at + 5) else {
+            return None;
+        };
+        if !words.is_empty() {
+            words.push('_');
+        }
+        words.push_str(&w.to_ascii_lowercase());
+        i += 1;
+    }
+    i += usize::from(lit(i, "potion"));
+    let whole = lit(i, "effect") || lit(i, "effects");
+    effect_id(&words).filter(|_| whole).map(|id| (id, i + 1 - at))
+}
+
+/// `speed effect of x`.
+pub(crate) fn one_effect_of(id: &str, of: Expr) -> Expr {
+    node(Op::EffectOf, vec![lit_text(id), of], Ty::Object)
+}
+
+/// Lengthen (or shorten) an active effect; `None` ends it.
+pub(crate) fn change_time(id: &str, of: &Value, ticks: Option<i64>, host: &mut dyn Host) {
+    let Some(who) = body(of) else { return };
+    let Value::List(all) = host.potion_particle_query(Q::Effects(&who)) else {
+        return;
+    };
+    let Some(mut p) = all.iter().filter_map(potion).find(|p| p.effect == id).cloned() else {
+        return;
+    };
+    host.clear_effects(&who, Some(id));
+    let Some(by) = ticks else { return };
+    let new = i64::from(p.ticks).saturating_add(by);
+    if new > 0 {
+        p.ticks = u32::try_from(new).unwrap_or(u32::MAX);
+        if host.potion_particle_query(Q::AddEffect(&who, &p)) != Value::Bool(true) {
+            host.add_effect(&who, id, p.ticks, p.amplifier);
+        }
+    }
+}
+
+/// The id of a potion effect or effect type value.
+pub(crate) fn effect_key(v: &Value) -> Option<String> {
+    match potion(v) {
+        Some(p) => Some(p.effect.clone()),
+        None => effect_of(v).map(ToString::to_string),
+    }
+}
+
+/// Give `to` a potion effect value, or an effect type for the usual time.
+pub(crate) fn give(v: &Value, to: &Value, host: &mut dyn Host) -> Result<(), String> {
+    let effect = match (potion(v), effect_of(v)) {
+        (Some(p), _) => p.clone(),
+        (None, Some(id)) => PotionVal {
+            effect: id.to_string(),
+            amplifier: 0,
+            ticks: DEFAULT_TICKS,
+            ambient: false,
+            particles: true,
+        },
+        _ => return Err(format!("'{v}' is not a potion effect")),
+    };
+    run_effect(EOp::Apply, &[potion_value(effect), to.clone()], host)
+}
+
 fn potion_value(p: PotionVal) -> Value {
     Value::Obj(Box::new(Obj::Potion(p)))
 }
@@ -494,7 +569,7 @@ fn block_state(v: &Value, host: &mut dyn Host) -> Option<(String, i64, i64)> {
     Some((name, *state as i64 - first, *default as i64))
 }
 
-fn named(ty_name: &str, id: &str) -> Value {
+pub(crate) fn named(ty_name: &str, id: &str) -> Value {
     match crate::named_types::ty_from_name(ty_name) {
         Some(Ty::T1(t)) => match crate::named_types::parse_text(t, id) {
             Value::None => Value::Text(id.to_string()),

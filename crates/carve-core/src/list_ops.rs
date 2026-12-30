@@ -114,6 +114,7 @@ pub fn looks_like_list_op(toks: &[Tok], env: &Env) -> bool {
         || crate::expr_text_directions::starts_list(toks)
         || crate::skbee_raytrace_world::is_list_expr(toks)
         || crate::potions_particles_queues::is_list_expr(toks)
+        || crate::finish::is_list_expr(toks)
         || crate::conditions_mobs_items::is_list_expr(toks)
         || crate::entity_block_properties::is_list_expr(toks)
         || crate::block_state_lists::is_list_expr(toks)
