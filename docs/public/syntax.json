@@ -3248,6 +3248,19 @@
     },
     {
       "category": "effect",
+      "description": "Hurts with the damage type of a source.",
+      "example": "on damage of zombie:\n    damage attacker by 1 using a custom damage source with damage type magic",
+      "id": "damage-using",
+      "name": "Damage Using A Source",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "damage %entities% by %number% [heart[s]] (using|with) %damagesource% [as the source]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Replaces the death message in `on death`. Colors work. Only a change before the first `wait` reaches the server.",
       "example": "on death:\n    if attacker is a zombie:\n        set death message to \"&c%player% was eaten\"",
       "id": "death_message_set",
@@ -3467,6 +3480,21 @@
         "equip %object% with %object% [and %object%]",
         "make %object% wear %object% [and %object%]",
         "equip with %object%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Changes what the item can do when worn.",
+      "example": "on join:\n    set {_i} to diamond helmet\n    make {_i} not lose durability when injured",
+      "id": "equippable-flags",
+      "name": "Equippable Component Flags",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "(allow|force) %equippablecomponents% to (be dispensed|swap equipment)",
+        "(block|prevent|disallow) %equippablecomponents% from (being dispensed|swapping equipment|being equipped onto entities|being sheared off of entities)",
+        "make %equippablecomponents% [not] lose durability when injured"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -8704,6 +8732,19 @@
     },
     {
       "category": "condition",
+      "description": "Whether the difficulty changes the damage.",
+      "example": "on damage:\n    if damage source does scale damage with difficulty:\n        cancel event",
+      "id": "damage-source-scales",
+      "name": "Scales With Difficulty",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "%damagesource% (does|doesn't) scale [damage] with difficulty"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "condition",
       "description": "Whether a script file is loaded.",
       "example": "",
       "id": "script_loaded",
@@ -8790,6 +8831,19 @@
       ],
       "since": "unreleased",
       "source": "registry+hand"
+    },
+    {
+      "category": "condition",
+      "description": "Whether the causing and direct entity differ.",
+      "example": "on damage:\n    if damage source was indirectly caused:\n        cancel event",
+      "id": "damage-source-indirect",
+      "name": "Was Indirectly Caused",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "%damagesource% was [not] (indirectly|directly) caused"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "condition",
@@ -9001,6 +9055,19 @@
     },
     {
       "category": "expression",
+      "description": "A banner pattern to add to a banner.",
+      "example": "on join:\n    set {_p} to a creeper banner pattern colored red",
+      "id": "new-banner-pattern",
+      "name": "Banner Pattern",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "[a[n]] %bannerpatterntype% [banner pattern] colo[u]red %color%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The loom item for a banner pattern type such as `creeper`, `flower`, `globe`, `mojang`, `piglin`, `skull`, `flow`, `guster`, `field_masoned` or `bordure_indented`. Gives none for patterns that have no item.",
       "example": "give 1 of banner pattern item of \"creeper\" to player",
       "id": "statelist_banner_item",
@@ -9008,6 +9075,20 @@
       "page": "syntax/block-state-lists",
       "patterns": [
         "[the] banner pattern item of %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The patterns on a banner item.",
+      "example": "on join:\n    set {_b} to white banner\n    add a creeper banner pattern colored red to banner patterns of {_b}",
+      "id": "banner-patterns",
+      "name": "Banner Patterns",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "banner patterns of %itemstacks%",
+        "%itemstacks%'s banner patterns"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9333,6 +9414,20 @@
     },
     {
       "category": "expression",
+      "description": "The dyed colour of an item.",
+      "example": "on join:\n    set {_i} to leather boots\n    set colour of {_i} to red",
+      "id": "item-colour",
+      "name": "Color of Item",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "(color|colour) of %itemstacks%",
+        "%itemstacks%'s (color|colour)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Turns color codes and tags into `§` codes, or strips them all.",
       "example": "set {_plain} to uncolored \"<red>Hello\"",
       "id": "colored",
@@ -9341,6 +9436,21 @@
       "patterns": [
         "(colored|formatted) %text%",
         "(uncolored|unformatted) %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The settings in config.sk as nodes.",
+      "example": "on join:\n    set {_n} to node \"economy\" of the skript config\n    send \"%name of {_n}%\"",
+      "id": "config-nodes",
+      "name": "Config Nodes",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "[the] [skript] config",
+        "[the] node %string% (of|in) %node%",
+        "[the] nodes (of|in) %node%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9422,6 +9532,36 @@
       "patterns": [
         "custom item id of %item%",
         "custom id of %item%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The source of the hit in on damage, or one you build. A custom source only passes its damage type to the game.",
+      "example": "on damage:\n    set {_s} to damage source",
+      "id": "damage-source",
+      "name": "Damage Source",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "[event-]damage source",
+        "a custom damage source [(with|using) [the|a] [damage type [of]] %damagetype%]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "What a damage source is made of.",
+      "example": "on damage:\n    send \"%damage type of damage source% %food exhaustion of damage source%\" to console",
+      "id": "damage-source-parts",
+      "name": "Damage Source Parts",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "(causing|responsible|direct) entity of %damagesource%",
+        "(damage|source) location of %damagesource%",
+        "damage type of %damagesource%",
+        "food exhaustion of %damagesource%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9704,6 +9844,39 @@
         "[the] (age|entity size|owner|tamer) of %entity%",
         "[the] (pickup delay|item inside) of %entity%",
         "make %entity% [not] (charged|powered)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The component that makes an item wearable.",
+      "example": "on join:\n    set {_c} to equippable component of diamond helmet\n    set {_d} to a blank equippable component:\n        set the equipment slot to chest",
+      "id": "equippable-component",
+      "name": "Equippable Component",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "equippable component[s] of %itemstacks%",
+        "a (blank|empty) equippable component",
+        "[item] component copy of %itemcomponents%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "Read, set and reset the parts.",
+      "example": "on join:\n    set {_i} to stick\n    set the equipment slot of {_i} to head",
+      "id": "equippable-parts",
+      "name": "Equippable Component Parts",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "equipment slot of %equippablecomponents%",
+        "equip sound of %equippablecomponents%",
+        "shear[ed] sound of %equippablecomponents%",
+        "equipped (model|asset) (key|id) of %equippablecomponents%",
+        "camera overlay of %equippablecomponents%",
+        "allowed entities of %equippablecomponents%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -10220,6 +10393,20 @@
     },
     {
       "category": "expression",
+      "description": "The rarity of an item.",
+      "example": "on join:\n    send \"%item rarity of nether star%\"",
+      "id": "item-rarity-values",
+      "name": "Item Rarity of Item",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "item rarity of %itemstacks%",
+        "%itemstacks%'s item rarity"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Hides or shows an item's tooltip, or lines of it. Flags: hide enchants, hide attributes, hide unbreakable, hide destroys, hide placed on, hide dye, hide armor trim, hide stored enchants, hide additional tooltip. The effect works on variables only.",
       "example": "set {_a} to diamond sword with item flags hide enchants and hide dye\nhide tooltip of {_a}\ngive player {_a}",
       "id": "item_tooltip",
@@ -10594,6 +10781,20 @@
         "[the] (invulnerability|invincibility|no damage) tick[s] of %entity%",
         "%entity%'s (invulnerability|invincibility|no damage) tick[s]",
         "[the] (invulnerability|invincibility|no damage) (time|timespan) of %entity%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "A setting's value as a type.",
+      "example": "on join:\n    send \"%text value at \"economy\" from the skript config%\"",
+      "id": "config-node-value",
+      "name": "Node Value",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "[the] (text|number|integer|boolean) value[s] of %nodes%",
+        "[the] (text|number|integer|boolean) value [at] %string% (from|in) %node%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -11639,6 +11840,20 @@
     },
     {
       "category": "expression",
+      "description": "The text of a text display.",
+      "example": "on join:\n    set text of {_d} to \"hello\"",
+      "id": "text-of",
+      "name": "Text Of",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "text[s] of %displays%",
+        "%displays%'[s] text[s]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "A length of time, like `1 hour and 30 seconds`.",
       "example": "set {delay} to 1 minute and 30 seconds",
       "id": "timespan",
@@ -11721,6 +11936,19 @@
     },
     {
       "category": "expression",
+      "description": "Each value put through an expression with input.",
+      "example": "on join:\n    set {_a::*} to 1, 2 and 3\n    set {_b::*} to {_a::*} transformed using [input * 2]",
+      "id": "transformed-list",
+      "name": "Transformed List",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "%objects% (transformed|mapped) (using|with) \\[<expr>\\]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The inventory type: `chest`, `ender chest`, `furnace`, `player`, ... `holder of` it is the block (a location) or the player.",
       "example": "on inventory open:\n    if type of event-inventory is ender chest:\n        cancel event",
       "id": "inventory_type_of",
@@ -11755,6 +11983,19 @@
       "patterns": [
         "uuid of %player%",
         "%player%'s uuid"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The values of one type in a list.",
+      "example": "on join:\n    send \"%strings within {list::*}%\"",
+      "id": "value-within",
+      "name": "Value Within",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "[the] (texts|strings|numbers|integers|booleans|values) within %~objects%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -11844,6 +12085,20 @@
         "whitelist (enabled|status|state)",
         "set whitelist [(enabled|status|state)] to (true|false|on|off)",
         "whitelisted players"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "A copy of an item with or without the fire resistance component.",
+      "example": "on join:\n    set {_i} to diamond sword with fire resistance",
+      "id": "with-fire-resistance",
+      "name": "With Fire Resistance",
+      "page": "syntax/parity-values",
+      "patterns": [
+        "%itemtype% with[out] fire[ ]resistance",
+        "fire resistant %itemtype%"
       ],
       "since": "unreleased",
       "source": "hand"

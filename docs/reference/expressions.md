@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 220 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 234 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -215,6 +215,21 @@ if player's balance is greater than 100:
 
 Since **unreleased** · Guide: [economy](../syntax/economy.md)
 
+## Banner Pattern {#new-banner-pattern}
+
+```carve
+[a[n]] %bannerpatterntype% [banner pattern] colo[u]red %color%
+```
+
+A banner pattern to add to a banner.
+
+```carve
+on join:
+    set {_p} to a creeper banner pattern colored red
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+
 ## Banner pattern item {#statelist_banner_item}
 
 ```carve
@@ -228,6 +243,23 @@ give 1 of banner pattern item of "creeper" to player
 ```
 
 Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
+
+## Banner Patterns {#banner-patterns}
+
+```carve
+banner patterns of %itemstacks%
+%itemstacks%'s banner patterns
+```
+
+The patterns on a banner item.
+
+```carve
+on join:
+    set {_b} to white banner
+    add a creeper banner pattern colored red to banner patterns of {_b}
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Barter input / drops {#mobitem_barter}
 
@@ -590,6 +622,23 @@ send "%client weather of player%"
 
 Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
+## Color of Item {#item-colour}
+
+```carve
+(color|colour) of %itemstacks%
+%itemstacks%'s (color|colour)
+```
+
+The dyed colour of an item.
+
+```carve
+on join:
+    set {_i} to leather boots
+    set colour of {_i} to red
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+
 ## Colored / uncolored {#colored}
 
 ```carve
@@ -604,6 +653,24 @@ set {_plain} to uncolored "<red>Hello"
 ```
 
 Since **unreleased** · Guide: [colors](../syntax/colors.md)
+
+## Config Nodes {#config-nodes}
+
+```carve
+[the] [skript] config
+[the] node %string% (of|in) %node%
+[the] nodes (of|in) %node%
+```
+
+The settings in config.sk as nodes.
+
+```carve
+on join:
+    set {_n} to node "economy" of the skript config
+    send "%name of {_n}%"
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Consumed item {#consumed_item}
 
@@ -700,6 +767,40 @@ if custom item id of player's tool is set:
 ```
 
 Since **unreleased** · Guide: [custom-items](../syntax/custom-items.md)
+
+## Damage Source {#damage-source}
+
+```carve
+[event-]damage source
+a custom damage source [(with|using) [the|a] [damage type [of]] %damagetype%]
+```
+
+The source of the hit in on damage, or one you build. A custom source only passes its damage type to the game.
+
+```carve
+on damage:
+    set {_s} to damage source
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+
+## Damage Source Parts {#damage-source-parts}
+
+```carve
+(causing|responsible|direct) entity of %damagesource%
+(damage|source) location of %damagesource%
+damage type of %damagesource%
+food exhaustion of %damagesource%
+```
+
+What a damage source is made of.
+
+```carve
+on damage:
+    send "%damage type of damage source% %food exhaustion of damage source%" to console
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Damage value and durability {#item_damage_value}
 
@@ -1016,6 +1117,46 @@ set entity size of {_e} to 3
 ```
 
 Since **unreleased** · Guide: [entity-values](../syntax/entity-values.md)
+
+## Equippable Component {#equippable-component}
+
+```carve
+equippable component[s] of %itemstacks%
+a (blank|empty) equippable component
+[item] component copy of %itemcomponents%
+```
+
+The component that makes an item wearable.
+
+```carve
+on join:
+    set {_c} to equippable component of diamond helmet
+    set {_d} to a blank equippable component:
+        set the equipment slot to chest
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+
+## Equippable Component Parts {#equippable-parts}
+
+```carve
+equipment slot of %equippablecomponents%
+equip sound of %equippablecomponents%
+shear[ed] sound of %equippablecomponents%
+equipped (model|asset) (key|id) of %equippablecomponents%
+camera overlay of %equippablecomponents%
+allowed entities of %equippablecomponents%
+```
+
+Read, set and reset the parts.
+
+```carve
+on join:
+    set {_i} to stick
+    set the equipment slot of {_i} to head
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Event entity {#event_entity}
 
@@ -1576,6 +1717,22 @@ set item display transform of {_display} to "fixed"
 
 Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
+## Item Rarity of Item {#item-rarity-values}
+
+```carve
+item rarity of %itemstacks%
+%itemstacks%'s item rarity
+```
+
+The rarity of an item.
+
+```carve
+on join:
+    send "%item rarity of nether star%"
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+
 ## Item tooltips and item flags {#item_tooltip}
 
 ```carve
@@ -1985,6 +2142,22 @@ set no damage ticks of player to 100
 ```
 
 Since **unreleased** · Guide: [conditions-values](../syntax/conditions-values.md)
+
+## Node Value {#config-node-value}
+
+```carve
+[the] (text|number|integer|boolean) value[s] of %nodes%
+[the] (text|number|integer|boolean) value [at] %string% (from|in) %node%
+```
+
+A setting's value as a type.
+
+```carve
+on join:
+    send "%text value at "economy" from the skript config%"
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Now and unix dates {#now}
 
@@ -3140,6 +3313,22 @@ set text alignment of last spawned entity to left
 
 Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
+## Text Of {#text-of}
+
+```carve
+text[s] of %displays%
+%displays%'[s] text[s]
+```
+
+The text of a text display.
+
+```carve
+on join:
+    set text of {_d} to "hello"
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+
 ## Timespan {#timespan}
 
 ```carve
@@ -3233,6 +3422,22 @@ if tool of player is diamond sword:
 
 Since **unreleased** · Guide: [types](../syntax/types.md)
 
+## Transformed List {#transformed-list}
+
+```carve
+%objects% (transformed|mapped) (using|with) \[<expr>\]
+```
+
+Each value put through an expression with input.
+
+```carve
+on join:
+    set {_a::*} to 1, 2 and 3
+    set {_b::*} to {_a::*} transformed using [input * 2]
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+
 ## Type of an inventory {#inventory_type_of}
 
 ```carve
@@ -3277,6 +3482,21 @@ add 1 to {joins::%uuid of player%}
 ```
 
 Since **unreleased** · Guide: [types](../syntax/types.md)
+
+## Value Within {#value-within}
+
+```carve
+[the] (texts|strings|numbers|integers|booleans|values) within %~objects%
+```
+
+The values of one type in a list.
+
+```carve
+on join:
+    send "%strings within {list::*}%"
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Variable {#variable}
 
@@ -3375,6 +3595,22 @@ set {_w::*} to whitelisted players
 ```
 
 Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+
+## With Fire Resistance {#with-fire-resistance}
+
+```carve
+%itemtype% with[out] fire[ ]resistance
+fire resistant %itemtype%
+```
+
+A copy of an item with or without the fire resistance component.
+
+```carve
+on join:
+    set {_i} to diamond sword with fire resistance
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## World {#world}
 

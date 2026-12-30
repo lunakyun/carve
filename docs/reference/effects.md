@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 245 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 247 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -787,6 +787,21 @@ damage player by 1
 
 Since **unreleased** · Guide: [health-food](../syntax/health-food.md)
 
+## Damage Using A Source {#damage-using}
+
+```carve
+damage %entities% by %number% [heart[s]] (using|with) %damagesource% [as the source]
+```
+
+Hurts with the damage type of a source.
+
+```carve
+on damage of zombie:
+    damage attacker by 1 using a custom damage source with damage type magic
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+
 ## Death message {#death_message_set}
 
 ```carve
@@ -1014,6 +1029,24 @@ equip last spawned entity with diamond helmet and iron boots
 ```
 
 Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+
+## Equippable Component Flags {#equippable-flags}
+
+```carve
+(allow|force) %equippablecomponents% to (be dispensed|swap equipment)
+(block|prevent|disallow) %equippablecomponents% from (being dispensed|swapping equipment|being equipped onto entities|being sheared off of entities)
+make %equippablecomponents% [not] lose durability when injured
+```
+
+Changes what the item can do when worn.
+
+```carve
+on join:
+    set {_i} to diamond helmet
+    make {_i} not lose durability when injured
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Execute console command {#console_command}
 

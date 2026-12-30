@@ -142,6 +142,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Functions', link: '/syntax/functions' },
       { text: 'Types', link: '/syntax/types' },
       { text: 'Custom items', link: '/syntax/custom-items' },
+      { text: 'Damage sources and item values', link: '/syntax/parity-values' },
       { text: 'Options', link: '/syntax/functions#options' },
       { text: 'Variables', link: '/variables' },
       { text: 'More syntax', collapsed: true, items: moreSyntax() },

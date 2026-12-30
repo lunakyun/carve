@@ -204,7 +204,15 @@ mod tests {
         let (c, w) = Config::parse(
             "send errors to ops: maybe\nnumber accuracy: 11\nnumber accuracy: -1\ndate format: qq\ndate format: 'open",
         );
-        assert_eq!(c, Config::default());
+        // Every setting is the default; the nodes still hold what the file says.
+        let nodes = c.nodes.clone();
+        assert_eq!(
+            c,
+            Config {
+                nodes,
+                ..Config::default()
+            }
+        );
         assert_eq!(w.len(), 5, "{w:?}");
         assert!(w[3].starts_with("config.sk line 4:"), "{w:?}");
     }

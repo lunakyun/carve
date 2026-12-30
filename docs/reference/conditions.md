@@ -7,7 +7,7 @@ editLink: false
 
 # Conditions
 
-Conditions go after `if`, `else if` and `while`, or on a line of their own. 199 entries. Search all of them on the [reference home](./index.md).
+Conditions go after `if`, `else if` and `while`, or on a line of their own. 201 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -2620,6 +2620,22 @@ Whether respawn anchors can be used in a world.
 
 Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
+## Scales With Difficulty {#damage-source-scales}
+
+```carve
+%damagesource% (does|doesn't) scale [damage] with difficulty
+```
+
+Whether the difficulty changes the damage.
+
+```carve
+on damage:
+    if damage source does scale damage with difficulty:
+        cancel event
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+
 ## Script is loaded {#script_loaded}
 
 ```carve
@@ -2713,6 +2729,22 @@ on chat:
 ```
 
 Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+
+## Was Indirectly Caused {#damage-source-indirect}
+
+```carve
+%damagesource% was [not] (indirectly|directly) caused
+```
+
+Whether the causing and direct entity differ.
+
+```carve
+on damage:
+    if damage source was indirectly caused:
+        cancel event
+```
+
+Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Will lose durability {#equip_loses_durability}
 

@@ -18,16 +18,16 @@ event needs an in-game check. ⛔ items depend on Bukkit plugins (WorldGuard, pe
 | Category | Total | ✅ | 🟡 | ⬜ | ⛔ |
 |---|--:|--:|--:|--:|--:|
 | Events | 186 | 139 | 34 | 1 | 12 |
-| Effects | 161 | 111 | 21 | 0 | 29 |
-| Conditions | 170 | 117 | 25 | 0 | 28 |
-| Expressions | 547 | 343 | 97 | 1 | 106 |
+| Effects | 161 | 116 | 21 | 0 | 24 |
+| Conditions | 170 | 120 | 24 | 0 | 26 |
+| Expressions | 547 | 358 | 111 | 1 | 77 |
 | Sections | 11 | 10 | 1 | 0 | 0 |
 | Structures | 8 | 8 | 0 | 0 | 0 |
 | Functions | 45 | 44 | 1 | 0 | 0 |
-| Types | 126 | 92 | 20 | 0 | 14 |
-| **All** | **1254** | **864** | **199** | **2** | **189** |
+| Types | 126 | 96 | 23 | 0 | 7 |
+| **All** | **1254** | **891** | **215** | **2** | **146** |
 
-Counting 🟡 as half, Carve covers about **77%** of core Skript by entry count.
+Counting 🟡 as half, Carve covers about **80%** of core Skript by entry count.
 Leaving out the ⛔ entries that Pumpkin does not allow, it covers about **90%** of what can be done on Pumpkin.
 By real-world use the number is much higher: the common core (events, variables, loops, conditions,
 functions, commands) is mostly done, and most ⬜ entries are niche (pandas, brewing stands, loot tables).
