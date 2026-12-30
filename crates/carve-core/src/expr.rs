@@ -4319,6 +4319,17 @@ impl P<'_> {
                 ));
             }
         }
+        let args = args
+            .into_iter()
+            .zip(&sig.params)
+            .map(|(a, (_, pty, _))| {
+                if *pty == Ty::Object {
+                    crate::compile::kept_block(a)
+                } else {
+                    a
+                }
+            })
+            .collect();
         Ok(Expr::Call(id, args))
     }
 

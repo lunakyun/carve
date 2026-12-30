@@ -31,6 +31,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- Blocks as values: `set {_b} to block at x` (and `event-block` stored in a
+  variable or passed to a `: block` parameter) keeps the place and reads as the
+  block there now. In messages a block is its type, not its coordinates; use
+  `location of` for those.
+
 - Player prefix and suffix: `set player's prefix to "..."`, `suffix`, `reset`\n  and `delete`, saved in `carve.redb`, shown in chat. `player's prefix` no longer\n  loads with a warning.\n
 - `event-inventory` for chests, barrels, shulker boxes, hoppers, furnaces,\n  ender chests, the player inventory and other windows Carve did not open, with\n  its name, type, holder and slots. `clicked inventory` is now the player's\n  inventory for a click below a menu (it was `<none>`).\n
 - `use player UUIDs in variable names` in `config.sk` (off by default), and

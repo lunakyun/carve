@@ -269,6 +269,7 @@ fn ev3_location_and_entity_values() {
         z: 3.0,
         world: Some("world".into()),
         rot: None,
+        block: false,
     };
     let mut e = load("on piston extend:\n    send \"at %event-location%\" to console\n");
     let mut h = Mock::default();

@@ -1030,6 +1030,7 @@ impl Engine {
                             z: f64::from(c[2]),
                             world: Some(b.world.clone()),
                             rot: None,
+                            block: false,
                         }
                     }
                     None => Value::None,

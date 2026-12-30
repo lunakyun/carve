@@ -99,7 +99,7 @@ on inventory click:
   A block's custom name is not known to Pumpkin's plugin API.
 - `type of` it gives `chest`, `furnace`, `ender chest`, `player` and so on;
   `if type of event-inventory is chest inventory:` works too.
-- `holder of` it is the block's location, or the player for their own
+- `holder of` it is the block (`location of` it for the place), or the player for their own
   inventory and their ender chest.
 - A stored `event-inventory` keeps meaning that block: writing to it later
   changes that chest, not whatever is open then. If the block is gone, slots

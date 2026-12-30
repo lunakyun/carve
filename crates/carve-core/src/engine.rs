@@ -1684,6 +1684,7 @@ impl Engine {
                         z,
                         world,
                         rot: None,
+                        block: false,
                     },
                 }
             }
@@ -1841,8 +1842,10 @@ impl Engine {
             {
                 return Ok(cmp_nums(f.pos as f64, *op, *n));
             }
-            let a = self.eval(a, ex, host)?;
-            let b = self.eval(b, ex, host)?;
+            let mut va = self.eval(a, ex, host)?;
+            let mut vb = self.eval(b, ex, host)?;
+            self.block_pair(a, &mut va, b, &mut vb, ex, host);
+            let (a, b) = (va, vb);
             return Ok(match op {
                 CmpOp::Eq => a.loose_eq(&b),
                 CmpOp::Ne => !a.loose_eq(&b),
@@ -1868,8 +1871,10 @@ impl Engine {
         match c {
             Cond::Addon(c) => self.addon_check(c, ex, host),
             Cond::Cmp(a, op, b) => {
-                let a = self.eval(a, ex, host)?;
-                let b = self.eval(b, ex, host)?;
+                let mut va = self.eval(a, ex, host)?;
+                let mut vb = self.eval(b, ex, host)?;
+                self.block_pair(a, &mut va, b, &mut vb, ex, host);
+                let (a, b) = (va, vb);
                 Ok(match op {
                     CmpOp::Eq => a.loose_eq(&b),
                     CmpOp::Ne => !a.loose_eq(&b),
@@ -1901,6 +1906,7 @@ impl Engine {
             Cond::HasItem { player, item, negate } => {
                 let p = self.eval(player, ex, host)?;
                 let item = self.eval(item, ex, host)?;
+                let item = self.as_item(item, ex, host);
                 let Some(p) = online(&p, &mut ex.seen, host) else {
                     return Ok(false);
                 };
@@ -2262,7 +2268,12 @@ impl Engine {
             Expr::Num(n) => push_num(out, *n),
             Expr::Text(parts) => self.write_parts(parts, ex, host, out)?,
             Expr::Var(v) if v.list => {
-                let items = self.list_items(v, ex, host)?;
+                let mut items = self.list_items(v, ex, host)?;
+                for (_, item) in &mut items {
+                    if matches!(item, Value::Location { block: true, .. }) {
+                        *item = self.as_item(std::mem::replace(item, Value::None), ex, host);
+                    }
+                }
                 join_list(&items, out);
             }
             Expr::Var(v) => {
@@ -2273,6 +2284,10 @@ impl Engine {
                     self.vars.get_ref(&k)
                 };
                 match val {
+                    Some(val @ (Value::Location { block: true, .. } | Value::List(_))) => {
+                        let val = val.clone();
+                        self.shown(val, ex, host).push_to(out);
+                    }
                     Some(val) => val.push_to(out),
                     None => out.push_str("<none>"),
                 }
@@ -2286,10 +2301,17 @@ impl Engine {
             }
             Expr::Message => out.push_str(ex.ctx.message.as_deref().unwrap_or("<none>")),
             Expr::Arg(i) => match ex.ctx.args.get(i.wrapping_sub(1)) {
+                Some(v @ Value::Location { block: true, .. }) => {
+                    let v = v.clone();
+                    self.as_item(v, ex, host).push_to(out);
+                }
                 Some(v) => v.push_to(out),
                 None => out.push_str("<none>"),
             },
-            _ => self.eval(e, ex, host)?.push_to(out),
+            _ => {
+                let v = self.eval(e, ex, host)?;
+                self.shown(v, ex, host).push_to(out);
+            }
         }
         Ok(())
     }
@@ -2732,6 +2754,7 @@ impl Engine {
                     z,
                     world,
                     rot: None,
+                    block: false,
                 }
             }
             Expr::Distance(a, b) => {
@@ -2975,6 +2998,7 @@ impl Engine {
                             z: *z,
                             world: w.clone(),
                             rot: None,
+                            block: false,
                         },
                         None => Value::None,
                     }
@@ -3219,6 +3243,7 @@ impl Engine {
             }
             Effect::Give(p, n, item) => {
                 let item = self.eval(item, ex, host)?;
+                let item = self.as_item(item, ex, host);
                 let Value::Item { id, count, meta } = item else {
                     return Err(format!("expected an item, got {} ({item})", item.type_name()));
                 };

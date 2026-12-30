@@ -43,6 +43,7 @@ fn loc(world: Option<String>, p: &pumpkin_plugin_api::common::BlockPos) -> Value
         z: f64::from(p.z),
         world,
         rot: None,
+        block: false,
     }
 }
 
@@ -107,7 +108,8 @@ ext!(LightningStrikeEvent, |d| Extract {
         y: d.position.1,
         z: d.position.2,
         world: None,
-        rot: None
+        rot: None,
+        block: false,
     }],
     ..Extract::default()
 });

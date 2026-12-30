@@ -360,6 +360,7 @@ impl Engine {
             InvEff::SetSlot { slot, inv, item } => {
                 let slot = slot_index(self.num(slot, ex, host)?)?;
                 let item = self.eval(item, ex, host)?;
+                let item = self.as_item(item, ex, host);
                 // Checks the type; the host gets the whole value, name and lore too.
                 item_of(item.clone())?;
                 if let Some(p) = self.player(&inv.who, ex, host)? {
@@ -378,6 +379,7 @@ impl Engine {
             }
             InvEff::Remove { item, who } => {
                 let value = self.eval(item, ex, host)?;
+                let value = self.as_item(value, ex, host);
                 let custom = crate::custom_items::id_of(&value).map(str::to_string);
                 if let (Some((id, count)), Some(p)) = (item_of(value)?, self.player(who, ex, host)?) {
                     match custom {
@@ -388,6 +390,7 @@ impl Engine {
             }
             InvEff::Add { item, who } => {
                 let value = self.eval(item, ex, host)?;
+                let value = self.as_item(value, ex, host);
                 let meta = match &value {
                     Value::Item { meta, .. } if crate::custom_items::id_of(&value).is_some() => meta.clone(),
                     _ => None,

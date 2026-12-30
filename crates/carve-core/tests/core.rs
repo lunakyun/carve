@@ -1567,7 +1567,8 @@ fn new_types_persist_and_type_check() {
             y: 2.0,
             z: 3.0,
             world: Some("w".into()),
-            rot: None
+            rot: None,
+            block: false,
         }
     );
     assert_eq!(back.get("w"), Value::World("world".into()));

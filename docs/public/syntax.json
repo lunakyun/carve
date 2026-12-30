@@ -8917,7 +8917,7 @@
     },
     {
       "category": "expression",
-      "description": "A block position. `targeted block` looks up to 100 blocks.",
+      "description": "A block: it keeps the place and reads as the block there now (`location of` gives the place). `targeted block` looks up to 100 blocks.",
       "example": "set {_b} to block below player",
       "id": "block",
       "name": "Block",
@@ -10659,7 +10659,7 @@
     {
       "category": "expression",
       "description": "A player's inventory as a value; `current inventory` is the menu or window they have open, if any.",
-      "example": "if event-inventory is player's inventory:\n    cancel event",
+      "example": "on inventory click:\n    if event-inventory is player's inventory:\n        cancel event",
       "id": "player_inventory_value",
       "name": "Player inventory",
       "page": "syntax/inventories",

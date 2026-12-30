@@ -74,6 +74,7 @@ impl Engine {
                             z: (az + bz) / 2.0,
                             world: aw.or(bw),
                             rot: None,
+                            block: false,
                         }
                     }
                     _ => Value::None,
@@ -88,6 +89,7 @@ impl Engine {
                         z: z.floor() + 0.5,
                         world,
                         rot: None,
+                        block: false,
                     },
                     None => Value::None,
                 }

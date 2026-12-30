@@ -230,6 +230,7 @@ impl Engine {
     ) -> Result<bool, String> {
         let hay = self.eval(&c.inv, ex, host)?;
         let want = self.eval(&c.item, ex, host)?;
+        let want = self.as_item(want, ex, host);
         let hit = match (&hay, &want) {
             (Value::Inventory(inv), Value::Item { id, count, .. }) => {
                 let have: u32 = self
@@ -469,7 +470,8 @@ impl Engine {
             GapEff::Enchants(fx) => self.enchant_edit(fx, ex, host)?,
             GapEff::SetSlot { slot, inv, item } => {
                 let s = self.slot_no(slot, ex, host)?;
-                let item = slot_item(self.eval(item, ex, host)?)?;
+                let item = self.eval(item, ex, host)?;
+                let item = slot_item(self.as_item(item, ex, host))?;
                 let mut bad = false;
                 self.edit_inv(inv, ex, host, |i| {
                     if i.viewer.is_none() {
@@ -506,7 +508,8 @@ impl Engine {
                         nums.push(n.floor() as u32);
                     }
                 }
-                let item = slot_item(self.eval(item, ex, host)?)?;
+                let item = self.eval(item, ex, host)?;
+                let item = slot_item(self.as_item(item, ex, host))?;
                 let mut bad = None;
                 self.edit_inv(inv, ex, host, |i| {
                     let mut changes = Vec::new();

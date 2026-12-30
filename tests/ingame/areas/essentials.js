@@ -47,6 +47,7 @@ t.run(async () => {
   }
 
   await containers({ t, srv, bot, heard, cmd, con })
+  await blocks({ t, bot, heard, cmd, con })
   await affixes({ t, srv, bot, heard, cmd, con })
   await uuids({ t, srv, bot, heard, cmd, con, data, config })
 })
@@ -61,7 +62,7 @@ async function containers ({ t, bot, heard, cmd, con }) {
   const close = () => heard('close:', () => bot.closeContainer())
 
   let r = await open(x, y, z)
-  t.check('chest: type, name, holder and a slot on open', /open:chest\|Chest\|x: .*\|3 diamond\|/.test(r), r)
+  t.check('chest: type, name, holder and a slot on open', /open:chest\|Chest\|chest\|3 diamond\|/.test(r), r)
   r = await heard('click:', () => bot.clickSlot(5))
   t.check('chest: click in the top inventory', /click:chest:5:3 diamond:/.test(r), r)
   r = await heard('click:', () => bot.clickSlot(27))
@@ -141,6 +142,33 @@ async function containers ({ t, bot, heard, cmd, con }) {
   t.check('own inventory: event-inventory is the player inventory', /click:player:36:/.test(r) && r.includes('click:own'), r)
   await heard('click:', () => bot.clickSlot(36, { windowId: 0 }))
   await con(`setblock ${x} ${y} ${z} air`)
+}
+
+async function blocks ({ t, bot, heard, cmd, con }) {
+  const x = Math.floor(bot.pos.x) + 2
+  const y = Math.floor(bot.pos.y)
+  const z = Math.floor(bot.pos.z)
+  const at = `${x} ${y} ${z}`
+  await con(`setblock ${at} chest`)
+  let r = await heard('', () => bot.command(`bkeep ${at}`), 2000)
+  t.check('blocks: a block value is live, its type is a snapshot', r.includes('was chest') && r.includes(`kept:stone|chest|stone|x: ${x}, y: ${y}, z: ${z}`), r)
+  t.check('blocks: passed to a block parameter', r.includes('fn:stone|stone|'), r)
+  await con(`setblock ${at} dirt`)
+  r = await cmd('bsaved', 'saved:')
+  t.check('blocks: a saved block reads what is there now', r === 'saved:dirt|', r)
+  // Creative: the block breaks on the first packet.
+  await con('gamemode creative Ess')
+  await sleep(500)
+  r = await heard('', () => bot.breakBlock(x, y, z, { finish: false }), 1500)
+  await con('gamemode survival Ess')
+  t.check('blocks: event-block kept and passed on in on break', r.includes('broke:dirt|dirt|') && r.includes('fn:dirt|dirt|'), r)
+  await con(`setblock ${at} air`)
+  await con('item replace entity Ess hotbar.0 with oak_planks 4')
+  bot.send && await sleep(300)
+  r = await heard('placed:', () => bot.place(x, y, z), 1500)
+  t.check('blocks: on place reads the placed block', r === 'placed:oak planks|', r)
+  await con(`setblock ${at} air`)
+  await con('clear Ess')
 }
 
 async function affixes ({ t, srv, bot, heard, cmd }) {

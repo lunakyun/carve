@@ -142,6 +142,7 @@ impl Engine {
                     z,
                     world: None,
                     rot: None,
+                    block: false,
                 },
                 None => Value::None,
             },

@@ -105,7 +105,7 @@ fn user_scripts_load_cleanly() {
         .collect();
     assert!(errs.is_empty(), "{} errors:\n{}", msg.len(), msg.join("\n"));
     // Only the lines that need another plugin or something Pumpkin can't do
-    // may warn: WorldGuard `region at`, a chat plugin's `prefix` and
+    // may warn: WorldGuard `region at` and
     // `explosive yield`.
     let mut got: Vec<(String, usize)> = e.warnings.iter().map(|w| (w.file.clone(), w.line)).collect();
     got.sort();
@@ -118,10 +118,6 @@ fn user_scripts_load_cleanly() {
         ("core.carve", 226),
         ("core.carve", 311),
         ("core.carve", 399),
-        ("core.carve", 530),
-        ("core.carve", 533),
-        ("core.carve", 535),
-        ("core.carve", 537),
         ("core.carve", 552),
         ("core.carve", 609),
     ]

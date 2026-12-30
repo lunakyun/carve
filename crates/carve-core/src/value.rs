@@ -36,6 +36,9 @@ pub enum Value {
         world: Option<String>,
         /// Yaw and pitch, only when the script set them (`with yaw 90`).
         rot: Option<(f32, f32)>,
+        /// A block (`block at`, `event-block`): the same position, and it
+        /// reads as the block that is there now.
+        block: bool,
     },
     World(String),
     /// A point in time: milliseconds since 1970-01-01 UTC.

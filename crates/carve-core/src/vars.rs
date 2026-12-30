@@ -178,6 +178,7 @@ fn value_json(v: &Value) -> Option<Json> {
             z,
             world,
             rot: None,
+            block: false,
         } => {
             json!({"location": {"x": x, "y": y, "z": z, "world": world}})
         }
@@ -186,7 +187,18 @@ fn value_json(v: &Value) -> Option<Json> {
             y,
             z,
             world,
+            block: true,
+            ..
+        } => {
+            json!({"location": {"x": x, "y": y, "z": z, "world": world, "block": true}})
+        }
+        Value::Location {
+            x,
+            y,
+            z,
+            world,
             rot: Some((yaw, pitch)),
+            block: false,
         } => {
             json!({"location": {"x": x, "y": y, "z": z, "world": world, "yaw": yaw, "pitch": pitch}})
         }
@@ -242,6 +254,7 @@ fn object_value(o: &Map<String, Json>) -> Option<Value> {
                 .and_then(Json::as_f64)
                 .zip(l.get("pitch").and_then(Json::as_f64))
                 .map(|(a, b)| (a as f32, b as f32)),
+            block: l.get("block").and_then(Json::as_bool).unwrap_or(false),
         });
     }
     if let Some(v) = o.get("vector").and_then(Json::as_object) {
@@ -635,6 +648,31 @@ impl Locals {
     pub(crate) fn list_remove(&mut self, prefix: &str, v: &Value) {
         if let Some(l) = &mut self.lists {
             l.list_remove(prefix, v);
+        }
+    }
+}
+
+#[cfg(test)]
+mod block_tests {
+    use super::*;
+
+    #[test]
+    fn a_block_is_marked_and_a_location_is_saved_as_before() {
+        let loc = |block| Value::Location {
+            x: 1.0,
+            y: 2.0,
+            z: 3.0,
+            world: Some("world".into()),
+            rot: None,
+            block,
+        };
+        let plain = String::from_utf8(encode(&loc(false)).unwrap()).unwrap();
+        assert!(
+            plain.contains("location") && !plain.contains("\"block\""),
+            "{plain}"
+        );
+        for block in [false, true] {
+            assert_eq!(decode(&encode(&loc(block)).unwrap()), Some(loc(block)));
         }
     }
 }

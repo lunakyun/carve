@@ -214,6 +214,7 @@ pub fn apply(op: FactOp, args: &[Value], host: &mut dyn Host) -> Value {
                     z,
                     world: Some(w),
                     rot: None,
+                    block: false,
                 })
         }
         LastAttacker => player
@@ -264,6 +265,7 @@ pub fn apply(op: FactOp, args: &[Value], host: &mut dyn Host) -> Value {
                         z: f64::from(bz),
                         world: Some(w),
                         rot: None,
+                        block: true,
                     })
             }
             _ => Value::None,

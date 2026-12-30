@@ -1454,6 +1454,7 @@ impl Engine {
                     z,
                     world,
                     rot: Some((yaw, pitch)),
+                    block: false,
                 }
             }
             XOp::Furnace(t) => {
@@ -1497,6 +1498,7 @@ impl Engine {
                     z: p.2,
                     world,
                     rot: None,
+                    block: false,
                 }
             }
             XOp::LeashHolder => match &first {

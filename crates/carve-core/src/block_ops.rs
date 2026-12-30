@@ -38,6 +38,8 @@ pub enum BlockExpr {
     Targeted(Expr),
     /// `type of block ...`: the block type as an item.
     TypeOf(Expr),
+    /// `event-block` where it is kept (a variable, a `: block` parameter).
+    Event,
 }
 
 impl BlockExpr {
@@ -205,12 +207,13 @@ fn block_value(p: &BlockPos) -> Value {
         z: f64::from(p.z),
         world: p.world.clone(),
         rot: None,
+        block: true,
     }
 }
 
 impl Engine {
     /// The block a location or player value stands in.
-    fn block_pos(&mut self, v: &Value, ex: &mut Exec, host: &mut dyn Host) -> Option<BlockPos> {
+    pub(crate) fn block_pos(&mut self, v: &Value, ex: &mut Exec, host: &mut dyn Host) -> Option<BlockPos> {
         let (x, y, z, world) = self.as_location(v, ex, host)?;
         pos_of(x, y, z, world)
     }
@@ -223,6 +226,13 @@ impl Engine {
         host: &mut dyn Host,
     ) -> Result<Value, String> {
         match b {
+            BlockExpr::Event => Ok(crate::block_values::event_block(ex).unwrap_or_else(|| {
+                ex.ctx.block.clone().map_or(Value::None, |id| Value::Item {
+                    id,
+                    count: 1,
+                    meta: None,
+                })
+            })),
             BlockExpr::At(e) => {
                 let v = self.eval(e, ex, host)?;
                 Ok(self
@@ -250,6 +260,9 @@ impl Engine {
             }
             BlockExpr::TypeOf(e) => {
                 let v = self.eval(e, ex, host)?;
+                if let Some(item) = self.block_item(&v, ex, host) {
+                    return Ok(item);
+                }
                 if let Value::Item { id, .. } = v {
                     return Ok(Value::Item {
                         id,
@@ -292,6 +305,7 @@ impl Engine {
             BlockFx::Set { at, to } => {
                 let target = self.eval(at, ex, host)?;
                 let ty = self.eval(to, ex, host)?;
+                let ty = self.as_item(ty, ex, host);
                 let Some(id) = block_id(&ty) else {
                     return Err(format!("'{ty}' is not a block type"));
                 };
@@ -328,6 +342,7 @@ impl Engine {
         let mut hit = false;
         for t in &c.types {
             let tv = self.eval(t, ex, host)?;
+            let tv = self.as_item(tv, ex, host);
             if block_id(&tv).is_some_and(|id| id == actual) {
                 hit = true;
                 break;

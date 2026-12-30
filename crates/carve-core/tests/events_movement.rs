@@ -72,6 +72,7 @@ fn loc(x: f64, w: &str) -> Value {
         z: 0.0,
         world: Some(w.into()),
         rot: None,
+        block: false,
     }
 }
 

@@ -8,6 +8,7 @@ pub mod bedrock;
 pub mod block_ops;
 pub mod block_shapes_ai;
 pub mod block_state_lists;
+pub mod block_values;
 pub mod blocks;
 pub mod colors;
 pub mod combat;

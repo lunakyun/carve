@@ -535,6 +535,7 @@ fn set_exploded(blocks: &[pumpkin_plugin_api::common::BlockPos], world: &pumpkin
             z: f64::from(p.z),
             world: Some(world.clone()),
             rot: None,
+            block: false,
         })
         .collect();
     if let Ok(mut g) = EXPLODED.lock() {

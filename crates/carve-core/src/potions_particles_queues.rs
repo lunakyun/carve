@@ -1592,6 +1592,7 @@ fn holder(inv: &crate::gaps::InvVal, host: &mut dyn Host) -> Value {
             z: f64::from(*z),
             world: world.clone(),
             rot: None,
+            block: true,
         },
         None => Value::None,
     }

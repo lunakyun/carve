@@ -260,6 +260,7 @@ impl WasmHost<'_> {
                         z: b.get_center_z(),
                         world: Some(world.to_string()),
                         rot: None,
+                        block: false,
                     },
                     BorderField::DamageAmount => Value::Num(b.get_damage_amount()),
                     BorderField::DamageBuffer => Value::Num(b.get_damage_buffer()),

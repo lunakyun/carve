@@ -476,6 +476,7 @@ fn moved_blocks() {
         z: 0.0,
         world: None,
         rot: None,
+        block: false,
     };
     ctx.ev = vec![at(0.0), Value::List(vec![at(1.0), at(2.0)])];
     e.fire(

@@ -981,6 +981,7 @@ impl WasmHost<'_> {
                 z: at.z,
                 world: at.world.clone(),
                 rot: None,
+                block: false,
             }];
             self.late.push((
                 EventKind::PlayerServer(carve_core::events_player_server::PlayerServerEvent::LightningStrike),
@@ -3317,6 +3318,7 @@ fn at_pos(world: Option<String>, p: &pumpkin_plugin_api::common::BlockPos) -> Va
         z: f64::from(p.z),
         world,
         rot: None,
+        block: false,
     }
 }
 

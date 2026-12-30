@@ -167,6 +167,7 @@ pub fn loc_vals(to: (f64, f64, f64), from: (f64, f64, f64), world: Option<String
         z: p.2,
         world: world.clone(),
         rot: None,
+        block: false,
     };
     vec![loc(to), loc(from)]
 }

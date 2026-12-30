@@ -2,8 +2,9 @@
 
 Read, place and break blocks in the world.
 
-A block value is a location with whole numbers. `block at location(1.7, 64.2, 3.9)`
-is the location `1, 64, 3`. You can keep a block in a variable and use it later.
+A block value keeps a place and reads as the block that is there now, like
+Skript. `block at location(1.7, 64.2, 3.9)` is the block at `1, 64, 3`. You can
+keep a block in a variable and use it later.
 
 ## Getting a block
 
@@ -23,6 +24,31 @@ set {_b} to block below player
 set {_t} to targeted block of player
 set {_spot} to location at 10, 64, -5 in world "world"
 ```
+
+## What a block value does
+
+```
+on break:
+    set {last::%player%} to event-block
+
+command /last:
+    trigger:
+        send "%{last::%player%}% at %location of {last::%player%}%" to player
+```
+
+- In a message it is its type (`stone`), and it changes when the block does.
+  `location of {_b}` is the place. In a variable name it is written as the place.
+- Everything that takes a location takes a block.
+- `{_b} is stone` compares the type; `{_b} is {_c}` compares the place.
+- Where an item is wanted (`give`, inventory slots, `set block to`), it is the
+  type the block has at that moment.
+- `event-block` keeps its place when it is stored in a variable or a list, or
+  passed to a `: block` or `: object` parameter.
+- For a snapshot that does not change, use `type of {_b}` or
+  `block data of {_b}`.
+- A block that cannot be read (unloaded) is `<none>`.
+- Saved variables keep blocks as blocks. Variables saved by an older version
+  keep what they held (a location, or the item `event-block` was then).
 
 ## Type of a block
 

@@ -299,7 +299,7 @@ targeted block [of %player%]
 %player%'s targeted block
 ```
 
-A block position. `targeted block` looks up to 100 blocks.
+A block: it keeps the place and reads as the block there now (`location of` gives the place). `targeted block` looks up to 100 blocks.
 
 ```carve
 set {_b} to block below player
@@ -2234,8 +2234,9 @@ Since **unreleased** · Guide: [skbee-text](../syntax/skbee-text.md)
 A player's inventory as a value; `current inventory` is the menu or window they have open, if any.
 
 ```carve
-if event-inventory is player's inventory:
-    cancel event
+on inventory click:
+    if event-inventory is player's inventory:
+        cancel event
 ```
 
 Since **unreleased** · Guide: [inventories](../syntax/inventories.md)

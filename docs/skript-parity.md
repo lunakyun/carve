@@ -649,7 +649,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Blank Equippable Component — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) makes an item wearable
 - ✅ Block ⭐ — `block at <loc>`, `block below player`
 - ✅ Block Break Speed — `break speed of %block% [for %player%]`; checked in game. No possessive form
-- ✅ Block Data — `block data of <block>` as text like `oak_log[axis=z]`; set it to change the block state
+- ✅ Block Data — `block data of <block>` as text like `oak_log[axis=z]` (a snapshot); set it to change the block state. A block value itself is live and reads as its type (Skript prints `'stone' at x, y, z in world ...`)
 - ✅ Block Hardness — `[block] hardness of %item type%`; checked in game. No possessive form
 - ⛔ Block Sound — no block sound data in the plugin API
 - ✅ Block Sphere — `blocks in radius 3 of loc`, `all blocks around loc in radius 2` (up to radius 32)
@@ -685,7 +685,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Colored / Uncolored ⭐ — `colored`, `uncolored`
 - ✅ Colored/Formatted/Uncolored — `colored`, `formatted`, `uncolored`, `unformatted`
 - ✅ Command — args, permission, aliases, usage, executable by; no cooldown
-- ⛔ Command Block Command — needs block entity handles; no block values yet
+- ⛔ Command Block Command — needs block entity handles
 - ✅ Command Executor — `executor`, same as `sender`
 - ⛔ Command Info — the plugin API cannot list or inspect other commands
 - ✅ Command Sender ⭐ — `sender`, `command sender`, `sender is a player`

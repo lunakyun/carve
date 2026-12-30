@@ -126,7 +126,7 @@ fn click(body: &str, window: Window, slot: i32) -> (Vec<String>, H) {
 
 #[test]
 fn name_type_holder_and_slots() {
-    let body = "send name of event-inventory to player\nsend type of event-inventory to player\nif type of event-inventory is a chest inventory:\n    send \"is chest\" to player\nif type of event-inventory is not furnace:\n    send \"not furnace\" to player\nsend \"%holder of event-inventory%\" to player\nsend \"%slot 2 of event-inventory%\" to player\nif event-inventory contains 3 diamonds:\n    send \"has\" to player\nset slot 4 of event-inventory to stone\nif event-inventory is player's inventory:\n    send \"own\" to player";
+    let body = "send name of event-inventory to player\nsend type of event-inventory to player\nif type of event-inventory is a chest inventory:\n    send \"is chest\" to player\nif type of event-inventory is not furnace:\n    send \"not furnace\" to player\nsend \"%location of holder of event-inventory%\" to player\nsend \"%slot 2 of event-inventory%\" to player\nif event-inventory contains 3 diamonds:\n    send \"has\" to player\nset slot 4 of event-inventory to stone\nif event-inventory is player's inventory:\n    send \"own\" to player";
     let (msgs, h) = click(body, chest(), 2);
     assert_eq!(
         msgs,

@@ -227,7 +227,7 @@ fn sphere_cuboid_line_and_ray() {
     assert_eq!(c4::sphere(0.5, 64.5, 0.5, 2.0, &None).expect("r2").len(), 33);
     assert!(c4::sphere(0.0, 0.0, 0.0, 99.0, &None).is_err());
     let m = msgs(
-        "set {_a::*} to blocks in radius 1 of player\nsend \"%size of {_a::*}%\"\nset {_b::*} to all blocks around player in radius 1\nsend \"%size of {_b::*}%\"\nset {_c::*} to blocks between location(0, 0, 0) and location(1, 1, 1)\nsend \"%size of {_c::*}%\"\nset {_d::*} to blocks from location(0, 0, 0) to location(3, 0, 0)\nsend \"%size of {_d::*}%\"\nsend \"%{_d::4}%\"\nset {_e::*} to blocks above player\nsend \"%size of {_e::*}%\"",
+        "set {_a::*} to blocks in radius 1 of player\nsend \"%size of {_a::*}%\"\nset {_b::*} to all blocks around player in radius 1\nsend \"%size of {_b::*}%\"\nset {_c::*} to blocks between location(0, 0, 0) and location(1, 1, 1)\nsend \"%size of {_c::*}%\"\nset {_d::*} to blocks from location(0, 0, 0) to location(3, 0, 0)\nsend \"%size of {_d::*}%\"\nsend \"%location of {_d::4}%\"\nset {_e::*} to blocks above player\nsend \"%size of {_e::*}%\"",
     );
     assert_eq!(m[..4], ["7", "7", "8", "4"]);
     assert!(m[4].contains('3'), "{m:?}");
