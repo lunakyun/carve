@@ -69,7 +69,10 @@ pub fn enchantment(id: &str) -> Option<Enchantment> {
 /// Write name, lore and enchantments onto a stack, replacing what it had.
 pub fn apply_meta(stack: &ItemStack, m: &ItemMeta) {
     stack.set_custom_name(m.name.as_deref().map(text));
-    stack.set_lore(m.lore.iter().map(|l| text(l)).collect());
+    // An empty lore is a component too: the item would not stack any more.
+    if !m.lore.is_empty() || !stack.get_lore().is_empty() {
+        stack.set_lore(m.lore.iter().map(|l| text(l)).collect());
+    }
     for e in stack.get_enchantments() {
         let id = enchant_id(&format!("{:?}", e.enchantment));
         if m.level_of(&id) == 0 {
@@ -96,6 +99,51 @@ pub fn apply_stored(stack: &ItemStack, m: &ItemMeta) {
             stack.set_component(component, &bytes);
         }
     }
+    for (key, value) in &m.comps {
+        let component = carve_core::kept_comps::name(key).and_then(kept_component);
+        if let (Some(c), Some(bytes)) = (component, carve_core::kept_comps::bytes(value)) {
+            stack.set_component(c, &bytes);
+        }
+    }
+}
+
+fn kept_component(name: &str) -> Option<DataComponent> {
+    use DataComponent as C;
+    Some(match name {
+        "custom_data" => C::CustomData,
+        "container" => C::Container,
+        "bundle_contents" => C::BundleContents,
+        "written_book_content" => C::WrittenBookContent,
+        "writable_book_content" => C::WritableBookContent,
+        "stored_enchantments" => C::StoredEnchantments,
+        "charged_projectiles" => C::ChargedProjectiles,
+        "attribute_modifiers" => C::AttributeModifiers,
+        "fireworks" => C::Fireworks,
+        "firework_explosion" => C::FireworkExplosion,
+        "trim" => C::Trim,
+        "block_entity_data" => C::BlockEntityData,
+        "entity_data" => C::EntityData,
+        "bucket_entity_data" => C::BucketEntityData,
+        "block_state" => C::BlockState,
+        "bees" => C::Bees,
+        "container_loot" => C::ContainerLoot,
+        "lock" => C::Lock,
+        "map_id" => C::MapId,
+        "map_decorations" => C::MapDecorations,
+        "lodestone_tracker" => C::LodestoneTracker,
+        "suspicious_stew_effects" => C::SuspiciousStewEffects,
+        "instrument" => C::Instrument,
+        "pot_decorations" => C::PotDecorations,
+        "base_color" => C::BaseColor,
+        "note_block_sound" => C::NoteBlockSound,
+        "ominous_bottle_amplifier" => C::OminousBottleAmplifier,
+        "repair_cost" => C::RepairCost,
+        "item_name" => C::ItemName,
+        "max_stack_size" => C::MaxStackSize,
+        "food" => C::Food,
+        "consumable" => C::Consumable,
+        _ => return None,
+    })
 }
 
 fn stored_component(key: &str) -> Option<DataComponent> {
@@ -124,6 +172,11 @@ pub fn stored_comps(stack: &ItemStack) -> Vec<(String, String)> {
         return Vec::new();
     }
     let all = stack.get_components();
+    let kept = carve_core::kept_comps::KEPT.iter().filter_map(|name| {
+        let want = kept_component(name)?;
+        let v = all.iter().find(|v| v.component == want)?;
+        Some(carve_core::kept_comps::entry(name, &v.value))
+    });
     carve_core::sk_items::STORED
         .iter()
         .filter_map(|key| {
@@ -132,6 +185,7 @@ pub fn stored_comps(stack: &ItemStack) -> Vec<(String, String)> {
             let text = carve_core::sk_items::stored_text(key, value)?;
             Some(((*key).to_string(), text))
         })
+        .chain(kept)
         .collect()
 }
 

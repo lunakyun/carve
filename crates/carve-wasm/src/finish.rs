@@ -44,10 +44,18 @@ pub fn hit_op(facts: &mut FactState, op: FinOp<'_>) -> Option<Value> {
                 cause: cause.unwrap_or("custom").to_string(),
                 by: Value::None,
             };
+            make_room(facts, key(v)?);
             facts.last_hits.insert(key(v)?.to_string(), hit);
             Some(Value::Bool(true))
         }
         _ => None,
+    }
+}
+
+/// Keep the memory of hits bounded before one for `id` goes in.
+fn make_room(facts: &mut FactState, id: &str) {
+    if facts.last_hits.len() >= MAX_HITS && !facts.last_hits.contains_key(id) {
+        facts.last_hits.clear();
     }
 }
 
@@ -76,9 +84,7 @@ pub fn remember(
     let Some(victim) = value(victim) else { return };
     let by = by.and_then(&mut value).unwrap_or(Value::None);
     let Some(id) = key(&victim) else { return };
-    if facts.last_hits.len() >= MAX_HITS && !facts.last_hits.contains_key(id) {
-        facts.last_hits.clear();
-    }
+    make_room(facts, id);
     let hit = facts.last_hits.entry(id.to_string()).or_insert_with(|| Hit {
         cause: String::new(),
         by: Value::None,

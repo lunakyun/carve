@@ -1037,6 +1037,9 @@ pub const STORED: [&str; 13] = [
 /// Network bytes for a component written as in `give`. `None`: only the
 /// command can set it.
 pub fn stored_bytes(key: &str, text: &str) -> Option<Vec<u8>> {
+    if crate::kept_comps::name(key).is_some() {
+        return crate::kept_comps::bytes(text);
+    }
     match key {
         "unbreakable" => Some(Vec::new()),
         "dyed_color" | "rarity" | "banner_patterns" | "damage_resistant" => {

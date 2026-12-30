@@ -337,7 +337,8 @@ pub fn give_command(player: &str, id: &str, count: u32, meta: &ItemMeta) -> Stri
             .collect();
         parts.push(format!("enchantments={{{}}}", e.join(",")));
     }
-    for (k, v) in &meta.comps {
+    let shown = |(k, _): &&(String, String)| crate::kept_comps::name(k).is_none();
+    for (k, v) in meta.comps.iter().filter(shown) {
         parts.push(format!("{k}={v}"));
     }
     if let Some(d) = meta.damage {

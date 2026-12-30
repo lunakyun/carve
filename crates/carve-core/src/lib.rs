@@ -73,6 +73,7 @@ pub mod item_meta;
 pub mod item_parts;
 pub mod items;
 pub mod jukebox;
+pub mod kept_comps;
 pub mod lexer;
 pub mod list_literals;
 pub mod list_ops;

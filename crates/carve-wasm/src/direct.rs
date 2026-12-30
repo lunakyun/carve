@@ -620,7 +620,9 @@ fn apply_given_meta(stack: &ItemStack, m: &ItemMeta) {
         }
     };
     stack.set_custom_name(m.name.as_deref().map(coded));
-    stack.set_lore(m.lore.iter().map(|l| coded(l)).collect());
+    if !m.lore.is_empty() {
+        stack.set_lore(m.lore.iter().map(|l| coded(l)).collect());
+    }
     for (id, level) in &m.enchants {
         if let Some(e) = gaps::enchantment(id) {
             stack.add_enchantment(e, *level);
