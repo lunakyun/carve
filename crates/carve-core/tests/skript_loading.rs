@@ -179,7 +179,6 @@ fn reload_replaces_with_the_partial_version() {
 struct T {
     engine: Engine,
     store: Store,
-    registered: BTreeSet<String>,
 }
 
 impl T {
@@ -196,11 +195,9 @@ impl T {
             .map(|(n, s)| (n.clone(), s.clone()))
             .collect();
         engine.load(&enabled);
-        let registered = engine.table().command_names().into_iter().collect();
         T {
             engine,
             store,
-            registered,
         }
     }
 
