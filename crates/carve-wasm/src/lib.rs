@@ -2706,7 +2706,7 @@ fn load_config(data_dir: &str) -> carve_core::config::Config {
             if let Err(e) = std::fs::write(&path, carve_core::config::DEFAULT) {
                 plog(ApiLevel::Warn, &format!("can't write {path}: {e}"));
             }
-            String::new()
+            carve_core::config::DEFAULT.into()
         }
         Err(e) => {
             plog(ApiLevel::Warn, &format!("can't read {path}: {e}"));

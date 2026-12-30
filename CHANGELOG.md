@@ -29,6 +29,8 @@ custom items, vehicle damage and the `player_health` placeholder.
 
 ### Added
 
+- Config nodes over `config.sk`: `the skript config`, `node "x" of`,
+  `nodes of`, `name of` and `text`/`number`/`integer`/`boolean value of`.
 - Equippable component values: slot, sounds, model, camera overlay, allowed
   entities and the five flags, readable and settable on item values and
   `player's tool`; `a blank equippable component`, `item component copy`.

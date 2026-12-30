@@ -2,6 +2,7 @@
 //! `damage_source`, so the shared files only know `Vals`.
 
 use crate::compile::{Cond, Effect};
+use crate::config_nodes::NodeExpr;
 use crate::damage_source::{self as ds, Src, SrcCond, SrcFx};
 use crate::engine::{Engine, Exec};
 use crate::equip_values::{self as eq, EqExpr, EqFx};
@@ -14,6 +15,7 @@ use crate::value::Value;
 pub enum VExpr {
     Source(Src),
     Equip(EqExpr),
+    Node(Box<NodeExpr>),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -32,6 +34,7 @@ impl VExpr {
         match self {
             VExpr::Equip(EqExpr::Part(eq::Part::Entities, _)) => Ty::List,
             VExpr::Source(_) | VExpr::Equip(_) => Ty::Object,
+            VExpr::Node(n) => n.ty(),
         }
     }
 }
@@ -84,6 +87,9 @@ impl P<'_> {
             }
             _ => {}
         }
+        if let Some(e) = self.node_head(lw)? {
+            return Ok(Some(e));
+        }
         if let Some(e) = self.equip_head(lw)? {
             return Ok(Some(e));
         }
@@ -122,6 +128,9 @@ impl P<'_> {
     /// `x's causing entity`.
     pub(crate) fn vals_post(&mut self, mut e: Expr) -> Result<Expr, String> {
         while self.word_at(self.pos, "'s") {
+            if self.node_post(&mut e)? {
+                continue;
+            }
             if let Some((part, n)) = eq::part_at(self.toks, self.pos + 1) {
                 self.pos += 1 + n;
                 e = expr(VExpr::Equip(EqExpr::Part(part, e)));
@@ -205,6 +214,7 @@ impl Engine {
         match v {
             VExpr::Source(s) => self.source_eval(s, ex, host),
             VExpr::Equip(q) => self.equip_eval(q, ex, host),
+            VExpr::Node(n) => self.node_eval(n, ex, host),
         }
     }
 

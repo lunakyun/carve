@@ -683,6 +683,8 @@ pub struct Engine {
     pub balances: crate::economy::Balances,
     /// The `use player UUIDs in variable names` setting.
     pub uuid_names: bool,
+    /// The settings of `config.sk`, for `the skript config`.
+    pub config_nodes: Vec<(String, String)>,
     /// Sidebar boards by player uuid (not saved).
     pub(crate) boards: crate::skbee_scoreboard_teams::Boards,
     /// The dialog open for each player (see `dialogs`).
@@ -825,6 +827,7 @@ impl Engine {
             bounds: crate::skbee_bound::Bounds::default(),
             balances: crate::economy::Balances::default(),
             uuid_names: false,
+            config_nodes: crate::config_nodes::settings(crate::config::DEFAULT),
             boards: Default::default(),
             guis: Default::default(),
             bedrock_warned: Default::default(),
@@ -859,6 +862,7 @@ impl Engine {
         self.set_prefix_mode(config.prefixes);
         self.feed.enabled = config.errors_to_ops;
         self.uuid_names = config.uuid_names;
+        self.config_nodes.clone_from(&config.nodes);
         crate::value::set_display(config.number_accuracy, &config.date_format);
     }
 
@@ -1723,6 +1727,9 @@ impl Engine {
                 Value::Inventory(inv) => Value::Text(inv.title.clone()),
                 Value::Gui(id) => self.gui_title(*id).map_or(Value::None, Value::Text),
                 Value::Item { .. } => crate::item_meta::info(crate::item_meta::ItemInfo::Name, v),
+                Value::Obj(o) if matches!(**o, crate::potions_particles_queues::Obj::Node(_)) => {
+                    Value::Text(v.to_string())
+                }
                 v => online(v, &mut ex.seen, host)
                     .map(|p| Value::Text(p.name))
                     .unwrap_or(Value::None),
@@ -2722,6 +2729,10 @@ impl Engine {
                 }
                 if let Value::Gui(id) = v {
                     return Ok(self.gui_title(id).map_or(Value::None, Value::Text));
+                }
+                if matches!(&v, Value::Obj(o) if matches!(**o, crate::potions_particles_queues::Obj::Node(_)))
+                {
+                    return Ok(Value::Text(v.to_string()));
                 }
                 if let Value::Entity(e) = &v {
                     // Like Skript: the custom name, else the type.

@@ -179,4 +179,11 @@ t.run(async () => {
   t.check('an item that is not dispensable is not', no === 'e:head <none>', no)
   srv.console(`gamemode creative ${NAME}`)
   await sleep(500)
+
+  // ---- config nodes ----
+  await expect('the config written on the first start is read as nodes', cmd('cfg'), ['g:number accuracy=4;carve;9|'])
+  fs.writeFileSync(path.join(t.dir, 'plugins', 'data', 'carve', 'config.sk'), 'number accuracy: 2\neconomy: auto\n')
+  bot.command('carve reload')
+  await sleep(2500)
+  await expect('a reload rereads the nodes', cmd('cfg'), ['g:number accuracy=2;auto;2|'])
 })

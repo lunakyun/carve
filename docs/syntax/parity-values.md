@@ -61,3 +61,23 @@ command /crown:
 **Limits:** changes work on an item in a variable and on `player's tool`, not
 directly on worn armour slots. A [custom item](custom-items.md) keeps the
 component of its definition.
+
+## Config nodes
+
+`config.sk` can be read as nodes. It is a flat file, so the root has one node
+per setting and there are no sections. No other file can be read this way.
+
+```
+command /eco:
+    trigger:
+        set {_node} to node "economy" of the skript config
+        send "%name of {_node}%: %text value of {_node}%"
+        send "%number value at "number accuracy" from the skript config%"
+```
+
+- `the [skript] config`, `node "x" of <node>`, `nodes of <node>`,
+  `name of <node>`, also as `<node>'s node "x"` and `<node>'s nodes`.
+- `text value`, `number value`, `integer value` and `boolean value` of a node
+  (`values` for a list of nodes), or `... at "x" from <node>`. A setting that
+  is not of that type gives nothing.
+- `/carve reload` rereads the file.

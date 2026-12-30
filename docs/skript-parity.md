@@ -690,7 +690,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Command Info — the plugin API cannot list or inspect other commands
 - ✅ Command Sender ⭐ — `sender`, `command sender`, `sender is a player`
 - ✅ Compass Target — `compass target of player`, `player's compass target`, `set compass target of player to loc`, `reset compass target of player`
-- 🟡 Config — `config.sk` has effect commands, economy, errors to ops, number accuracy and date format; scripts cannot read its nodes
+- 🟡 Config — `the skript config` reads `config.sk` as nodes (in-game); it can't be reloaded or changed through the expression (use `/carve reload`)
 - ✅ Console ⭐ — `console`, `send ... to console`, `sender is console`
 - ✅ Consumed Item — `consumed item` in `on consume` (read only)
 - ✅ Coordinate — `x/y/z of`, `x-coordinate of`
@@ -935,7 +935,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ New Potion Effect — tier, duration, `infinite`, `ambient` and `without particles`; apply it with `apply`; not saved in global variables
 - ✅ No Damage Ticks — living entities and players; set, add, remove, reset
 - ✅ No Damage Time — the same as a timespan
-- ⛔ Node — Carve has no config node tree
+- 🟡 Node — `node "x" of`, `nodes of`, `'s node "x"` over `config.sk` only, which is flat: no section nodes, no other files (in-game)
 - ✅ Now ⭐
 - ✅ Number Of — `number of {list::*}` (also `size of`, `amount of`)
 - ✅ Number of Characters — `number of uppercase letters in <text>` (also lowercase, digits, spaces)
@@ -1089,9 +1089,9 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Unknown Command Message — Pumpkin's dispatcher sends the unknown-command error itself with no event, and the server-command event is console only
 - ⛔ Unleash Reason — needs entity values and leash triggers, which Carve does not have yet
 - ✅ UUID — `uuid of player`
-- ⛔ Value — needs typed value lists; Carve variables already hold their value
-- ⛔ Value (Experimental) — experimental Skript feature, not planned
-- ⛔ Value of Subnode — Carve has no config nodes
+- 🟡 Value — `text/number/integer/boolean value of` a config node (in-game); nodes are the only things with a value
+- 🟡 Value (Experimental) — the same syntax as Value: config nodes only
+- 🟡 Value of Subnode — `text/number/integer/boolean value at "x" from <node>`; one level, as `config.sk` has no sections
 - ⛔ Value Within — needs ranges and objects with an inner value, which Carve does not have
 - ✅ Vector/Quaternion - WXYZ Component — `w of q`, `x of q`, `y of q`, `z of q` read; `set w of {q} to ...`, `add`, `remove` change a variable
 - ✅ Vectors - Angle Between — `angle between v and w` (degrees)
@@ -1240,7 +1240,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Click Type — a named value: plain words or `"text" parsed as click type`; compares with text; usable as a function parameter type
 - ✅ Color — `rgb(r, g, b)`, dye color words, `color from hex`, `hex of`
 - ✅ Command Sender ⭐ — `sender`, `command sender`, `sender is a player`
-- ⛔ Config — scripts cannot read `config.sk` as nodes
+- 🟡 Config — the root node of `config.sk`; usable as a function parameter type
 - ✅ Converging Particle Effect — a named value: plain words or `"text" parsed as converging particle effect`; compares with text; usable as a function parameter type
 - ✅ Cow Variant — a named value: plain words or `"text" parsed as cow variant`; compares with text; usable as a function parameter type
 - ✅ Damage Cause — a named value: plain words or `"text" parsed as damage cause`; compares with text; usable as a function parameter type
@@ -1297,7 +1297,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Money — a balance is a plain number; Carve's own economy (see syntax/economy)
 - ✅ Moon Phase — a named value: plain words or `"text" parsed as moon phase`; compares with text; usable as a function parameter type
 - ✅ Nameable — an abstract type with no value of its own; a function parameter of this type accepts any value (in-game: a function with this parameter type is called)
-- ⛔ Node — Carve has no config file or node reading
+- 🟡 Node — a node of `config.sk`: a name and a text value; no sections
 - ✅ Number
 - ✅ Object
 - 🟡 Offline Player — stored players keep their UUID; a name that joined before gets its saved UUID, other names the offline-mode UUID

@@ -9878,6 +9878,33 @@ send \"%{q}%\"",
         "Changes what the item can do when worn.",
         "on join:\n    set {_i} to diamond helmet\n    make {_i} not lose durability when injured",
     ),
+    doc(
+        Ex,
+        "config-nodes",
+        "Config Nodes",
+        NEXT,
+        "syntax/parity-values",
+        &[
+            "[the] [skript] config",
+            "[the] node %string% (of|in) %node%",
+            "[the] nodes (of|in) %node%",
+        ],
+        "The settings in config.sk as nodes.",
+        "on join:\n    set {_n} to node \"economy\" of the skript config\n    send \"%name of {_n}%\"",
+    ),
+    doc(
+        Ex,
+        "config-node-value",
+        "Node Value",
+        NEXT,
+        "syntax/parity-values",
+        &[
+            "[the] (text|number|integer|boolean) value[s] of %nodes%",
+            "[the] (text|number|integer|boolean) value [at] %string% (from|in) %node%",
+        ],
+        "A setting's value as a type.",
+        "on join:\n    send \"%text value at \"economy\" from the skript config%\"",
+    ),
 ];
 
 /// `on join:` wrapper for examples that are only effect lines.

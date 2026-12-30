@@ -20,6 +20,7 @@ pub mod conditions_mob_block_state;
 pub mod conditions_mobs_items;
 pub mod conditions_values;
 pub mod config;
+pub mod config_nodes;
 pub mod custom_items;
 pub mod damage_source;
 pub mod data;

@@ -1,0 +1,6 @@
+command /cfg:
+    trigger:
+        set {_c} to the skript config
+        set {_n} to node "number accuracy" of {_c}
+        set {_all::*} to nodes of {_c}
+        send "g:%name of {_n}%=%number value of {_n}%;%text value of node "economy" of {_c}%;%size of {_all::*}%|"

@@ -58,6 +58,8 @@ pub struct Config {
     pub number_accuracy: u8,
     pub date_format: String,
     pub uuid_names: bool,
+    /// Every `name: value` line, for `the skript config`.
+    pub nodes: Vec<(String, String)>,
 }
 
 impl Default for Config {
@@ -72,6 +74,7 @@ impl Default for Config {
             number_accuracy: DEFAULT_ACCURACY,
             date_format: DEFAULT_FORMAT.into(),
             uuid_names: false,
+            nodes: crate::config_nodes::settings(DEFAULT),
         }
     }
 }
@@ -80,7 +83,10 @@ impl Config {
     /// Read the file's text. A line that can't be used keeps the default and
     /// is reported.
     pub fn parse(text: &str) -> (Config, Vec<String>) {
-        let mut c = Config::default();
+        let mut c = Config {
+            nodes: crate::config_nodes::settings(text),
+            ..Config::default()
+        };
         let mut warnings = Vec::new();
         for (n, line) in text.lines().enumerate() {
             let line = line.trim_start_matches('\u{feff}').trim();

@@ -799,6 +799,10 @@ const LOOSE: &[&str] = &[
     "potion effect",
     "type",
     "damage source",
+    "node",
+    "nodes",
+    "config",
+    "configs",
     "equippable component",
     "equippable components",
 ];
