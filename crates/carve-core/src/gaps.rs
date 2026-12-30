@@ -302,7 +302,7 @@ fn player_like(e: &Expr, env: &Env) -> bool {
 
 /// `{_gui}`, `event-inventory`, `clicked inventory`, `the event inventory`:
 /// the whole token list must be the inventory.
-fn inv_value(toks: &[Tok], env: &Env) -> Option<Expr> {
+pub(crate) fn inv_value(toks: &[Tok], env: &Env) -> Option<Expr> {
     let toks = match toks {
         [t, rest @ ..] if t.is_lit("the") => rest,
         t => t,

@@ -25,6 +25,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Changed `barter drops` now change what the piglin throws.
 - A broken `if` or an unknown section gives one error, not a second one for
   its `else`.
+- `set {_i}'s name to "x"` renames an item kept in a variable (it did nothing).
+- `send` and `action bar` accept a list of players.
+- An item read from an inventory slot keeps its name, lore and enchantments.
+- `set {_x} to string tag "a" of nbt of player's tool` (and the other typed
+  tags) loads.
 
 ### Added
 
@@ -47,6 +52,23 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Events: `on skript start`, `on enable`, `on inventory-click`, `holding` in
   click events, an item after drop, pick up, consume and craft events, and
   kinds like `any trapdoor`, `sign` or `ore`.
+- Skript item wordings: `x of y` counts, `random item out of a, b and c`,
+  `any pickaxe`, `water bottle`, `book and quill`, `unbreakable x`,
+  `player's helmet` and `item in player's off hand`, and changes to the name,
+  lore, custom model data, damage and enchantments of an item in a variable,
+  slot or GUI.
+- Skript effect wordings: `send "a" and "b" to x`, `send to x "text"`,
+  `play sound` with its parts in any order, titles and action bars in any
+  order, `set tab header of player to "a" and "b"`, `damage x by 2 hearts`,
+  `replace all "a" and "b" in x with "c"`, `set loop-block to`,
+  `teleport x to player`, `set maximum health of x`, `metadata` with or without
+  `value` or `tag`, particle `delta`, `purple dust` and `to all players`.
+- World wordings: `block 1 below player`, `location 2 above player`,
+  `location at (0, 64, 0) "world"`, `~` and `offset by`, `x-coord of` (get and
+  change), `player's yaw`, and the name of a player's or a GUI's inventory.
+- `custom model data of` any item, lore lines from variables and functions,
+  `custom nbt of`, `displayname`, `complete command`, `break event-block`,
+  `delete all dropped items` and `set the spawn point of world`.
 
 - `config.sk` settings `send errors to ops` (on by default: players with
   `carve:admin` get script errors in chat), `number accuracy` and `date format`

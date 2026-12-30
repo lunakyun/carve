@@ -2111,6 +2111,9 @@ impl Cx<'_> {
         None
     }
 
+    /// The line as written; only when that does not compile, the other
+    /// wordings of `sk_effects`, `sk_world` and `sk_items`. So no line that
+    /// already had a meaning gets another one.
     fn effect_builtin(&mut self, num: usize, text: &str) {
         let toks = match lex(text) {
             Ok(t) => t,
@@ -2119,6 +2122,56 @@ impl Cx<'_> {
                 return;
             }
         };
+        let (errors, code) = (self.errors.len(), self.code.len());
+        self.effect_line(num, text, toks.clone());
+        if self.errors.iter().skip(errors).any(|e| !e.warning) {
+            self.effect_wording(num, text, &toks, errors, code);
+        }
+    }
+
+    /// Replace the errors of a line by its reading in another wording, if one
+    /// compiles. Otherwise the first errors stay.
+    fn effect_wording(&mut self, num: usize, text: &str, toks: &[Tok], errors: usize, code: usize) {
+        let first: Vec<ScriptError> = self.errors.split_off(errors);
+        self.code.truncate(code);
+        self.lines.truncate(code);
+        let rewrite = crate::sk_effects::parse_effect(toks, &self.env);
+        let done = match rewrite {
+            Ok(Some(crate::sk_effects::Rewrite::Effects(all))) => Ok(all),
+            Ok(Some(crate::sk_effects::Rewrite::Line(line))) => {
+                self.effect_line(num, text, line.clone());
+                if !self.errors.iter().skip(errors).any(|e| !e.warning) {
+                    return;
+                }
+                self.errors.truncate(errors);
+                self.code.truncate(code);
+                self.lines.truncate(code);
+                self.place_wording(&line)
+            }
+            Ok(None) => self.place_wording(toks),
+            Err(msg) => Err(msg),
+        };
+        match done {
+            Ok(all) if !all.is_empty() => {
+                for eff in all {
+                    self.emit(Instr::Eff(eff), num);
+                }
+            }
+            Ok(_) => self.errors.extend(first),
+            // A wording that was recognized says what is wrong with it.
+            Err(msg) => self.err(num, msg),
+        }
+    }
+
+    fn place_wording(&mut self, toks: &[Tok]) -> Result<Vec<Effect>, String> {
+        let found = match crate::sk_world::parse_effect(toks, &self.env)? {
+            Some(eff) => Some(eff),
+            None => crate::sk_items::parse_effect(toks, &self.env)?,
+        };
+        Ok(found.into_iter().collect())
+    }
+
+    fn effect_line(&mut self, num: usize, text: &str, toks: Vec<Tok>) {
         match crate::recheck::parse_effect(&toks, &self.env) {
             Ok(Some(eff)) => {
                 self.emit(Instr::Eff(eff), num);

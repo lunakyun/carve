@@ -114,7 +114,9 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
             let Some(rest) = toks.get(1..) else {
                 return Ok(None);
             };
-            if !matches!(rest.first(), Some(t) if t.is_lit("block") || t.is_lit("targeted") || t.is_lit("target"))
+            if !matches!(rest.first(), Some(t) if ["block", "targeted", "target", "event-block", "loop-block"]
+                .iter()
+                .any(|w| t.is_lit(w)))
             {
                 return Ok(None);
             }

@@ -1676,9 +1676,15 @@ impl Engine {
                     .unwrap_or(Value::None),
                 _ => Value::None,
             },
-            Prop::Name => online(v, &mut ex.seen, host)
-                .map(|p| Value::Text(p.name))
-                .unwrap_or(Value::None),
+            Prop::Name => match v {
+                // `name of {_gui}`, `name of {_item}`
+                Value::Inventory(inv) => Value::Text(inv.title.clone()),
+                Value::Gui(id) => self.gui_title(*id).map_or(Value::None, Value::Text),
+                Value::Item { .. } => crate::item_meta::info(crate::item_meta::ItemInfo::Name, v),
+                v => online(v, &mut ex.seen, host)
+                    .map(|p| Value::Text(p.name))
+                    .unwrap_or(Value::None),
+            },
             Prop::Tool => {
                 let p = online(v, &mut ex.seen, host);
                 match p.as_ref().and_then(|p| host.held_item(p)) {
@@ -2563,6 +2569,8 @@ impl Engine {
                 None => crate::combat::attacker(&mut ex.ctx, host),
             },
             Expr::Inv(i) => self.inv_expr(i, ex, host)?,
+            Expr::Sk(e) => self.sk_expr(e, ex, host)?,
+            Expr::Sw(e) => self.sw_expr(e, ex, host)?,
             Expr::Dialog(d) => self.dialog_value(d, ex, host)?,
             Expr::Gui(g) => self.gui_expr(g, ex, host)?,
             Expr::Modern(q) => self.modern_value(q, ex, host)?,
@@ -2623,7 +2631,14 @@ impl Engine {
                 };
                 let mut lore = Vec::with_capacity(m.lore.len());
                 for l in &m.lore {
-                    lore.push(self.text(l, ex, host)?);
+                    // `with lore {_lines::*}`: a list gives one line each.
+                    match l {
+                        Expr::Text(_) => lore.push(self.text(l, ex, host)?),
+                        l => match self.eval(l, ex, host)? {
+                            Value::List(all) => lore.extend(all.iter().map(ToString::to_string)),
+                            v => lore.push(v.to_string()),
+                        },
+                    }
                 }
                 let mut specs = Vec::with_capacity(m.enchants.len());
                 for s in &m.enchants {
@@ -3059,6 +3074,15 @@ impl Engine {
                             self.player(to, ex, host)?
                         } else {
                             let v = self.eval(to, ex, host)?;
+                            // `to all ops`, `to {_players::*}`
+                            if let Value::List(all) = &v {
+                                for v in all {
+                                    if let Some(p) = online(v, &mut ex.seen, host) {
+                                        host.send_message(&Recipient::Player(p), &msg);
+                                    }
+                                }
+                                return Ok(None);
+                            }
                             if let Value::Console = v {
                                 if ex.ctx.sender == Recipient::Console {
                                     host.send_message(&Recipient::Console, &msg);
@@ -3103,7 +3127,20 @@ impl Engine {
             }
             Effect::ActionBar { text, to } => {
                 let t = self.text(text, ex, host)?;
-                if let Some(p) = self.player(to, ex, host)? {
+                let all = match to {
+                    Expr::Player => Vec::new(),
+                    to => match self.eval(to, ex, host)? {
+                        Value::List(all) => all,
+                        _ => Vec::new(),
+                    },
+                };
+                if !all.is_empty() {
+                    for v in &all {
+                        if let Some(p) = online(v, &mut ex.seen, host) {
+                            host.send_action_bar(&p, &t);
+                        }
+                    }
+                } else if let Some(p) = self.player(to, ex, host)? {
                     host.send_action_bar(&p, &t);
                 }
             }

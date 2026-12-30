@@ -249,16 +249,8 @@ impl WasmHost<'_> {
     pub(super) fn inv_item(&mut self, p: &PlayerRef, current: bool, slot: i64) -> Option<Value> {
         let pl = self.get(p)?;
         let stack = inv::get_stack(pl, &p.uuid, current, slot)?;
-        // Custom items carry their whole meta; others stay type and amount.
-        if read_id(&stack).is_some() {
-            return Some(gaps::value_of(&stack));
-        }
-        let (id, count) = inv::pair(&stack);
-        Some(Value::Item {
-            id,
-            count,
-            meta: None,
-        })
+        // The whole item: name, lore and enchantments too.
+        Some(gaps::value_of(&stack))
     }
 
     pub(super) fn custom_remove(&mut self, p: &PlayerRef, id: &str, count: u32) -> u32 {

@@ -766,6 +766,7 @@ impl WasmHost<'_> {
                 .collect(),
             damage: block_shapes_ai::damage_of(&stack),
             custom: custom_items::read_id(&stack),
+            comps: gaps::stored_comps(&stack),
             ..ItemMeta::default()
         };
         (!meta.is_empty()).then_some(meta)
@@ -1181,6 +1182,10 @@ impl WasmHost<'_> {
         if let Some(pl) = self.get(p) {
             inv::open_chest(pl, &p.uuid, rows, title);
         }
+    }
+
+    fn menu_title(&mut self, p: &PlayerRef) -> Option<String> {
+        inv::menu_info(&p.uuid).map(|m| m.1)
     }
 
     fn inv_get(&mut self, p: &PlayerRef, current: bool, slot: i64) -> Option<(String, u32)> {
@@ -2207,6 +2212,7 @@ impl Host for TickHost<'_, '_> {
         break_block(at: &BlockPos);
         targeted_block(p: &PlayerRef, max: f64) -> Option<BlockPos>;
         open_chest(p: &PlayerRef, rows: u8, title: &str);
+        menu_title(p: &PlayerRef) -> Option<String>;
         inv_get(p: &PlayerRef, current: bool, slot: i64) -> Option<(String, u32)>;
         inv_set(p: &PlayerRef, current: bool, slot: i64, item: Option<(&str, u32)>);
         inv_set_item(p: &PlayerRef, current: bool, slot: i64, item: &Value);

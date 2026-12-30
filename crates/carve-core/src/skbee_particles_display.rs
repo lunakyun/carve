@@ -537,13 +537,24 @@ pub fn parse_display(toks: &[Tok], env: &Env) -> Result<Option<DisplayFx>, Strin
     if toks.get(i).is_some_and(|t| is(t, "entity")) {
         i += 1;
     }
-    let Some(at_i) = toks
+    let at_word = toks
         .iter()
         .skip(i)
         .position(|t| is(t, "at") || is(t, "on"))
-        .map(|p| p + i)
-    else {
-        return Err("display needs a place: spawn text display at <place>".into());
+        .map(|p| p + i);
+    // Where the subject ends and where the place starts. Without `at`, the
+    // place is a direction: `1.5 above {_loc}`.
+    let (at_i, place_i) = match at_word {
+        Some(a) => (a, a + 1),
+        None => {
+            let j = (i..toks.len())
+                .find(|j| {
+                    let after = usize::from(matches!(toks.get(*j), Some(Tok::Num(_) | Tok::Var(_))));
+                    crate::sk_world::direction_at(toks, j + after).is_some()
+                })
+                .ok_or("display needs a place: spawn text display at <place>")?;
+            (j, j)
+        }
     };
     let mut subject_toks = toks.get(i..at_i).unwrap_or_default();
     if let Some(f) = subject_toks.first()
@@ -570,7 +581,7 @@ pub fn parse_display(toks: &[Tok], env: &Env) -> Result<Option<DisplayFx>, Strin
             }
         })
     };
-    let tail = toks.get(at_i + 1..).unwrap_or_default();
+    let tail = toks.get(place_i..).unwrap_or_default();
     let mut parts = tail.split(|t| is(t, "with"));
     let at = parts
         .next()

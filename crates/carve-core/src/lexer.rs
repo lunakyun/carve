@@ -78,6 +78,20 @@ pub fn lex(s: &str) -> Result<Vec<Tok>, String> {
             if word.eq_ignore_ascii_case("args") && i + 1 < n && c[i] == '-' && c[i + 1].is_ascii_digit() {
                 word = "arg".to_string();
             }
+            // `x-coord`, `y-coords`, `z-coordinate`: one word.
+            if matches!(word.as_str(), "x" | "y" | "z")
+                && c.get(i) == Some(&'-')
+                && c.get(i + 1..i + 6)
+                    .is_some_and(|w| w.iter().collect::<String>().eq_ignore_ascii_case("coord"))
+            {
+                i += 1;
+                let ws = i;
+                while i < n && c[i].is_alphabetic() {
+                    i += 1;
+                }
+                let part: String = c[ws..i].iter().collect();
+                word = format!("{word}-{}", part.to_ascii_lowercase());
+            }
             // `arg-1`, `arg-2`: one word.
             if word.eq_ignore_ascii_case("arg") && i + 1 < n && c[i] == '-' && c[i + 1].is_ascii_digit() {
                 i += 1;

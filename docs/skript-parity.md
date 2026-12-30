@@ -469,7 +469,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Has Boss Bar Flag — `bossbar "id" has darken sky flag`, fog, boss music
 - ✅ Has Chat Filtering — `player has chat filtering`, from the client settings
 - ✅ Has Client Weather — `player has client weather`
-- 🟡 Has Custom Model Data — read it with `custom model data of player's tool` (main-hand item only)
+- 🟡 Has Custom Model Data — read it with `custom model data of <item>`
 - 🟡 Has Glowing Text — `<sign> has glowing text` reads the sign's data; only the plain case is checked in game (Pumpkin's `data merge block` doesn't change signs)
 - ✅ Has Item Cooldown — `player has cooldown on ender pearl`
 - 🟡 Has Item Tooltips — `tooltip of <item> is shown`/`hidden`; settings are not read back from inventory items
@@ -562,7 +562,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Is Tamed — wolves and cats only; other tameable mobs have no data in the plugin API
 - ⛔ Is Ticking — not done: the server and world forms could compare `get-world-age` between two tick events, but there is no tick-manager getter in the plugin API, so it would only be a guess; entity ticking is not exposed
 - ✅ Is Transparent — block or item types (opacity 0), and placed blocks by their own state
-- 🟡 Is Unbreakable — `player's tool is unbreakable` reads the main-hand item's component, and items built by a script; item values from slots don't keep components; not checked in game
+- 🟡 Is Unbreakable — `player's tool is unbreakable` reads the main-hand item's component, and items built by a script; items read from slots keep it; not checked in game
 - 🟡 Is Using Experimental Feature — `feature "bundle" is enabled` reads the enabled datapacks (Pumpkin's feature flags come from them); `vanilla` and a disabled feature are checked in game, an enabled one is not
 - ✅ Is Valid — `x is valid` (online player, set value)
 - ✅ Is Wearing — `player is wearing diamond helmet`; armor, body and saddle slots of players and mobs

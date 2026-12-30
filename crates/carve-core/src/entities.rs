@@ -1089,6 +1089,19 @@ impl Engine {
                                 host.set_display_name(&p, Some(&name));
                             }
                         }
+                        // `set name of {_item} to "x"`: write the renamed item back.
+                        Value::Item { .. } => {
+                            if let Expr::Var(var) = who {
+                                let v = crate::sk_items::changed(
+                                    v.clone(),
+                                    crate::sk_items::ItemProp::Name,
+                                    crate::sk_items::ChangeOp::Set,
+                                    &[Value::Text(name.clone())],
+                                )?;
+                                let k = self.key(var, ex, host)?;
+                                self.store(var.local, &k, v, ex, host);
+                            }
+                        }
                         _ => {}
                     }
                 }

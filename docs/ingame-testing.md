@@ -89,6 +89,7 @@ Checks per area (2026-11-15):
 | new-content | 25780 | 43 | 0 |
 | addons | 25790 | 45 | 0 |
 | gui | 25810 | 17 | 0 |
+| scripts-items | 25870 | 10 | 0 |
 | pvault | 25820 | 15 | 0 |
 | config | 25830 | 8 | 0 |
 | reload-live | 25880 | 23 | 0 |

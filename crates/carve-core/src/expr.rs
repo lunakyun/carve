@@ -252,6 +252,10 @@ pub enum Expr {
     MobsItems(Box<crate::conditions_mobs_items::Node>),
     /// `region at`, `player's prefix`, `offhand tool` (see `skript_compat`).
     Compat(Box<crate::skript_compat::Node>),
+    /// Directions, coordinate changes and inventory names (see `sk_world`).
+    Sw(Box<crate::sk_world::WorldExpr>),
+    /// Item counts, choices and changes (see `sk_items`).
+    Sk(Box<crate::sk_items::SkExpr>),
     /// Inventory values, `items in`, regex replace (see `gaps`).
     /// `custom item "id"` and friends (see `custom_items`).
     Custom(Box<crate::custom_items::CustomExpr>),
@@ -348,13 +352,13 @@ impl Prop {
             "gamemode" => Prop::Gamemode,
             "level" => Prop::Level,
             "xp" | "exp" | "experience" => Prop::Xp,
-            "nickname" => Prop::DisplayName,
+            "nickname" | "displayname" => Prop::DisplayName,
             "ping" => Prop::Ping,
             "ip" => Prop::Ip,
             "balance" | "money" => Prop::Balance,
-            "x" => Prop::X,
-            "y" => Prop::Y,
-            "z" => Prop::Z,
+            "x" | "x-coord" | "x-coords" | "x-coordinate" | "x-coordinates" => Prop::X,
+            "y" | "y-coord" | "y-coords" | "y-coordinate" | "y-coordinates" => Prop::Y,
+            "z" | "z-coord" | "z-coords" | "z-coordinate" | "z-coordinates" => Prop::Z,
             _ => return None,
         })
     }
@@ -553,6 +557,8 @@ impl Expr {
             Expr::ClickedBlock => Ty::Item,
             Expr::EventVal(v) => v.ty(),
             Expr::Inv(i) => i.ty(),
+            Expr::Sk(e) => e.ty(),
+            Expr::Sw(e) => e.ty(),
             Expr::Addon(c) => c.ret,
             Expr::AddonValue(_) => Ty::Object,
             Expr::Modern(q) => q.ty(),
@@ -888,7 +894,18 @@ impl P<'_> {
     }
 
     pub(crate) fn primary(&mut self) -> Result<Expr, String> {
+        let start = self.pos;
         let mut e = self.primary_base()?;
+        // `{_n} of {_item}`, only where the number starts a value, so that
+        // `slot {_n} of ...` and `element {_n} of ...` keep their meaning.
+        if start == 0
+            || self
+                .toks
+                .get(start - 1)
+                .is_some_and(|t| t.is_lit("(") || t.is_lit(",") || t.is_lit("and"))
+        {
+            e = self.sk_post(e)?;
+        }
         e = self.vector_post(e)?;
         e = self.potion_post(e)?;
         e = self.parse_post(e)?;
@@ -1017,6 +1034,14 @@ impl P<'_> {
                 continue;
             }
             self.pos -= 1;
+            if let Some(ne) = self.sw_possessive(&e) {
+                e = ne;
+                continue;
+            }
+            if let Some(ne) = self.sk_possessive(&e) {
+                e = ne;
+                continue;
+            }
             if lw == "gui" && e.ty(self.env) == Ty::Player {
                 self.pos += 2;
                 e = Expr::Gui(Box::new(crate::gui::GuiExpr::Of(e)));
@@ -1219,6 +1244,32 @@ impl P<'_> {
             // `loop-value with lore "x"`: an item held in a variable.
             e = self.item_meta_postfix(e)?;
         }
+        // `player's location ~ vector(0, 1, 0)`, `{_loc} offset by {_v}`
+        while matches!(e.ty(self.env), Ty::Location | Ty::Object) {
+            let n = if self.is_word(0, "offset") && self.is_word(1, "by") {
+                2
+            } else if matches!(self.toks.get(self.pos), Some(t) if t.is_lit("~")) {
+                1 + usize::from(matches!(self.toks.get(self.pos + 1), Some(t) if t.is_lit("~")))
+            } else {
+                break;
+            };
+            self.pos += n;
+            if self.pos >= self.toks.len() {
+                self.hit_end.set(true);
+            }
+            let by = match self.primary_base() {
+                Ok(by) => by,
+                Err(e) => {
+                    self.hit_end.set(true);
+                    return Err(e);
+                }
+            };
+            if !matches!(by.ty(self.env), Ty::Vector | Ty::Object) {
+                return Err("expected a vector after '~'".into());
+            }
+            let lt = e.ty(self.env);
+            e = crate::expr_vectors_server::vec_bin(e, BinOp::Add, by, lt, Ty::Vector)?;
+        }
         Ok(e)
     }
 
@@ -1258,7 +1309,18 @@ impl P<'_> {
                     if self.pos + 1 >= self.toks.len() {
                         self.hit_end.set(true);
                     }
-                    matches!(self.toks.get(self.pos + 1), Some(Tok::Str(_)))
+                    // Another line: text, a variable, a function call or
+                    // `uncolored "x"`.
+                    match self.toks.get(self.pos + 1) {
+                        Some(Tok::Str(_) | Tok::Var(_)) => true,
+                        Some(Tok::Word(w)) => {
+                            ["uncolored", "colored", "formatted"]
+                                .iter()
+                                .any(|c| w.eq_ignore_ascii_case(c))
+                                || matches!(self.toks.get(self.pos + 2), Some(Tok::Sym("(")))
+                        }
+                        _ => false,
+                    }
                 } {
                     self.pos += 1;
                     meta.lore.push(self.primary()?);
@@ -1735,7 +1797,7 @@ impl P<'_> {
         match first {
             "display" if lit(at, "name") => Some((Prop::DisplayName, at + 1)),
             "tab" if lit(at, "list") && lit(at + 1, "name") => Some((Prop::TabName, at + 2)),
-            "nickname" => Some((Prop::DisplayName, at)),
+            "nickname" | "displayname" => Some((Prop::DisplayName, at)),
             "ping" => Some((Prop::Ping, at)),
             "ip" if lit(at, "address") => Some((Prop::Ip, at + 1)),
             "ip" => Some((Prop::Ip, at)),
@@ -2197,6 +2259,12 @@ impl P<'_> {
                     self.pos += at + 1;
                     return self.typed_arg(ty);
                 }
+                if let Some(e) = self.sw_head(&lw)? {
+                    return Ok(e);
+                }
+                if let Some(e) = self.sk_head(&lw)? {
+                    return Ok(e);
+                }
                 if let Some(e) = self.parity_head(&lw)? {
                     return Ok(e);
                 }
@@ -2323,6 +2391,16 @@ impl P<'_> {
                         Some(r) => return r,
                         None => self.pos = save,
                     }
+                }
+                // `string tag "a" of x`: a span that stops inside it may grow.
+                if self.toks.len() <= self.pos + 4
+                    && [
+                        "nbt", "tag", "string", "int", "byte", "short", "long", "float", "double", "boolean",
+                        "compound", "list", "custom",
+                    ]
+                    .contains(&lw.as_str())
+                {
+                    self.hit_end.set(true);
                 }
                 if let Some(h) = crate::skbee_nbt::head(self.toks, self.pos - 1) {
                     self.pos = h.after;
@@ -2948,17 +3026,20 @@ impl P<'_> {
                     }
                     "location" | "position" | "world" | "uuid" | "tool" | "health" | "gamemode" | "x"
                     | "y" | "z" | "held" | "level" | "xp" | "exp" | "experience" | "balance" | "money"
+                    | "x-coord" | "x-coords" | "x-coordinate" | "x-coordinates" | "y-coord" | "y-coords"
+                    | "y-coordinate" | "y-coordinates" | "z-coord" | "z-coords" | "z-coordinate"
+                    | "z-coordinates"
                         if matches!(self.peek(), Some(t) if t.is_lit("of") || t.is_lit("item")) =>
                     {
                         let prop = Prop::from_word(&lw).ok_or("unknown property")?;
                         self.prop_of(prop)
                     }
-                    "max" | "food" | "hunger" | "saturation" if self.hf_head().is_some() => {
+                    "max" | "maximum" | "food" | "hunger" | "saturation" if self.hf_head().is_some() => {
                         let (prop, n) = self.hf_head().ok_or("unknown property")?;
                         self.pos += n - 1;
                         self.prop_of(prop)
                     }
-                    "display" | "tab" | "nickname" | "ping" | "ip"
+                    "display" | "displayname" | "tab" | "nickname" | "ping" | "ip"
                         if self.admin_prop_at(&lw, self.pos).is_some_and(|(_, np)| {
                             if np >= self.toks.len() {
                                 self.hit_end.set(true);
@@ -3455,13 +3536,28 @@ impl P<'_> {
         }
     }
 
-    fn textdir_op(op: TextOp, args: Vec<Expr>) -> Expr {
+    pub(crate) fn textdir_op(op: TextOp, args: Vec<Expr>) -> Expr {
         Expr::TextDirections(Box::new(crate::expr_text_directions::TextExpr { op, args }))
     }
 
     /// `3 blocks above loc`, `2 meters north of player's location`. The cursor is
     /// after the number. `None` when the words after it are not this form.
     pub(crate) fn textdir_offset(&mut self, n: f64) -> Result<Option<Expr>, String> {
+        // `1.4 above player`: the unit may be left out before these.
+        if matches!(self.toks.get(self.pos), Some(Tok::Word(w)) if ["above", "below", "beneath", "under", "behind", "infront"].iter().any(|d| w.eq_ignore_ascii_case(d)))
+            || self.is_word(0, "in") && self.is_word(1, "front")
+        {
+            let save = self.pos;
+            if let Some((op, used)) = crate::sk_world::direction_at(self.toks, self.pos) {
+                self.pos += used;
+                match self.primary() {
+                    Ok(from) if matches!(from.ty(self.env), Ty::Location | Ty::Player | Ty::Object) => {
+                        return Ok(Some(Self::textdir_op(op, vec![Expr::Num(n), from])));
+                    }
+                    _ => self.pos = save,
+                }
+            }
+        }
         let word = |k: usize| match self.toks.get(self.pos + k) {
             Some(Tok::Word(w)) => Some(w.to_ascii_lowercase()),
             _ => None,
@@ -3536,7 +3632,7 @@ impl P<'_> {
         }
         let (field, used) = match lw {
             "command" if !self.is_word(0, "sender") => ("event-command", 0),
-            "full" if self.is_word(0, "command") => ("event-full-command", 1),
+            "full" | "complete" if self.is_word(0, "command") => ("event-full-command", 1),
             "past" if self.is_word(0, "event-location") => ("event-past-location", 1),
             "past" if self.is_word(0, "event-world") => ("event-past-world", 1),
             _ => return Ok(None),
@@ -3642,7 +3738,7 @@ impl P<'_> {
                 self.pos += 1;
                 Ok(Some(Self::textdir_op(TextOp::DamageCause, Vec::new())))
             }
-            "command" | "full" | "past"
+            "command" | "full" | "complete" | "past"
                 if !self.env.in_function
                     && (!self.env.ev_fields.is_empty() || self.env.world_event.is_some()) =>
             {

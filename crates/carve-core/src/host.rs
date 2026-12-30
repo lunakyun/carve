@@ -779,6 +779,11 @@ pub trait Host {
         self.log(LogLevel::Warn, "chest menus are not supported on this server");
     }
 
+    /// Title of the menu a player has open, when it is one Carve opened.
+    fn menu_title(&mut self, _player: &PlayerRef) -> Option<String> {
+        None
+    }
+
     /// The item in a slot. `current`: the open menu if there is one, else
     /// the player's own inventory. Item id has no `minecraft:`.
     fn inv_get(&mut self, _player: &PlayerRef, _current: bool, _slot: i64) -> Option<(String, u32)> {

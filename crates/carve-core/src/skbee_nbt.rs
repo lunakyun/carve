@@ -1296,6 +1296,13 @@ pub fn head(toks: &[Tok], i: usize) -> Option<Head> {
             after: i + 2,
         });
     }
+    // SkBee's `custom nbt of x`.
+    if f == "custom" && lw(toks, i + 1).as_deref() == Some("nbt") {
+        return (lw(toks, i + 2).as_deref() == Some("of")).then_some(Head {
+            kind: HeadKind::Of,
+            after: i + 3,
+        });
+    }
     let mut j = i;
     if f == "nbt" {
         j = i + 1;
