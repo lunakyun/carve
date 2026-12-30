@@ -1,0 +1,97 @@
+# Item properties written to real stacks and read back from them.
+
+command /islot:
+    trigger:
+        set slot 3 of player's inventory to diamond sword
+        set {_s} to slot 3 of player's inventory
+        set custom model data floats of slot 3 of player's inventory to 1.5 and 2
+        add "blade" to custom model data strings of slot 3 of player's inventory
+        add hide enchants and hide dye to item flags of slot 3 of player's inventory
+        set item model of slot 3 of player's inventory to "minecraft:stick"
+        set max durability of slot 3 of player's inventory to 300
+        set item rarity of slot 3 of player's inventory to epic
+        make slot 3 of player's inventory unbreakable
+        wait 5 ticks
+        set {_i} to slot 3 of player's inventory
+        send "s:%complete custom model data of {_i}%|%item flags of {_i}%|"
+        send "s1:%item model of {_i}%|%max durability of {_i}%|%item rarity of {_i}%|"
+        if {_i} is unbreakable:
+            send "s2:yes|"
+
+command /islot2:
+    trigger:
+        reset complete custom model data of slot 3 of player's inventory
+        reset item flags of slot 3 of player's inventory
+        delete item model of slot 3 of player's inventory
+        reset max durability of slot 3 of player's inventory
+        make slot 3 of player's inventory breakable
+        wait 5 ticks
+        set {_i} to slot 3 of player's inventory
+        send "s3:%size of complete custom model data of {_i}%|%size of item flags of {_i}%|%item model of {_i}%|%max durability of {_i}%|"
+        if {_i} is not unbreakable:
+            send "s4:yes|"
+
+command /iwear:
+    trigger:
+        set player's helmet to leather helmet
+        wait 5 ticks
+        set colour of player's helmet to red
+        hide tooltip of player's helmet
+        wait 5 ticks
+        send "w:%colour of player's helmet%|"
+        if tooltip of player's helmet is hidden:
+            send "w1:yes|"
+        show tooltip of player's helmet
+        reset colour of player's helmet
+        wait 5 ticks
+        send "w2:%colour of player's helmet%|"
+        if tooltip of player's helmet is shown:
+            send "w3:yes|"
+
+command /iheld:
+    trigger:
+        set {_t} to iron sword with enchantment glint true
+        set player's tool to {_t}
+        wait 5 ticks
+        add hide attributes to item flags of player's tool
+        add 50 to max durability of player's tool
+        set custom model data flags of player's tool to true
+        wait 5 ticks
+        send "t:%item flags of player's tool%|%max durability of player's tool%|"
+        if player's tool has custom model data flags:
+            send "t1:yes|"
+        set {_i} to player's tool
+        if {_i} has enchantment glint overridden:
+            send "t2:yes|"
+        make player's tool unbreakable
+        wait 5 ticks
+        if player's tool is unbreakable:
+            send "t3:yes|"
+        make player's tool breakable
+        reset item flags of player's tool
+        wait 5 ticks
+        if player's tool is not unbreakable:
+            send "t4:%size of item flags of player's tool%|"
+
+command /ipotion:
+    trigger:
+        set {_i} to potion of strength
+        add potion effect of speed of tier 2 for 10 seconds to potion effects of {_i}
+        set slot 5 of player's inventory to {_i}
+        wait 5 ticks
+        set {_g} to slot 5 of player's inventory
+        send "p:%size of potion effects of {_g}%|%potion tier of speed effect of {_g}%|"
+        remove speed from potion effects of slot 5 of player's inventory
+        wait 5 ticks
+        send "p1:%size of potion effects of slot 5 of player's inventory%|"
+
+command /iskull:
+    trigger:
+        set {_h} to player head
+        set skull owner of {_h} to player
+        set slot 6 of player's inventory to {_h}
+        wait 5 ticks
+        send "k:%skull owner of slot 6 of player's inventory%|"
+        set skull texture of slot 6 of player's inventory to "abc123"
+        wait 5 ticks
+        send "k1:%skull texture of slot 6 of player's inventory%|%skull owner of slot 6 of player's inventory%|"

@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 255 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 260 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -840,6 +840,22 @@ if custom item id of player's tool is set:
 ```
 
 Since **unreleased** · Guide: [custom-items](../syntax/custom-items.md)
+
+## Custom model data lists {#model-data-parts}
+
+```carve
+[the] [custom] model data [floats|flags|strings|colo[u]rs] of %item%
+[the] (complete|full) [custom] model data of %item%
+%item%'s [custom] model data [floats|flags|strings|colo[u]rs]
+```
+
+The model data of an item, in a variable, a slot or worn. Set, add, remove or reset. Without a list name it is the first float.
+
+```carve
+set custom model data strings of player's tool to "blade"
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Damage Source {#damage-source}
 
@@ -1846,6 +1862,21 @@ set item display transform of {_display} to "fixed"
 
 Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
+## Item flags {#item-flags}
+
+```carve
+[the] item flags of %item%
+%item%'s item flags
+```
+
+Which tooltip lines an item hides, like `hide enchants` or `hide dye`. Set, add, remove or reset.
+
+```carve
+add hide enchants to item flags of player's tool
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+
 ## Item Rarity of Item {#item-rarity-values}
 
 ```carve
@@ -2185,6 +2216,21 @@ set {_c} to loot context at player's location with luck 2
 ```
 
 Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+
+## Max durability of an item {#max-durability-item}
+
+```carve
+[the] max[imum] (durability|damage) of %item%
+%item%'s max[imum] (durability|damage)
+```
+
+How much durability an item has when new. Set, add, remove or reset it on one item.
+
+```carve
+set max durability of player's tool to 500
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Minecraft tag {#minecraft_tag}
 
@@ -2802,6 +2848,22 @@ add speed to potion effects of target entity
 
 Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
+## Potion effects of an item {#potion-effects-item}
+
+```carve
+[the] potion effects of %item%
+%item%'s %potion effect type% [potion] effect
+```
+
+The effects of a potion or tipped arrow. Set, add, remove or reset the added ones.
+
+```carve
+set {_p} to potion of strength
+add speed to potion effects of {_p}
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+
 ## Potion item {#potion_item}
 
 ```carve
@@ -3285,6 +3347,22 @@ set {_i} to 3 of stone
 ```
 
 Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
+
+## Skull owner and texture {#skull-owner-item}
+
+```carve
+[the] (head|skull) (owner|texture) of %item/block%
+%item/block%'s (head|skull) (owner|texture)
+```
+
+The name of a head's owner, or its texture as base64 text. The owner can be set, the texture set and reset.
+
+```carve
+set {_h} to player head
+set skull owner of {_h} to player
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Slot index {#c6_slot_index}
 

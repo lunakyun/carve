@@ -49,3 +49,40 @@ command /refill:
 
 A mob's loot table can't be read or changed: the server has no way for plugins
 to do it.
+
+## Items
+
+These read any item. They change an item in a variable, in an inventory slot,
+worn (`player's helmet`) or held (`player's tool`).
+
+```
+command /blade:
+    trigger:
+        set {_i} to diamond sword
+        set item model of {_i} to "minecraft:stick"
+        set custom model data strings of {_i} to "blade"
+        add hide enchants and hide attributes to item flags of {_i}
+        set max durability of {_i} to 3000
+        make {_i} unbreakable
+        give {_i} to player
+
+command /cap:
+    trigger:
+        set colour of player's helmet to red
+        hide tooltip of player's helmet
+```
+
+| Syntax | Changes | Limits |
+|---|---|---|
+| `custom model data of <item>` | set, add, remove, reset | the first float; nothing when the item has none |
+| `custom model data floats\|flags\|strings\|colors of <item>` | set, add, remove, reset | |
+| `complete custom model data of <item>` | set, add, remove, reset | each value goes to the list of its type |
+| `item flags of <item>` | set, add, remove, reset | `hide enchants`, `hide attributes`, `hide unbreakable`, `hide destroys`, `hide placed on`, `hide dye`, `hide armor trim`, `hide stored enchants`, `hide additional tooltip` |
+| `item model of <item>` | set, reset | |
+| `item rarity of <item>` | set, reset | `common`, `uncommon`, `rare`, `epic` |
+| `max durability of <item>` | set, add, remove, reset | nothing for items without durability |
+| `max item use time of <item>` | none | |
+| `potion effects of <item>`, `<item>'s speed effect` | set, add, remove, reset | potions and tipped arrows; the potion's own effects stay |
+| `skull owner of <item>`, `skull texture of <item>` | set; the texture also reset | owner is a player or a name, texture is base64 text |
+| `make <item> [un]breakable` | | `unbreakable <item>` and `breakable <item>` give a changed copy |
+| `hide\|show [entire\|additional] tooltip of <item>` | | |

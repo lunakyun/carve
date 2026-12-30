@@ -7,5 +7,6 @@ pub mod enchant_items;
 pub mod equip_defaults;
 pub mod item_facts;
 pub mod item_tables;
+pub mod item_uses;
 pub mod named_types;
 pub mod tags;

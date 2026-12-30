@@ -8,6 +8,7 @@ use crate::engine::{Engine, Exec};
 use crate::expr::{Env, Expr, P, Part, Ty, parse_expr};
 use crate::expr_item_damage_facts::{Fact, FactOp};
 use crate::host::Host;
+use crate::item_parts::{Part as ItemPart, Profile};
 use crate::lexer::Tok;
 use crate::parity::{Change, HostOp};
 use crate::server_things::{SrvOp, split_change, words_at};
@@ -48,6 +49,8 @@ pub enum Prop {
     Effect(&'static str),
     LootTable,
     LootSeed,
+    SkullOwner,
+    SkullTexture,
 }
 
 const NAMES: &[(&str, Prop)] = &[
@@ -67,6 +70,10 @@ const NAMES: &[(&str, Prop)] = &[
     ("loot table", Prop::LootTable),
     ("loot table seed", Prop::LootSeed),
     ("seed of loot table", Prop::LootSeed),
+    ("skull owner", Prop::SkullOwner),
+    ("head owner", Prop::SkullOwner),
+    ("skull texture", Prop::SkullTexture),
+    ("head texture", Prop::SkullTexture),
 ];
 
 #[derive(Debug, Clone, PartialEq)]
@@ -131,6 +138,8 @@ fn read(prop: Prop, of: Expr) -> Expr {
         Prop::Effect(id) => crate::potions_particles_queues::one_effect_of(id, of),
         Prop::LootTable => node(FinExpr::LootTable(of)),
         Prop::LootSeed => crate::quaternions_protocol::loot_seed_of(of),
+        Prop::SkullOwner => crate::quaternions_protocol::skull_of(of, true),
+        Prop::SkullTexture => crate::quaternions_protocol::skull_of(of, false),
     }
 }
 
@@ -146,13 +155,31 @@ fn name_at(toks: &[Tok], at: usize) -> Option<(Prop, usize)> {
         })
 }
 
+/// The same property on an item.
+fn item_part(prop: Prop) -> Option<ItemPart> {
+    Some(match prop {
+        Prop::Effects => ItemPart::Effects,
+        Prop::Effect(id) => ItemPart::Effect(id),
+        Prop::SkullOwner => ItemPart::Owner,
+        Prop::SkullTexture => ItemPart::Texture,
+        _ => return None,
+    })
+}
+
+/// Properties items share with entities or blocks: their words at `toks[at]`.
+pub(crate) fn item_part_at(toks: &[Tok], at: usize) -> Option<(ItemPart, usize)> {
+    let (prop, n) = name_at(toks, at)?;
+    Some((item_part(prop)?, n))
+}
+
 /// Can `of` have the property?
 fn fits(prop: Prop, of: &Expr, env: &Env) -> bool {
     let ty = of.ty(env);
     match prop {
         Prop::LootTable | Prop::LootSeed => matches!(ty, Ty::Object | Ty::Location),
+        Prop::SkullOwner | Prop::SkullTexture => matches!(ty, Ty::Object | Ty::Location | Ty::Item),
         // Items have potion effects too.
-        Prop::Effects => !matches!(ty, Ty::Location | Ty::World),
+        Prop::Effects | Prop::Effect(_) => !matches!(ty, Ty::Location | Ty::World),
         _ => matches!(ty, Ty::Object | Ty::Player),
     }
 }
@@ -242,7 +269,10 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
         Prop::MaxFreeze => return Err("the max freeze time can't be changed".into()),
         Prop::Cause => matches!(change, Change::Set | Change::Reset),
         Prop::Damage => change != Change::Reset,
-        Prop::LootTable | Prop::LootSeed => matches!(change, Change::Set | Change::Reset),
+        Prop::SkullOwner => change == Change::Set,
+        Prop::LootTable | Prop::LootSeed | Prop::SkullTexture => {
+            matches!(change, Change::Set | Change::Reset)
+        }
         Prop::Effect(_) => change != Change::Set,
         Prop::Lived | Prop::Passengers | Prop::Effects => true,
     };
@@ -545,6 +575,17 @@ impl Engine {
 
     pub(crate) fn fin_effect(&mut self, f: &FinFx, ex: &mut Exec, host: &mut dyn Host) -> Result<(), String> {
         let values = self.things_all(&f.value, ex, host)?;
+        if let (Some(part), Expr::Var(var)) = (item_part(f.prop), &f.of)
+            && !var.list
+            && let Value::Item { id, count, meta } = self.eval(&f.of, ex, host)?
+        {
+            let mut m = meta.map(|m| *m).unwrap_or_default();
+            crate::item_parts::change(part, f.change, &values, &id, &mut m)?;
+            let meta = (!m.is_empty()).then(|| Box::new(m));
+            let k = self.key(var, ex, host)?;
+            self.store(var.local, &k, Value::Item { id, count, meta }, ex, host);
+            return Ok(());
+        }
         let of = self.things_values(Some(&f.of), ex, host)?;
         for v in &of {
             self.fin_change(f.prop, f.change, v, &values, ex, host)?;
@@ -647,6 +688,24 @@ impl Engine {
                         let n = seed.map_or(Ok(0.0), |s| number(Some(s)))?;
                         nbt.insert("LootTableSeed".into(), Tag::Long(n as i64));
                     }
+                }
+                host.parity(HostOp::BlockNbt(at, nbt.to_bytes()?))?;
+            }
+            Prop::SkullOwner | Prop::SkullTexture => {
+                let Some((at, mut nbt)) = self.fin_block(v, ex, host) else {
+                    return Ok(());
+                };
+                let new = match (prop, values.first()) {
+                    (Prop::SkullOwner, Some(who)) => Profile::of(who)?,
+                    (_, t) => Profile {
+                        texture: t.map(ToString::to_string),
+                        ..Profile::default()
+                    },
+                };
+                if new.is_empty() {
+                    nbt.remove("profile");
+                } else {
+                    nbt.insert("profile".into(), new.to_tag());
                 }
                 host.parity(HostOp::BlockNbt(at, nbt.to_bytes()?))?;
             }

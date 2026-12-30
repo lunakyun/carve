@@ -108,6 +108,11 @@ fn stored_component(key: &str) -> Option<DataComponent> {
         "rarity" => DataComponent::Rarity,
         "banner_patterns" => DataComponent::BannerPatterns,
         "damage_resistant" => DataComponent::DamageResistant,
+        "tooltip_display" => DataComponent::TooltipDisplay,
+        "item_model" => DataComponent::ItemModel,
+        "max_damage" => DataComponent::MaxDamage,
+        "profile" => DataComponent::Profile,
+        "enchantment_glint_override" => DataComponent::EnchantmentGlintOverride,
         _ => return None,
     })
 }
@@ -195,12 +200,7 @@ impl WasmHost<'_> {
         apply_meta(&stack, m);
         // A reset leaves no entry: take the component off the stack as well.
         for (key, _) in stored_comps(&stack) {
-            let ours = matches!(
-                key.as_str(),
-                "dyed_color" | "rarity" | "banner_patterns" | "damage_resistant"
-            );
-            if ours
-                && !m.comps.iter().any(|(k, _)| *k == key)
+            if !m.comps.iter().any(|(k, _)| *k == key)
                 && let Some(component) = stored_component(&key)
             {
                 stack.remove_component(component);

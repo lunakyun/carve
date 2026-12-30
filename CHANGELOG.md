@@ -34,6 +34,10 @@ custom items, vehicle damage and the `player_health` placeholder.
   entity, `metadata` (blocks too), and `entity`, `world` and `offline player from
   uuid`. Loot contexts can hold mobs.
 - `loot table of` and `loot table seed of` a block, to read, set and remove.
+- Item properties on any item: in a variable, an inventory slot, worn or held.
+  Item flags, item model, max durability, rarity, colour, tooltip, potion
+  effects, head owner and texture, and custom model data with its floats,
+  flags, strings and colours. `make <item> [un]breakable`, `breakable <item>`.
 - Drops of a block, scoreboard tags, display width and height, charged creepers,
   sleeping and waking players, chat completions, held input keys, breeding parents,
   the thrown egg, the unleash reason, the sent command list and `on player pick item`.

@@ -4295,6 +4295,19 @@
     },
     {
       "category": "effect",
+      "description": "Changes an item in a variable, a slot, worn or held. `unbreakable %item%` and `breakable %item%` give a changed copy.",
+      "example": "make player's tool unbreakable",
+      "id": "make-unbreakable",
+      "name": "Make an item unbreakable",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "make %item% [un]breakable"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Clears the breeding cooldown, or sets it to 5 minutes.",
       "example": "spawn a cow at location(0, 70, 0)\nmake last spawned entity breedable",
       "id": "make_breedable",
@@ -5588,6 +5601,20 @@
     },
     {
       "category": "effect",
+      "description": "The tooltip of an item in a variable, a slot, worn or held; `additional` is only the lines the game adds.",
+      "example": "hide tooltip of player's helmet",
+      "id": "tooltip-of-item",
+      "name": "Show or hide a tooltip",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "(show|reveal|hide) [the] [entire|additional] tooltip of %item%",
+        "(show|reveal|hide) %item%'s [entire|additional] tooltip"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Stops an entity from making sounds, or lets it again.",
       "example": "spawn a cow at player\nsilence last spawned entity",
       "id": "silence_entity",
@@ -6165,6 +6192,162 @@
       "page": "",
       "patterns": [
         "%number% (is|are) at most %number%"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_doesn_t_does_not_don_t_do_not_have_a_custom_model_data",
+      "name": "%object% (doesn't|does not|don't|do not) have [a] [custom] model data",
+      "page": "",
+      "patterns": [
+        "%object% (doesn't|does not|don't|do not) have [a] [custom] model data"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_doesn_t_does_not_don_t_do_not_have_an_enchantment_glint_overridden_override_overridden_enchantment_glint",
+      "name": "%object% (doesn't|does not|don't|do not) have [an] (enchantment glint (overridden|override)|overridden enchantment glint)",
+      "page": "",
+      "patterns": [
+        "%object% (doesn't|does not|don't|do not) have [an] (enchantment glint (overridden|override)|overridden enchantment glint)"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_doesn_t_does_not_don_t_do_not_have_custom_model_data_colors_colours",
+      "name": "%object% (doesn't|does not|don't|do not) have [custom] model data (colors|colours)",
+      "page": "",
+      "patterns": [
+        "%object% (doesn't|does not|don't|do not) have [custom] model data (colors|colours)"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_doesn_t_does_not_don_t_do_not_have_custom_model_data_flags",
+      "name": "%object% (doesn't|does not|don't|do not) have [custom] model data flags",
+      "page": "",
+      "patterns": [
+        "%object% (doesn't|does not|don't|do not) have [custom] model data flags"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_doesn_t_does_not_don_t_do_not_have_custom_model_data_floats",
+      "name": "%object% (doesn't|does not|don't|do not) have [custom] model data floats",
+      "page": "",
+      "patterns": [
+        "%object% (doesn't|does not|don't|do not) have [custom] model data floats"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_doesn_t_does_not_don_t_do_not_have_custom_model_data_strings",
+      "name": "%object% (doesn't|does not|don't|do not) have [custom] model data strings",
+      "page": "",
+      "patterns": [
+        "%object% (doesn't|does not|don't|do not) have [custom] model data strings"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_has_have_a_custom_model_data",
+      "name": "%object% (has|have) [a] [custom] model data",
+      "page": "",
+      "patterns": [
+        "%object% (has|have) [a] [custom] model data"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_has_have_an_enchantment_glint_overridden_override_overridden_enchantment_glint",
+      "name": "%object% (has|have) [an] (enchantment glint (overridden|override)|overridden enchantment glint)",
+      "page": "",
+      "patterns": [
+        "%object% (has|have) [an] (enchantment glint (overridden|override)|overridden enchantment glint)"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_has_have_custom_model_data_colors_colours",
+      "name": "%object% (has|have) [custom] model data (colors|colours)",
+      "page": "",
+      "patterns": [
+        "%object% (has|have) [custom] model data (colors|colours)"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_has_have_custom_model_data_flags",
+      "name": "%object% (has|have) [custom] model data flags",
+      "page": "",
+      "patterns": [
+        "%object% (has|have) [custom] model data flags"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_has_have_custom_model_data_floats",
+      "name": "%object% (has|have) [custom] model data floats",
+      "page": "",
+      "patterns": [
+        "%object% (has|have) [custom] model data floats"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_has_have_custom_model_data_strings",
+      "name": "%object% (has|have) [custom] model data strings",
+      "page": "",
+      "patterns": [
+        "%object% (has|have) [custom] model data strings"
       ],
       "since": "unreleased",
       "source": "registry"
@@ -7093,7 +7276,7 @@
         "%player% (doesn't|does not|don't|do not) have [a] custom model data"
       ],
       "since": "unreleased",
-      "source": "registry"
+      "source": "hand"
     },
     {
       "category": "condition",
@@ -9660,6 +9843,21 @@
     },
     {
       "category": "expression",
+      "description": "The model data of an item, in a variable, a slot or worn. Set, add, remove or reset. Without a list name it is the first float.",
+      "example": "set custom model data strings of player's tool to \"blade\"",
+      "id": "model-data-parts",
+      "name": "Custom model data lists",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] [custom] model data [floats|flags|strings|colo[u]rs] of %item%",
+        "[the] (complete|full) [custom] model data of %item%",
+        "%item%'s [custom] model data [floats|flags|strings|colo[u]rs]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The source of the hit in on damage, or one you build. A custom source only passes its damage type to the game.",
       "example": "on damage:\n    set {_s} to damage source",
       "id": "damage-source",
@@ -10567,6 +10765,20 @@
     },
     {
       "category": "expression",
+      "description": "Which tooltip lines an item hides, like `hide enchants` or `hide dye`. Set, add, remove or reset.",
+      "example": "add hide enchants to item flags of player's tool",
+      "id": "item-flags",
+      "name": "Item flags",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] item flags of %item%",
+        "%item%'s item flags"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The rarity of an item.",
       "example": "on join:\n    send \"%item rarity of nether star%\"",
       "id": "item-rarity-values",
@@ -10874,6 +11086,20 @@
         "loot luck of %loot context%",
         "looter of %loot context%",
         "looted entity of %loot context%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "How much durability an item has when new. Set, add, remove or reset it on one item.",
+      "example": "set max durability of player's tool to 500",
+      "id": "max-durability-item",
+      "name": "Max durability of an item",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] max[imum] (durability|damage) of %item%",
+        "%item%'s max[imum] (durability|damage)"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -11437,6 +11663,20 @@
     },
     {
       "category": "expression",
+      "description": "The effects of a potion or tipped arrow. Set, add, remove or reset the added ones.",
+      "example": "set {_p} to potion of strength\nadd speed to potion effects of {_p}",
+      "id": "potion-effects-item",
+      "name": "Potion effects of an item",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] potion effects of %item%",
+        "%item%'s %potion effect type% [potion] effect"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "A potion, splash potion or lingering potion item with that effect, for `give`.",
       "example": "give splash potion of poison to player",
       "id": "potion_item",
@@ -11869,6 +12109,20 @@
         "any %item%",
         "water bottle",
         "unbreakable %item%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The name of a head's owner, or its texture as base64 text. The owner can be set, the texture set and reset.",
+      "example": "set {_h} to player head\nset skull owner of {_h} to player",
+      "id": "skull-owner-item",
+      "name": "Skull owner and texture",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] (head|skull) (owner|texture) of %item/block%",
+        "%item/block%'s (head|skull) (owner|texture)"
       ],
       "since": "unreleased",
       "source": "hand"

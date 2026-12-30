@@ -2256,11 +2256,7 @@ impl Cx<'_> {
         let toks = crate::popular_syntax::rewrite_effect(&toks).unwrap_or(toks);
         let toks = crate::expr_player_state::rewrite_safe_teleport(&toks).unwrap_or(toks);
         let toks = crate::live_props::rewrite_charge_effect(&toks).unwrap_or(toks);
-        let toks = match crate::item_meta::rewrite_tooltip_effect(&toks) {
-            Some(Ok(t)) => t,
-            Some(Err(msg)) => return self.err(num, msg),
-            None => toks,
-        };
+        let toks = crate::item_meta::rewrite_tooltip_effect(&toks).unwrap_or(toks);
         if self.env.tab
             && let Some(r) = crate::tab::parse_effect(&toks, &self.env)
         {

@@ -8,8 +8,10 @@ use crate::equip_values::Place;
 use crate::expr::{Env, Expr, P, Prop, Ty, parse_expr};
 use crate::host::Host;
 use crate::item_meta::ItemMeta;
+use crate::item_parts::{ModelKind, Part as ItemPart};
 use crate::lexer::Tok;
 use crate::named_types::parse_color;
+use crate::parity::Change;
 use crate::potions_particles_queues::Obj;
 use crate::vals::{VExpr, VFx};
 use crate::value::Value;
@@ -23,6 +25,7 @@ const NOTHING: &str = "{types:[]}";
 const FIRE_TAG: &str = "minecraft:is_fire";
 /// Loom and command limits are far lower; this bounds what bytes may claim.
 const MAX_LAYERS: usize = 64;
+const RARITY_NAMES: [&str; 4] = ["common", "uncommon", "rare", "epic"];
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Pattern {
@@ -134,9 +137,7 @@ pub fn to_bytes(key: &str, text: &str) -> Option<Vec<u8>> {
     match key {
         COLOR => out.extend_from_slice(&text.parse::<i32>().ok()?.to_be_bytes()),
         RARITY => {
-            let id = ["common", "uncommon", "rare", "epic"]
-                .iter()
-                .position(|r| text.trim_matches('"') == *r)?;
+            let id = RARITY_NAMES.iter().position(|r| text.trim_matches('"') == *r)?;
             varint(u32::try_from(id).ok()?, &mut out);
         }
         PATTERN_KEY => {
@@ -166,7 +167,7 @@ pub fn from_bytes(key: &str, b: &[u8]) -> Option<String> {
         COLOR => i32::from_be_bytes(b.try_into().ok()?).to_string(),
         RARITY => {
             let id = read_varint(b, &mut at)?;
-            let name = ["common", "uncommon", "rare", "epic"].get(id as usize)?;
+            let name = RARITY_NAMES.get(id as usize)?;
             format!("\"{name}\"")
         }
         PATTERN_KEY => {
@@ -216,6 +217,8 @@ pub enum Part {
     Color,
     Rarity,
     Patterns,
+    /// One of `item_parts`.
+    Item(ItemPart),
 }
 
 impl Part {
@@ -224,6 +227,23 @@ impl Part {
             Part::Color => "colour",
             Part::Rarity => "item rarity",
             Part::Patterns => "banner patterns",
+            Part::Item(ItemPart::ItemModel) => "item model",
+            Part::Item(ItemPart::Owner) => "skull owner",
+            Part::Item(ItemPart::Texture) => "skull texture",
+            Part::Item(_) => "that part",
+        }
+    }
+
+    fn can(self, change: CompChange) -> bool {
+        match self {
+            Part::Item(ItemPart::Owner) => change == CompChange::Set,
+            Part::Color
+            | Part::Rarity
+            | Part::Item(
+                ItemPart::ItemModel | ItemPart::Texture | ItemPart::Unbreakable | ItemPart::Tooltip(_),
+            ) => matches!(change, CompChange::Set | CompChange::Reset),
+            Part::Item(ItemPart::Effect(_)) => change != CompChange::Set,
+            Part::Patterns | Part::Item(_) => true,
         }
     }
 }
@@ -237,9 +257,54 @@ fn part_at(toks: &[Tok], i: usize) -> Option<(Part, usize)> {
         Some((Part::Rarity, 2))
     } else if w(0, "banner") && (w(1, "patterns") || w(1, "pattern")) && !w(2, "item") && !w(2, "type") {
         Some((Part::Patterns, 2))
+    } else if w(0, "item") && w(1, "flags") {
+        Some((Part::Item(ItemPart::Flags), 2))
+    } else if w(0, "item") && w(1, "model") {
+        Some((Part::Item(ItemPart::ItemModel), 2))
+    } else if (w(0, "max") || w(0, "maximum")) && (w(1, "durability") || w(1, "damage")) {
+        Some((Part::Item(ItemPart::MaxDurability), 2))
+    } else if w(0, "unbreakable") {
+        Some((Part::Item(ItemPart::Unbreakable), 1))
     } else {
-        None
+        model_at(toks, i)
     }
+}
+
+/// `[complete|full] [custom] model data [floats|flags|strings|colors]`
+fn model_at(toks: &[Tok], i: usize) -> Option<(Part, usize)> {
+    let w = |k: usize, s: &str| toks.get(i + k).is_some_and(|t| t.is_lit(s));
+    let all = w(0, "complete") || w(0, "full");
+    let at = usize::from(all);
+    let at = at + usize::from(w(at, "custom"));
+    if !(w(at, "model") && w(at + 1, "data")) {
+        return None;
+    }
+    let kind = [
+        ("floats", ModelKind::Floats),
+        ("flags", ModelKind::Flags),
+        ("strings", ModelKind::Strings),
+        ("colors", ModelKind::Colors),
+        ("colours", ModelKind::Colors),
+    ]
+    .into_iter()
+    .find(|(n, _)| w(at + 2, n));
+    Some(match (all, kind) {
+        (true, _) => (Part::Item(ItemPart::Model(ModelKind::All)), at + 2),
+        (_, Some((_, k))) => (Part::Item(ItemPart::Model(k)), at + 3),
+        _ => (Part::Item(ItemPart::Model(ModelKind::Int)), at + 2),
+    })
+}
+
+/// The held item's parts that `skbee_nbt` reads and writes by themselves.
+fn nbt_has(part: Part, of: &Expr) -> bool {
+    matches!(of, Expr::Prop(Prop::Tool, _)) && nbt_part(part)
+}
+
+fn nbt_part(part: Part) -> bool {
+    matches!(
+        part,
+        Part::Item(ItemPart::Model(ModelKind::Int) | ItemPart::ItemModel | ItemPart::Unbreakable)
+    )
 }
 
 /// Words that can only mean an item: an item, a variable or the held tool.
@@ -254,6 +319,8 @@ pub enum CompExpr {
     Fire(Expr, bool),
     /// `[a] creeper banner pattern colored red`
     NewPattern(u8, Expr),
+    /// The item after one change.
+    Changed(Part, CompChange, Expr, Vec<Expr>),
 }
 
 impl CompExpr {
@@ -261,8 +328,13 @@ impl CompExpr {
         match self {
             CompExpr::Part(Part::Patterns, _) => Ty::List,
             CompExpr::Part(Part::Rarity, _) => Ty::Text,
+            CompExpr::Part(Part::Item(p), _) => match p {
+                p if p.is_list() => Ty::List,
+                ItemPart::Model(_) | ItemPart::MaxDurability => Ty::Number,
+                _ => Ty::Object,
+            },
             CompExpr::Part(Part::Color, _) | CompExpr::NewPattern(..) => Ty::Object,
-            CompExpr::Fire(..) => Ty::Item,
+            CompExpr::Fire(..) | CompExpr::Changed(..) => Ty::Item,
         }
     }
 }
@@ -275,44 +347,181 @@ pub enum CompChange {
     Reset,
 }
 
+impl CompChange {
+    fn plain(self) -> Change {
+        match self {
+            CompChange::Set => Change::Set,
+            CompChange::Add => Change::Add,
+            CompChange::Remove => Change::Remove,
+            CompChange::Reset => Change::Reset,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct CompFx {
     pub part: Part,
     pub place: Place,
     pub change: CompChange,
-    pub value: Option<Expr>,
+    pub value: Vec<Expr>,
 }
 
-fn place(toks: &[Tok], env: &Env) -> Option<Place> {
-    let e = parse_expr(toks, env).ok()?;
-    match e {
-        Expr::Var(v) if !v.list => Some(Place::Var(v)),
-        Expr::Prop(Prop::Tool, who) => Some(Place::Held(*who)),
-        _ => None,
+/// Where the item to change is.
+enum Where {
+    /// A variable or the held item, which has its own effect.
+    Own(Place),
+    /// A slot or a piece of equipment.
+    At(crate::sk_items::Place),
+}
+
+fn place(toks: &[Tok], env: &Env) -> Option<Where> {
+    match parse_expr(toks, env) {
+        Ok(Expr::Var(v)) if !v.list => return Some(Where::Own(Place::Var(v))),
+        Ok(Expr::Prop(Prop::Tool, who)) => return Some(Where::Own(Place::Held(*who))),
+        _ => {}
     }
+    Some(match crate::sk_items::place(toks, env)? {
+        crate::sk_items::Place::Var(v) => Where::Own(Place::Var(v)),
+        crate::sk_items::Place::Equip(who, None) => Where::Own(Place::Held(who)),
+        p => Where::At(p),
+    })
 }
 
 /// `<part> of <place>` or `<place>'s <part>` filling `toks`.
-fn target(toks: &[Tok], env: &Env) -> Option<(Part, Place)> {
+fn target(toks: &[Tok], env: &Env) -> Option<(Part, Where)> {
     let i = usize::from(toks.first().is_some_and(|t| t.is_lit("the")));
-    if let Some((part, n)) = part_at(toks, i)
+    let part_at = |at: usize| {
+        part_at(toks, at).or_else(|| {
+            let (p, n) = crate::finish::item_part_at(toks, at)?;
+            Some((Part::Item(p), n))
+        })
+    };
+    let (part, at) = if let Some((part, n)) = part_at(i)
         && toks.get(i + n).is_some_and(|t| t.is_lit("of"))
     {
-        return Some((part, place(toks.get(i + n + 1..)?, env)?));
+        (part, place(toks.get(i + n + 1..)?, env)?)
+    } else {
+        (i..toks.len()).rev().find_map(|k| {
+            let (part, n) = part_at(k + 1)?;
+            if !(toks.get(k)?.is_lit("'s") && k + 1 + n == toks.len()) {
+                return None;
+            }
+            Some((part, place(toks.get(i..k)?, env)?))
+        })?
+    };
+    // A variable may hold an entity or a block: `finish` looks when it runs.
+    let shared = matches!(
+        part,
+        Part::Item(ItemPart::Effects | ItemPart::Effect(_) | ItemPart::Owner | ItemPart::Texture)
+    );
+    if shared && matches!(at, Where::Own(Place::Var(_))) {
+        return None;
     }
-    (i..toks.len()).rev().find_map(|k| {
-        let (part, n) = part_at(toks, k + 1)?;
-        if !(toks.get(k)?.is_lit("'s") && k + 1 + n == toks.len()) {
+    Some((part, at))
+}
+
+fn bool_value(b: bool) -> Vec<Expr> {
+    vec![Expr::Bool(b)]
+}
+
+fn effect(part: Part, at: Where, change: CompChange, value: Vec<Expr>) -> Effect {
+    match at {
+        Where::Own(place) => Effect::Vals(Box::new(VFx::Comp(Box::new(CompFx {
+            part,
+            place,
+            change,
+            value,
+        })))),
+        Where::At(p) => p.write(expr(CompExpr::Changed(part, change, p.read(), value))),
+    }
+}
+
+/// `make <item> [un]breakable`, `(show|reveal|hide) [entire|additional] tooltip of <item>`.
+fn words_effect(toks: &[Tok], env: &Env) -> Option<Effect> {
+    let (verb, rest) = toks.split_first()?;
+    if verb.is_lit("make") {
+        let (last, item) = rest.split_last()?;
+        let on = last.is_lit("unbreakable");
+        if !on && !last.is_lit("breakable") {
             return None;
         }
-        Some((part, place(toks.get(i..k)?, env)?))
-    })
+        let at = place(item, env)?;
+        return Some(effect(
+            Part::Item(ItemPart::Unbreakable),
+            at,
+            CompChange::Set,
+            bool_value(on),
+        ));
+    }
+    let show = verb.is_lit("show") || verb.is_lit("reveal");
+    if !show && !verb.is_lit("hide") {
+        return None;
+    }
+    let w = |i: usize, s: &str| rest.get(i).is_some_and(|t| t.is_lit(s));
+    // The words at `i`: are they only the additional lines, and how many words.
+    let tip = |i: usize| {
+        let kind = usize::from(w(i, "entire") || w(i, "additional"));
+        let j = i + kind;
+        let n = if w(j, "tooltip") || w(j, "tooltips") {
+            1
+        } else if w(j, "tool") && (w(j + 1, "tip") || w(j + 1, "tips")) {
+            2
+        } else {
+            return None;
+        };
+        Some((w(i, "additional"), kind + n))
+    };
+    let i = usize::from(w(0, "the"));
+    let (additional, item) = match tip(i) {
+        Some((a, n)) if w(i + n, "of") => (a, rest.get(i + n + 1..)?),
+        _ => {
+            let s = rest.iter().rposition(|t| t.is_lit("'s"))?;
+            let (a, n) = tip(s + 1)?;
+            if s + 1 + n != rest.len() {
+                return None;
+            }
+            (a, rest.get(..s)?)
+        }
+    };
+    let at = place(item, env)?;
+    Some(effect(
+        Part::Item(ItemPart::Tooltip(additional)),
+        at,
+        CompChange::Set,
+        bool_value(show),
+    ))
+}
+
+fn text(s: &str) -> Expr {
+    Expr::Text(vec![crate::expr::Part::Lit(s.to_string())])
+}
+
+/// The values of a change; some parts have names that are not expressions.
+fn part_values(part: Part, toks: &[Tok], env: &Env) -> Result<Vec<Expr>, String> {
+    if part == Part::Item(ItemPart::Flags)
+        && let Some(names) = crate::item_meta::flag_names(toks)
+    {
+        return Ok(names.into_iter().map(text).collect());
+    }
+    if part == Part::Rarity
+        && let [Tok::Word(w)] = toks
+        && RARITY_NAMES.iter().any(|r| w.eq_ignore_ascii_case(r))
+    {
+        return Ok(vec![text(w)]);
+    }
+    match crate::list_literals::split_items(toks, env) {
+        Some(all) => Ok(all),
+        None => Ok(vec![parse_expr(toks, env)?]),
+    }
 }
 
 pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
     let Some(verb) = toks.first() else {
         return Ok(None);
     };
+    if let Some(e) = words_effect(toks, env) {
+        return Ok(Some(e));
+    }
     let change = if verb.is_lit("set") {
         CompChange::Set
     } else if verb.is_lit("add") {
@@ -338,22 +547,21 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
             }
         }
     };
-    let Some((part, place)) = head.and_then(|h| target(h, env)) else {
+    let Some((part, at)) = head.and_then(|h| target(h, env)) else {
         return Ok(None);
     };
-    if matches!(change, CompChange::Add | CompChange::Remove) && part != Part::Patterns {
+    let whole = matches!(change, CompChange::Set | CompChange::Reset);
+    if whole && nbt_part(part) && matches!(at, Where::Own(Place::Held(_))) {
+        return Ok(None);
+    }
+    if !part.can(change) {
         return Err(format!("you can only set or reset the {}", part.words()));
     }
     let value = match value {
-        Some(v) => Some(parse_expr(v, env)?),
-        None => None,
+        Some(v) => part_values(part, v, env)?,
+        None => Vec::new(),
     };
-    Ok(Some(Effect::Vals(Box::new(VFx::Comp(Box::new(CompFx {
-        part,
-        place,
-        change,
-        value,
-    }))))))
+    Ok(Some(effect(part, at, change, value)))
 }
 
 fn expr(c: CompExpr) -> Expr {
@@ -368,8 +576,22 @@ impl P<'_> {
     /// Called with the head word read. `Ok(None)`: not one of ours.
     pub(crate) fn comp_head(&mut self, lw: &str) -> Result<Option<Expr>, String> {
         let start = self.pos - 1;
-        if matches!(lw, "color" | "colour" | "item" | "banner" | "fire" | "a" | "an")
-            && self.pos + 3 > self.toks.len()
+        if matches!(
+            lw,
+            "color"
+                | "colour"
+                | "item"
+                | "banner"
+                | "fire"
+                | "a"
+                | "an"
+                | "custom"
+                | "model"
+                | "complete"
+                | "full"
+                | "max"
+                | "maximum"
+        ) && self.pos + 5 > self.toks.len()
         {
             self.hit_end.set(true);
         }
@@ -379,7 +601,7 @@ impl P<'_> {
             self.pos = start + n + 1;
             let of = self.primary()?;
             // Other things have colours too.
-            if is_itemish(&of, self.env) {
+            if is_itemish(&of, self.env) && !nbt_has(part, &of) {
                 return Ok(Some(expr(CompExpr::Part(part, of))));
             }
             self.pos = start + 1;
@@ -430,6 +652,7 @@ impl P<'_> {
         }
         if self.cword(self.pos, "'s")
             && let Some((part, n)) = part_at(self.toks, self.pos + 1)
+            && !nbt_has(part, e)
         {
             self.pos += 1 + n;
             *e = expr(CompExpr::Part(part, e.clone()));
@@ -509,11 +732,26 @@ fn read(part: Part, id: &str, meta: Option<&ItemMeta>) -> Value {
             Value::Text(set.unwrap_or(default).to_string())
         }
         Part::Patterns => patterns_value(meta),
+        Part::Item(p) => crate::item_parts::read(p, id, meta),
     }
 }
 
 /// The meta after the change.
-fn changed(part: Part, change: CompChange, values: &[Value], meta: &mut ItemMeta) -> Result<(), String> {
+fn changed(
+    part: Part,
+    change: CompChange,
+    values: &[Value],
+    id: &str,
+    meta: &mut ItemMeta,
+) -> Result<(), String> {
+    if let Part::Item(p) = part {
+        let how = match change {
+            CompChange::Set if values.is_empty() => Change::Reset,
+            CompChange::Add | CompChange::Remove if values.is_empty() => return Ok(()),
+            c => c.plain(),
+        };
+        return crate::item_parts::change(p, how, values, id, meta);
+    }
     if change == CompChange::Reset || values.is_empty() {
         if matches!(change, CompChange::Reset | CompChange::Set) {
             put(meta, part_key(part), None);
@@ -528,7 +766,7 @@ fn changed(part: Part, change: CompChange, values: &[Value], meta: &mut ItemMeta
         }
         Part::Rarity => {
             let r = one.to_string().trim().to_ascii_lowercase();
-            if !["common", "uncommon", "rare", "epic"].contains(&r.as_str()) {
+            if !RARITY_NAMES.contains(&r.as_str()) {
                 return Err(format!(
                     "item rarity must be common, uncommon, rare or epic, not '{r}'"
                 ));
@@ -550,6 +788,7 @@ fn changed(part: Part, change: CompChange, values: &[Value], meta: &mut ItemMeta
             }
             (!all.is_empty()).then(|| patterns_text(&all))
         }
+        Part::Item(_) => return Ok(()),
     };
     put(meta, part_key(part), text);
     Ok(())
@@ -560,6 +799,7 @@ fn part_key(part: Part) -> &'static str {
         Part::Color => COLOR,
         Part::Rarity => RARITY,
         Part::Patterns => PATTERN_KEY,
+        Part::Item(_) => "",
     }
 }
 
@@ -592,6 +832,22 @@ impl Engine {
                 }
                 _ => Value::None,
             },
+            CompExpr::Changed(part, how, of, values) => {
+                let item = self.eval(of, ex, host)?;
+                let values = self.things_all(values, ex, host)?;
+                let Value::Item { id, count, meta } = item else {
+                    return Ok(item);
+                };
+                let mut m = meta.map(|m| *m).unwrap_or_default();
+                if id != "air" {
+                    changed(*part, *how, &values, &id, &mut m)?;
+                }
+                Value::Item {
+                    id,
+                    count,
+                    meta: (!m.is_empty()).then(|| Box::new(m)),
+                }
+            }
             CompExpr::NewPattern(kind, color) => {
                 let color = self.eval(color, ex, host)?;
                 let color = match &color {
@@ -616,19 +872,7 @@ impl Engine {
         ex: &mut Exec,
         host: &mut dyn Host,
     ) -> Result<(), String> {
-        let values = match &f.value {
-            Some(Expr::Var(v)) if v.list => self
-                .list_items(v, ex, host)?
-                .into_iter()
-                .map(|(_, x)| x)
-                .collect(),
-            Some(e) => match self.eval(e, ex, host)? {
-                Value::List(l) => l,
-                Value::None => Vec::new(),
-                v => vec![v],
-            },
-            None => Vec::new(),
-        };
+        let values = self.things_all(&f.value, ex, host)?;
         match &f.place {
             Place::Var(var) => {
                 let k = self.key(var, ex, host)?;
@@ -640,20 +884,15 @@ impl Engine {
                                 prop: crate::server_things::Prop::Patterns,
                                 nth: None,
                                 of: Expr::Var(var.clone()),
-                                change: match f.change {
-                                    CompChange::Set => crate::parity::Change::Set,
-                                    CompChange::Add => crate::parity::Change::Add,
-                                    CompChange::Remove => crate::parity::Change::Remove,
-                                    CompChange::Reset => crate::parity::Change::Reset,
-                                },
-                                value: f.value.clone().into_iter().collect(),
+                                change: f.change.plain(),
+                                value: f.value.clone(),
                             }));
                         return self.things_effect(&fx, ex, host);
                     }
                     _ => return Ok(()),
                 };
                 let mut m = meta.map(|m| *m).unwrap_or_default();
-                changed(f.part, f.change, &values, &mut m)?;
+                changed(f.part, f.change, &values, &id, &mut m)?;
                 let meta = (m != ItemMeta::default()).then(|| Box::new(m));
                 self.store(var.local, &k, Value::Item { id, count, meta }, ex, host);
             }
@@ -662,11 +901,11 @@ impl Engine {
                 let Some(p) = crate::engine::online(&v, &mut ex.seen, host) else {
                     return Ok(());
                 };
-                if host.held_item(&p).is_none() {
+                let Some((id, _)) = host.held_item(&p) else {
                     return Ok(());
-                }
+                };
                 let mut m = host.held_item_meta(&p).unwrap_or_default();
-                changed(f.part, f.change, &values, &mut m)?;
+                changed(f.part, f.change, &values, &id, &mut m)?;
                 host.set_held_item_meta(&p, &m);
             }
         }

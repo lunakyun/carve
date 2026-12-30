@@ -322,7 +322,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Ignite/Extinguish — `ignite player for 5 seconds`, `set player on fire`, `extinguish player` (players only)
 - ✅ Insert Entity Storage — `add {_bee} into the entity storage of {_hive}`; verified in-game
 - ✅ Item Despawn — `prevent {_item} from naturally despawning`, `allow natural despawning of {_item}`; verified in-game
-- 🟡 Item Tooltips — `hide/show [entire|additional] tooltip of {_item}`; variables only
+- ✅ Item Tooltips — `hide|show|reveal [entire|additional] tooltip of` an item in a variable, a slot, worn or held; checked in game
 - ✅ Keep Inventory / Experience — `on death`; Carve turns keep_inventory on for that death only (inventory checked in game, experience in unit tests)
 - ✅ Kick ⭐ — `kick player due to "x"`
 - ✅ Kill — players, entities and lists of them
@@ -469,10 +469,10 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Has Boss Bar Flag — `bossbar "id" has darken sky flag`, fog, boss music
 - ✅ Has Chat Filtering — `player has chat filtering`, from the client settings
 - ✅ Has Client Weather — `player has client weather`
-- 🟡 Has Custom Model Data — read it with `custom model data of <item>`
+- ✅ Has Custom Model Data — any item value, also `has custom model data floats|flags|strings|colors`; checked in game
 - 🟡 Has Glowing Text — `<sign> has glowing text` reads the sign's data; only the plain case is checked in game (Pumpkin's `data merge block` doesn't change signs)
 - ✅ Has Item Cooldown — `player has cooldown on ender pearl`
-- 🟡 Has Item Tooltips — `tooltip of <item> is shown`/`hidden`; settings are not read back from inventory items
+- ✅ Has Item Tooltips — any item value; read back from worn items in game
 - ✅ Has Line of Sight — `player has line of sight to {_loc}` (blocks on the way block it)
 - 🟡 Has Loot Table — blocks, both answers checked in game; mobs not (the plugin API has no loot table for them)
 - ✅ Has Metadata — `player has metadata "key"`
@@ -562,14 +562,14 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Is Tamed — wolves and cats only; other tameable mobs have no data in the plugin API
 - ⛔ Is Ticking — not done: the server and world forms could compare `get-world-age` between two tick events, but there is no tick-manager getter in the plugin API, so it would only be a guess; entity ticking is not exposed
 - ✅ Is Transparent — block or item types (opacity 0), and placed blocks by their own state
-- 🟡 Is Unbreakable — `player's tool is unbreakable` reads the main-hand item's component, and items built by a script; items read from slots keep it; not checked in game
+- ✅ Is Unbreakable — any item value; slot and held items checked in game
 - 🟡 Is Using Experimental Feature — `feature "bundle" is enabled` reads the enabled datapacks (Pumpkin's feature flags come from them); `vanilla` and a disabled feature are checked in game, an enabled one is not
 - ✅ Is Valid — `x is valid` (online player, set value)
 - ✅ Is Wearing — `player is wearing diamond helmet`; armor, body and saddle slots of players and mobs
 - ✅ Is Whitelisted — `player is whitelisted`, `"Name" is not on the whitelist`
 - ✅ Is Within — two corners, a world, a chunk (`within chunk at player`) or a world border (`within world border of world`)
 - ✅ Is Within Radius — `loc is within 5 blocks of loc`
-- 🟡 Item Has Enchantment Glint Override — `player's tool has enchantment glint overridden` (held item only: item values don't keep components)
+- ✅ Item Has Enchantment Glint Override — any item value; checked in game
 - ⛔ Leash Will Drop — the unleash event has no drop-leash flag
 - ✅ Left Handed — `player is left handed` / `right handed`, from the client's main-hand setting; mobs have none
 - 🟡 Lid Is Open/Closed — `lid of {_b} is open`; chests, trapped chests and barrels (Pumpkin reports no viewers for ender chests and shulker boxes)
@@ -702,7 +702,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Creature/Entity/Player/Projectile/Villager/Powered Creeper/etc. — `the zombie`, `the creature`, `event-<type>` in `on damage` and `on death` only
 - ✅ Cursor Slot — `cursor slot of player` in `on inventory click` (the cursor before the click, read only)
 - ✅ Custom Chest Inventory ⭐ — `set {_gui} to chest inventory with 3 rows named "Shop"`, `set slot`, `open {_gui} to player`; saved in global variables
-- 🟡 Custom Model Data — get, set and reset on `player's tool` only
+- ✅ Custom Model Data — get, set, add, remove and reset on any item in a variable, a slot, worn or held, with floats, flags, strings, colours and `complete`; checked in game. An item without it gives nothing where Skript gives 0
 - ✅ Damage — settable: `set damage to`, `add ... to damage`, `remove ... from damage`
 - ✅ Damage Amount of World Border — get, set, add, remove, reset
 - ✅ Damage Buffer of World Border — get, set, add, remove, reset
@@ -845,10 +845,10 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Item Cooldown — `cooldown of <item> for <player>`, `set`/`reset cooldown of ...`
 - ✅ Item Display Transform — read and set, verified in-game
 - ✅ Item Enchantments — `enchantments of x`
-- 🟡 Item Flags — set with `with item flags ...`; the flags of an item cannot be listed
-- 🟡 Item Model — the API only exposes raw component bytes, not typed access; note: ItemComp::ItemModel encodes and decodes the item_model component (skbee_nbt.rs on feat/gaps, lines 960-1130) and is wired in carve-wasm lib.rs:3100
+- ✅ Item Flags — list, set, add, remove and reset on any item in a variable, a slot, worn or held; checked in game
+- ✅ Item Model — get, set and reset on any item in a variable, a slot, worn or held; checked in game
 - 🟡 Item of an Entity — `item of <dropped item or item display>`, read and set, checked in game; item frames and projectiles not: Pumpkin's `get_item_stack` answers for dropped items only (pumpkin-plugin-host world.rs:959)
-- 🟡 Item Rarity — `item rarity of` any item value; set and reset on a variable or `player's tool` (in-game), not other inventory slots
+- ✅ Item Rarity — any item value; set and reset in a variable, a slot, worn or held; checked in game
 - ✅ Item with Custom Model Data — `<item> with custom model data 5`; the client item carries custom_model_data
 - ✅ Item with Enchantment Glint — `<item> with enchantment glint true|false`; the client item carries enchantment_glint_override
 - ✅ Item with Item Flags — `<item> with item flags hide enchants and hide dye`, `with all item flags`; checked in game
@@ -898,9 +898,9 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Love Time — Pumpkin's host hard-codes the love ticks to 0 (`world_mob.rs`)
 - 🟡 Lowest/Highest Solid Block — `highest|lowest [solid] block at <loc>` gives a location (uses block-state is-solid); highest checked in-game, lowest not
 - ✅ Luck of Loot Context — `loot luck of <context>`
-- 🟡 Max Durability — `max durability of <item>`: built-in table of tools, armor and a few more (not done yet: No live read)
+- ✅ Max Durability — every damageable item, from Pumpkin's item data, and the item's own when changed; set, add, remove, reset checked in game. An item without durability gives nothing where Skript gives 0
 - ✅ Max Health ⭐ — read, set, add, remove
-- 🟡 Max Item Use Time — `max item use time of <item>`: built-in table (bow, food, shield, ...) (not done yet: Same as Max Durability: generate the table from the consumable component (consume_seconds) and the fixed uses (bow 72000, shield and so on) in the Pumpkin items data)
+- ✅ Max Item Use Time — every usable item: ticks from Pumpkin's item data, bow, crossbow, trident, shield, spear, spyglass, brush, goat horn and bundle from the game's rules
 - ⛔ Max Minecart Speed — Skript sets one minecart; Pumpkin moves every minecart by the game rule `max_minecart_speed` (entity/vehicle/minecart.rs) and keeps no value per cart
 - ✅ Max Players — `max players`, `max player count` (read only)
 - ✅ Maximum Double Value — `maximum double value`
@@ -977,10 +977,10 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Potion (item) — `[splash|lingering] potion of <effect>` and `potion item of <potion effect>`, given with its contents through `/give`; inside chest menus the contents are not set
 - ✅ Potion Effect - Amplifier — readable and settable on potion effect values
 - ✅ Potion Effect - Duration — readable and settable on potion effect values
-- 🟡 Potion Effect of Entity/Item — players only: the API has no effects for other entities, and item values carry no potion contents
+- ✅ Potion Effect of Entity/Item — players, mobs, potions and tipped arrows; change its time or remove it. Checked in game
 - ✅ Potion Effect Tier
 - ✅ Potion Effect Type Category — beneficial, harmful or neutral
-- 🟡 Potion Effects of Entity/Item — players only: the API has no effects for other entities, and item values carry no potion contents
+- ✅ Potion Effects of Entity/Item — players, mobs, potions and tipped arrows; set, add, remove, reset. Checked in game
 - ✅ Prefix/Suffix — built in: `set player's prefix to`, `suffix`, `reset`, `delete`, `player's prefix`, `prefix of player`, offline players too; shown in the default chat; tab list and name tag are not changed; verified in-game
 - ✅ Progress — `progress of bossbar "id"` (0 to 100)
 - ⛔ Projectile Critical State — the API has no arrow state, and `/data` cannot report back to a plugin
@@ -1083,7 +1083,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Transform Reason — Pumpkin never fires the transform event
 - 🟡 Transformed List — `transformed/mapped using/with [..]` with `input`; the result is renumbered, indices are not kept
 - 🟡 Type of — blocks, entities, items, inventories and potion effects; not enchantment types
-- 🟡 Unbreakable Items — `set unbreakable of player's tool to true` (main-hand item only)
+- ✅ Unbreakable Items — `unbreakable <item>`, `breakable <item>` and `make <item> [un]breakable` in a variable, a slot, worn or held; checked in game
 - ✅ Unix Date
 - ✅ Unix Timestamp ⭐
 - ⛔ Unknown Command Message — Pumpkin's dispatcher sends the unknown-command error itself with no event, and the server-command event is console only

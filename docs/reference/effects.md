@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 249 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 251 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1816,6 +1816,20 @@ make last spawned entity duplicate
 
 Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
+## Make an item unbreakable {#make-unbreakable}
+
+```carve
+make %item% [un]breakable
+```
+
+Changes an item in a variable, a slot, worn or held. `unbreakable %item%` and `breakable %item%` give a changed copy.
+
+```carve
+make player's tool unbreakable
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+
 ## Make breedable {#make_breedable}
 
 ```carve
@@ -3101,6 +3115,21 @@ show %object% at %object%
 _No description yet._
 
 Since **unreleased**
+
+## Show or hide a tooltip {#tooltip-of-item}
+
+```carve
+(show|reveal|hide) [the] [entire|additional] tooltip of %item%
+(show|reveal|hide) %item%'s [entire|additional] tooltip
+```
+
+The tooltip of an item in a variable, a slot, worn or held; `additional` is only the lines the game adds.
+
+```carve
+hide tooltip of player's helmet
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Silence entity {#silence_entity}
 

@@ -75,6 +75,12 @@ pub(crate) fn vehicle_of(e: Expr) -> Expr {
 }
 
 /// `loot table seed of x`.
+/// The owner of a head (or its texture), an item or a block.
+pub(crate) fn skull_of(e: Expr, owner: bool) -> Expr {
+    let op = if owner { Op::SkullOwner } else { Op::SkullTexture };
+    node(op, vec![e], Ty::Text)
+}
+
 pub(crate) fn loot_seed_of(e: Expr) -> Expr {
     node(Op::LootSeed, vec![e], Ty::Number)
 }
@@ -1041,8 +1047,13 @@ fn read(op: Op, a: &Value, all: &[Value], ex: &mut Exec, host: &mut dyn Host) ->
                 sign_lines(&nbt)?.into_iter().map(Value::Text).collect(),
             ))
         }
-        Op::SkullOwner => skull_profile(&nbt_of(a, host)?).0.map(Value::Text),
-        Op::SkullTexture => skull_profile(&nbt_of(a, host)?).1.map(Value::Text),
+        Op::SkullOwner | Op::SkullTexture => {
+            let p = match a {
+                Value::Item { meta, .. } => crate::item_parts::profile(meta.as_deref())?,
+                _ => crate::item_parts::Profile::from_tag(nbt_of(a, host)?.get("profile")?)?,
+            };
+            if op == Op::SkullOwner { p.name } else { p.texture }.map(Value::Text)
+        }
         Op::SpawnerType => spawner_type(&nbt_of(a, host)?).map(Value::Text),
         Op::LootSeed => match nbt_of(a, host)?.get("LootTableSeed") {
             Some(Tag::Long(n)) => Some(Value::Num(*n as f64)),

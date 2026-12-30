@@ -434,3 +434,138 @@ send "%looter of {_c}% %type of looted entity of {_c}%"
         ]
     );
 }
+
+#[test]
+fn model_data_flags_and_model_of_items() {
+    let mut m = Mock::default();
+    let out = run(
+        r#"set {_i} to diamond sword
+set custom model data of {_i} to 5
+add 2 to custom model data of {_i}
+send "%custom model data of {_i}%"
+set custom model data floats of {_i} to 1.5 and 2
+add true to custom model data flags of {_i}
+set {_i}'s model data strings to "a", "b"
+add red to custom model data colours of {_i}
+send "%custom model data floats of {_i}% %size of model data strings of {_i}%"
+send "%complete custom model data of {_i}%"
+remove "a" from model data strings of {_i}
+send "%{_i}'s custom model data strings%"
+reset complete custom model data of {_i}
+send "%size of full custom model data of {_i}%"
+add hide enchants and hide dye to item flags of {_i}
+send "%item flags of {_i}%"
+remove hide dye from {_i}'s item flags
+send "%{_i}'s item flags%"
+set item flags of {_i} to hide unbreakable
+send "%item flags of {_i}%"
+delete item flags of {_i}
+send "%size of item flags of {_i}%"
+set item model of {_i} to "my:blade"
+send "%item model of {_i}%"
+reset {_i}'s item model
+send "%{_i}'s item model%""#,
+        &mut m,
+    );
+    assert_eq!(
+        out,
+        [
+            "7",
+            "1.5 and 2 2",
+            "1.5, 2, true, a, b and #b02e26",
+            "b",
+            "0",
+            "hide enchants and hide dye",
+            "hide enchants",
+            "hide unbreakable",
+            "0",
+            "my:blade",
+            "<none>",
+        ]
+    );
+}
+
+#[test]
+fn durability_rarity_and_unbreakable_of_items() {
+    let mut m = Mock::default();
+    let out = run(
+        r#"set {_i} to iron sword
+set max durability of {_i} to 10
+add 5 to {_i}'s max damage
+send "%max durability of {_i}%"
+set durability of {_i} to 5
+send "%damage of {_i}%"
+reset max durability of {_i}
+send "%max durability of {_i}%"
+set item rarity of {_i} to epic
+send "%item rarity of {_i}%"
+make {_i} unbreakable
+if {_i} is unbreakable:
+    send "yes"
+make {_i} breakable
+if {_i} is not unbreakable:
+    send "no"
+set {_u} to unbreakable {_i}
+set {_b} to breakable {_u}
+if {_u} is unbreakable:
+    if {_b} is not unbreakable:
+        send "both"
+set {_g} to stick with enchantment glint true
+if {_g} has enchantment glint overridden:
+    if {_i} doesn't have enchantment glint overridden:
+        send "glint"
+if {_i} doesn't have custom model data:
+    set custom model data flags of {_i} to true
+    if {_i} has custom model data flags:
+        if {_i} has custom model data:
+            if {_i} doesn't have model data strings:
+                send "model"
+hide tooltip of {_i}
+if tooltip of {_i} is hidden:
+    send "hidden"
+send "%max item use time of crossbow% %max item use time of dried kelp% %max item use time of iron spear%""#,
+        &mut m,
+    );
+    assert_eq!(
+        out,
+        [
+            "15",
+            "10",
+            "250",
+            "epic",
+            "yes",
+            "no",
+            "both",
+            "glint",
+            "model",
+            "hidden",
+            "1 hour 0.8 seconds 1 hour"
+        ]
+    );
+}
+
+#[test]
+fn potion_effects_and_owner_of_items() {
+    let mut m = Mock::default();
+    let out = run(
+        r#"set {_i} to potion of strength
+send "%size of potion effects of {_i}% %type of {_i}'s strength effect%"
+add potion effect of speed of tier 2 for 10 seconds to potion effects of {_i}
+add 5 seconds to {_i}'s speed effect
+send "%potion duration of {_i}'s speed effect% %potion tier of speed effect of {_i}%"
+remove speed from potion effects of {_i}
+send "%size of {_i}'s potion effects%"
+set {_h} to player head
+set skull owner of {_h} to player
+send "%{_h}'s head owner%"
+set {_h}'s skull texture to "abc"
+send "%skull texture of {_h}% %skull owner of {_h}%"
+delete skull texture of {_h}
+send "%skull texture of {_h}%""#,
+        &mut m,
+    );
+    assert_eq!(
+        out,
+        ["1 strength", "15 seconds 2", "1", "Steve", "abc <none>", "<none>"]
+    );
+}

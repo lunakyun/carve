@@ -72,6 +72,8 @@ pub enum Kind {
     Tameable,
     Wearing,
     Glint,
+    /// The same of any item value.
+    ItemGlint,
     /// `true`: open, `false`: closed.
     Lid(bool),
     Effect(EffFlag),
@@ -160,6 +162,14 @@ pub const CONDITION_PATTERNS: &[(&str, CondKind)] = &[
     (
         "[the] (tool|held item) of %player% (doesn't|does not|don't|do not) have [an] (enchantment glint (overridden|override)|overridden enchantment glint)",
         k(Kind::Glint, true),
+    ),
+    (
+        "%object% (has|have) [an] (enchantment glint (overridden|override)|overridden enchantment glint)",
+        k(Kind::ItemGlint, false),
+    ),
+    (
+        "%object% (doesn't|does not|don't|do not) have [an] (enchantment glint (overridden|override)|overridden enchantment glint)",
+        k(Kind::ItemGlint, true),
     ),
     (
         "[the] (lid|lids) of %object% (is|are) (open|opened)",
@@ -625,6 +635,13 @@ fn check_one(kind: Kind, v: &Value, b: Option<&Value>, host: &mut dyn Host) -> O
             let (w, x, y, z) = block_of(v, host)?;
             as_bool(host.mob_item_query(Q::Lid(&w, x, y, z))).map(|is_open| is_open == open)
         }
+        Kind::ItemGlint => match v {
+            Value::Item { meta, .. } => Some(
+                meta.as_ref()
+                    .is_some_and(|m| m.comps.iter().any(|(k, _)| k == crate::item_parts::GLINT)),
+            ),
+            _ => None,
+        },
         Kind::Glint | Kind::Effect(_) | Kind::EffectP(_) | Kind::Pack | Kind::AnyOf | Kind::AnyOfRev => None,
     }
 }

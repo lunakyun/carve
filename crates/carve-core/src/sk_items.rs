@@ -30,8 +30,8 @@ pub enum SkExpr {
     WaterBottle,
     /// `custom model data of` any item, such as one in a slot.
     ModelDataOf(Expr),
-    /// `unbreakable diamond sword`
-    Unbreakable(Expr),
+    /// `unbreakable diamond sword` (true), `breakable {_i}`
+    Unbreakable(Expr, bool),
     /// The item after one change.
     Change(Expr, ItemProp, ChangeOp, Vec<Expr>),
 }
@@ -151,7 +151,7 @@ pub(crate) fn equipment_expr(who: Expr, slot: Option<u8>) -> Expr {
 // ------------------------------------------------------------------ places
 
 /// Where an item is.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) enum Place {
     Var(crate::expr::VarRef),
     /// A slot of a player's inventory or open menu.
@@ -163,7 +163,7 @@ pub(crate) enum Place {
 }
 
 impl Place {
-    fn read(&self) -> Expr {
+    pub(crate) fn read(&self) -> Expr {
         match self {
             Place::Var(v) => Expr::Var(v.clone()),
             Place::Slot(inv, slot) => Expr::Inv(Box::new(InvExpr::Slot {
@@ -178,7 +178,7 @@ impl Place {
         }
     }
 
-    fn write(&self, value: Expr) -> Effect {
+    pub(crate) fn write(&self, value: Expr) -> Effect {
         let slot = |inv: InvTarget, slot: Expr, item: Expr| {
             Effect::Inv(Box::new(InvEff::SetSlot { slot, inv, item }))
         };
@@ -604,16 +604,16 @@ impl P<'_> {
                 }
                 Ok(Some(node(SkExpr::OneOf(all))))
             }
-            "unbreakable" => {
+            "unbreakable" | "breakable" => {
                 if self.pos >= self.toks.len() {
                     self.hit_end.set(true);
                     return Ok(None);
                 }
                 let save = self.pos;
                 match self.primary() {
-                    Ok(e) if matches!(e.ty(self.env), Ty::Item | Ty::Object) => {
-                        Ok(Some(node(SkExpr::Unbreakable(crate::expr::as_item(e)))))
-                    }
+                    Ok(e) if matches!(e.ty(self.env), Ty::Item | Ty::Object) => Ok(Some(node(
+                        SkExpr::Unbreakable(crate::expr::as_item(e), lw == "unbreakable"),
+                    ))),
                     _ => {
                         self.pos = save;
                         Ok(None)
@@ -853,16 +853,19 @@ pub fn changed(item: Value, prop: ItemProp, op: ChangeOp, args: &[Value]) -> Res
                 *line = v.to_string();
             }
         }
-        (ItemProp::ModelData, ChangeOp::Set) => {
-            m.comps.retain(|(k, _)| k != "custom_model_data");
-            if let Some(n) = number() {
-                m.comps
-                    .push(("custom_model_data".into(), format!("{{floats:[{}f]}}", n as f32)));
-            }
+        (ItemProp::ModelData, op) => {
+            use crate::item_parts::{ModelKind, Part, change};
+            use crate::parity::Change;
+            let how = match op {
+                ChangeOp::Set if number().is_some() => Change::Set,
+                ChangeOp::Add => Change::Add,
+                ChangeOp::Remove => Change::Remove,
+                ChangeOp::Set | ChangeOp::Delete => Change::Reset,
+            };
+            change(Part::Model(ModelKind::Int), how, args, &id, &mut m)?;
         }
-        (ItemProp::ModelData, ChangeOp::Delete) => m.comps.retain(|(k, _)| k != "custom_model_data"),
         (ItemProp::Damage | ItemProp::Durability, op) => {
-            let max = crate::expr_item_damage_facts::max_durability(&id);
+            let max = crate::item_parts::max_durability(&id, Some(&m));
             if prop == ItemProp::Durability && max.is_none() {
                 return Err(format!("{id} has no durability"));
             }
@@ -965,15 +968,10 @@ impl Engine {
                 }
             }
             SkExpr::ModelDataOf(item) => match self.eval(item, ex, host)? {
-                Value::Item { meta, .. } => meta
-                    .and_then(|m| {
-                        let (k, v) = m.comps.iter().find(|(k, _)| k == "custom_model_data")?;
-                        let bytes = stored_bytes(k, v)?;
-                        crate::skbee_nbt::ItemComp::CustomModelData
-                            .decode(&bytes)
-                            .as_num()
-                    })
-                    .map_or(Value::None, Value::Num),
+                Value::Item { id, meta, .. } => {
+                    use crate::item_parts::{ModelKind, Part, read};
+                    read(Part::Model(ModelKind::Int), &id, meta.as_deref())
+                }
                 _ => Value::None,
             },
             SkExpr::WaterBottle => {
@@ -986,11 +984,13 @@ impl Engine {
                     meta: Some(Box::new(m)),
                 }
             }
-            SkExpr::Unbreakable(item) => match self.eval(item, ex, host)? {
+            SkExpr::Unbreakable(item, on) => match self.eval(item, ex, host)? {
                 Value::Item { id, count, meta } => {
                     let mut m = meta.map(|b| *b).unwrap_or_default();
                     m.comps.retain(|(k, _)| k != "unbreakable");
-                    m.comps.push(("unbreakable".into(), "{}".into()));
+                    if *on {
+                        m.comps.push(("unbreakable".into(), "{}".into()));
+                    }
                     Value::Item {
                         id,
                         count,
@@ -1014,10 +1014,15 @@ impl Engine {
 // ------------------------------------------- components kept on a stack
 
 /// The components a host can write on a stack itself, by their `give` name.
-pub const STORED: [&str; 8] = [
+pub const STORED: [&str; 13] = [
     "unbreakable",
-    "custom_model_data",
-    "potion_contents",
+    crate::item_parts::MODEL_DATA,
+    crate::item_parts::POTION,
+    crate::item_parts::TOOLTIP,
+    crate::item_parts::ITEM_MODEL,
+    crate::item_parts::MAX_DAMAGE_KEY,
+    crate::item_parts::PROFILE,
+    crate::item_parts::GLINT,
     crate::equip_values::KEY,
     crate::item_comps::COLOR,
     crate::item_comps::RARITY,
@@ -1025,30 +1030,16 @@ pub const STORED: [&str; 8] = [
     crate::item_comps::RESISTANT,
 ];
 
-const WATER: &str = "{potion:\"minecraft:water\"}";
-// Has a potion (id 0, water), no color, no effects, no name.
-const WATER_BYTES: [u8; 5] = [1, 0, 0, 0, 0];
-
 /// Network bytes for a component written as in `give`. `None`: only the
 /// command can set it.
 pub fn stored_bytes(key: &str, text: &str) -> Option<Vec<u8>> {
     match key {
         "unbreakable" => Some(Vec::new()),
-        "custom_model_data" => {
-            let n: f64 = text
-                .strip_prefix("{floats:[")?
-                .strip_suffix("f]}")?
-                .parse()
-                .ok()?;
-            let comp = crate::skbee_nbt::ItemComp::CustomModelData;
-            comp.encode(&Value::Num(n)).ok().flatten()
-        }
-        "potion_contents" if text == WATER => Some(WATER_BYTES.to_vec()),
         "dyed_color" | "rarity" | "banner_patterns" | "damage_resistant" => {
             crate::item_comps::to_bytes(key, text)
         }
         crate::equip_values::KEY => crate::equip_values::Equip::from_text(text).map(|e| e.to_bytes()),
-        _ => None,
+        _ => crate::item_parts::to_bytes(key, text),
     }
 }
 
@@ -1056,18 +1047,11 @@ pub fn stored_bytes(key: &str, text: &str) -> Option<Vec<u8>> {
 pub fn stored_text(key: &str, bytes: &[u8]) -> Option<String> {
     match key {
         "unbreakable" => Some("{}".into()),
-        "custom_model_data" => {
-            let n = crate::skbee_nbt::ItemComp::CustomModelData
-                .decode(bytes)
-                .as_num()?;
-            Some(format!("{{floats:[{n}f]}}"))
-        }
-        "potion_contents" if bytes == WATER_BYTES => Some(WATER.into()),
         "dyed_color" | "rarity" | "banner_patterns" | "damage_resistant" => {
             crate::item_comps::from_bytes(key, bytes)
         }
         crate::equip_values::KEY => crate::equip_values::Equip::from_bytes(bytes).map(|e| e.to_text()),
-        _ => None,
+        _ => crate::item_parts::from_bytes(key, bytes),
     }
 }
 
@@ -1080,12 +1064,37 @@ mod tests {
         for (k, v) in [
             ("unbreakable", "{}"),
             ("custom_model_data", "{floats:[7f]}"),
-            ("potion_contents", WATER),
+            (
+                "custom_model_data",
+                "{floats:[1.5f,2f],flags:[true,false],strings:[\"a\"],colors:[255]}",
+            ),
+            ("potion_contents", "{potion:\"minecraft:water\"}"),
+            (
+                "potion_contents",
+                "{potion:\"minecraft:healing\",custom_color:255,custom_effects:[{id:\"minecraft:speed\",amplifier:1,duration:-1,ambient:0b,show_particles:1b}],custom_name:\"x\"}",
+            ),
+            (
+                "tooltip_display",
+                "{hide_tooltip:false,hidden_components:[\"minecraft:enchantments\",\"minecraft:painting/variant\"]}",
+            ),
+            ("item_model", "\"my:model\""),
+            ("max_damage", "300"),
+            ("enchantment_glint_override", "true"),
+            ("profile", "{name:\"Steve\"}"),
+            ("profile", "{name:\"Steve\",id:[I;1,-2,3,4]}"),
+            ("profile", "{properties:[{name:\"textures\",value:\"abc\"}]}"),
         ] {
             let b = stored_bytes(k, v).unwrap();
             assert_eq!(stored_text(k, &b).as_deref(), Some(v), "{k}");
         }
-        assert!(stored_bytes("tooltip_display", "{}").is_none());
-        assert!(stored_bytes("potion_contents", "{potion:\"minecraft:healing\"}").is_none());
+        assert_eq!(
+            stored_bytes("potion_contents", "{potion:\"minecraft:water\"}").unwrap(),
+            [1, 0, 0, 0, 0]
+        );
+        // Unknown names and cut-off bytes give nothing.
+        assert!(stored_bytes("potion_contents", "{potion:\"minecraft:nope\"}").is_none());
+        assert!(stored_text("potion_contents", &[1, 0, 0, 9]).is_none());
+        assert!(stored_text("profile", &[1, 2]).is_none());
+        assert!(stored_text("custom_model_data", &[255, 255, 255, 255, 15]).is_none());
     }
 }

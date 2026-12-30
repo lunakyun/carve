@@ -187,9 +187,14 @@ pub fn apply(op: FactOp, args: &[Value], host: &mut dyn Host) -> Value {
             Value::Text(t) => last_color(t).map_or(Value::None, Value::Text),
             _ => Value::None,
         },
-        MaxDurability => item_id(a0)
-            .and_then(|id| max_durability(&id))
-            .map_or(Value::None, |n| Value::Num(f64::from(n))),
+        MaxDurability => match a0 {
+            Value::Item { id, meta, .. } => {
+                crate::item_parts::read(crate::item_parts::Part::MaxDurability, id, meta.as_deref())
+            }
+            _ => item_id(a0)
+                .and_then(|id| max_durability(&id))
+                .map_or(Value::None, |n| Value::Num(f64::from(n))),
+        },
         MaxUseTime => item_id(a0)
             .and_then(|id| max_use_ticks(&id))
             .map_or(Value::None, |t| span_ticks(i64::from(t))),
@@ -300,118 +305,11 @@ pub fn last_color(text: &str) -> Option<String> {
 
 /// Maximum durability of a damageable item. `None` for everything else.
 pub fn max_durability(id: &str) -> Option<u32> {
-    const TOOLS: [(&str, u32); 7] = [
-        ("wooden", 59),
-        ("stone", 131),
-        ("copper", 190),
-        ("iron", 250),
-        ("golden", 32),
-        ("diamond", 1561),
-        ("netherite", 2031),
-    ];
-    const ARMOR: [(&str, u32); 6] = [
-        ("leather", 5),
-        ("golden", 7),
-        ("chainmail", 15),
-        ("iron", 15),
-        ("diamond", 33),
-        ("netherite", 37),
-    ];
-    for part in ["sword", "pickaxe", "axe", "shovel", "hoe"] {
-        if let Some(tier) = id.strip_suffix(part).and_then(|t| t.strip_suffix('_')) {
-            return TOOLS.iter().find(|(n, _)| *n == tier).map(|(_, d)| *d);
-        }
-    }
-    for (part, base) in [
-        ("helmet", 11u32),
-        ("chestplate", 16),
-        ("leggings", 15),
-        ("boots", 13),
-    ] {
-        if let Some(tier) = id.strip_suffix(part).and_then(|t| t.strip_suffix('_')) {
-            if tier == "turtle" && part == "helmet" {
-                return Some(275);
-            }
-            if tier == "copper" {
-                return Some(base * 11);
-            }
-            return ARMOR.iter().find(|(n, _)| *n == tier).map(|(_, m)| base * m);
-        }
-    }
-    Some(match id {
-        "bow" => 384,
-        "crossbow" => 465,
-        "trident" => 250,
-        "shield" => 336,
-        "fishing_rod" => 64,
-        "flint_and_steel" => 64,
-        "shears" => 238,
-        "elytra" => 432,
-        "carrot_on_a_stick" => 25,
-        "warped_fungus_on_a_stick" => 100,
-        "brush" => 64,
-        "mace" => 500,
-        "wolf_armor" => 64,
-        _ => return None,
-    })
+    crate::item_parts::max_durability(id, None)
 }
 
 /// Ticks an item can be used for in one go. `None` for items you cannot hold down.
 pub fn max_use_ticks(id: &str) -> Option<u32> {
-    Some(match id {
-        "bow" | "trident" | "shield" => 72000,
-        "crossbow" => 25,
-        "spyglass" => 1200,
-        "goat_horn" => 140,
-        "honey_bottle" => 40,
-        "dried_kelp" => 16,
-        "potion" | "milk_bucket" | "ominous_bottle" => 32,
-        "brush" => 200,
-        _ if is_food(id) => 32,
-        _ => return None,
-    })
-}
-
-fn is_food(id: &str) -> bool {
-    matches!(
-        id,
-        "apple"
-            | "golden_apple"
-            | "enchanted_golden_apple"
-            | "bread"
-            | "cooked_beef"
-            | "beef"
-            | "cooked_porkchop"
-            | "porkchop"
-            | "cooked_chicken"
-            | "chicken"
-            | "cooked_mutton"
-            | "mutton"
-            | "cooked_rabbit"
-            | "rabbit"
-            | "cooked_cod"
-            | "cod"
-            | "cooked_salmon"
-            | "salmon"
-            | "carrot"
-            | "golden_carrot"
-            | "potato"
-            | "baked_potato"
-            | "poisonous_potato"
-            | "beetroot"
-            | "melon_slice"
-            | "sweet_berries"
-            | "glow_berries"
-            | "cookie"
-            | "pumpkin_pie"
-            | "mushroom_stew"
-            | "rabbit_stew"
-            | "beetroot_soup"
-            | "suspicious_stew"
-            | "rotten_flesh"
-            | "spider_eye"
-            | "pufferfish"
-            | "tropical_fish"
-            | "chorus_fruit"
-    )
+    let id = id.strip_prefix("minecraft:").unwrap_or(id);
+    crate::item_parts::table(crate::data::item_uses::USE_TICKS, id)
 }

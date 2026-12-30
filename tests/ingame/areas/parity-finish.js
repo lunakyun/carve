@@ -84,4 +84,14 @@ t.run(async () => {
   await logged('the server holds the loot table', 'data get block 4 150 4', /LootTable.*simple_dungeon/)
   await expect('and it is taken away, loot contexts hold entities', cmd('flootoff'), ['t2:gone|', `t3:panda|${NAME}|`])
   await expect('the item of a dropped item', cmd('fitem'), ['i:3 diamond|', 'i1:emerald|'])
+
+  // ---- items in slots, worn and held ----
+  await expect('parts of an item in a slot', cmd('islot'),
+    ['s:1.5, 2 and blade|hide enchants and hide dye|', 's1:minecraft:stick|300|epic|', 's2:yes|'])
+  await logged('the server has them', `data get entity ${NAME} Inventory`, /item_model.*stick/)
+  await expect('and they are taken off again', cmd('islot2'), ['s3:0|0|<none>|1561|', 's4:yes|'])
+  await expect('colour and tooltip of a worn helmet', cmd('iwear'), ['w:#b02e26|', 'w1:yes|', 'w2:<none>|', 'w3:yes|'])
+  await expect('parts of the held item', cmd('iheld'), ['t:hide attributes|300|', 't1:yes|', 't2:yes|', 't3:yes|', 't4:0|'])
+  await expect('potion effects of an item', cmd('ipotion'), ['p:2|2|', 'p1:1|'])
+  await expect('owner and texture of a head', cmd('iskull'), [`k:${NAME}|`, 'k1:abc123|<none>|'])
 })

@@ -10,6 +10,7 @@
 use crate::compile::CondKind;
 use crate::expr::Expr;
 use crate::host::Host;
+use crate::item_parts::ModelKind;
 use crate::value::{PlayerRef, Value};
 
 /// A yes/no question the game answers about a player, entity or block.
@@ -53,6 +54,8 @@ pub enum Kind {
     AnchorsWork,
     GlowingText,
     CustomModelData,
+    /// One list of an item's model data.
+    ModelPart(ModelKind),
     Host(Check),
 }
 
@@ -169,11 +172,43 @@ pub const CONDITION_PATTERNS: &[(&str, CondKind)] = &[
         k(Kind::GlowingText, true),
     ),
     (
-        "%player% (has|have) [a] custom model data",
+        "%object% (has|have) [custom] model data floats",
+        k(Kind::ModelPart(ModelKind::Floats), false),
+    ),
+    (
+        "%object% (doesn't|does not|don't|do not) have [custom] model data floats",
+        k(Kind::ModelPart(ModelKind::Floats), true),
+    ),
+    (
+        "%object% (has|have) [custom] model data flags",
+        k(Kind::ModelPart(ModelKind::Flags), false),
+    ),
+    (
+        "%object% (doesn't|does not|don't|do not) have [custom] model data flags",
+        k(Kind::ModelPart(ModelKind::Flags), true),
+    ),
+    (
+        "%object% (has|have) [custom] model data strings",
+        k(Kind::ModelPart(ModelKind::Strings), false),
+    ),
+    (
+        "%object% (doesn't|does not|don't|do not) have [custom] model data strings",
+        k(Kind::ModelPart(ModelKind::Strings), true),
+    ),
+    (
+        "%object% (has|have) [custom] model data (colors|colours)",
+        k(Kind::ModelPart(ModelKind::Colors), false),
+    ),
+    (
+        "%object% (doesn't|does not|don't|do not) have [custom] model data (colors|colours)",
+        k(Kind::ModelPart(ModelKind::Colors), true),
+    ),
+    (
+        "%object% (has|have) [a] [custom] model data",
         k(Kind::CustomModelData, false),
     ),
     (
-        "%player% (doesn't|does not|don't|do not) have [a] custom model data",
+        "%object% (doesn't|does not|don't|do not) have [a] [custom] model data",
         k(Kind::CustomModelData, true),
     ),
     ("%location% (is|are) ringing", h(Check::BellRinging, false)),
@@ -568,6 +603,8 @@ pub fn check(kind: Kind, a: &Value, b: Option<&Value>, cancelled: bool, host: &m
             }
         }
         Kind::GlowingText => glowing_text(a, host),
+        Kind::ModelPart(part) => has_model(a, part),
+        Kind::CustomModelData if matches!(a, Value::Item { .. }) => has_model(a, ModelKind::All),
         Kind::CustomModelData => {
             let p = live_player(a, host)?;
             Some(
@@ -577,4 +614,13 @@ pub fn check(kind: Kind, a: &Value, b: Option<&Value>, cancelled: bool, host: &m
         }
         Kind::Host(c) => host.entity_check(c, a),
     }
+}
+
+/// Does an item have this kind of model data?
+fn has_model(v: &Value, kind: ModelKind) -> Option<bool> {
+    let Value::Item { id, meta, .. } = v else {
+        return None;
+    };
+    let got = crate::item_parts::read(crate::item_parts::Part::Model(kind), id, meta.as_deref());
+    Some(matches!(got, Value::List(l) if !l.is_empty()))
 }

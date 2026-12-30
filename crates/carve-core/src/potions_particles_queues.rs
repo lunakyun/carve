@@ -197,19 +197,34 @@ pub(crate) fn effect_key(v: &Value) -> Option<String> {
     }
 }
 
+/// A potion effect value, or an effect type for the usual time.
+pub(crate) fn potion_of(v: &Value) -> Option<PotionVal> {
+    if let Some(p) = potion(v) {
+        return Some(p.clone());
+    }
+    effect_of(v).map(|id| PotionVal {
+        effect: id.to_string(),
+        amplifier: 0,
+        ticks: DEFAULT_TICKS,
+        ambient: false,
+        particles: true,
+    })
+}
+
+/// The potion effects of an item or a body.
+fn effects_on(v: &Value, host: &mut dyn Host) -> Value {
+    match (v, body(v)) {
+        (Value::Item { id, meta, .. }, _) => {
+            crate::item_parts::read(crate::item_parts::Part::Effects, id, meta.as_deref())
+        }
+        (_, Some(p)) => host.potion_particle_query(Q::Effects(&p)),
+        _ => Value::None,
+    }
+}
+
 /// Give `to` a potion effect value, or an effect type for the usual time.
 pub(crate) fn give(v: &Value, to: &Value, host: &mut dyn Host) -> Result<(), String> {
-    let effect = match (potion(v), effect_of(v)) {
-        (Some(p), _) => p.clone(),
-        (None, Some(id)) => PotionVal {
-            effect: id.to_string(),
-            amplifier: 0,
-            ticks: DEFAULT_TICKS,
-            ambient: false,
-            particles: true,
-        },
-        _ => return Err(format!("'{v}' is not a potion effect")),
-    };
+    let effect = potion_of(v).ok_or_else(|| format!("'{v}' is not a potion effect"))?;
     run_effect(EOp::Apply, &[potion_value(effect), to.clone()], host)
 }
 
@@ -673,15 +688,12 @@ pub fn apply(op: Op, vals: &[Value], host: &mut dyn Host) -> Result<Value, Strin
             }
             potion_value(p)
         }
-        Op::EffectsOf => match body(a) {
-            Some(p) => host.potion_particle_query(Q::Effects(&p)),
-            None => Value::None,
-        },
+        Op::EffectsOf => effects_on(a, host),
         Op::EffectOf | Op::TierOf => {
-            let (Some(effect), Some(p)) = (effect_of(a), body(b)) else {
+            let Some(effect) = effect_of(a) else {
                 return Ok(Value::None);
             };
-            let Value::List(all) = host.potion_particle_query(Q::Effects(&p)) else {
+            let Value::List(all) = effects_on(b, host) else {
                 return Ok(Value::None);
             };
             let found = all

@@ -69,6 +69,7 @@ pub mod host;
 pub mod inventories;
 pub mod item_comps;
 pub mod item_meta;
+pub mod item_parts;
 pub mod items;
 pub mod jukebox;
 pub mod lexer;

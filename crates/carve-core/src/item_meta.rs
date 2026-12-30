@@ -576,13 +576,102 @@ fn tooltip_state(meta: Option<&ItemMeta>) -> (bool, Vec<&'static str>) {
     (s.1.contains("hide_tooltip:true"), hidden)
 }
 
+/// The `give` text of a tooltip setting; `None` when nothing is hidden.
+pub(crate) fn tooltip_text(entire: bool, hidden: &[impl AsRef<str>]) -> Option<String> {
+    if !entire && hidden.is_empty() {
+        return None;
+    }
+    let list: Vec<String> = hidden
+        .iter()
+        .map(|c| format!("\"minecraft:{}\"", c.as_ref()))
+        .collect();
+    Some(format!(
+        "{{hide_tooltip:{entire},hidden_components:[{}]}}",
+        list.join(",")
+    ))
+}
+
+fn write_tooltip(m: &mut ItemMeta, entire: bool, hidden: &[&str]) {
+    m.comps.retain(|(k, _)| k != "tooltip_display");
+    if let Some(t) = tooltip_text(entire, hidden) {
+        m.comps.push(("tooltip_display".to_string(), t));
+    }
+}
+
+/// How the tooltip settings name a component of the server's list.
+pub(crate) fn hidden_name(component: &'static str) -> &'static str {
+    ITEM_FLAGS
+        .iter()
+        .flat_map(|(_, c)| c.iter().copied())
+        .find(|c| c.replace('/', "_") == component.replace('/', "_"))
+        .unwrap_or(component)
+}
+
+fn flag_named(name: &str) -> Option<&'static (&'static str, &'static [&'static str])> {
+    let n = name.trim().to_ascii_lowercase().replace('_', " ");
+    ITEM_FLAGS.iter().find(|(f, _)| *f == n)
+}
+
+/// `hide dye and hide enchants` as names, when that is all there is.
+pub(crate) fn flag_names(toks: &[Tok]) -> Option<Vec<&'static str>> {
+    let (comps, n) = flag_list(toks, 0);
+    (n > 0 && n == toks.len()).then(|| {
+        ITEM_FLAGS
+            .iter()
+            .filter(|(_, c)| c.iter().all(|c| comps.contains(c)))
+            .map(|(f, _)| *f)
+            .collect()
+    })
+}
+
+/// The item flags an item has.
+pub(crate) fn flags_of(m: Option<&ItemMeta>) -> Vec<&'static str> {
+    let (_, hidden) = tooltip_state(m);
+    ITEM_FLAGS
+        .iter()
+        .filter(|(_, c)| c.iter().all(|c| hidden.contains(c)))
+        .map(|(f, _)| *f)
+        .collect()
+}
+
+pub(crate) fn change_flags(
+    m: &mut ItemMeta,
+    how: crate::parity::Change,
+    flags: &[Value],
+) -> Result<(), String> {
+    use crate::parity::Change;
+    let (entire, mut hidden) = tooltip_state(Some(m));
+    if matches!(how, Change::Set | Change::Reset) {
+        hidden.clear();
+    }
+    for f in flags {
+        let name = f.to_string();
+        let (_, comps) = flag_named(&name).ok_or_else(|| format!("'{name}' is not an item flag"))?;
+        hidden.retain(|c| !comps.contains(c));
+        if how != Change::Remove {
+            hidden.extend(*comps);
+        }
+    }
+    write_tooltip(m, entire, &hidden);
+    Ok(())
+}
+
 /// Apply tooltip changes to an item value. Anything else passes through.
 pub fn with_tooltip(v: Value, ops: &[TooltipOp]) -> Value {
     let Value::Item { id, count, meta } = v else {
         return v;
     };
     let mut m = meta.map(|b| *b).unwrap_or_default();
-    let (mut entire, mut hidden) = tooltip_state(Some(&m));
+    change_tooltip(&mut m, ops);
+    Value::Item {
+        id,
+        count,
+        meta: (!m.is_empty()).then(|| Box::new(m)),
+    }
+}
+
+pub(crate) fn change_tooltip(m: &mut ItemMeta, ops: &[TooltipOp]) {
+    let (mut entire, mut hidden) = tooltip_state(Some(m));
     for op in ops {
         match op {
             TooltipOp::Entire { hide } => entire = *hide,
@@ -603,19 +692,7 @@ pub fn with_tooltip(v: Value, ops: &[TooltipOp]) -> Value {
             }
         }
     }
-    m.comps.retain(|(k, _)| k != "tooltip_display");
-    if entire || !hidden.is_empty() {
-        let list: Vec<String> = hidden.iter().map(|c| format!("\"minecraft:{c}\"")).collect();
-        m.comps.push((
-            "tooltip_display".to_string(),
-            format!("{{hide_tooltip:{entire},hidden_components:[{}]}}", list.join(",")),
-        ));
-    }
-    Value::Item {
-        id,
-        count,
-        meta: (!m.is_empty()).then(|| Box::new(m)),
-    }
+    write_tooltip(m, entire, &hidden);
 }
 
 /// Is the item's tooltip (or its additional lines) shown?
@@ -624,14 +701,17 @@ pub fn tooltip_shown(v: &Value, additional: bool) -> bool {
         Value::Item { meta, .. } => meta.as_deref(),
         _ => None,
     };
+    tooltip_seen(meta, additional)
+}
+
+pub(crate) fn tooltip_seen(meta: Option<&ItemMeta>, additional: bool) -> bool {
     let (entire, hidden) = tooltip_state(meta);
     !entire && !(additional && ADDITIONAL.iter().any(|c| hidden.contains(c)))
 }
 
 /// `hide [the] [entire] tooltip of {_item}` as `set {_item} to {_item} without
-/// ... tooltip`. `Err` when the item is not a variable: rebuilding a held item
-/// would drop the data Carve does not read.
-pub fn rewrite_tooltip_effect(toks: &[Tok]) -> Option<Result<Vec<Tok>, String>> {
+/// ... tooltip`. `None` when the item is not a variable.
+pub fn rewrite_tooltip_effect(toks: &[Tok]) -> Option<Vec<Tok>> {
     let (first, rest) = toks.split_first()?;
     let without = if first.is_lit("hide") {
         true
@@ -662,7 +742,8 @@ pub fn rewrite_tooltip_effect(toks: &[Tok]) -> Option<Result<Vec<Tok>, String>> 
         // `<item>'s tooltip`
         match before {
             [t, Tok::Sym("'s")] | [t] => t,
-            _ => return Some(Err(TOOLTIP_TARGET.into())),
+            // Slots and equipment are `item_comps`'s.
+            _ => return None,
         }
     } else {
         // `the tooltip of <item>`
@@ -672,7 +753,7 @@ pub fn rewrite_tooltip_effect(toks: &[Tok]) -> Option<Result<Vec<Tok>, String>> 
         }
     };
     if !matches!(target, Tok::Var(_)) {
-        return Some(Err(TOOLTIP_TARGET.into()));
+        return None;
     }
     let mut out = vec![
         Tok::Word("set".into()),
@@ -683,10 +764,8 @@ pub fn rewrite_tooltip_effect(toks: &[Tok]) -> Option<Result<Vec<Tok>, String>> 
     ];
     out.extend(kind);
     out.push(Tok::Word("tooltip".into()));
-    Some(Ok(out))
+    Some(out)
 }
-
-const TOOLTIP_TARGET: &str = "tooltips can be changed on a variable: set {_i} to the item, hide tooltip of {_i}, then give or equip it";
 
 /// `with all flags hidden`: the item hides its enchantment, attribute and
 /// similar tooltip lines.

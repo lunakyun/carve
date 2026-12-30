@@ -802,6 +802,13 @@ fn rpos(toks: &[Tok], w: &str) -> Option<usize> {
 
 fn shape_node(toks: &[Tok], env: &Env) -> Option<Node> {
     match parse_expr(toks, env) {
+        // Only the held item: `sk_items` changes variables and slots.
+        Ok(Expr::BlockShapes(n))
+            if matches!(n.op, Op::Damage | Op::Durability)
+                && !matches!(n.args.first(), Some(Expr::Prop(crate::expr::Prop::Tool, _))) =>
+        {
+            None
+        }
         Ok(Expr::BlockShapes(n)) if n.settable() => Some(*n),
         _ => None,
     }
@@ -1495,7 +1502,7 @@ impl Engine {
                 if n.op == Op::Damage {
                     Value::Num(dmg)
                 } else {
-                    match crate::expr_item_damage_facts::max_durability(id) {
+                    match crate::item_parts::max_durability(id, meta.as_deref()) {
                         Some(max) => Value::Num((f64::from(max) - dmg).max(0.0)),
                         None => Value::None,
                     }
@@ -1735,7 +1742,8 @@ impl Engine {
                 let Some((id, _)) = host.held_item(&p) else {
                     return Ok(());
                 };
-                let max = crate::expr_item_damage_facts::max_durability(&id);
+                let mut meta = host.held_item_meta(&p).unwrap_or_default();
+                let max = crate::item_parts::max_durability(&id, Some(&meta));
                 let n = number(self, ex, host)?.unwrap_or(if t.op == Op::Damage {
                     0.0
                 } else {
@@ -1749,7 +1757,6 @@ impl Engine {
                         None => return Err(format!("{id} has no durability")),
                     }
                 };
-                let mut meta = host.held_item_meta(&p).unwrap_or_default();
                 let dmg = dmg.clamp(0.0, f64::from(max.unwrap_or(i32::MAX as u32)));
                 meta.damage = if dmg <= 0.0 { None } else { Some(dmg as u32) };
                 host.set_held_item_meta(&p, &meta);

@@ -7,7 +7,7 @@ editLink: false
 
 # Conditions
 
-Conditions go after `if`, `else if` and `while`, or on a line of their own. 201 entries. Search all of them on the [reference home](./index.md).
+Conditions go after `if`, `else if` and `while`, or on a line of their own. 213 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -85,6 +85,126 @@ Since **unreleased**
 
 ```carve
 %number% (is|are) at most %number%
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (doesn't|does not|don't|do not) have [a] [custom] model data {#object_doesn_t_does_not_don_t_do_not_have_a_custom_model_data}
+
+```carve
+%object% (doesn't|does not|don't|do not) have [a] [custom] model data
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (doesn't|does not|don't|do not) have [an] (enchantment glint (overridden|override)|overridden enchantment glint) {#object_doesn_t_does_not_don_t_do_not_have_an_enchantment_glint_overridden_override_overridden_enchantment_glint}
+
+```carve
+%object% (doesn't|does not|don't|do not) have [an] (enchantment glint (overridden|override)|overridden enchantment glint)
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (doesn't|does not|don't|do not) have [custom] model data (colors|colours) {#object_doesn_t_does_not_don_t_do_not_have_custom_model_data_colors_colours}
+
+```carve
+%object% (doesn't|does not|don't|do not) have [custom] model data (colors|colours)
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (doesn't|does not|don't|do not) have [custom] model data flags {#object_doesn_t_does_not_don_t_do_not_have_custom_model_data_flags}
+
+```carve
+%object% (doesn't|does not|don't|do not) have [custom] model data flags
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (doesn't|does not|don't|do not) have [custom] model data floats {#object_doesn_t_does_not_don_t_do_not_have_custom_model_data_floats}
+
+```carve
+%object% (doesn't|does not|don't|do not) have [custom] model data floats
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (doesn't|does not|don't|do not) have [custom] model data strings {#object_doesn_t_does_not_don_t_do_not_have_custom_model_data_strings}
+
+```carve
+%object% (doesn't|does not|don't|do not) have [custom] model data strings
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (has|have) [a] [custom] model data {#object_has_have_a_custom_model_data}
+
+```carve
+%object% (has|have) [a] [custom] model data
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (has|have) [an] (enchantment glint (overridden|override)|overridden enchantment glint) {#object_has_have_an_enchantment_glint_overridden_override_overridden_enchantment_glint}
+
+```carve
+%object% (has|have) [an] (enchantment glint (overridden|override)|overridden enchantment glint)
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (has|have) [custom] model data (colors|colours) {#object_has_have_custom_model_data_colors_colours}
+
+```carve
+%object% (has|have) [custom] model data (colors|colours)
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (has|have) [custom] model data flags {#object_has_have_custom_model_data_flags}
+
+```carve
+%object% (has|have) [custom] model data flags
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (has|have) [custom] model data floats {#object_has_have_custom_model_data_floats}
+
+```carve
+%object% (has|have) [custom] model data floats
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (has|have) [custom] model data strings {#object_has_have_custom_model_data_strings}
+
+```carve
+%object% (has|have) [custom] model data strings
 ```
 
 _No description yet._
