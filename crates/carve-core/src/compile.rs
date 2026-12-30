@@ -3410,9 +3410,11 @@ fn split_click_filters(ev: &str) -> (&str, Vec<(&'static str, String)>) {
     let mut base = ev;
     let mut filters = Vec::new();
     // Find the first ` with ` / ` on ` and split from there.
-    // `holding` and `using` are `with`.
+    // `holding` and `using` are `with`, but only for clicks: `stop using item`.
+    let click = ev.contains("click");
     let first = [" with ", " on ", " holding ", " using "]
         .iter()
+        .take(if click { 4 } else { 2 })
         .filter_map(|k| ev.find(k))
         .min();
     if let Some(i) = first {

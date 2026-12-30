@@ -209,7 +209,9 @@ fn variables_value_can_be_an_expression() {
 
 #[test]
 fn variables_errors() {
-    let e = errors_of("variables:\n    coins = 0\n");
+    // The braces may be left out, as in Skript, but the `=` may not.
+    assert!(errors_of("variables:\n    coins = 0\n").is_empty());
+    let e = errors_of("variables:\n    coins 0\n");
     assert_eq!(e[0].line, 2);
     assert!(e[0].msg.contains("{name} = value"), "{}", e[0]);
     let e = errors_of("variables:\n    {_x} = 0\n");

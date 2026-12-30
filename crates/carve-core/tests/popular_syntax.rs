@@ -187,8 +187,9 @@ fn argument_defaults() {
 
 #[test]
 fn defaults_count_as_optional() {
+    // Skript allows a needed argument after one with a default.
     let errs = errors_of("command /d <number=5> <text>:\n    trigger:\n        stop\n");
-    assert!(errs.iter().any(|e| e.msg.contains("optional")), "{errs:?}");
+    assert!(errs.is_empty(), "{errs:?}");
 }
 
 #[test]

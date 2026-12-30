@@ -36,7 +36,7 @@ Each heading below is the exact pattern Carve matches. See
 
 ### `%object% (does not|doesn't|do not|don't) exist`
 
-### `%object% (aren't|are not) set`
+### `%object% (isn't|aren't|are not) set`
 
 ```
 if {home::%player%} is set:
@@ -51,9 +51,9 @@ has no player.
 
 ## Equal and not equal
 
-### `%object% (is|=) %object%`
+### `%object% (is|are|=) %object%`
 
-### `%object% (is not|!=) %object%`
+### `%object% (is not|isn't|are not|aren't|!=) %object%`
 
 ```
 if message is "hello":

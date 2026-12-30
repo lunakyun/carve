@@ -2133,12 +2133,15 @@ impl P<'_> {
                 if let Some(off) = self.textdir_offset(n)? {
                     return Ok(off);
                 }
-                // `1 of {_item}`: that item, this many of it.
+                // `1 of {_item}`: that item, this many of it. Not the number in
+                // `slot 4 of {_gui}` or `element 2 of {x::*}`.
+                let alone = self.pos < 2 || self.toks.get(self.pos - 2).is_some_and(|t| t.is_lit("("));
                 if self.pos + 1 >= self.toks.len() {
                     self.hit_end.set(true);
                 }
-                if self.is_word(0, "of")
-                    && matches!(self.toks.get(self.pos + 1), Some(Tok::Var(_)))
+                if alone
+                    && self.is_word(0, "of")
+                    && matches!(self.toks.get(self.pos + 1), Some(Tok::Var(v)) if !v.ends_with("::*"))
                     && n >= 1.0
                     && n.fract() == 0.0
                     && n <= 6400.0
