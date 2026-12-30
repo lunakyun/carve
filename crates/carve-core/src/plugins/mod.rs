@@ -7,6 +7,7 @@
 //! left alone for a few seconds.
 
 mod general;
+pub mod perms;
 mod pie;
 
 use std::collections::{HashMap, HashSet};
@@ -42,6 +43,7 @@ pub(crate) struct State {
     /// Plugin name -> do not ask before this time.
     missing: HashMap<String, u64>,
     pie: pie::State,
+    perms: perms::State,
     /// Script lines that already logged a warning.
     warned: HashSet<(Arc<str>, usize)>,
 }
@@ -57,23 +59,34 @@ impl State {
 pub enum PExpr {
     /// `reply of plugin %text% to %text%`
     Reply(Expr, Expr),
+    /// `primary group of %player%`, or with `true` `groups of %player%`.
+    Groups(Expr, bool),
 }
 
 impl PExpr {
     pub fn ty(&self) -> Ty {
         match self {
-            PExpr::Reply(..) => Ty::Text,
+            PExpr::Reply(..) | PExpr::Groups(_, false) => Ty::Text,
+            PExpr::Groups(_, true) => Ty::List,
         }
     }
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub enum PCond {}
+pub enum PCond {
+    /// `%player% is in group %text%`; `true` when negated.
+    InGroup(Expr, Expr, bool),
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum PEff {
     /// `send plugin message %text% to %text%`
     Send(Expr, Expr),
+}
+
+/// `%player%'s group`, `%player%'s groups`.
+pub(crate) fn groups(who: Expr, list: bool) -> Expr {
+    Expr::Plugin(Box::new(PExpr::Groups(who, list)))
 }
 
 fn lit(toks: &[Tok], i: usize, w: &str) -> bool {
@@ -88,11 +101,14 @@ pub(crate) fn parse_word(
     env: &Env,
     lw: &str,
 ) -> Result<Option<(Expr, usize)>, String> {
-    general::parse_word(toks, pos, env, lw)
+    if let Some(found) = general::parse_word(toks, pos, env, lw)? {
+        return Ok(Some(found));
+    }
+    perms::parse_word(toks, pos, env, lw)
 }
 
-pub(crate) fn parse_cond(_toks: &[Tok], _env: &Env) -> Option<Cond> {
-    None
+pub(crate) fn parse_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
+    perms::parse_cond(toks, env)
 }
 
 pub(crate) fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
@@ -227,16 +243,22 @@ impl Engine {
         self.charge(crate::engine::PLUGIN_COST)?;
         match e {
             PExpr::Reply(plugin, text) => self.general_reply(plugin, text, ex, host),
+            PExpr::Groups(who, list) => self.perms_groups(who, *list, ex, host),
         }
     }
 
     pub(crate) fn plugin_check(
         &mut self,
         c: &PCond,
-        _ex: &mut Exec,
-        _host: &mut dyn Host,
+        ex: &mut Exec,
+        host: &mut dyn Host,
     ) -> Result<bool, String> {
-        match *c {}
+        self.charge(crate::engine::PLUGIN_COST)?;
+        let (hit, negate) = match c {
+            PCond::InGroup(who, group, negate) => (self.perms_in_group(who, group, ex, host)?, *negate),
+        };
+        // A question nobody can answer is false, negated or not.
+        Ok(hit.is_some_and(|h| h != negate))
     }
 
     pub(crate) fn plugin_effect(

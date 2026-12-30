@@ -852,6 +852,7 @@ impl Engine {
     /// Take the settings of `config.sk` (on load and reload).
     pub fn apply_config(&mut self, config: &crate::config::Config) {
         self.set_economy_mode(config.economy);
+        self.set_prefix_mode(config.prefixes);
         self.feed.enabled = config.errors_to_ops;
         self.uuid_names = config.uuid_names;
         crate::value::set_display(config.number_accuracy, &config.date_format);

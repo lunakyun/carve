@@ -1716,7 +1716,8 @@ impl Cx<'_> {
             return Some((LoopSrc::Items(ListSrc::One(e)), LoopKind::List));
         }
         // `loop blocks in radius 3 of player:`, `loop ender chest of player:`
-        if let Ok(e @ (Expr::BlockShapes(_) | Expr::Custom(_))) = parse_expr(&toks, &self.env)
+        if let Ok(e @ (Expr::BlockShapes(_) | Expr::Custom(_) | Expr::Plugin(_))) =
+            parse_expr(&toks, &self.env)
             && e.ty(&self.env) == Ty::List
         {
             return Some((LoopSrc::Items(ListSrc::One(e)), LoopKind::List));

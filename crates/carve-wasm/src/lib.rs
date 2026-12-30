@@ -2809,6 +2809,9 @@ impl EventAccess for PlayerChatEvent {
             return;
         }
         let uuid = uuid::to_string(d.player.get_id());
+        if !plugins::carve_affixes() {
+            return;
+        }
         let prefix = saved_row("prefix", &uuid).unwrap_or_default();
         let suffix = saved_row("suffix", &uuid).unwrap_or_default();
         let name = d.player.get_name();
@@ -4175,6 +4178,12 @@ fn tick(server: Server) {
                 hs: &mut st.hs,
             },
         );
+        if now % plugins::CHECK_AFFIXES_TICKS == 0 {
+            plugins::set_carve_affixes(st.engine.carve_affixes(&mut TickHost {
+                inner: &mut *host,
+                hs: &mut st.hs,
+            }));
+        }
         errors = error_chat(&server, st);
         // One transaction per tick, and only when something changed.
         store_flush(st.engine.persist_due(now * 50));
@@ -4200,10 +4209,12 @@ fn tick(server: Server) {
 fn fire_load(server: &Server) {
     plugins::forget_warnings();
     with_state(server, None, |st, host| {
-        st.engine.pie_register(&mut TickHost {
+        let th = &mut TickHost {
             inner: &mut *host,
             hs: &mut st.hs,
-        });
+        };
+        st.engine.pie_register(th);
+        plugins::set_carve_affixes(st.engine.carve_affixes(th));
         if st.engine.table().has_event(EventKind::Load) {
             let mut th = TickHost {
                 inner: host,

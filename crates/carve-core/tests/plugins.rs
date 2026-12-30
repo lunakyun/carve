@@ -1,6 +1,7 @@
 //! Other plugins over IPC, against a fake that answers with the JSON of the
 //! published protocols.
 
+use carve_core::plugins::perms::PrefixMode;
 use carve_core::*;
 use std::collections::HashMap;
 
@@ -84,6 +85,12 @@ impl Host for Mock {
             }
         }
         Err(PluginError::Refused("unsupported op".into()))
+    }
+    fn saved_get(&mut self, namespace: &str, _: &str) -> Option<String> {
+        Some(format!("own-{namespace}"))
+    }
+    fn saved_set(&mut self, namespace: &str, _: &str, value: Option<&str>) {
+        self.sent.push(format!("saved {namespace} {value:?}"));
     }
     fn plugin_send(&mut self, plugin: &str, message: Vec<u8>) {
         self.later
@@ -363,4 +370,96 @@ fn a_waiting_message_that_would_loop_back_is_not_sent() {
     let mut e = engine("send reply of plugin \"PumpkinPIE\" to \"{\"\"op\"\":\"\"ping\"\"}\"");
     let mut m = Mock::default().with("PumpkinPIE", "ping", "pong");
     assert_eq!(run(&mut e, &mut m), ["pong"]);
+}
+
+const INFO: &str = r#"{"ok":true,"name":"Steve","rank":"admin","rank_display":"Admin","prefix":"[A] ","suffix":"","groups":["admin","default"],"meta":{},"weight":10}"#;
+
+fn perms() -> Mock {
+    Mock::default()
+        .with(
+            "pumboperms",
+            "hello",
+            r#"{"ok":true,"plugin":"PumboPerms","version":"1","protocol":1}"#,
+        )
+        .with("pumboperms", "info", INFO)
+}
+
+const GROUPS: &str = "send \"%player's group% %primary group of player% %group of player%\"
+send \"%groups of player%\"
+loop player's groups:
+    send loop-value
+if player is in group \"Default\":
+    send \"in\"
+if player isn't in the permission group \"vip\":
+    send \"not vip\"";
+
+#[test]
+fn groups_come_from_pumboperms_and_are_cached_a_second() {
+    let mut e = engine(GROUPS);
+    let mut m = perms();
+    assert_eq!(
+        run(&mut e, &mut m),
+        [
+            "admin admin admin",
+            "admin and default",
+            "admin",
+            "default",
+            "in",
+            "not vip"
+        ]
+    );
+    assert_eq!(m.asked.len(), 1, "{:?}", m.asked);
+    let request: serde_json::Value = serde_json::from_str(&m.asked[0].1).unwrap();
+    assert_eq!(
+        request,
+        serde_json::json!({"op": "info", "uuid": STEVE, "world": "world"})
+    );
+    m.now += 1_000;
+    run(&mut e, &mut m);
+    assert_eq!(m.asked.len(), 2);
+}
+
+#[test]
+fn without_pumboperms_groups_are_none_and_conditions_false() {
+    let mut e = engine(GROUPS);
+    let mut m = Mock::default();
+    assert_eq!(run(&mut e, &mut m), ["<none> <none> <none>", "<none>"]);
+    assert_eq!(m.asked.len(), 1);
+    assert!(m.logs.is_empty(), "{:?}", m.logs);
+    for broken in [r#"{"ok":false,"error":"bad uuid"}"#, "nonsense"] {
+        let mut e = engine(GROUPS);
+        let mut m = Mock::default().with("pumboperms", "info", broken);
+        assert_eq!(run(&mut e, &mut m), ["<none> <none> <none>", "<none>"]);
+        assert!(!m.logs.is_empty());
+    }
+}
+
+const PREFIX: &str = "send \"%player's prefix%|%suffix of player%\"
+set player's prefix to \"x\"
+send \"done\"";
+
+#[test]
+fn the_prefix_setting_says_where_prefixes_come_from() {
+    let go = |mode: PrefixMode, mut m: Mock| {
+        let mut e = engine(PREFIX);
+        e.set_prefix_mode(mode);
+        let out = run(&mut e, &mut m);
+        (out, m.logs.join("\n"))
+    };
+    let own = ["own-prefix|own-suffix", "saved prefix Some(\"x\")", "done"];
+    assert_eq!(go(PrefixMode::Carve, perms()).0, own);
+    assert_eq!(go(PrefixMode::Auto, Mock::default()).0, own);
+    for mode in [PrefixMode::PumboPerms, PrefixMode::Auto] {
+        let (out, log) = go(mode, perms());
+        assert_eq!(out[0], "[A] |");
+        assert!(!out.iter().any(|l| l.starts_with("saved")), "{out:?}");
+        assert!(log.contains("/pp"), "{log}");
+    }
+    let (out, _) = go(PrefixMode::PumboPerms, Mock::default());
+    assert_eq!(out[0], "<none>|<none>");
+    let (c, warnings) = carve_core::config::Config::parse("prefixes: pumboperms");
+    assert_eq!(c.prefixes, PrefixMode::PumboPerms);
+    assert!(warnings.is_empty());
+    assert_eq!(carve_core::config::Config::default().prefixes, PrefixMode::Carve);
+    assert_eq!(carve_core::config::Config::parse("prefixes: x").1.len(), 1);
 }

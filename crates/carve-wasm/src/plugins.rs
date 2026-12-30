@@ -1,6 +1,7 @@
 //! Carrying messages to the plugins of `carve_core::plugins`.
 
 use std::collections::BTreeSet;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use carve_core::PluginError;
@@ -12,6 +13,20 @@ use crate::{WasmHost, plog};
 
 /// Script lines whose queued message already failed once.
 static WARNED: Mutex<BTreeSet<(Arc<str>, usize, String)>> = Mutex::new(BTreeSet::new());
+
+/// How often `prefixes: auto` looks for PumboPerms again.
+pub(crate) const CHECK_AFFIXES_TICKS: u64 = 100;
+
+/// Whether chat shows Carve's own prefixes (not so when PumboPerms has them).
+static CARVE_AFFIXES: AtomicBool = AtomicBool::new(true);
+
+pub(crate) fn carve_affixes() -> bool {
+    CARVE_AFFIXES.load(Ordering::Relaxed)
+}
+
+pub(crate) fn set_carve_affixes(on: bool) {
+    CARVE_AFFIXES.store(on, Ordering::Relaxed);
+}
 
 /// Forget the warnings: the scripts were loaded again.
 pub(crate) fn forget_warnings() {

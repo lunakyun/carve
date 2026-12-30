@@ -19,6 +19,12 @@ allow ops to use effect commands: false
 #   auto    PVault when it is installed, else Carve's own
 economy: carve
 
+# Where player prefixes and suffixes come from:
+#   carve       set by scripts, saved by Carve
+#   pumboperms  the PumboPerms plugin (scripts can only read them: use /pp)
+#   auto        PumboPerms when it is installed, else Carve's own
+prefixes: carve
+
 # Players with carve:admin also get script errors in chat (the console always
 # gets them all).
 send errors to ops: true
@@ -36,6 +42,7 @@ date format: default
 use player UUIDs in variable names: false
 ";
 
+use crate::plugins::perms::PrefixMode;
 use crate::pvault::EcoMode;
 use crate::time_dates::DEFAULT_FORMAT;
 use crate::value::DEFAULT_ACCURACY;
@@ -46,6 +53,7 @@ pub struct Config {
     pub effect_token: String,
     pub ops_effect_commands: bool,
     pub economy: EcoMode,
+    pub prefixes: PrefixMode,
     pub errors_to_ops: bool,
     pub number_accuracy: u8,
     pub date_format: String,
@@ -59,6 +67,7 @@ impl Default for Config {
             effect_token: "!".into(),
             ops_effect_commands: false,
             economy: EcoMode::Carve,
+            prefixes: PrefixMode::Carve,
             errors_to_ops: true,
             number_accuracy: DEFAULT_ACCURACY,
             date_format: DEFAULT_FORMAT.into(),
@@ -113,6 +122,12 @@ impl Config {
                     "pvault" => c.economy = EcoMode::PVault,
                     "auto" => c.economy = EcoMode::Auto,
                     _ => bad("use carve, pvault or auto"),
+                },
+                "prefixes" => match value.to_ascii_lowercase().as_str() {
+                    "carve" => c.prefixes = PrefixMode::Carve,
+                    "pumboperms" => c.prefixes = PrefixMode::PumboPerms,
+                    "auto" => c.prefixes = PrefixMode::Auto,
+                    _ => bad("use carve, pumboperms or auto"),
                 },
                 "send errors to ops" => match flag {
                     Some(b) => c.errors_to_ops = b,

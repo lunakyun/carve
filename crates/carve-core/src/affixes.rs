@@ -150,6 +150,7 @@ impl Engine {
         ex: &mut Exec,
         host: &mut dyn Host,
     ) -> Result<(), String> {
+        self.affix_locked(host)?;
         let who = self.eval(&f.who, ex, host)?;
         let text = match &f.value {
             Some(e) => clean(&self.text(e, ex, host)?),

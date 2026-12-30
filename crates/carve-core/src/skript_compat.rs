@@ -298,11 +298,16 @@ impl Engine {
                     return Ok(Value::None);
                 };
                 let who = self.eval(a, ex, host)?;
-                let which = if n.op == Op::Prefix { "prefix" } else { "suffix" };
-                let text = match self.affix_owner(&who, host) {
-                    Some(uuid) => host.saved_get(which, &uuid),
-                    None => None,
+                let which = if n.op == Op::Prefix {
+                    crate::affixes::Affix::Prefix
+                } else {
+                    crate::affixes::Affix::Suffix
                 };
+                let uuid = self.affix_owner(&who, host);
+                if let Some(v) = uuid.as_ref().and_then(|u| self.perms_affix(which, u, ex, host)) {
+                    return Ok(v);
+                }
+                let text = uuid.and_then(|u| host.saved_get(which.name(), &u));
                 Value::Text(text.unwrap_or_default())
             }
             Op::CurrentInput => Value::Text(self.tab.as_ref().map_or_else(String::new, |t| t.input.clone())),
@@ -346,6 +351,17 @@ impl P<'_> {
             "prefix" | "suffix" => {
                 let op = if lw == "prefix" { Op::Prefix } else { Op::Suffix };
                 Some((node(op, vec![e.clone()]), 1))
+            }
+            "group" | "groups"
+                if matches!(e.ty(self.env), crate::expr::Ty::Player | crate::expr::Ty::Object) =>
+            {
+                Some((crate::plugins::groups(e.clone(), lw == "groups"), 1))
+            }
+            "primary"
+                if self.compat_lit(2, "group")
+                    && matches!(e.ty(self.env), crate::expr::Ty::Player | crate::expr::Ty::Object) =>
+            {
+                Some((crate::plugins::groups(e.clone(), false), 2))
             }
             "offhand" | "off" => {
                 let skip = usize::from(lw == "off" && self.compat_lit(2, "hand"));
