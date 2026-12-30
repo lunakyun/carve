@@ -529,6 +529,10 @@ pub fn check(kind: Kind, a: &Value, b: Option<&Value>, host: &mut dyn Host) -> O
             }
         }
         Equip(flag) => {
+            // A component value or an item with a changed component; else the type's default.
+            if let Some(e) = crate::equip_values::component(a) {
+                return Some(e.flags & flag != 0);
+            }
             let id = item_id(a)?;
             Some(equippable(&id).is_some_and(|f| f & flag != 0))
         }

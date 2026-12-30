@@ -4,6 +4,7 @@
 use crate::compile::{Cond, Effect};
 use crate::damage_source::{self as ds, Src, SrcCond, SrcFx};
 use crate::engine::{Engine, Exec};
+use crate::equip_values::{self as eq, EqExpr, EqFx};
 use crate::expr::{Env, Expr, P, Ty};
 use crate::host::Host;
 use crate::lexer::Tok;
@@ -12,6 +13,7 @@ use crate::value::Value;
 #[derive(Debug, Clone, PartialEq)]
 pub enum VExpr {
     Source(Src),
+    Equip(EqExpr),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -22,12 +24,14 @@ pub enum VCond {
 #[derive(Debug, Clone, PartialEq)]
 pub enum VFx {
     Source(SrcFx),
+    Equip(EqFx),
 }
 
 impl VExpr {
     pub fn ty(&self) -> Ty {
         match self {
-            VExpr::Source(_) => Ty::Object,
+            VExpr::Equip(EqExpr::Part(eq::Part::Entities, _)) => Ty::List,
+            VExpr::Source(_) | VExpr::Equip(_) => Ty::Object,
         }
     }
 }
@@ -37,7 +41,10 @@ fn expr(v: VExpr) -> Expr {
 }
 
 pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
-    ds::parse_effect(toks, env)
+    if let Some(e) = ds::parse_effect(toks, env)? {
+        return Ok(Some(e));
+    }
+    eq::parse_effect(toks, env)
 }
 
 pub fn parse_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
@@ -77,6 +84,9 @@ impl P<'_> {
             }
             _ => {}
         }
+        if let Some(e) = self.equip_head(lw)? {
+            return Ok(Some(e));
+        }
         for (a, b, part) in ds::PARTS {
             if lw == *a && self.words_at(self.pos, &[b, "of"]) {
                 self.pos += 2;
@@ -112,6 +122,18 @@ impl P<'_> {
     /// `x's causing entity`.
     pub(crate) fn vals_post(&mut self, mut e: Expr) -> Result<Expr, String> {
         while self.word_at(self.pos, "'s") {
+            if let Some((part, n)) = eq::part_at(self.toks, self.pos + 1) {
+                self.pos += 1 + n;
+                e = expr(VExpr::Equip(EqExpr::Part(part, e)));
+                continue;
+            }
+            if self.words_at(self.pos + 1, &["equippable"]) {
+                self.pos += 2;
+                self.pos +=
+                    usize::from(self.word_at(self.pos, "component") || self.word_at(self.pos, "components"));
+                e = expr(VExpr::Equip(EqExpr::Of(e)));
+                continue;
+            }
             let Some((_, _, part)) = ds::PARTS
                 .iter()
                 .find(|(a, b, _)| self.words_at(self.pos + 1, &[a, b]))
@@ -122,6 +144,53 @@ impl P<'_> {
             e = expr(VExpr::Source(Src::Part(*part, e)));
         }
         Ok(e)
+    }
+
+    fn equip_head(&mut self, lw: &str) -> Result<Option<Expr>, String> {
+        let start = self.pos - 1;
+        if matches!(
+            lw,
+            "a" | "an" | "blank" | "empty" | "equippable" | "equipped" | "item" | "component"
+        ) && self.pos + 3 > self.toks.len()
+        {
+            self.hit_end.set(true);
+        }
+        // `a blank equippable component`
+        let at = start + usize::from(matches!(lw, "a" | "an"));
+        if (self.word_at(at, "blank") || self.word_at(at, "empty"))
+            && self.words_at(at + 1, &["equippable", "component"])
+        {
+            self.pos = at + 3;
+            return Ok(Some(expr(VExpr::Equip(EqExpr::Blank))));
+        }
+        // `equippable component of x`, `[item] component copy of x`
+        let copy = start + usize::from(lw == "item");
+        let of = if lw == "equippable"
+            && (self.word_at(self.pos, "component") || self.word_at(self.pos, "components"))
+            && self.word_at(self.pos + 1, "of")
+        {
+            Some(self.pos + 2)
+        } else if self.word_at(copy, "component")
+            && (self.word_at(copy + 1, "copy") || self.word_at(copy + 1, "copies"))
+            && self.word_at(copy + 2, "of")
+        {
+            Some(copy + 3)
+        } else {
+            None
+        };
+        if let Some(of) = of {
+            self.pos = of;
+            let v = self.primary()?;
+            return Ok(Some(expr(VExpr::Equip(EqExpr::Of(v)))));
+        }
+        if let Some((part, n)) = eq::part_at(self.toks, start)
+            && self.word_at(start + n, "of")
+        {
+            self.pos = start + n + 1;
+            let v = self.primary()?;
+            return Ok(Some(expr(VExpr::Equip(EqExpr::Part(part, v)))));
+        }
+        Ok(None)
     }
 }
 
@@ -135,6 +204,7 @@ impl Engine {
     ) -> Result<Value, String> {
         match v {
             VExpr::Source(s) => self.source_eval(s, ex, host),
+            VExpr::Equip(q) => self.equip_eval(q, ex, host),
         }
     }
 
@@ -157,6 +227,7 @@ impl Engine {
     pub(crate) fn vals_effect(&mut self, f: &VFx, ex: &mut Exec, host: &mut dyn Host) -> Result<(), String> {
         match f {
             VFx::Source(f) => self.source_effect(f, ex, host),
+            VFx::Equip(f) => self.equip_effect(f, ex, host),
         }
     }
 }

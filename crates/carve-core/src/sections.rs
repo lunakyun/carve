@@ -80,6 +80,9 @@ pub(crate) fn section(cx: &mut Cx, l: &Line, lower: &str) -> bool {
     if crate::damage_source::section(cx, l) {
         return true;
     }
+    if crate::equip_values::section(cx, l) {
+        return true;
+    }
     if crate::gui::section(cx, l) {
         return true;
     }

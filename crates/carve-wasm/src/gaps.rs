@@ -103,6 +103,7 @@ fn stored_component(key: &str) -> Option<DataComponent> {
         "unbreakable" => DataComponent::Unbreakable,
         "custom_model_data" => DataComponent::CustomModelData,
         "potion_contents" => DataComponent::PotionContents,
+        "equippable" => DataComponent::Equippable,
         _ => return None,
     })
 }

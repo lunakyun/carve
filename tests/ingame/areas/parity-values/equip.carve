@@ -1,0 +1,68 @@
+command /ehat:
+    trigger:
+        set {_i} to stick
+        set the equipment slot of {_i} to head
+        set the equip sound of {_i} to "block.note_block.pling"
+        set the camera overlay of {_i} to "carve:over"
+        set the equipped model id of {_i} to "carve:model"
+        give {_i} to player
+
+command /eread:
+    trigger:
+        send "e:%equipment slot of player's tool%|%equip sound of player's tool%|%camera overlay of player's tool%|%equipped model id of player's tool%" to player
+
+command /enoswap:
+    trigger:
+        set {_i} to diamond helmet
+        make {_i} not swap equipment
+        give {_i} to player
+
+command /esoft:
+    trigger:
+        set {_i} to diamond helmet
+        make {_i} not lose durability when injured
+        give {_i} to player
+
+command /ehard:
+    trigger:
+        set {_i} to diamond helmet
+        set the equip sound of {_i} to "block.anvil.land"
+        give {_i} to player
+
+command /ewear:
+    trigger:
+        send "e:head %helmet of player%" to player
+
+command /ewearing:
+    trigger:
+        send "e:damage %damage of helmet of player%" to player
+
+command /ehurt:
+    trigger:
+        damage player by 2 using a custom damage source with damage type cactus
+
+command /emob:
+    trigger:
+        set {_i} to stick
+        set the equipment slot of {_i} to head
+        set the allowed entities of {_i} to "husk"
+        set the shear sound of {_i} to "block.anvil.land"
+        allow {_i} to be equipped on entities
+        allow {_i} to be sheared off
+        give {_i} to player
+
+command /etool:
+    trigger:
+        make player's tool not swap equipment
+        if player's tool can't swap equipment:
+            send "e:swap off" to player
+
+command /edisp <text>:
+    trigger:
+        set {_i} to diamond helmet
+        if arg-1 is "no":
+            make {_i} not dispensable
+        give {_i} to player
+
+on item damage:
+    broadcast "e:wear %damaged item%"

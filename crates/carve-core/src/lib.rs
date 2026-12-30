@@ -36,6 +36,7 @@ pub mod engine;
 pub mod entities;
 pub mod entity_block_properties;
 pub mod entity_names;
+pub mod equip_values;
 pub mod error;
 pub mod error_feed;
 pub mod events_blocks_players;

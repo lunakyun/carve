@@ -34,3 +34,30 @@ built.
 **Limit:** Pumpkin only lets a plugin choose the damage *type* of a hit.
 The entities and location of a custom source can be read back from the value,
 but the game does not see them.
+
+## Equippable components
+
+The component that makes an item wearable, on item values and on
+`player's tool`:
+
+```
+command /crown:
+    trigger:
+        set {_i} to stick
+        set the equipment slot of {_i} to head
+        set the equip sound of {_i} to "block.note_block.pling"
+        make {_i} not swap equipment
+        give {_i} to player
+```
+
+- Parts, readable and settable: `equipment slot`, `equip sound`, `shear sound`,
+  `equipped model id`, `camera overlay`, `allowed entities`.
+- Effects: `allow`/`prevent ... to be dispensed`, `from being equipped onto
+  entities`, `from being sheared off`, `from swapping equipment`, and
+  `make ... lose durability when injured` (each also with `make ... not`).
+- `equippable component of x`, `item component copy of x`, and
+  `a blank equippable component` with a section of `set the ... to ...` lines.
+
+**Limits:** changes work on an item in a variable and on `player's tool`, not
+directly on worn armour slots. A [custom item](custom-items.md) keeps the
+component of its definition.

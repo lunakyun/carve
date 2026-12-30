@@ -29,6 +29,9 @@ custom items, vehicle damage and the `player_health` placeholder.
 
 ### Added
 
+- Equippable component values: slot, sounds, model, camera overlay, allowed
+  entities and the five flags, readable and settable on item values and
+  `player's tool`; `a blank equippable component`, `item component copy`.
 - Damage sources: `damage source` in `on damage`, `a custom damage source`,
   its type, causing and direct entity, locations and food exhaustion, `scales
   with difficulty`, `was indirectly caused`, and `damage x by n using y`.

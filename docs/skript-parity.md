@@ -299,11 +299,11 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Entity Despawn — `despawn`, `remove` or `delete` an entity
 - 🟡 Entity Visibility (players only: `hide p from q`, `reveal p to q`)
 - 🟡 Equip — `equip <entity> with <up to 4 items>`, `make <entity> wear ...` for players and mobs; no `unequip`
-- ⛔ Equippable Component - Dispense (no equippable component events) — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
-- ⛔ Equippable Component - Equip On Entities (no equippable component events) — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
-- ⛔ Equippable Component - Lose Durability (no equippable component events) — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
-- ⛔ Equippable Component - Shear Off (no equippable component events) — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
-- ⛔ Equippable Component - Swap Equipment (no equippable component events) — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ✅ Equippable Component - Dispense — `allow/prevent ... to be dispensed`, on an item variable or `player's tool`; verified in-game with a dispenser
+- ✅ Equippable Component - Equip On Entities — `allow ... to be equipped onto entities`, on an item variable or `player's tool`; verified in-game by right-clicking a husk
+- ✅ Equippable Component - Lose Durability — `make ... lose durability when injured` (or `not`), on an item variable or `player's tool`; verified in-game
+- ✅ Equippable Component - Shear Off — `allow/prevent ... (to be|from being) sheared off`, on an item variable or `player's tool`; verified in-game with shears
+- ✅ Equippable Component - Swap Equipment — `make ... (not) swap equipment`, on an item variable or `player's tool`; verified in-game
 - ✅ Exit — `exit loop`, `exit trigger`, `exit 2 loops`, `exit 2 sections` (`if` and loop sections), `exit all sections`, `stop`
 - ✅ Expand/Shrink World Border — diameter or radius, `by`/`to`, `over <time>`
 - ✅ Explode Creeper — ignite, stop ignition, instantly explode
@@ -646,7 +646,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Beehive Honey Level — `[max] [beehive] honey level of <block>` (set, add, remove, reset, clamped to 0 to 5; read from the block-state property)
 - ⛔ Beehive Target Flower — the plugin API has no beehive flower data
 - ✅ Biome — `biome at {loc}`, `biome of player`: a text like `birch_forest`
-- ⛔ Blank Equippable Component — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) makes an item wearable
+- ✅ Blank Equippable Component — `a blank equippable component`, with a section that sets its parts
 - ✅ Block ⭐ — `block at <loc>`, `block below player`
 - ✅ Block Break Speed — `break speed of %block% [for %player%]`; checked in game. No possessive form
 - ✅ Block Data — `block data of <block>` as text like `oak_log[axis=z]` (a snapshot); set it to change the block state. A block value itself is live and reads as its type (Skript prints `'stone' at x, y, z in world ...`)
@@ -760,13 +760,13 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Entity Sound — the plugin API cannot read an entity's sounds
 - ⛔ Entity Storage Entity Count — bee hives and nests are not in the plugin API
 - 🟡 Entity/Player/World from UUID — `player from uuid "..."` for online players; worlds and other entities cannot be looked up by UUID
-- ⛔ Equippable Component — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
-- ⛔ Equippable Component - Allowed Entities — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
-- ⛔ Equippable Component - Camera Overlay — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
-- ⛔ Equippable Component - Equip Sound — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
-- ⛔ Equippable Component - Equipment Slot — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
-- ⛔ Equippable Component - Model — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
-- ⛔ Equippable Component - Shear Sound — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ✅ Equippable Component — `equippable component of <item>`; set it on an item variable or `player's tool` (not on worn armour slots)
+- ✅ Equippable Component - Allowed Entities — read, set, reset on an item variable or `player's tool`; verified in-game
+- ✅ Equippable Component - Camera Overlay — read, set, reset on an item variable or `player's tool`; verified in-game that the client gets it
+- ✅ Equippable Component - Equip Sound — read, set, reset on an item variable or `player's tool`; verified in-game
+- ✅ Equippable Component - Equipment Slot — read, set, reset on an item variable or `player's tool`; verified in-game
+- ✅ Equippable Component - Model — `equipped model id of`, read, set, reset on an item variable or `player's tool`; verified in-game that the client gets it
+- ✅ Equippable Component - Shear Sound — read, set, reset on an item variable or `player's tool`; verified in-game
 - 🟡 Exact Item — `exact item of <item>`; items carry no metadata here, so it returns the item as is
 - ✅ Except — `{a::*} except {b::*}`, also `except "x"`
 - ✅ Exhaustion — `exhaustion of player`; set, add, remove
@@ -841,7 +841,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ IP — `ip of player`
 - ✅ Item — `2 diamonds`, `diamond sword named "x"`
 - ✅ Item Amount — `item amount of <item>` (read only)
-- ⛔ Item Component - Copy — Skript's only item component is equippable, and Pumpkin's `get-components` returns only the changes made to a stack, not an item's default components (pumpkin-plugin-host/src/item_stack.rs), so there is nothing to copy from a plain item
+- ✅ Item Component - Copy — `item component copy of` an item or component (equippable is Skript's only item component)
 - ✅ Item Cooldown — `cooldown of <item> for <player>`, `set`/`reset cooldown of ...`
 - ✅ Item Display Transform — read and set, verified in-game
 - ✅ Item Enchantments — `enchantments of x`
@@ -1262,7 +1262,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Entity Type — a named value: plain words or `"text" parsed as entity type`; compares with text; usable as a function parameter type
 - 🟡 Entity Type with Amount — a function parameter type; written in place as `spawn 3 zombies`, no value of its own
 - ✅ Equipment Slot — a named value: plain words or `"text" parsed as equipment slot`; compares with text; usable as a function parameter type
-- ⛔ Equippable Components — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) sets the slot only
+- ✅ Equippable Components — a value (see Expressions); usable as a function parameter type
 - 🟡 Executable — a function parameter type only; functions are called by name, there is no function value
 - 🟡 Experience ⭐ — works as a function parameter type (no extra checks); no value of its own
 - ⛔ Firework Effect — firework effects are not in the plugin API
