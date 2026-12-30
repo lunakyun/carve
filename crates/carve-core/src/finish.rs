@@ -271,7 +271,12 @@ fn target(toks: &[Tok], env: &Env) -> Result<Option<(Prop, Expr)>, String> {
     if let Some((prop, n)) = name_at(toks, 0)
         && toks.get(n).is_some_and(|t| t.is_lit("of"))
     {
-        let of = parse_expr(toks.get(n + 1..).unwrap_or_default(), env)?;
+        let of = match parse_expr(toks.get(n + 1..).unwrap_or_default(), env) {
+            Ok(of) => of,
+            // Teams and boss bars have a colour too, in their own modules.
+            Err(_) if prop == Prop::Color => return Ok(None),
+            Err(e) => return Err(e),
+        };
         return Ok(fits(prop, &of, env).then_some((prop, of)));
     }
     let Some(s) = toks.iter().rposition(|t| t.is_lit("'s")) else {
