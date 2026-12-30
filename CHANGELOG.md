@@ -100,6 +100,8 @@ custom items, vehicle damage and the `player_health` placeholder.
 
 ### Fixed
 
+- The server no longer hangs when a script removes, deletes or kills an entity
+  that has a passenger.
 - An empty `if` directly followed by `else` no longer stops the script.
 
 - `set chat format to` reached nobody when the chat came from a Java player

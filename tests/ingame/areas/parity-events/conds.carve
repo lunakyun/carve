@@ -62,6 +62,36 @@ command /cride:
             send "r-saddled|"
         remove entity vehicle of player
 
+on dismount:
+    broadcast "off|"
+
+# Each of these once locked the server: it asks the plugin about the dismount.
+command /cgone:
+    trigger:
+        loop 3 times:
+            spawn a pig at location(3.5, 150, 3.5)
+            set {_p} to last spawned entity
+            spawn a chicken at location(3.5, 151, 3.5)
+            set {_c} to last spawned entity
+            wait 5 ticks
+            make {_c} ride {_p}
+            wait 5 ticks
+            if {_c} is riding {_p}:
+                location of {_p} is set
+                send "gone-on%loop-number%|"
+            if loop-number is 1:
+                remove entity {_p}
+            else if loop-number is 2:
+                delete entity {_p}
+            else:
+                kill {_p}
+            wait 40 ticks
+            if location of {_p} is not set:
+                send "gone-%loop-number%|"
+            if location of {_c} is set:
+                send "gone-rider%loop-number%|"
+            remove entity {_c}
+
 command /cloot:
     trigger:
         set block at location(4, 150, 4) to chest

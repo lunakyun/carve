@@ -85,7 +85,7 @@ command /asound:
 
 command /ashoot:
     trigger:
-        spawn a zombie at location(0.5, 150, 4)
+        spawn a husk at location(0.5, 150, 4)
         set {target} to last spawned entity
         wait 10 ticks
         shoot an arrow at speed 2
@@ -98,7 +98,7 @@ command /ashoot:
             if y velocity of event-entity > 0.3:
                 send "s2:up|"
 
-on damage of zombie:
+on damage of husk:
     if attacker is a player:
         send "s0:%attacker%|" to all players
 
