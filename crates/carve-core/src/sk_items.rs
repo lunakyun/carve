@@ -517,7 +517,10 @@ pub(crate) fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, St
             let mut rest = body.get(with + 1..).unwrap_or_default();
             // `with sharpness at level 3`
             let mut level = None;
-            if let Some(at) = rest.windows(2).position(|w| w[0].is_lit("at") && w[1].is_lit("level")) {
+            if let Some(at) = rest
+                .windows(2)
+                .position(|w| w[0].is_lit("at") && w[1].is_lit("level"))
+            {
                 level = expr_all(rest.get(at + 2..).unwrap_or_default(), env);
                 if level.is_none() {
                     return Err("expected a number after 'at level'".into());
@@ -563,7 +566,16 @@ impl P<'_> {
         // A span that stops inside one of these forms may still grow into it.
         if matches!(
             lw,
-            "random" | "item" | "off" | "offhand" | "main" | "held" | "helmet" | "chestplate" | "leggings" | "boots"
+            "random"
+                | "item"
+                | "off"
+                | "offhand"
+                | "main"
+                | "held"
+                | "helmet"
+                | "chestplate"
+                | "leggings"
+                | "boots"
         ) && self.toks.len() < start + 7
         {
             self.hit_end.set(true);
@@ -630,8 +642,9 @@ impl P<'_> {
                 }
                 match self.primary() {
                     // `of player's tool` is the NBT expression's.
-                    Ok(e) if !matches!(e, Expr::Prop(crate::expr::Prop::Tool, _))
-                        && matches!(e.ty(self.env), Ty::Item | Ty::Object) =>
+                    Ok(e)
+                        if !matches!(e, Expr::Prop(crate::expr::Prop::Tool, _))
+                            && matches!(e.ty(self.env), Ty::Item | Ty::Object) =>
                     {
                         Ok(Some(node(SkExpr::ModelDataOf(e))))
                     }
@@ -708,8 +721,7 @@ impl P<'_> {
             while end < self.toks.len() && !lit(end, "'s") {
                 end += 1;
             }
-            let who = expr_all(self.toks.get(start + 2..end)?, self.env)
-                .filter(|w| player_like(w, self.env));
+            let who = expr_all(self.toks.get(start + 2..end)?, self.env).filter(|w| player_like(w, self.env));
             let tail: (Option<Option<u8>>, usize) = if lit(end + 1, "off") && lit(end + 2, "hand") {
                 (Some(Some(40)), 3)
             } else if lit(end + 1, "offhand") {
@@ -919,8 +931,8 @@ pub fn changed(item: Value, prop: ItemProp, op: ChangeOp, args: &[Value]) -> Res
                 args
             };
             for v in lines(specs) {
-                let (id, own) = crate::item_meta::split_spec(&v)
-                    .ok_or_else(|| format!("'{v}' is not an enchantment"))?;
+                let (id, own) =
+                    crate::item_meta::split_spec(&v).ok_or_else(|| format!("'{v}' is not an enchantment"))?;
                 let level = level.map_or(own.max(1), |l| l.clamp(1.0, 255.0) as u32);
                 m.enchant(&id, level);
             }
@@ -936,7 +948,12 @@ pub fn changed(item: Value, prop: ItemProp, op: ChangeOp, args: &[Value]) -> Res
 
 impl Engine {
     #[inline(never)]
-    pub(crate) fn sk_expr(&mut self, e: &SkExpr, ex: &mut Exec, host: &mut dyn Host) -> Result<Value, String> {
+    pub(crate) fn sk_expr(
+        &mut self,
+        e: &SkExpr,
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<Value, String> {
         Ok(match e {
             SkExpr::Count(n, item) => {
                 let n = self.num(n, ex, host)?;
@@ -964,17 +981,17 @@ impl Engine {
                     .and_then(|m| {
                         let (k, v) = m.comps.iter().find(|(k, _)| k == "custom_model_data")?;
                         let bytes = stored_bytes(k, v)?;
-                        crate::skbee_nbt::ItemComp::CustomModelData.decode(&bytes).as_num()
+                        crate::skbee_nbt::ItemComp::CustomModelData
+                            .decode(&bytes)
+                            .as_num()
                     })
                     .map_or(Value::None, Value::Num),
                 _ => Value::None,
             },
             SkExpr::WaterBottle => {
                 let mut m = ItemMeta::default();
-                m.comps.push((
-                    "potion_contents".into(),
-                    "{potion:\"minecraft:water\"}".into(),
-                ));
+                m.comps
+                    .push(("potion_contents".into(), "{potion:\"minecraft:water\"}".into()));
                 Value::Item {
                     id: "potion".into(),
                     count: 1,
@@ -1021,7 +1038,11 @@ pub fn stored_bytes(key: &str, text: &str) -> Option<Vec<u8>> {
     match key {
         "unbreakable" => Some(Vec::new()),
         "custom_model_data" => {
-            let n: f64 = text.strip_prefix("{floats:[")?.strip_suffix("f]}")?.parse().ok()?;
+            let n: f64 = text
+                .strip_prefix("{floats:[")?
+                .strip_suffix("f]}")?
+                .parse()
+                .ok()?;
             let comp = crate::skbee_nbt::ItemComp::CustomModelData;
             comp.encode(&Value::Num(n)).ok().flatten()
         }
@@ -1035,7 +1056,9 @@ pub fn stored_text(key: &str, bytes: &[u8]) -> Option<String> {
     match key {
         "unbreakable" => Some("{}".into()),
         "custom_model_data" => {
-            let n = crate::skbee_nbt::ItemComp::CustomModelData.decode(bytes).as_num()?;
+            let n = crate::skbee_nbt::ItemComp::CustomModelData
+                .decode(bytes)
+                .as_num()?;
             Some(format!("{{floats:[{n}f]}}"))
         }
         "potion_contents" if bytes == WATER_BYTES => Some(WATER.into()),

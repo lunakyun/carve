@@ -105,7 +105,10 @@ impl P<'_> {
     fn toward(&mut self) -> Result<Option<Expr>, String> {
         let save = self.pos;
         let mut dist = Expr::Num(1.0);
-        if matches!(self.toks.get(self.pos), Some(Tok::Num(_) | Tok::Var(_) | Tok::Sym("("))) {
+        if matches!(
+            self.toks.get(self.pos),
+            Some(Tok::Num(_) | Tok::Var(_) | Tok::Sym("("))
+        ) {
             // A number is read alone, so the direction after it stays.
             let read = match self.toks.get(self.pos) {
                 Some(Tok::Num(n)) => {
@@ -122,7 +125,10 @@ impl P<'_> {
                     return Ok(None);
                 }
             }
-            if ["block", "blocks", "meter", "meters"].iter().any(|w| self.sw_lit(0, w)) {
+            if ["block", "blocks", "meter", "meters"]
+                .iter()
+                .any(|w| self.sw_lit(0, w))
+            {
                 self.pos += 1;
             }
         }
@@ -225,8 +231,10 @@ impl P<'_> {
             }
             "block" => {
                 // `block below player` is the older block expression.
-                if !matches!(self.toks.get(self.pos), Some(Tok::Num(_) | Tok::Var(_) | Tok::Sym("(")))
-                    && !matches!(direction_at(self.toks, self.pos), Some((TextOp::Facing(..), _)))
+                if !matches!(
+                    self.toks.get(self.pos),
+                    Some(Tok::Num(_) | Tok::Var(_) | Tok::Sym("("))
+                ) && !matches!(direction_at(self.toks, self.pos), Some((TextOp::Facing(..), _)))
                 {
                     return Ok(None);
                 }
@@ -437,13 +445,7 @@ impl Engine {
                         rot = Some((yaw, pitch));
                     }
                 }
-                Value::Location {
-                    x,
-                    y,
-                    z,
-                    world,
-                    rot,
-                }
+                Value::Location { x, y, z, world, rot }
             }
             WorldExpr::Title(inv) => match self.eval(inv, ex, host)? {
                 Value::Inventory(v) => Value::Text(v.title),

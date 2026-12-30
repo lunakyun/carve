@@ -22,6 +22,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Changed `barter drops` now change what the piglin throws.
 - `set {_i}'s name to "x"` renames an item kept in a variable (it did nothing).
 - `send` and `action bar` accept a list of players.
+- An item read from an inventory slot keeps its name, lore and enchantments.
+- `set {_x} to string tag "a" of nbt of player's tool` (and the other typed
+  tags) loads.
 
 ### Added
 
@@ -39,6 +42,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - World wordings: `block 1 below player`, `location 2 above player`,
   `location at (0, 64, 0) "world"`, `~` and `offset by`, `x-coord of` (get and
   change), `player's yaw`, and the name of a player's or a GUI's inventory.
+- `custom model data of` any item, lore lines from variables and functions,
+  `custom nbt of`, `displayname`, `complete command`, `break event-block`,
+  `delete all dropped items` and `set the spawn point of world`.
 
 - `config.sk` settings `send errors to ops` (on by default: players with
   `carve:admin` get script errors in chat), `number accuracy` and `date format`

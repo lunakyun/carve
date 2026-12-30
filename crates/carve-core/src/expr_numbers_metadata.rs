@@ -235,7 +235,9 @@ pub fn parse_word(toks: &[Tok], pos: usize, env: &Env, lw: &str) -> Result<Optio
             };
             // `metadata "k" of p`, `metadata value "k"`, `metadata tag "k"`.
             let tagged = ["value", "tag", "values", "tags"].iter().any(|w| is(toks, at, w));
-            if !tagged && !(kind == DataKind::Metadata && matches!(toks.get(at), Some(Tok::Str(_) | Tok::Var(_)))) {
+            if !tagged
+                && !(kind == DataKind::Metadata && matches!(toks.get(at), Some(Tok::Str(_) | Tok::Var(_))))
+            {
                 return Ok(None);
             }
             let (key, p) = sub(at + usize::from(tagged))?;

@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 238 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 239 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -249,6 +249,22 @@ on chat:
 ```
 
 Since **0.1.0** · Guide: [effects](../syntax/effects.md)
+
+## Change a coordinate {#change-coordinates}
+
+```carve
+set (x-coord|y-coord|z-coord|yaw|pitch) of (%location%|%player%) to %number%
+add %number% to (x-coord|y-coord|z-coord|yaw|pitch) of (%location%|%player%)
+```
+
+Changes one coordinate of a location in a variable, or moves a player.
+
+```carve
+set {_l} to location of player
+add 2 to y-coord of {_l}
+```
+
+Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
 
 ## Change a coordinate {#coordinate_effects}
 

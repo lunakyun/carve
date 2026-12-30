@@ -130,9 +130,7 @@ fn send(t: &[Tok], env: &Env) -> Option<Vec<Effect>> {
             let plain = lit(t, 0, "send")
                 && text.len() == 1
                 && to.len() == 1
-                && to
-                    .iter()
-                    .all(|e| matches!(e.ty(env), Ty::Player | Ty::Object));
+                && to.iter().all(|e| matches!(e.ty(env), Ty::Player | Ty::Object));
             return (!plain).then(|| sends(text, Some(to)));
         }
     }
@@ -158,7 +156,10 @@ fn sound(t: &[Tok], env: &Env) -> Option<Effect> {
         return None;
     }
     let body = t.get(i + 1..)?;
-    let marks = top(body, &["to", "for", "at", "with", "and", "volume", "pitch", "from"]);
+    let marks = top(
+        body,
+        &["to", "for", "at", "with", "and", "volume", "pitch", "from"],
+    );
     let first = *marks.first()?;
     let name = expr(body.get(..first)?, env).filter(|e| Ty::Text.accepts(e.ty(env)))?;
     let mut out = PlaySound {
@@ -172,7 +173,9 @@ fn sound(t: &[Tok], env: &Env) -> Option<Effect> {
     while k < body.len() {
         let t = body.get(k)?;
         // `with`, `at`, `and` in front of `volume` and `pitch`.
-        if t.is_lit("with") || t.is_lit("and") || (t.is_lit("at") && (lit(body, k + 1, "volume") || lit(body, k + 1, "pitch")))
+        if t.is_lit("with")
+            || t.is_lit("and")
+            || (t.is_lit("at") && (lit(body, k + 1, "volume") || lit(body, k + 1, "pitch")))
         {
             k += 1;
             continue;
@@ -225,7 +228,10 @@ fn title(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
     // Who comes before the word `title`.
     let mut who: Vec<Tok> = Vec::new();
     let is_head = |k: usize| {
-        lit(t, k, "title") || lit(t, k, "subtitle") || lit(t, k, "actionbar") || (lit(t, k, "action") && lit(t, k + 1, "bar"))
+        lit(t, k, "title")
+            || lit(t, k, "subtitle")
+            || lit(t, k, "actionbar")
+            || (lit(t, k, "action") && lit(t, k + 1, "bar"))
     };
     if !is_head(i) {
         let at = (i + 1..t.len().min(i + 8)).find(|k| is_head(*k))?;
@@ -259,7 +265,8 @@ fn title(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
         .iter()
         .copied()
         .find(|m| {
-            !(lit(body, *m, "with") && lit(body, m + 1, "subtitle")) && expr(body.get(..*m).unwrap_or_default(), env).is_some()
+            !(lit(body, *m, "with") && lit(body, m + 1, "subtitle"))
+                && expr(body.get(..*m).unwrap_or_default(), env).is_some()
                 || (lit(body, *m, "for") || lit(body, *m, "to"))
         })
         .unwrap_or(body.len());
@@ -311,9 +318,11 @@ fn tab_list(t: &[Tok]) -> Option<Vec<Tok>> {
     let who: Vec<Tok> = head
         .iter()
         .filter(|x| {
-            !["the", "tab", "tablist", "list", "header", "footer", "of", "for", "'s"]
-                .iter()
-                .any(|w| x.is_lit(w))
+            ![
+                "the", "tab", "tablist", "list", "header", "footer", "of", "for", "'s",
+            ]
+            .iter()
+            .any(|w| x.is_lit(w))
         })
         .cloned()
         .collect();
@@ -460,9 +469,9 @@ fn max_health(t: &[Tok]) -> Option<Vec<Tok>> {
         *out.get_mut(m)? = word("max");
         return Some(max_health(&out).unwrap_or(out));
     }
-    let h = t
-        .windows(3)
-        .position(|w| w[0].is_lit("'s") && (w[1].is_lit("max") || w[1].is_lit("maximum")) && w[2].is_lit("health"))?;
+    let h = t.windows(3).position(|w| {
+        w[0].is_lit("'s") && (w[1].is_lit("max") || w[1].is_lit("maximum")) && w[2].is_lit("health")
+    })?;
     let to = (h + 3..t.len()).find(|i| lit(t, *i, "to"))?;
     if to != h + 3 {
         return None;
@@ -509,8 +518,10 @@ pub(crate) fn parse_effect(t: &[Tok], env: &Env) -> Result<Option<Rewrite>, Stri
         return Ok(None);
     };
     let first = first.to_ascii_lowercase();
-    if matches!(first.as_str(), "set" | "delete" | "clear" | "reset" | "kill" | "add" | "remove")
-        && let Some(line) = metadata(t)
+    if matches!(
+        first.as_str(),
+        "set" | "delete" | "clear" | "reset" | "kill" | "add" | "remove"
+    ) && let Some(line) = metadata(t)
     {
         return Ok(Some(Rewrite::Line(line)));
     }
@@ -535,7 +546,10 @@ pub(crate) fn parse_effect(t: &[Tok], env: &Env) -> Result<Option<Rewrite>, Stri
         "damage" | "heal" => hearts(t).map(Rewrite::Line),
         "replace" => replace(t, env)?,
         "set" => {
-            if let Some(line) = tab_list(t).or_else(|| max_health(t)).or_else(|| world_spawn(t, env)) {
+            if let Some(line) = tab_list(t)
+                .or_else(|| max_health(t))
+                .or_else(|| world_spawn(t, env))
+            {
                 Some(Rewrite::Line(line))
             } else if lit(t, 1, "loop-block") && lit(t, 2, "to") {
                 let mut line = words("set block at");

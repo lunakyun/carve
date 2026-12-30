@@ -2741,6 +2741,20 @@
     },
     {
       "category": "effect",
+      "description": "Changes one coordinate of a location in a variable, or moves a player.",
+      "example": "set {_l} to location of player\nadd 2 to y-coord of {_l}",
+      "id": "change-coordinates",
+      "name": "Change a coordinate",
+      "page": "syntax/skript-wordings",
+      "patterns": [
+        "set (x-coord|y-coord|z-coord|yaw|pitch) of (%location%|%player%) to %number%",
+        "add %number% to (x-coord|y-coord|z-coord|yaw|pitch) of (%location%|%player%)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Changes one axis of a location kept in a variable (`subtract` works too).",
       "example": "set {_l} to location of player\nadd 1 to y-coordinate of {_l}",
       "id": "coordinate_effects",
@@ -9962,6 +9976,20 @@
     },
     {
       "category": "expression",
+      "description": "The title of an inventory, a GUI or the menu a player has open.",
+      "example": "send \"%name of player's inventory%\" to player",
+      "id": "inventory-name",
+      "name": "Inventory name",
+      "page": "syntax/skript-wordings",
+      "patterns": [
+        "[inventory] name of %player%'s [current] inventory",
+        "%inventory%'s [inventory] name"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Rows and slots of a chest inventory value, the players who have it open, and its holder (always none for chests made by scripts).",
       "example": "set {_g} to chest inventory with 3 rows named \"Shop\"\nsend \"%rows of {_g}%\"",
       "id": "inventory_rows",
@@ -10190,6 +10218,35 @@
         "location at %number%, %number%, %number% [in %world%]",
         "location of %player%",
         "%player%'s location"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "A location from three numbers, or one moved by a vector.",
+      "example": "set {_l} to location at (0, 64, 0) in world \"world\"",
+      "id": "location-at",
+      "name": "Location at coordinates",
+      "page": "syntax/skript-wordings",
+      "patterns": [
+        "location at (%number%, %number%, %number%) [in [world] %text%]",
+        "%location% (~|offset by) %vector%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "A location or block next to another one.",
+      "example": "set {_l} to location 2 above player",
+      "id": "directed-location",
+      "name": "Location in a direction",
+      "page": "syntax/skript-wordings",
+      "patterns": [
+        "[location] %number% [blocks] (above|below) %location%",
+        "block %number% (above|below) %location%",
+        "[location] [%number% [blocks]] (in front of|behind|left of|right of) %location%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -11070,6 +11127,22 @@
       "page": "syntax/list-literals",
       "patterns": [
         "(size|amount|count|number) of %list%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "A count of an item, a kind of item, a water bottle or an unbreakable item.",
+      "example": "set {_i} to 3 of stone",
+      "id": "skript-item-forms",
+      "name": "Skript item forms",
+      "page": "syntax/skript-wordings",
+      "patterns": [
+        "%number% of %item%",
+        "any %item%",
+        "water bottle",
+        "unbreakable %item%"
       ],
       "since": "unreleased",
       "source": "hand"

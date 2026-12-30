@@ -1287,7 +1287,9 @@ impl P<'_> {
                     match self.toks.get(self.pos + 1) {
                         Some(Tok::Str(_) | Tok::Var(_)) => true,
                         Some(Tok::Word(w)) => {
-                            ["uncolored", "colored", "formatted"].iter().any(|c| w.eq_ignore_ascii_case(c))
+                            ["uncolored", "colored", "formatted"]
+                                .iter()
+                                .any(|c| w.eq_ignore_ascii_case(c))
                                 || matches!(self.toks.get(self.pos + 2), Some(Tok::Sym("(")))
                         }
                         _ => false,
@@ -2334,6 +2336,16 @@ impl P<'_> {
                         None => self.pos = save,
                     }
                 }
+                // `string tag "a" of x`: a span that stops inside it may grow.
+                if self.toks.len() <= self.pos + 4
+                    && [
+                        "nbt", "tag", "string", "int", "byte", "short", "long", "float", "double", "boolean",
+                        "compound", "list", "custom",
+                    ]
+                    .contains(&lw.as_str())
+                {
+                    self.hit_end.set(true);
+                }
                 if let Some(h) = crate::skbee_nbt::head(self.toks, self.pos - 1) {
                     self.pos = h.after;
                     if self.pos >= self.toks.len() {
@@ -2950,9 +2962,9 @@ impl P<'_> {
                     }
                     "location" | "position" | "world" | "uuid" | "tool" | "health" | "gamemode" | "x"
                     | "y" | "z" | "held" | "level" | "xp" | "exp" | "experience" | "balance" | "money"
-                    | "x-coord" | "x-coords" | "x-coordinate" | "x-coordinates"
-                    | "y-coord" | "y-coords" | "y-coordinate" | "y-coordinates"
-                    | "z-coord" | "z-coords" | "z-coordinate" | "z-coordinates"
+                    | "x-coord" | "x-coords" | "x-coordinate" | "x-coordinates" | "y-coord" | "y-coords"
+                    | "y-coordinate" | "y-coordinates" | "z-coord" | "z-coords" | "z-coordinate"
+                    | "z-coordinates"
                         if matches!(self.peek(), Some(t) if t.is_lit("of") || t.is_lit("item")) =>
                     {
                         let prop = Prop::from_word(&lw).ok_or("unknown property")?;

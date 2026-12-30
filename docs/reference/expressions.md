@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 210 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 214 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1482,6 +1482,21 @@ on inventory click:
 
 Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
 
+## Inventory name {#inventory-name}
+
+```carve
+[inventory] name of %player%'s [current] inventory
+%inventory%'s [inventory] name
+```
+
+The title of an inventory, a GUI or the menu a player has open.
+
+```carve
+send "%name of player's inventory%" to player
+```
+
+Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
+
 ## Inventory rows, slots, holder and viewers {#inventory_rows}
 
 ```carve
@@ -1736,6 +1751,37 @@ set {spawn} to location of player
 ```
 
 Since **unreleased** · Guide: [types](../syntax/types.md)
+
+## Location at coordinates {#location-at}
+
+```carve
+location at (%number%, %number%, %number%) [in [world] %text%]
+%location% (~|offset by) %vector%
+```
+
+A location from three numbers, or one moved by a vector.
+
+```carve
+set {_l} to location at (0, 64, 0) in world "world"
+```
+
+Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
+
+## Location in a direction {#directed-location}
+
+```carve
+[location] %number% [blocks] (above|below) %location%
+block %number% (above|below) %location%
+[location] [%number% [blocks]] (in front of|behind|left of|right of) %location%
+```
+
+A location or block next to another one.
+
+```carve
+set {_l} to location 2 above player
+```
+
+Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
 
 ## Location with yaw and pitch {#facing_location}
 
@@ -2708,6 +2754,23 @@ send "%size of {warps::*}% warps" to player
 ```
 
 Since **unreleased** · Guide: [list-literals](../syntax/list-literals.md)
+
+## Skript item forms {#skript-item-forms}
+
+```carve
+%number% of %item%
+any %item%
+water bottle
+unbreakable %item%
+```
+
+A count of an item, a kind of item, a water bottle or an unbreakable item.
+
+```carve
+set {_i} to 3 of stone
+```
+
+Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
 
 ## Slot index {#c6_slot_index}
 
