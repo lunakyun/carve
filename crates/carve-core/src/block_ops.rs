@@ -64,8 +64,15 @@ pub fn direction(word: &str) -> Option<(i32, i32, i32)> {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum BlockFx {
-    Set { at: Expr, to: Expr },
-    Break(Expr),
+    Set {
+        at: Expr,
+        to: Expr,
+    },
+    /// `break <block> [naturally] [using <tool>]`.
+    Break {
+        at: Expr,
+        using: Option<Expr>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -120,11 +127,26 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
             {
                 return Ok(None);
             }
+            let (rest, using) = match rest.iter().position(|t| t.is_lit("using")) {
+                Some(i) => (&rest[..i], Some(&rest[i + 1..])),
+                None => (rest, None),
+            };
+            let rest = match rest.split_last() {
+                Some((last, head)) if last.is_lit("naturally") => head,
+                _ => rest,
+            };
             let at = parse_expr(rest, env)?;
             if !is_block_expr(&at) {
                 return Ok(None);
             }
-            Ok(Some(Effect::Block(Box::new(BlockFx::Break(at)))))
+            let using = using.map(|t| parse_expr(t, env)).transpose()?;
+            if using
+                .as_ref()
+                .is_some_and(|u| !matches!(u.ty(env), Ty::Item | Ty::Object))
+            {
+                return Err("break needs an item after 'using', like diamond pickaxe".into());
+            }
+            Ok(Some(Effect::Block(Box::new(BlockFx::Break { at, using }))))
         }
         _ => Ok(None),
     }
@@ -302,10 +324,14 @@ impl Engine {
                     None => host.log(LogLevel::Warn, "set block: no block at that place"),
                 }
             }
-            BlockFx::Break(at) => {
+            BlockFx::Break { at, using } => {
                 let target = self.eval(at, ex, host)?;
+                let tool = match using {
+                    Some(u) => Some(self.eval(u, ex, host)?).filter(|t| matches!(t, Value::Item { .. })),
+                    None => None,
+                };
                 match self.block_pos(&target, ex, host) {
-                    Some(p) => host.break_block(&p),
+                    Some(p) => host.break_block(&p, tool.as_ref()),
                     None => host.log(LogLevel::Warn, "break block: no block at that place"),
                 }
             }

@@ -3665,9 +3665,9 @@ pub const DOCS: &[Doc] = &[
         "Break block",
         NEXT,
         "syntax/blocks",
-        &["(break|destroy) %block%"],
-        "Breaks a block and updates its neighbours. No drops.",
-        "break targeted block of player",
+        &["(break|destroy) %block% [naturally] [using %item%]"],
+        "Breaks a block and drops what it gives when mined. `using` picks the tool: a stick gets nothing from stone. To remove a block without drops, `set` it to air.",
+        "break targeted block of player using diamond pickaxe",
     ),
     doc(
         Ef,

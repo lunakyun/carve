@@ -7,6 +7,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+
+- `break block` drops items, like in Skript, and takes `naturally` and
+  `using <tool>`. Use `set block at x to air` to remove a block without drops.
+
 ### Fixed
 
 - `isn't`, `aren't` and `are` work in comparisons.

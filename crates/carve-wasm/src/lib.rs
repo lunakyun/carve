@@ -1048,7 +1048,8 @@ impl WasmHost<'_> {
         }
     }
 
-    fn break_block(&mut self, at: &BlockPos) {
+    fn break_block(&mut self, at: &BlockPos, tool: Option<&Value>) {
+        let tool = tool.and_then(gaps::stack_of);
         if let Some(w) = self.block_world(at) {
             let flags = BlockFlags::NOTIFY_NEIGHBORS | BlockFlags::NOTIFY_LISTENERS;
             let pos = WitPos {
@@ -1059,7 +1060,7 @@ impl WasmHost<'_> {
             self.pending_blocks.retain(|(p, _)| p != at);
             self.pending_blocks.push((at.clone(), "air".to_string()));
             defer(move || async move {
-                w.set_block_by_name(pos, "minecraft:air".to_string(), flags).await;
+                w.break_block_naturally(pos, tool, true, flags).await;
             });
         }
     }
@@ -2209,7 +2210,7 @@ impl Host for TickHost<'_, '_> {
         set_fire(p: &PlayerRef, ticks: i32);
         block_type(at: &BlockPos) -> Option<String>;
         set_block(at: &BlockPos, id: &str);
-        break_block(at: &BlockPos);
+        break_block(at: &BlockPos, tool: Option<&Value>);
         targeted_block(p: &PlayerRef, max: f64) -> Option<BlockPos>;
         open_chest(p: &PlayerRef, rows: u8, title: &str);
         menu_title(p: &PlayerRef) -> Option<String>;

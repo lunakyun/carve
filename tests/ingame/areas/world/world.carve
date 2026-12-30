@@ -49,6 +49,22 @@ command /wbreak:
         destroy block at location(4, 102, 4)
         send "w:broken %type of block at location(4, 101, 4)%" to player
 
+command /wdrops:
+    trigger:
+        set {_l} to location(12, 101, 12)
+        set block at {_l} to stone
+        wait 3 ticks
+        set {_0} to size of all entities in radius 5 of {_l}
+        break block at {_l} using stick
+        wait 6 ticks
+        set {_1} to size of all entities in radius 5 of {_l}
+        set block at {_l} to stone
+        wait 3 ticks
+        break block at {_l} naturally
+        wait 6 ticks
+        set {_2} to size of all entities in radius 5 of {_l}
+        send "w:drops %{_1} - {_0}% %{_2} - {_1}% %type of block at {_l}%" to player
+
 command /wfloor:
     trigger:
         set block below player to emerald block

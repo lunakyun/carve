@@ -8,6 +8,7 @@ use carve_core::*;
 #[derive(Default)]
 struct Mock {
     blocks: HashMap<(i32, i32, i32), String>,
+    tools: Vec<Option<String>>,
     msgs: Vec<String>,
     logs: Vec<(LogLevel, String)>,
 }
@@ -66,7 +67,8 @@ impl Host for Mock {
     fn set_block(&mut self, at: &BlockPos, id: &str) {
         self.blocks.insert((at.x, at.y, at.z), id.to_string());
     }
-    fn break_block(&mut self, at: &BlockPos) {
+    fn break_block(&mut self, at: &BlockPos, tool: Option<&Value>) {
+        self.tools.push(tool.map(ToString::to_string));
         self.blocks.insert((at.x, at.y, at.z), "air".into());
     }
     fn targeted_block(&mut self, _p: &PlayerRef, _max: f64) -> Option<BlockPos> {
@@ -248,6 +250,17 @@ fn break_block() {
     assert_eq!(h.blocks.get(&(10, 5, 10)).map(String::as_str), Some("air"));
     let h = run("destroy targeted block of player");
     assert_eq!(h.blocks.get(&(3, 70, 4)).map(String::as_str), Some("air"));
+    let h = run(
+        "break block at location(10, 5, 10) naturally\nbreak block at location(10, 5, 10) naturally using diamond pickaxe\nbreak block at location(10, 5, 10) using a stick",
+    );
+    assert_eq!(
+        h.tools,
+        vec![
+            None,
+            Some("diamond pickaxe".to_string()),
+            Some("stick".to_string())
+        ]
+    );
 }
 
 #[test]

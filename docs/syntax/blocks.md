@@ -40,7 +40,7 @@ if type of block at {_spot} is stone:
 | Syntax | What it does |
 |---|---|
 | `set <block> to <type>` | Place a block. `<block>` is any form above. |
-| `break <block>` | Break the block. Also `destroy <block>`. |
+| `break <block> [naturally] [using <tool>]` | Break the block and drop its items. Also `destroy <block>`. |
 
 ```
 set block at location at 0, 64, 0 to oak planks
@@ -68,7 +68,9 @@ The condition is false when the block cannot be read.
 
 - Reading, setting and targeting use the plugin API directly (`get-block`,
   `set-block-by-name`, `ray-trace-block`).
-- `break` removes the block and updates neighbours. It does not drop items.
+- `break` drops what the block gives when mined with the right tool. With
+  `using stick` you get what that tool gives (nothing from stone). To remove a
+  block without drops, set it to `air`.
 - On a host without those calls, `set` and `break` fall back to the
   `/setblock` command (in the current world only). Reading blocks and
   `targeted block` then give nothing.
@@ -76,5 +78,4 @@ The condition is false when the block cannot be read.
 ## Not supported yet
 
 - Block data (`facing`, `waterlogged`), block hardness, drops of a block.
-- `break event-block`: `clicked block` has no position yet.
 - Entity types in `type of`.

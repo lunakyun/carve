@@ -92,6 +92,8 @@ t.run(async () => {
   const air2 = await waitBlock(4, 102, 4, (b) => b.block === 'air', 3000, since)
   t.check('destroy block sends air', !!air2)
   t.check('type of a broken block is air', /air$/.test(broken || ''), broken || 'no reply')
+  const drops = await run('wdrops', 'drops')
+  t.check('break block drops items, but nothing from stone with a stick', /drops 0 1 air$/.test(drops || ''), drops || 'no reply')
 
   since = Date.now()
   const floor = await run('wfloor', 'floor')

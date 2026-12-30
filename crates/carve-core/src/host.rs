@@ -761,8 +761,9 @@ pub trait Host {
         self.execute_command(&format!("setblock {} {} {} minecraft:{id}", at.x, at.y, at.z));
     }
 
-    /// Break the block like a player would. The default runs `/setblock ... destroy`.
-    fn break_block(&mut self, at: &BlockPos) {
+    /// Break the block and drop what it gives when mined with `tool` (`None`:
+    /// with the right tool). The default runs `/setblock ... destroy`.
+    fn break_block(&mut self, at: &BlockPos, _tool: Option<&crate::Value>) {
         self.execute_command(&format!(
             "setblock {} {} {} minecraft:air destroy",
             at.x, at.y, at.z

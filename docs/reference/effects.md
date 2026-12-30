@@ -163,13 +163,13 @@ Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entit
 ## Break block {#break_block}
 
 ```carve
-(break|destroy) %block%
+(break|destroy) %block% [naturally] [using %item%]
 ```
 
-Breaks a block and updates its neighbours. No drops.
+Breaks a block and drops what it gives when mined. `using` picks the tool: a stick gets nothing from stone. To remove a block without drops, `set` it to air.
 
 ```carve
-break targeted block of player
+break targeted block of player using diamond pickaxe
 ```
 
 Since **unreleased** · Guide: [blocks](../syntax/blocks.md)
