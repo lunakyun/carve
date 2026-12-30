@@ -1,0 +1,30 @@
+on damage:
+    set {_s} to damage source
+    if damage type of {_s} is "generic_kill":
+        stop
+    broadcast "ds:%damage type of {_s}%:%food exhaustion of {_s}%"
+    if {_s} was indirectly caused:
+        broadcast "ds:indirect"
+    else:
+        broadcast "ds:direct"
+    if {_s} does scale damage with difficulty:
+        broadcast "ds:scales"
+    if causing entity of {_s} is set:
+        broadcast "ds:causing %causing entity of {_s}% direct %direct entity of {_s}%"
+    if source location of {_s} is set:
+        broadcast "ds:has location"
+
+command /dzap:
+    trigger:
+        set {_s} to a custom damage source:
+            set the damage type to magic
+        send "d:built %damage type of {_s}%" to player
+        damage player by 2 using {_s}
+
+command /dfall:
+    trigger:
+        damage player by 1 with a custom damage source with damage type fall
+
+command /dpig:
+    trigger:
+        damage all pigs by 1 using a custom damage source with damage type lava

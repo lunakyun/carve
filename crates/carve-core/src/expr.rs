@@ -94,6 +94,8 @@ pub struct VarRef {
 pub enum Expr {
     /// GUIs and the values of a GUI click (see `gui`).
     Gui(Box<crate::gui::GuiExpr>),
+    /// Value syntax (`vals`).
+    Vals(Box<crate::vals::VExpr>),
     /// An addon's expression (see `addons`).
     Addon(Box<crate::addons::Call>),
     /// `event-<name>` inside an addon's event.
@@ -515,6 +517,7 @@ impl Expr {
             Expr::Util(f, _) if f.returns_number() => Ty::Number,
             Expr::Util(..) => Ty::Text,
             Expr::TextDirections(w) => w.op.ty(&w.args, env),
+            Expr::Vals(v) => v.ty(),
             Expr::Indices(_) => Ty::Text,
             Expr::Date(op, _) => match op {
                 DateOp::Now | DateOp::FromUnix => Ty::Date,
@@ -918,6 +921,7 @@ impl P<'_> {
         e = self.shape_post(e)?;
         e = self.quat_post(e)?;
         e = self.parity_post(e)?;
+        e = self.vals_post(e)?;
         // `5 minutes ago`, `2 hours later`
         if let Some(Tok::Word(w)) = self.toks.get(self.pos)
             && (w.eq_ignore_ascii_case("ago") || w.eq_ignore_ascii_case("later"))
@@ -2277,6 +2281,9 @@ impl P<'_> {
                 {
                     self.pos += at + 1;
                     return self.typed_arg(ty);
+                }
+                if let Some(e) = self.vals_head(&lw)? {
+                    return Ok(e);
                 }
                 if let Some(e) = self.sw_head(&lw)? {
                     return Ok(e);

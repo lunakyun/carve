@@ -107,9 +107,13 @@ impl State {
         melee: bool,
         cause: String,
     ) -> FireOutcome {
+        // Without a by-entity event nothing caused the hit.
+        let direct = attacker.and(self.hit_direct.take());
+        let source = self.damage_source(host, &cause, attacker, direct.or(attacker));
         let mut ctx = self.victim_ctx(host, victim);
         ctx.damage = Some(f64::from(damage));
         ctx.damage_cause = Some(cause);
+        ctx.damage_source = Some(source);
         if let Some(a) = attacker {
             self.set_attacker(host, &mut ctx, a);
         }
@@ -230,6 +234,7 @@ impl EventHandler<EntityDamageByEntityEvent> for OnDamageByEntity {
             st.damage_pending = None;
             let cause = plain.unwrap_or_else(|| cause_text(&data.cause));
             let melee = attacker == data.damager_id;
+            st.hit_direct = Some(data.damager_id);
             Some(st.fire_damage(host, data.entity_id, data.damage, Some(attacker), melee, cause))
         });
         if let Some(Some(o)) = out {

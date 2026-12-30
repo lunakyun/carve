@@ -798,6 +798,7 @@ const LOOSE: &[&str] = &[
     "executable",
     "potion effect",
     "type",
+    "damage source",
 ];
 
 /// Words that are too general to mean a named value on their own.

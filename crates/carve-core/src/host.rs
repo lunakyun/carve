@@ -533,6 +533,9 @@ pub trait Host {
     }
 
     /// Hurt the player. The default lowers health and kills at zero.
+    /// Hurt a player or living entity with a damage type (`kind` is the vanilla id).
+    fn damage_with(&mut self, _target: &crate::value::Value, _amount: f64, _kind: &str) {}
+
     fn damage(&mut self, player: &PlayerRef, amount: f64) {
         if let Some(h) = self.health(player) {
             if h - amount <= 0.0 {

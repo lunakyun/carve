@@ -75,6 +75,8 @@ pub struct EventCtx {
     pub death_message: Option<String>,
     /// `damage cause` in `on damage` (lower case, like `fall`).
     pub damage_cause: Option<String>,
+    /// `damage source` in `on damage`.
+    pub damage_source: Option<Box<crate::damage_source::DamageSrc>>,
     /// `chat recipients` in `on chat`.
     pub recipients: Option<Vec<PlayerRef>>,
     /// Victim and attacker of a hit that are not players (see `combat`).
@@ -105,6 +107,7 @@ impl EventCtx {
             ext: None,
             death_message: None,
             damage_cause: None,
+            damage_source: None,
             recipients: None,
             combat: None,
             dialog: None,
@@ -132,6 +135,7 @@ impl EventCtx {
             ext: None,
             death_message: None,
             damage_cause: None,
+            damage_source: None,
             recipients: None,
             combat: None,
             dialog: None,
@@ -2121,6 +2125,7 @@ impl Engine {
             Cond::Bound(b) => self.bound_cond(b, ex, host),
             Cond::Wt(w) => self.wt_cond(w, ex, host),
             Cond::Jukebox(c) => self.jukebox_cond(c, ex, host),
+            Cond::Vals(c) => self.vals_cond(&c.0, c.1, ex, host),
             Cond::Sb(c, negate) => Ok(self.sb_cond(c, ex, host)? != *negate),
             Cond::Nbt(n) => self.nbt_cond(n, ex, host),
             Cond::Ent(c) => self.ent_cond(c, ex, host),
@@ -2824,6 +2829,7 @@ impl Engine {
             Expr::Parity(n) => self.parity_expr(n, ex, host)?,
             Expr::Skb(s) => self.skb_eval(s, ex, host)?,
             Expr::TextDirections(w) => self.eval_text_directions(w, ex, host)?,
+            Expr::Vals(v) => self.vals_eval(v, ex, host)?,
             Expr::Color(on, e) => {
                 let t = self.text(e, ex, host)?;
                 Value::Text(if *on {
@@ -3678,6 +3684,7 @@ impl Engine {
             Effect::Bound(b) => self.bound_effect(b, ex, host)?,
             Effect::Wt(w) => self.wt_effect(w, ex, host)?,
             Effect::Jukebox(f) => self.jukebox_effect(f, ex, host)?,
+            Effect::Vals(f) => self.vals_effect(f, ex, host)?,
             Effect::Parity(f) => self.parity_effect(f, ex, host)?,
             Effect::Sb(s) => self.sb_effect(s, ex, host)?,
             Effect::Sbt(s) => self.sbt_effect(s, ex, host)?,

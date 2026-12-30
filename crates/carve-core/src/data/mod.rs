@@ -2,6 +2,7 @@
 
 pub mod block_states;
 pub mod custom_item_ids;
+pub mod damage_types;
 pub mod enchant_items;
 pub mod item_tables;
 pub mod named_types;

@@ -28,6 +28,8 @@ pub enum Obj {
     Loot(crate::parsing_loot_components::Loot),
     /// A firework effect (see `parity`).
     Firework(crate::parity::Firework),
+    /// A damage source (`damage_source`).
+    Source(Box<crate::damage_source::DamageSrc>),
 }
 
 /// A potion effect: `potion effect of speed of tier 2 for 10 seconds`.
@@ -64,6 +66,7 @@ impl Obj {
             Obj::Particle(_) => "particle",
             Obj::Loot(l) => l.type_name(),
             Obj::Firework(_) => "firework effect",
+            Obj::Source(_) => "damage source",
         }
     }
 
@@ -89,6 +92,7 @@ impl Obj {
             }
             Obj::Loot(l) => l.push_to(out),
             Obj::Firework(f) => f.push_to(out),
+            Obj::Source(s) => s.push_to(out),
             Obj::Particle(p) => {
                 out.push_str(&p.name.replace('_', " "));
                 out.push_str(" particle (count ");
@@ -363,7 +367,7 @@ pub fn effect_of(v: &Value) -> Option<&'static str> {
         Value::Text(t) => t.trim().to_ascii_lowercase().replace(' ', "_"),
         Value::Obj(o) => match &**o {
             Obj::Potion(p) => p.effect.clone(),
-            Obj::Particle(_) | Obj::Loot(_) | Obj::Firework(_) => return None,
+            Obj::Particle(_) | Obj::Loot(_) | Obj::Firework(_) | Obj::Source(_) => return None,
         },
         _ => return None,
     };
@@ -378,7 +382,7 @@ fn potion(v: &Value) -> Option<&PotionVal> {
     match v {
         Value::Obj(o) => match &**o {
             Obj::Potion(p) => Some(p),
-            Obj::Particle(_) | Obj::Loot(_) | Obj::Firework(_) => None,
+            Obj::Particle(_) | Obj::Loot(_) | Obj::Firework(_) | Obj::Source(_) => None,
         },
         _ => None,
     }
@@ -388,7 +392,7 @@ fn particle(v: &Value) -> Option<&PartVal> {
     match v {
         Value::Obj(o) => match &**o {
             Obj::Particle(p) => Some(p),
-            Obj::Potion(_) | Obj::Loot(_) | Obj::Firework(_) => None,
+            Obj::Potion(_) | Obj::Loot(_) | Obj::Firework(_) | Obj::Source(_) => None,
         },
         Value::Enum(e) if e.type_name() == "particle" => None,
         _ => None,

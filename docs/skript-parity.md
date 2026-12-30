@@ -447,8 +447,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Contains — text, lists, inventories
 - ✅ Contains (Property) — same as Contains: text, lists and inventories
 - ✅ Damage Cause — `damage was caused by fall` in `on damage`; game names and Skript names (`drowning`, `projectile`, ...)
-- ⛔ Damage Source - Does Scale With Difficulty — needs damage source values (the plugin API has no damage source object)
-- ⛔ Damage Source - Was Indirectly Caused — needs damage source values (the plugin API has no damage source object)
+- ✅ Damage Source - Does Scale With Difficulty — `damage source does scale damage with difficulty`, from the game's damage type table; verified in-game
+- ✅ Damage Source - Was Indirectly Caused — `damage source was indirectly caused` / `directly`; verified in-game
 - ✅ Do Respawn Anchors Work — `respawn anchors work in world "world"` (true in the nether)
 - ✅ Egg Will Hatch — `the egg will hatch` / `won't hatch` in `on throwing of an egg`
 - ✅ Enderman Has Been Stared At — `{_e} has been stared at`
@@ -697,7 +697,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Create Boss Bar — id, title, color, style, progress; scoreboards and boss bars are in [their own page](syntax/scoreboards-bossbars.md)
 - ⛔ Create Loot Context — no loot table API in the plugin API
 - ⬜ Create WorldBorder — needs per-player (virtual) borders, the World Border row; Pumpkin's border is per world
-- ⛔ Created Damage Source — the plugin API has damage types but no damage source object
+- ✅ Created Damage Source — `created damage source` inside `set {_s} to a custom damage source:`
 - ✅ Created Potion Effect — `potion effect of speed of tier 2 for 10 seconds`, `ambient`, `without particles`; `apply {_e} to player`
 - 🟡 Creature/Entity/Player/Projectile/Villager/Powered Creeper/etc. — `the zombie`, `the creature`, `event-<type>` in `on damage` and `on death` only
 - ✅ Cursor Slot — `cursor slot of player` in `on inventory click` (the cursor before the click, read only)
@@ -707,13 +707,13 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Damage Amount of World Border — get, set, add, remove, reset
 - ✅ Damage Buffer of World Border — get, set, add, remove, reset
 - 🟡 Damage Cause — `damage cause` in `on damage` (read only, like `fall`, `player_attack`)
-- ⛔ Damage Source — the plugin API has damage types but no damage source object
-- ⛔ Damage Source - Causing Entity — the plugin API has damage types but no damage source object
-- ⛔ Damage Source - Damage Location — the plugin API has damage types but no damage source object
-- ⛔ Damage Source - Damage Type — the plugin API has damage types but no damage source object
-- ⛔ Damage Source - Direct Entity — the plugin API has damage types but no damage source object
-- ⛔ Damage Source - Food Exhaustion — the plugin API has damage types but no damage source object
-- ⛔ Damage Source - Source Location — the plugin API has damage types but no damage source object
+- 🟡 Damage Source — `damage source` in `on damage` and `a custom damage source` (with a section); `damage x by n using y` hurts with its type. The entities and location of a built source are not sent: Pumpkin's damage call takes only a type, so it is not sent with the hit
+- 🟡 Damage Source - Causing Entity — read from the hit (verified in-game); can be set on a built source, but Pumpkin's damage call takes only a type, so it is not sent with the hit
+- 🟡 Damage Source - Damage Location — read and set on a built source only; hits don't report one, and Pumpkin's damage call takes only a type, so it is not sent with the hit
+- ✅ Damage Source - Damage Type — read, and set in a custom source, which `damage ... using` applies; verified in-game
+- 🟡 Damage Source - Direct Entity — read from the hit (verified in-game); can be set on a built source, but Pumpkin's damage call takes only a type, so it is not sent with the hit
+- ✅ Damage Source - Food Exhaustion — `food exhaustion of <source>`, from the game's damage type table; verified in-game
+- 🟡 Damage Source - Source Location — the damage location, else where the causing entity was; hits don't report a damage location of their own
 - ✅ Damage Value/Durability — `damage of`, `durability of` item values; set, add and remove on the held item
 - ✅ Damaged Item — `diamond sword with damage 10`, `iron pickaxe damaged by 10`
 - ✅ Date Ago/Later ⭐ — `5 minutes ago`, `2 hours later`
@@ -1244,7 +1244,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Converging Particle Effect — a named value: plain words or `"text" parsed as converging particle effect`; compares with text; usable as a function parameter type
 - ✅ Cow Variant — a named value: plain words or `"text" parsed as cow variant`; compares with text; usable as a function parameter type
 - ✅ Damage Cause — a named value: plain words or `"text" parsed as damage cause`; compares with text; usable as a function parameter type
-- ⛔ Damage Source — the API has no damage source object
+- ✅ Damage Source — a value (see Expressions); usable as a function parameter type
 - ✅ Damage Type — a named value: plain words or `"text" parsed as damage type`; compares with text; usable as a function parameter type
 - ✅ Date ⭐
 - ✅ Difficulty — a named value: plain words or `"text" parsed as difficulty`; compares with text; usable as a function parameter type

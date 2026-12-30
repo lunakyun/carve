@@ -98,6 +98,7 @@ mod conditions_flags_metadata;
 mod conditions_mob_block_state;
 mod conditions_mobs_items;
 mod custom_items;
+mod damage_source;
 mod drops_border_leashes;
 mod effects_entity_commands;
 mod entity_block_properties;
@@ -146,6 +147,8 @@ struct State {
     entity_map_tick: u64,
     /// Last wall-clock minute handled by `at HH:MM in real time` triggers.
     last_minute: i64,
+    /// The entity that touched the victim of the hit being run.
+    hit_direct: Option<i32>,
     /// Victim of the damage event being handled, and whether scripts already ran
     /// for it (the by-entity event that may follow must not run them twice).
     damage_pending: Option<(i32, bool, u64)>,
@@ -1965,6 +1968,10 @@ impl WasmHost<'_> {
         });
     }
 
+    fn damage_with(&mut self, target: &Value, amount: f64, kind: &str) {
+        damage_source::damage_with(self, target, amount, kind);
+    }
+
     fn entity_fall_distance(&mut self, e: &carve_core::EntityRef, set: Option<f64>) -> Option<f64> {
         self.entity_fall_impl(e, set)
     }
@@ -2417,6 +2424,7 @@ impl Host for TickHost<'_, '_> {
     delegate! {
         entity_fall_distance(entity: &carve_core::EntityRef, set: Option<f64>) -> Option<f64>;
         entity_damage(entity: &carve_core::EntityRef, amount: f64);
+        damage_with(target: &Value, amount: f64, kind: &str);
         jukebox(op: &carve_core::jukebox::JukeOp, world: Option<&str>, x: i32, y: i32, z: i32) -> Result<Value, String>;
         item_cooldown(p: &PlayerRef, item: &str) -> Option<i64>;
         set_item_cooldown(p: &PlayerRef, item: &str, ticks: i64);
@@ -4486,6 +4494,7 @@ impl Plugin for Carve {
                 entity_players: Vec::new(),
                 entity_map_tick: u64::MAX,
                 last_minute: 0,
+                hit_direct: None,
                 damage_pending: None,
                 late_hit: None,
                 wind_hit: None,

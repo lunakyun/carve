@@ -308,6 +308,8 @@ pub enum Cond {
     CanAge(Box<crate::drops_border_leashes::CanAge>),
     /// `jukebox at <block> is playing` (`jukebox`).
     Jukebox(Box<crate::jukebox::Playing>),
+    /// Value syntax (`vals`); the flag negates.
+    Vals(Box<(crate::vals::VCond, bool)>),
     /// `player has a gui`, `gui is locked` (see `gui`).
     Gui(Box<crate::gui::GuiCond>),
     /// `{_gui} contains diamond` (see `gaps`).
@@ -456,6 +458,8 @@ pub enum Effect {
     DropsBorder(Box<crate::drops_border_leashes::Fx>),
     /// Putting a music disc in a jukebox or taking it out (`jukebox`).
     Jukebox(Box<crate::jukebox::Fx>),
+    /// Value syntax (`vals`).
+    Vals(Box<crate::vals::VFx>),
     /// See `parity`.
     Parity(Box<crate::parity::PFx>),
     /// Effects of `effects_entity_commands` (horns, silence, trees, script switching, ...).
@@ -1925,6 +1929,9 @@ impl Cx<'_> {
         if let Some(c) = crate::conditions_flags_metadata::parse_cond(toks, &self.env) {
             return Some(c);
         }
+        if let Some(c) = crate::vals::parse_cond(toks, &self.env) {
+            return Some(c);
+        }
         if let Some(c) = crate::jukebox::parse_cond(toks, &self.env) {
             return Some(c);
         }
@@ -2206,6 +2213,17 @@ impl Cx<'_> {
     }
 
     pub(crate) fn effect_line(&mut self, num: usize, text: &str, toks: Vec<Tok>) {
+        match crate::vals::parse_effect(&toks, &self.env) {
+            Ok(Some(eff)) => {
+                self.emit(Instr::Eff(eff), num);
+                return;
+            }
+            Ok(None) => {}
+            Err(msg) => {
+                self.err(num, msg);
+                return;
+            }
+        }
         match crate::plugins::parse_effect(&toks, &self.env) {
             Ok(Some(eff)) => {
                 self.emit(Instr::Eff(eff), num);

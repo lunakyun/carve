@@ -29,6 +29,9 @@ custom items, vehicle damage and the `player_health` placeholder.
 
 ### Added
 
+- Damage sources: `damage source` in `on damage`, `a custom damage source`,
+  its type, causing and direct entity, locations and food exhaustion, `scales
+  with difficulty`, `was indirectly caused`, and `damage x by n using y`.
 - Other plugins (docs: Other plugins). `send plugin message` and
   `reply of plugin` for any of them; PumpkinPIE placeholders both ways;
   PumboPerms `player's group`, `is in group` and prefixes
