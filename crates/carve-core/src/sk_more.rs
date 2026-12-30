@@ -136,6 +136,27 @@ fn reworded(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
         }
         return None;
     }
+    // `make arg 1 invincible`
+    if first.is_lit("make") && any(t, t.len().saturating_sub(1), &["invincible", "vincible"]) {
+        let last = if t.last()?.is_lit("invincible") {
+            "invulnerable"
+        } else {
+            "vulnerable"
+        };
+        return Some(join(&[t.get(..t.len() - 1)?, &words(last)]));
+    }
+    // `damage player's tool by 3`: an item wears, it has no health.
+    if first.is_lit("damage") {
+        let by = top(t, 2, &["by"])?;
+        let item = t.get(1..by)?;
+        typed(item, env, &[Ty::Item])?;
+        let mut out = join(&[&words("set damage of"), item, &words("to damage of"), item]);
+        out.push(Tok::Sym("+"));
+        out.push(Tok::Sym("("));
+        out.extend_from_slice(rest(by + 1));
+        out.push(Tok::Sym(")"));
+        return Some(out);
+    }
     // `delete event-entity`, `clear all slimes`: entities go without dying.
     if (first.is_lit("delete") || first.is_lit("clear")) && !matches!(t.get(1), Some(Tok::Var(_))) {
         return Some(join(&[&words("despawn"), rest(1)]));
@@ -656,13 +677,19 @@ fn recipe(t: &[Tok]) -> Option<Vec<Tok>> {
     let with = (recipe + 2..t.len()).find(|i| {
         lit(t, *i, "with") && lit(t, i + 1, "id") && matches!(t.get(i + 2), Some(Tok::Str(_)))
     })?;
-    Some(join(&[
+    let mut out = join(&[
         &words("register"),
         t.get(start..=recipe)?,
         t.get(with + 2..=with + 2)?,
         t.get(recipe + 1..with)?,
         t.get(with + 3..)?,
-    ]))
+    ]);
+    for x in &mut out {
+        if x.is_lit("cook") {
+            *x = word("cooking");
+        }
+    }
+    Some(out)
 }
 
 /// `play "x" to player` without the word `sound`.
@@ -736,6 +763,23 @@ pub(crate) fn condition(cx: &Cx, t: &[Tok]) -> Option<Cond> {
     for line in [compared(t), places(t, &cx.env)].into_iter().flatten() {
         if let Some(c) = cx.parse_cond(&line) {
             return Some(c);
+        }
+    }
+    // `player has enough space for x` is `player can hold x`.
+    if let Some(f) = top(t, 2, &["for"])
+        && lit(t, f - 1, "space")
+    {
+        let mut verb = f - 1 - usize::from(lit(t, f - 2, "enough"));
+        if verb > 0 && any(t, verb - 1, &["has", "have"]) {
+            verb -= 1;
+            let negated = if lit(t, verb.wrapping_sub(1), "not") {
+                Some(verb.wrapping_sub(2))
+            } else {
+                any(t, verb.wrapping_sub(1), &["doesn't", "don't"]).then(|| verb - 1)
+            };
+            let can = if negated.is_some() { "can't hold" } else { "can hold" };
+            let line = join(&[t.get(..negated.unwrap_or(verb))?, &words(can), t.get(f + 1..)?]);
+            return cx.parse_cond(&line);
         }
     }
     // `chat message` is `message`.

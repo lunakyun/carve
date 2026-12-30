@@ -1888,6 +1888,8 @@ pub fn alias(joined: &str) -> Option<&'static str> {
         "skeleton_head" => "skeleton_skull",
         "web" | "cobwebs" => "cobweb",
         "dirt_block" => "dirt",
+        // Renamed in Minecraft 1.21.9.
+        "chain" => "iron_chain",
         "spawn_egg" | "spawn_eggs" => "#spawn_egg",
         "redstone_dust" => "redstone",
         "daylight_sensor" => "daylight_detector",

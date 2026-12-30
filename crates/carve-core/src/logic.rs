@@ -7,7 +7,7 @@ use crate::lexer::Tok;
 
 /// Longest condition and most `or` / `and` words that are tried as a list.
 const MAX_TOKS: usize = 64;
-const MAX_CUTS: usize = 8;
+const MAX_CUTS: usize = 20;
 
 /// `true`, `false`, and `time in "world" is night`.
 pub(crate) fn simple(cx: &Cx, toks: &[Tok]) -> Option<Cond> {

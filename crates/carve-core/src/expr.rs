@@ -1194,6 +1194,12 @@ impl P<'_> {
                 e = Expr::Gap(Box::new(crate::gaps::GapExpr::PlayerInv { who: e, current }));
                 continue;
             }
+            // `{_i}'s lore` is `lore of {_i}`.
+            if lw == "lore" && matches!(e.ty(self.env), Ty::Item | Ty::Object) {
+                self.pos += 2;
+                e = Expr::ItemInfo(crate::item_meta::ItemInfo::Lore, Box::new(e));
+                continue;
+            }
             let (prop, extra) = match crate::health_food::words_from(self.toks, self.pos + 1) {
                 Some((p, n)) => (p, n - 1),
                 None => match lw.as_str() {
@@ -3082,6 +3088,10 @@ impl P<'_> {
                         self.pos += 1;
                         let inner = self.primary()?;
                         let t = inner.ty(self.env);
+                        // A world is its name already.
+                        if t == Ty::World {
+                            return Ok(inner);
+                        }
                         if t == Ty::Item {
                             return Ok(Expr::ItemInfo(crate::item_meta::ItemInfo::Name, Box::new(inner)));
                         }
