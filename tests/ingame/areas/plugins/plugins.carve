@@ -1,0 +1,73 @@
+on placeholder request for prefix "shop":
+    set the result to "seven for %player%"
+
+command /pgen:
+    trigger:
+        send "p:reply %reply of plugin "Other" to "hi"%|"
+        send "p:gone %reply of plugin "Nobody" to "hi"%|"
+        send plugin message "from a script" to "Other"
+        send plugin message "x" to "Nobody"
+        if plugin "Other" is loaded:
+            send "p:loaded|"
+        if plugin "Nobody" is loaded:
+            send "p:wrong|"
+
+command /ppie:
+    trigger:
+        set {_t} to parse placeholders in "%%fake_rank%% %%shop_x%% %%no_such%%" for player
+        send "p:pie %{_t}%|"
+
+command /ppieask:
+    trigger:
+        send plugin message "{""op"":""fake_resolve"",""text"":""%%shop_stock%%"",""viewer"":""%player%""}" to "PumpkinPIE"
+
+command /ppieforget:
+    trigger:
+        send plugin message "{""op"":""fake_forget""}" to "PumpkinPIE"
+
+command /pperms:
+    trigger:
+        send "p:group %player's group% %groups of player%|"
+        send "p:prefix %player's prefix%|%player's suffix%|"
+        if player is in group "Admin":
+            send "p:in|"
+        set player's prefix to "x"
+        send "p:after|"
+
+command /pholo:
+    trigger:
+        create hologram "shop" at player with lines "Buy" and "Sell"
+        send "p:created|"
+
+command /pholoread:
+    trigger:
+        if hologram "shop" exists:
+            send "p:holo %lines of hologram "shop"%|"
+        else:
+            send "p:noholo|"
+
+command /pholodel:
+    trigger:
+        delete hologram "shop"
+
+command /pskin:
+    trigger:
+        set player's skin to "hero"
+        send "p:skin %player's skin%|"
+
+command /pauth:
+    trigger:
+        if player is logged in:
+            send "p:authed|"
+        else:
+            send "p:held|"
+        if player is not logged in:
+            send "p:notauthed|"
+
+command /plogin:
+    trigger:
+        send plugin message "{""op"":""fake_login"",""uuid"":""%uuid of player%""}" to "pumboauth"
+
+command /palive:
+    trigger:
+        send "p:alive|"
