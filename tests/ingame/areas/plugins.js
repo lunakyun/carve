@@ -168,19 +168,72 @@ t.run(async () => {
     t.skip('the real plugins', 'set PLUGINS_WASM_DIR to a folder with ' + REAL.join(', '))
     return
   }
-  clear()
-  for (const f of real) fs.copyFileSync(path.join(dir, f), path.join(plugins, f))
+  // PumboAuth holds a player until they register, so it gets its own server.
+  const only = (pick) => {
+    clear()
+    for (const d of REAL) fs.rmSync(path.join(plugins, 'data', d.toLowerCase()), { recursive: true, force: true })
+    for (const f of real.filter(pick)) fs.copyFileSync(path.join(dir, f), path.join(plugins, f))
+  }
+  only((f) => !/^pumboauth/i.test(f))
   await start('prefixes: pumboperms\n')
   bot = await join()
   r = await run(bot, 'pperms', 'p:group')
-  t.check('the real PumboPerms answers', r.ok && !/p:group <none>/.test(r.text), r.text)
+  t.check('real PumboPerms: a new player is in default', /p:group default default\|/.test(r.text), r.text)
+  await run(bot, 'pp creategroup boss', 'created')
+  await run(bot, 'pp group boss meta setprefix 100 "[Boss] "', 'Set the prefix')
+  await run(bot, 'pp user Plug parent add boss', 'now inherits')
+  await sleep(2500) // Carve keeps an answer for a moment
+  r = await run(bot, 'pperms', 'p:prefix')
+  t.check('real PumboPerms: group and prefix', /p:group boss boss/.test(r.text) && /p:prefix \[Boss\] \|/.test(r.text), r.text)
+
   await run(bot, 'pholo', 'p:created')
   await sleep(1500)
   r = await run(bot, 'pholoread', 'p:')
-  t.check('the real SimpleHolograms keeps a hologram', /p:holo Buy and Sell\|/.test(r.text), r.text)
-  bot.command('pholodel')
+  t.check('real SimpleHolograms: create and read', /p:holo Buy and Sell\|/.test(r.text), r.text)
+  r = await run(bot, 'pmore', 'p:pp')
+  t.check("real PumpkinPIE: another plugin's placeholders and its own", /p:pp \[Boss\] \/boss\/Plug\|/.test(r.text), r.text)
+  await sleep(1000)
+  r = await run(bot, 'pholoread', 'p:')
+  t.check('real SimpleHolograms: change the lines', /p:holo Closed\|/.test(r.text), r.text)
+  await run(bot, 'pholodel', 'p:none').catch(() => {})
+  r = await run(bot, 'pholoread', 'p:')
+  t.check('real SimpleHolograms: delete', /p:noholo/.test(r.text), r.text)
+
   r = await run(bot, 'ppie', 'p:pie')
-  t.check('the real PumpkinPIE leaves our placeholder alone', /seven for Plug/.test(r.text), r.text)
+  t.check('real PumpkinPIE leaves our placeholder and unknown ones alone', /p:pie %fake_rank% seven for Plug %no_such%\|/.test(r.text), r.text)
+  r = await run(bot, 'pie parse %shop_stock%', 'seven')
+  t.check("real PumpkinPIE asks a script's placeholder", /seven for Plug/.test(r.text), r.text)
+
+  // Needs the internet: PumpkinSkins asks Mojang.
+  const NOTCH = '069a79f4-44e9-4726-a5be-fca90e38aaf5'
+  const applied = /APPLY Plug value=(?!e3b0c44298fc)\w+ signed=true/
+  for (const [what, skin] of [['a name', 'Notch'], ['a saved UUID', NOTCH]]) {
+    at = srv.mark()
+    await run(bot, `pskinid ${skin}`, 'p:skinset')
+    t.check(`real PumpkinSkins: ${what} gives a signed skin`, !!await srv.waitLog(applied, 20000, at), logs(/APPLY|PumpkinSkins/, at).join(' / '))
+    await sleep(3000)
+    r = await run(bot, 'pskinread', 'p:skin')
+    t.check(`real PumpkinSkins: ${what} reads back`, r.text.includes(`p:skin ${NOTCH}|`), r.text)
+  }
+  await run(bot, 'pskinreset', 'p:skinreset')
+  await sleep(3000)
+  r = await run(bot, 'pskinread', 'p:skin')
+  t.check('real PumpkinSkins: reset', /p:skin <none>\|/.test(r.text), r.text)
   r = await run(bot, 'palive', 'p:alive')
   t.check('the server still answers', r.ok, r.text)
+  let crash = srv.lines.find((l) => /panicked|store driver/.test(l))
+  t.check('no crash in the log', !crash, crash || '')
+  bot.quit()
+  await stop()
+
+  only((f) => /^pumboauth/i.test(f))
+  await start('')
+  bot = await join()
+  t.check('real PumboAuth: not logged in before registering', !!await srv.waitLog(/p:ev-out/, 5000) && !logs(/p:ev-in/, 0).length)
+  const secret = 'T' + require('crypto').randomBytes(9).toString('hex')
+  await run(bot, `register ${secret} ${secret}`, 'Account created')
+  r = await run(bot, 'pauth', 'p:authed')
+  t.check('real PumboAuth: logged in after registering', /p:authed\|/.test(r.text) && !/p:notauthed/.test(r.text), r.text)
+  crash = srv.lines.find((l) => /panicked|store driver/.test(l))
+  t.check('no crash in the log', !crash, crash || '')
 })

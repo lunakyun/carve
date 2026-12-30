@@ -13,8 +13,8 @@ it.
 | [PumboAuth](https://github.com/PumboMC/PumboAuth) | is the player logged in | `if player is not logged in:` |
 | [PVault](https://github.com/vyPal/PVault) | money, see [economy](./syntax/economy) | `add 10 to player's balance` |
 
-These have been tested with stand-in plugins that speak the same messages, not
-with the real ones.
+Tested on 2026-12-30 with PumpkinPIE 2.0.0, PumboPerms 2.0.1, SimpleHolograms
+2.3.0, PumpkinSkins 1.1.2 and PumboAuth 1.0.0 on Pumpkin 0.3.1.
 
 ## When a plugin is missing
 
@@ -79,9 +79,12 @@ send "%player's skin%"
 reset player's skin
 ```
 
-The text is a web address, a UUID, the name of a player who joined this server,
-or the name of a custom skin saved in PumpkinSkins. It can't look up other
-player names. The new skin shows after the trigger's code has run. The player
+The text is a player name, a UUID, a web address or the name of a custom skin.
+PumpkinSkins' messages only know the skins it has saved. For any other one Carve
+runs its command, `/skin set <skin> <player>`: the player has to be online, the
+skin shows a moment later (a web address can take minutes), and PumpkinSkins
+writes to the console when it can't find it. A saved skin shows after the
+trigger's code has run. The player
 has to be written as a player (`player`, a player argument), not a variable.
 
 ## Login (PumboAuth)
@@ -104,7 +107,8 @@ if plugin "SomePlugin" is loaded:
     send "%{_answer}%"
 ```
 
-The name is the one the plugin registers, with the same capital letters.
+The name is the one the plugin registers, with the same capital letters:
+`pumboperms`, `pumboauth` and `worldguard` are lower case.
 Messages and replies are text of at most 64 KiB. `send plugin message` goes out
 after the trigger's code has run. `reply of plugin` waits for the answer: use it
 only for questions the plugin answers by itself. The server stands still while

@@ -806,7 +806,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Gliding State — `gliding state of player`, `player is gliding`; read only
 - ✅ Glowing — `glowing state of player`, `player is glowing`; `set glowing state of player to true`
 - ✅ Gravity — `gravity of player`; `set gravity of player to false`
-- 🟡 Group — `player's group`, `primary group of player`, `groups of player`, `player is in group "x"`, read from PumboPerms; in game only against a stand-in
+- 🟡 Group — `player's group`, `primary group of player`, `groups of player`, `player is in group "x"`, read from PumboPerms; verified in-game with the real plugin
 - ⛔ Hanging Entity/Remover — hanging entities are not in the plugin API
 - ✅ Hash ⭐ — `"x" hashed with MD5` (also SHA-1, SHA-256, SHA-512), lowercase hex
 - 🟡 Hatching Entity Type — wired in `on egg throw` (hatching type slot); not re-checked in-game yet

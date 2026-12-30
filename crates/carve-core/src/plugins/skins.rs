@@ -129,6 +129,36 @@ impl Engine {
         }
     }
 
+    /// Have PumpkinSkins look a skin up. Only its command does that.
+    fn fetch_skin(&mut self, player: &str, skin: &str, ex: &Exec, host: &mut dyn Host) -> Result<(), String> {
+        if self.plugin_ask(SKINS, br#"{"op":"version"}"#, host) == Err(PluginError::NotLoaded) {
+            self.plugin_failed(SKINS, &PluginError::NotLoaded, ex, host);
+            return Ok(());
+        }
+        // Both become words of a console command.
+        let word =
+            |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_graphic() && !"\"'\\@".contains(c));
+        if !word(skin) {
+            return Err(format!(
+                "PumpkinSkins has no saved skin '{skin}', and it is not a player name, a UUID or a web address"
+            ));
+        }
+        let name = host
+            .online_players()
+            .into_iter()
+            .find(|p| p.uuid == player)
+            .map(|p| p.name);
+        match name {
+            Some(name) if word(&name) => host.execute_command(&format!("skin set {skin} {name}")),
+            _ => self.plugin_warn(
+                &format!("PumpkinSkins can only look up the skin '{skin}' for a player who is online"),
+                ex,
+                host,
+            ),
+        }
+        Ok(())
+    }
+
     pub(super) fn skin_change(
         &mut self,
         who: &Expr,
@@ -151,33 +181,31 @@ impl Engine {
             }
             Some(s) => {
                 let lower = s.to_ascii_lowercase();
-                let id = if lower.starts_with("https://") || lower.starts_with("http://") {
-                    json!({"identifier": s, "type": "URL"})
-                } else if let Some(id) = uuid(&s) {
-                    json!({"identifier": id, "type": "PLAYER"})
-                } else if let Some(id) = self.affix_owner(&Value::Text(s.clone()), host) {
-                    json!({"identifier": id, "type": "PLAYER"})
-                } else {
-                    // Its API can't look a name up, so only a saved custom skin works.
-                    let id = json!({"identifier": s, "type": "CUSTOM"});
-                    let found = json!({"op": "get_skin_data_by_identifier", "skin": id});
-                    let Some(v) = self.skins(&found, ex, host) else {
+                let web = lower.starts_with("https://") || lower.starts_with("http://");
+                let known = match uuid(&s) {
+                    _ if web => None,
+                    Some(id) => Some(json!({"identifier": id, "type": "PLAYER"})),
+                    None => match self.affix_owner(&Value::Text(s.clone()), host) {
+                        Some(id) => Some(json!({"identifier": id, "type": "PLAYER"})),
+                        None => Some(json!({"identifier": s, "type": "CUSTOM"})),
+                    },
+                };
+                // Its messages only know skins it has saved: setting any other
+                // one would leave the player with an empty skin.
+                let mut saved = None;
+                if let Some(id) = known {
+                    let find = json!({"op": "get_skin_data_by_identifier", "skin": id});
+                    let Some(v) = self.skins(&find, ex, host) else {
                         return Ok(());
                     };
-                    if v.get("property").is_none_or(Json::is_null) {
-                        self.plugin_warn(
-                            &format!(
-                                "PumpkinSkins has no custom skin '{s}', and it can't look up a player \
-                                 who never joined: use a web address or a UUID"
-                            ),
-                            ex,
-                            host,
-                        );
-                        return Ok(());
+                    if v.get("property").is_some_and(|p| !p.is_null()) {
+                        saved = Some(id);
                     }
-                    id
-                };
-                json!({"op": "set_skin_id_of_player", "uuid": player, "skin": id})
+                }
+                match saved {
+                    Some(id) => json!({"op": "set_skin_id_of_player", "uuid": player, "skin": id}),
+                    None => return self.fetch_skin(&player, &s, ex, host),
+                }
             }
         };
         if self.skins(&request, ex, host).is_some() {

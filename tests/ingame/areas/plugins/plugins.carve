@@ -61,6 +61,34 @@ command /pskin:
         set player's skin to "hero"
         send "p:skin %player's skin%|"
 
+command /pskinid <text>:
+    trigger:
+        set player's skin to arg-1
+        send "p:skinset|"
+
+command /pskinread:
+    trigger:
+        send "p:skin %player's skin%|"
+
+command /pskinreset:
+    trigger:
+        reset player's skin
+        send "p:skinreset|"
+
+command /pmore:
+    trigger:
+        set lines of hologram "shop" to "Closed"
+        move hologram "shop" to location 2 above player
+        set {_t} to parse placeholders in "%%pumboperms_prefix%%/%%pumboperms_group%%/%%player_name%%" for player
+        send "p:pp %{_t}%|"
+
+every 1 second:
+    loop all players:
+        if loop-player is logged in:
+            send "p:ev-in" to console
+        if loop-player is not logged in:
+            send "p:ev-out" to console
+
 command /pauth:
     trigger:
         if player is logged in:

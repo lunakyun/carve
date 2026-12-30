@@ -19,6 +19,7 @@ struct Mock {
     asked: Vec<(String, String)>,
     /// Messages queued for after the script.
     later: Vec<(String, String)>,
+    commands: Vec<String>,
 }
 
 impl Mock {
@@ -44,7 +45,9 @@ impl Host for Mock {
     fn set_health(&mut self, _: &PlayerRef, _: f64) {}
     fn kill(&mut self, _: &PlayerRef) {}
     fn teleport(&mut self, _: &PlayerRef, _: f64, _: f64, _: f64) {}
-    fn execute_command(&mut self, _: &str) {}
+    fn execute_command(&mut self, c: &str) {
+        self.commands.push(c.to_string());
+    }
     fn find_player(&mut self, name: &str) -> Option<PlayerRef> {
         name.eq_ignore_ascii_case("steve").then(steve)
     }
@@ -611,7 +614,6 @@ fn skin_requests(body: &str) -> (Vec<serde_json::Value>, Mock) {
 fn skins_are_stored_while_the_line_waits_and_applied_after() {
     for (value, identifier, kind) in [
         ("hero", "hero", "CUSTOM"),
-        ("https://example.com/a.png", "https://example.com/a.png", "URL"),
         ("steve", STEVE, "PLAYER"),
         ("8667BA71B85A4004AF54457A9734EED7", STEVE, "PLAYER"),
     ] {
@@ -630,8 +632,26 @@ fn skins_are_stored_while_the_line_waits_and_applied_after() {
     assert_eq!(asked[0]["op"], "remove_skin_id_of_player");
     assert_eq!(m.later.len(), 1);
     let (_, m) = skin_requests("set player's skin to \"nobody\"");
-    assert!(m.later.is_empty());
-    assert!(m.logs[0].contains("no custom skin 'nobody'"), "{:?}", m.logs);
+    assert!(m.later.is_empty() && m.logs.is_empty());
+    // Not saved yet: its command looks the skin up.
+    assert_eq!(m.commands, ["skin set nobody Steve"]);
+    let (asked, m) = skin_requests("set player's skin to \"https://example.com/a.png\"");
+    assert!(asked.iter().all(|a| a["op"] != "set_skin_id_of_player"));
+    assert_eq!(m.commands, ["skin set https://example.com/a.png Steve"]);
+    // Nothing else can get into that command.
+    for bad in [
+        "https://a.b/\"\"x",
+        "https://a.b/c @a",
+        "https://a.b/@e",
+        "https://a.b/\\n",
+    ] {
+        let (_, m) = skin_requests(&format!("set player's skin to \"{bad}\""));
+        assert!(
+            m.commands.is_empty() && !m.logs.is_empty(),
+            "{bad} {:?}",
+            m.commands
+        );
+    }
     let mut e = engine("send \"%player's skin% %skin of player%\"");
     assert_eq!(run(&mut e, &mut skins()), ["hero hero"]);
     assert_eq!(run(&mut e, &mut Mock::default()), ["<none> <none>"]);
