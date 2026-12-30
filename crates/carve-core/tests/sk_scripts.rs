@@ -221,3 +221,9 @@ fn lore_lines_and_custom_nbt() {
     assert!(!bad("set {_n} to string tag \"a\" of custom nbt of player's tool"));
     assert!(bad("set {_n} to custom nbt player's tool"));
 }
+
+#[test]
+fn nbt_tags_of_the_tool_stay_nbt() {
+    assert!(!bad("set int tag \"power\" of nbt of player's tool to 7"));
+    assert!(!bad("set string tag \"id;name\" of nbt of player's tool to \"blade\""));
+}

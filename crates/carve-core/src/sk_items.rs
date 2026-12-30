@@ -113,7 +113,8 @@ fn equipment_at(toks: &[Tok], at: usize) -> Option<(Option<u8>, usize)> {
 }
 
 fn player_like(e: &Expr, env: &Env) -> bool {
-    matches!(e.ty(env), Ty::Player | Ty::Object)
+    // An unknown value only counts when it is a variable: `nbt of player` is not one.
+    e.ty(env) == Ty::Player || matches!(e, Expr::Var(_)) && e.ty(env) == Ty::Object
 }
 
 fn own_slot(who: Expr, slot: Expr) -> (InvTarget, Expr) {
