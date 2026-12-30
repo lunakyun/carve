@@ -116,6 +116,7 @@ impl Engine {
                         z: z + n * f64::from(dz),
                         world,
                         rot: None,
+                        block: false,
                     },
                     None => Value::None,
                 }
@@ -146,6 +147,7 @@ impl Engine {
                     z: z + n * (f * fz + s * rz),
                     world,
                     rot: None,
+                    block: false,
                 }
             }
             TextOp::ChunkX | TextOp::ChunkZ => {
@@ -171,6 +173,7 @@ impl Engine {
                         z,
                         world,
                         rot: None,
+                        block: false,
                     },
                     None => Value::None,
                 }

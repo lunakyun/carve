@@ -103,6 +103,18 @@ pub fn open_value(player: &Player, uuid: &str, v: &InvVal) {
     });
 }
 
+/// A menu is on its way to this player.
+pub fn is_opening(uuid: &str) -> bool {
+    OPENING.with(|m| m.borrow().contains_key(uuid))
+}
+
+/// `menu_info`, or the menu that is being opened right now.
+pub fn coming_menu(uuid: &str) -> Option<(u64, String, u8)> {
+    OPENING
+        .with(|m| m.borrow().get(uuid).map(|x| (x.id, x.title.clone(), x.rows)))
+        .or_else(|| menu_info(uuid))
+}
+
 /// Id, title and rows of the player's open menu.
 pub fn menu_info(uuid: &str) -> Option<(u64, String, u8)> {
     MENUS.with(|m| m.borrow().get(uuid).map(|x| (x.id, x.title.clone(), x.rows)))
@@ -179,6 +191,9 @@ pub fn get_stack(player: &Player, uuid: &str, current: bool, slot: i64) -> Optio
     if current && let Some(r) = with_menu(uuid, |inv| (slot < inv.get_size()).then(|| inv.get_item(slot))) {
         return r.flatten();
     }
+    if current && let Some(w) = crate::windows::get(uuid) {
+        return crate::windows::get_stack(player, &w, slot);
+    }
     let pi = player.get_inventory();
     match slot {
         0..=35 => pi.as_inventory().get_item(slot),
@@ -208,6 +223,10 @@ pub fn set_stack(player: &Player, uuid: &str, current: bool, slot: i64, stack: O
         });
         return;
     }
+    if current && let Some(w) = crate::windows::get(uuid) {
+        crate::windows::set_stack(player, &w, slot, stack);
+        return;
+    }
     let pi = player.get_inventory();
     match slot {
         0..=35 => pi.as_inventory().set_item(slot, stack),
@@ -222,6 +241,10 @@ pub fn set_stack(player: &Player, uuid: &str, current: bool, slot: i64, stack: O
 
 pub fn clear(player: &Player, uuid: &str, current: bool) {
     if current && with_menu(uuid, Inventory::clear).is_some() {
+        return;
+    }
+    if current && let Some(w) = crate::windows::get(uuid) {
+        crate::windows::clear(player, &w);
         return;
     }
     player.get_inventory().clear_all();

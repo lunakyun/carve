@@ -66,7 +66,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 
 ### Blocked (⛔)
 
-- **Regions, groups, prefixes:** these come from Bukkit plugins (WorldGuard, LuckPerms). Carve could
+- **Regions, groups:** these come from Bukkit plugins (WorldGuard, LuckPerms). Carve could
   add its own versions later. Money is built in, or comes from the PVault plugin (see [economy](./syntax/economy)).
 
 ## Events (186)
@@ -649,7 +649,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Blank Equippable Component — no component value in scripts; [`wear:` in a custom item](syntax/custom-items.md) makes an item wearable
 - ✅ Block ⭐ — `block at <loc>`, `block below player`
 - ✅ Block Break Speed — `break speed of %block% [for %player%]`; checked in game. No possessive form
-- ✅ Block Data — `block data of <block>` as text like `oak_log[axis=z]`; set it to change the block state
+- ✅ Block Data — `block data of <block>` as text like `oak_log[axis=z]` (a snapshot); set it to change the block state. A block value itself is live and reads as its type (Skript prints `'stone' at x, y, z in world ...`)
 - ✅ Block Hardness — `[block] hardness of %item type%`; checked in game. No possessive form
 - ⛔ Block Sound — no block sound data in the plugin API
 - ✅ Block Sphere — `blocks in radius 3 of loc`, `all blocks around loc in radius 2` (up to radius 32)
@@ -679,13 +679,13 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Chat Recipients — `chat recipients` in `on chat`
 - ⛔ Choice Argument — command arguments only support text, number and player so far
 - 🟡 Chunk — `chunk x of loc`, `chunk z of loc` (numbers only, no chunk value)
-- 🟡 Clicked Block/Entity/Inventory/Slot — `clicked block`, `clicked slot`, `clicked item`, `clicked inventory` (Carve menus); no clicked entity
+- 🟡 Clicked Block/Entity/Inventory/Slot — `clicked block`, `clicked slot` (counts through the whole window), `clicked item`, `clicked inventory` (the window or the player's inventory); no clicked entity
 - ✅ Color from Hex Code ⭐ — `<#rrggbb>`, `&#rrggbb` and `&x&r...` in text; `rgb(r, g, b)` colors (`"<%rgb(255, 0, 0)%>red"`, `with color rgb(0, 255, 0)` on particles)
 - ⛔ Color of — item and entity colours are not reachable (item-meta and entities topics)
 - ✅ Colored / Uncolored ⭐ — `colored`, `uncolored`
 - ✅ Colored/Formatted/Uncolored — `colored`, `formatted`, `uncolored`, `unformatted`
 - ✅ Command — args, permission, aliases, usage, executable by; no cooldown
-- ⛔ Command Block Command — needs block entity handles; no block values yet
+- ⛔ Command Block Command — needs block entity handles
 - ✅ Command Executor — `executor`, same as `sender`
 - ⛔ Command Info — the plugin API cannot list or inspect other commands
 - ✅ Command Sender ⭐ — `sender`, `command sender`, `sender is a player`
@@ -835,7 +835,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Inventory ⭐ — `player's inventory`, `player's current inventory`, chest inventory values in variables, `event-inventory`
 - ✅ Inventory Action — `inventory action` in `on inventory click`, Bukkit's names worked out from the click
 - ⛔ Inventory Close Reason — Pumpkin's inventory close event carries no reason
-- ✅ Inventory Holder/Viewers/Rows/Slots — `rows of`, `amount of slots of`, `viewers of` and `holder of` chest menus made by scripts (holder is always none, as in Skript)
+- ✅ Inventory Holder/Viewers/Rows/Slots — `rows of`, `amount of slots of`, `viewers of` and `holder of`; the holder of a block's window is its location, of an ender chest or player inventory the player, of a script's menu none
 - ✅ Inventory Slot ⭐ — `slot 3 of player's inventory`, `set slot 3 of player's current inventory to diamond`
 - ✅ Inverse Boolean — `not x`
 - ✅ IP — `ip of player`
@@ -943,7 +943,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Offline players — `loop all offline players` covers everyone who joined since Carve was installed: Carve saves each player's UUID and last name in `carve.redb` on join. Players who joined only before Carve was installed, or only while it ran 0.3.3 or older, show up after their next join (the plugin API has no list of past players); at most 10,000
 - ✅ On-Screen Kick Message — in `on kick`; changing it has no effect on Pumpkin
 - ✅ Online Player Count ⭐ — `online players count`, `amount of players`, `player count`
-- 🟡 Opened Inventory — `current inventory` of a player, for menus opened by Carve (not done yet: Vanilla containers are reachable: track the block a player right-clicked (player-interact-event) and use the container block-entity get-inventory, kept until inventory-close-event (event.wit:225))
+- 🟡 Opened Inventory — `current inventory` of a player: Carve menus, chests, furnaces and other block containers, ender chest; other windows have no readable slots; verified in-game
 - ⛔ Panda Gene — the plugin API has no panda access
 - 🟡 Parse — `parsed as number`, `integer` (whole numbers only), `boolean` (true/yes/on, false/no/off), `player` (online name), `offline player`, `item type`, `timespan` and `text`; not location, world or date text
 - ✅ Parse Error — `parse error` after a failed `parsed as number`
@@ -981,7 +981,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Potion Effect Tier
 - ✅ Potion Effect Type Category — beneficial, harmful or neutral
 - 🟡 Potion Effects of Entity/Item — players only: the API has no effects for other entities, and item values carry no potion contents
-- 🟡 Prefix/Suffix — `player's prefix`, `prefix of player` load with a warning and are always empty text: they need a chat or permission plugin (Vault, LuckPerms) and Pumpkin's plugin API has none
+- ✅ Prefix/Suffix — built in: `set player's prefix to`, `suffix`, `reset`, `delete`, `player's prefix`, `prefix of player`, offline players too; shown in the default chat; tab list and name tag are not changed; verified in-game
 - ✅ Progress — `progress of bossbar "id"` (0 to 100)
 - ⛔ Projectile Critical State — the API has no arrow state, and `/data` cannot report back to a plugin
 - ✅ Projectile Force — in `on entity shoot bow`; Pumpkin fires that event only for mobs

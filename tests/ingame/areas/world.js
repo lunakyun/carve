@@ -76,7 +76,7 @@ t.run(async () => {
   has('w:type', /^w:type diamond[ _]block$/)
   has('w:above', /^w:above gold[ _]block$/)
   has('w:below', /^w:below stone$/)
-  has('w:stored', /^w:stored .*4.*100.*4.* diamond[ _]block$/)
+  has('w:stored', /^w:stored diamond block diamond block$/)
   has('w:north', /^w:north gold[ _]block$/)
   has('w:loc', /x: 1(\.0)?, y: 2(\.0)?, z: 3(\.0)?/)
   t.check('condition: block is diamond block', !!text(n, 'w:is yes'))
@@ -107,7 +107,7 @@ t.run(async () => {
   n = said.length
   await run('wtarget', 'ray')
   const tg = text(n, 'w:target ')
-  t.check('targeted block of player', tg && /0.*100.*0/.test(tg) && /emerald[ _]block$/.test(tg), tg || 'no reply')
+  t.check('targeted block of player', /^w:target emerald block emerald block$/.test(tg || ''), tg || 'no reply')
   const tg2 = text(n, 'w:target2')
   t.check("player's targeted block", tg2 && /0.*100.*0/.test(tg2), tg2 || 'no reply')
   const ray = text(n, 'w:ray')

@@ -944,6 +944,7 @@ fn loc(x: i32, y: i32, z: i32, world: &Option<String>) -> Value {
         z: f64::from(z),
         world: world.clone(),
         rot: None,
+        block: true,
     }
 }
 
@@ -1384,6 +1385,7 @@ impl Engine {
                         z: a.2,
                         world: a.3.clone(),
                         rot: None,
+                        block: false,
                     });
                     let pb = block_pos(&Value::Location {
                         x: b.0,
@@ -1391,6 +1393,7 @@ impl Engine {
                         z: b.2,
                         world: b.3,
                         rot: None,
+                        block: false,
                     });
                     match (pa, pb) {
                         (Some(pa), Some(pb)) => Value::List(cuboid(&pa, &pb)?),
@@ -1414,6 +1417,7 @@ impl Engine {
                         z,
                         world: w,
                         rot: None,
+                        block: false,
                     }) {
                         Some(p) => Value::List(ray(&p, d)),
                         None => Value::None,
@@ -1711,6 +1715,7 @@ impl Engine {
                             z: 0.0,
                             world: None,
                             rot: None,
+                            block: false,
                         },
                         (v @ Value::Location { .. }, Mode::Set) => v.clone(),
                         _ => return Err("the world border center must be set to a location".into()),

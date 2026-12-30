@@ -134,6 +134,7 @@ pub(crate) struct OnLeave;
 impl EventHandler<PlayerLeaveEvent> for OnLeave {
     fn handle(&self, server: Server, data: EventData<PlayerLeaveEvent>) -> EventData<PlayerLeaveEvent> {
         let id = uuid::to_string(data.player.get_id());
+        crate::windows::forget(&id);
         let _ = with_state(&server, None, |st, _| {
             st.engine.dialog_forget(&id);
             st.engine.modern_quit(&id);

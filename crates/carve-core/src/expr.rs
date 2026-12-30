@@ -1183,6 +1183,13 @@ impl P<'_> {
                 )));
                 continue;
             }
+            let current =
+                lw == "current" && matches!(self.toks.get(self.pos + 2), Some(t) if t.is_lit("inventory"));
+            if (lw == "inventory" || current) && matches!(e.ty(self.env), Ty::Player | Ty::Object) {
+                self.pos += 2 + usize::from(current);
+                e = Expr::Gap(Box::new(crate::gaps::GapExpr::PlayerInv { who: e, current }));
+                continue;
+            }
             let (prop, extra) = match crate::health_food::words_from(self.toks, self.pos + 1) {
                 Some((p, n)) => (p, n - 1),
                 None => match lw.as_str() {
@@ -1838,9 +1845,9 @@ impl P<'_> {
 
     pub(crate) fn prop(&self, prop: Prop, of: Expr) -> Result<Expr, String> {
         let t = of.ty(self.env);
-        // `location of targeted block`: a block already is a place.
+        // `location of targeted block`: the place, no longer the block.
         if prop == Prop::Location && t == Ty::Location {
-            return Ok(of);
+            return Ok(Expr::Prop(prop, Box::new(of)));
         }
         let block_pos = matches!(of, Expr::ClickedBlock)
             && matches!(prop, Prop::Location | Prop::X | Prop::Y | Prop::Z | Prop::World);
@@ -4408,6 +4415,17 @@ impl P<'_> {
                 ));
             }
         }
+        let args = args
+            .into_iter()
+            .zip(&sig.params)
+            .map(|(a, (_, pty, _))| {
+                if *pty == Ty::Object {
+                    crate::compile::kept_block(a)
+                } else {
+                    a
+                }
+            })
+            .collect();
         Ok(Expr::Call(id, args))
     }
 

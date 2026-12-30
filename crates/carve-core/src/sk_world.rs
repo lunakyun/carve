@@ -375,6 +375,7 @@ impl Engine {
                     mut z,
                     world,
                     mut rot,
+                    ..
                 } = v
                 else {
                     return Ok(v);
@@ -401,7 +402,14 @@ impl Engine {
                         rot = Some((yaw, pitch));
                     }
                 }
-                Value::Location { x, y, z, world, rot }
+                Value::Location {
+                    x,
+                    y,
+                    z,
+                    world,
+                    rot,
+                    block: false,
+                }
             }
             WorldExpr::Title(inv) => match self.eval(inv, ex, host)? {
                 Value::Inventory(v) => Value::Text(v.title),

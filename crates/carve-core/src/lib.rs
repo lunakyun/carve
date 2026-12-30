@@ -3,10 +3,12 @@
 
 pub mod addons;
 pub mod admin;
+pub mod affixes;
 pub mod bedrock;
 pub mod block_ops;
 pub mod block_shapes_ai;
 pub mod block_state_lists;
+pub mod block_values;
 pub mod blocks;
 pub mod colors;
 pub mod combat;
@@ -108,9 +110,11 @@ pub mod text_case_substring;
 pub mod text_join_split;
 pub mod time_dates;
 pub mod timespans;
+pub mod uuid_vars;
 pub mod value;
 pub mod vars;
 pub mod weather_time;
+pub mod windows;
 pub mod world_effects;
 pub mod xp_level;
 

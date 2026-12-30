@@ -206,13 +206,18 @@ pub fn register_all(c: &Listeners) {
     });
     reg!(c, InventoryOpenEvent, Ev::InvOpen, cancel, |_s, _h, d| {
         let who = player_ref(&d.player);
-        let menu = crate::inv::menu_info(&who.uuid);
+        let window = crate::windows::track(d);
+        let menu = window
+            .is_none()
+            .then(|| crate::inv::coming_menu(&who.uuid))
+            .flatten();
         let mut ctx = make_ctx(Ev::InvOpen, Some(who), &[], &[], &[]);
         ctx.inv = Some(Box::new(carve_core::inventories::InvClick {
             slot: -1,
             menu,
             ..Default::default()
         }));
+        ctx.window = window.map(Box::new);
         Some(ctx)
     });
     reg!(c, InventoryDragEvent, Ev::InvDrag, cancel, |_s, _h, d| Some(
@@ -530,6 +535,7 @@ fn set_exploded(blocks: &[pumpkin_plugin_api::common::BlockPos], world: &pumpkin
             z: f64::from(p.z),
             world: Some(world.clone()),
             rot: None,
+            block: false,
         })
         .collect();
     if let Ok(mut g) = EXPLODED.lock() {

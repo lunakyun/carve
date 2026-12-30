@@ -73,7 +73,7 @@ command /wfloor:
 command /wtarget:
     trigger:
         send "w:target %targeted block of player% %type of targeted block of player%" to player
-        send "w:target2 %player's targeted block%" to player
+        send "w:target2 %location of player's targeted block%" to player
         set {_r} to ray trace from player with max distance 50
         send "w:ray %hit block of {_r}% %hit block face of {_r}% %hit distance of {_r}%" to player
 

@@ -150,6 +150,12 @@ pub const SUBCOMMANDS: &[(&str, &str, &str, &str)] = &[
         "look at and edit variables",
         "carve:vars",
     ),
+    (
+        "uuids",
+        "uuids [confirm]",
+        "move variables saved under player names to UUIDs",
+        "carve:vars",
+    ),
     ("run", "run <effect>", "run one line of Carve now", "carve:run"),
     (
         "timings",
@@ -355,6 +361,7 @@ pub fn admin(
         "info" => info(engine, store, env, rest, &mut out),
         "errors" => errors(engine, store, rest, &mut out),
         "vars" => vars(engine, host, rest, usage, &mut out),
+        "uuids" => uuids(engine, host, rest, usage, &mut out),
         "run" => {
             if rest.is_empty() {
                 Err(format!("Usage: /carve {usage}"))
@@ -789,6 +796,77 @@ fn vars(
         }
         _ => return Err(format!("Usage: /carve {usage}")),
     }
+    Ok(())
+}
+
+fn uuids(
+    engine: &mut Engine,
+    host: &mut dyn Host,
+    rest: &str,
+    usage: &str,
+    out: &mut AdminOut,
+) -> Result<(), String> {
+    let confirm = match rest.to_ascii_lowercase().as_str() {
+        "" => false,
+        "confirm" => true,
+        _ => return Err(format!("Usage: /carve {usage}")),
+    };
+    let plan = crate::uuid_vars::plan(&engine.vars, engine.known_players());
+    out.say(format!(
+        "&7{} of {} variable(s) are saved under a player's name ({} player(s)).",
+        plan.moves.len(),
+        engine.vars.len(),
+        plan.players.len()
+    ));
+    for (name, n) in plan.players.iter().take(10) {
+        out.raw(format!("&f  {name}&7: {n}"));
+    }
+    for (from, to) in plan.moves.iter().take(5) {
+        out.raw(format!("&7  {{{from}}} -> {{{to}}}"));
+    }
+    if !plan.ambiguous.is_empty() {
+        let names: Vec<&str> = plan.ambiguous.iter().take(10).map(String::as_str).collect();
+        out.say(format!(
+            "&eNot moved, more than one player had the name: {}",
+            names.join(", ")
+        ));
+    }
+    if !plan.taken.is_empty() {
+        out.say(format!(
+            "&e{} not moved, the UUID variable exists already:",
+            plan.taken.len()
+        ));
+        for (from, to) in plan.taken.iter().take(5) {
+            out.raw(format!("&7  {{{from}}} stays, {{{to}}} is in use"));
+        }
+    }
+    if !engine.uuid_names {
+        out.say("&econfig.sk still says 'use player UUIDs in variable names: false': set it to true (and /carve reload), or your scripts will not find moved variables.");
+    }
+    if plan.moves.is_empty() {
+        out.say("&aNothing to move.");
+        return Ok(());
+    }
+    if !confirm {
+        out.say(
+            "&7Nothing was changed. Run &e/carve uuids confirm&7 to move them; a backup is written first.",
+        );
+        return Ok(());
+    }
+    let (file, saved) = host
+        .backup_store()
+        .map_err(|e| format!("Nothing was changed, the backup failed: {e}"))?;
+    let expected = engine.vars.entries().len();
+    if saved != expected {
+        return Err(format!(
+            "Nothing was changed: the backup {file} holds {saved} variables, expected {expected}."
+        ));
+    }
+    let moved = crate::uuid_vars::apply(&mut engine.vars, &plan);
+    engine.vars_changed(host);
+    out.say(format!(
+        "&aMoved {moved} variable(s). The old state is in {file}."
+    ));
     Ok(())
 }
 

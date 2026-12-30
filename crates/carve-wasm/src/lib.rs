@@ -116,6 +116,7 @@ use live::Listeners;
 mod recheck;
 
 mod v02;
+mod windows;
 use v02::API;
 
 const SCRIPTS_DIR: &str = "scripts";
@@ -981,6 +982,7 @@ impl WasmHost<'_> {
                 z: at.z,
                 world: at.world.clone(),
                 rot: None,
+                block: false,
             }];
             self.late.push((
                 EventKind::PlayerServer(carve_core::events_player_server::PlayerServerEvent::LightningStrike),
@@ -1187,6 +1189,39 @@ impl WasmHost<'_> {
 
     fn menu_title(&mut self, p: &PlayerRef) -> Option<String> {
         inv::menu_info(&p.uuid).map(|m| m.1)
+    }
+
+    fn open_window(&mut self, p: &PlayerRef) -> Option<carve_core::windows::Window> {
+        windows::get(&p.uuid)
+    }
+
+    fn open_menu_info(&mut self, p: &PlayerRef) -> Option<(u64, String, u8)> {
+        inv::menu_info(&p.uuid)
+    }
+
+    fn window_get(&mut self, p: &PlayerRef, w: &carve_core::windows::Window, slot: u32) -> Option<Value> {
+        let pl = self.get(p)?;
+        let stack = if w.is_player() {
+            inv::get_stack(pl, &p.uuid, false, i64::from(slot))
+        } else {
+            windows::get_stack(pl, w, slot)
+        }?;
+        Some(gaps::value_of(&stack))
+            .filter(|v| !matches!(v, Value::Item { id, count, .. } if id == "air" || *count == 0))
+    }
+
+    fn window_set(&mut self, p: &PlayerRef, w: &carve_core::windows::Window, slot: u32, item: &Value) {
+        let stack = match item {
+            Value::Item { id, .. } if id == "air" => None,
+            _ => gaps::stack_of(item),
+        };
+        if let Some(pl) = self.get(p) {
+            if w.is_player() {
+                inv::set_stack(pl, &p.uuid, false, i64::from(slot), stack);
+            } else {
+                windows::set_stack(pl, w, slot, stack);
+            }
+        }
     }
 
     fn inv_get(&mut self, p: &PlayerRef, current: bool, slot: i64) -> Option<(String, u32)> {
@@ -1528,6 +1563,16 @@ impl WasmHost<'_> {
 
     fn display_name(&mut self, p: &PlayerRef) -> Option<String> {
         self.get(p).map(|pl| pl.get_display_name().get_text())
+    }
+
+    fn saved_get(&mut self, namespace: &str, key: &str) -> Option<String> {
+        saved_row(namespace, key)
+    }
+
+    fn saved_set(&mut self, namespace: &str, key: &str, value: Option<&str>) {
+        let value = value.map(|v| v.as_bytes().to_vec());
+        // Written with the rest at the next tick.
+        store::with(|s| s.queue_kv(namespace, key, value));
     }
 
     fn set_display_name(&mut self, p: &PlayerRef, name: Option<&str>) {
@@ -2128,6 +2173,12 @@ impl Host for TickHost<'_, '_> {
         score(holder: &str, objective: &str) -> Option<i32>;
     }
     delegate! {
+        open_window(player: &PlayerRef) -> Option<carve_core::windows::Window>;
+        open_menu_info(player: &PlayerRef) -> Option<(u64, String, u8)>;
+        window_get(player: &PlayerRef, window: &carve_core::windows::Window, slot: u32) -> Option<Value>;
+        window_set(player: &PlayerRef, window: &carve_core::windows::Window, slot: u32, item: &Value);
+        saved_get(namespace: &str, key: &str) -> Option<String>;
+        saved_set(namespace: &str, key: &str, value: Option<&str>);
         send_message(to: &Recipient, msg: &str);
         entity_network(entity: &carve_core::EntityRef) -> Option<(i32, String)>;
         player_skin(player: &PlayerRef) -> Option<(String, Option<String>)>;
@@ -2536,6 +2587,18 @@ impl Host for TickHost<'_, '_> {
         }
     }
 
+    fn backup_store(&mut self) -> Result<(String, usize), String> {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_millis());
+        let name = format!("{}.backup-{now}", store::FILE);
+        let path = BACKUP_DIR.lock().map_err(|_| "busy")?.clone();
+        let path = std::path::Path::new(&path).join(&name);
+        store::with(|s| s.backup(&path))
+            .ok_or("carve.redb is not open")?
+            .map(|n| (name, n))
+    }
+
     fn effects_pending(&mut self) -> bool {
         // Commands a script queued also run after it; the next line waits for them.
         pumpkin_plugin_api::deferred::has_deferred() || !self.inner.deferred.is_empty()
@@ -2552,8 +2615,17 @@ impl State {
     }
 }
 
+/// The data folder, where `backup_store` writes its copy.
+static BACKUP_DIR: Mutex<String> = Mutex::new(String::new());
+
 /// The error the last store write gave, so a failure that repeats every tick is logged once.
 static STORE_ERROR: Mutex<String> = Mutex::new(String::new());
+
+/// A row of the generic table as text.
+fn saved_row(namespace: &str, key: &str) -> Option<String> {
+    let bytes = store::with(|s| s.kv_get(namespace, key))?.ok()??;
+    String::from_utf8(bytes).ok()
+}
 
 /// Queue what changed (if anything) and write everything queued in one transaction.
 /// A failed write stays queued and is tried again at the next flush.
@@ -2671,6 +2743,10 @@ trait EventAccess: FromIntoEvent {
     }
     /// Values the script changed (`FireOutcome::set`), such as cancelled drops.
     fn apply_out(_data: &mut EventData<Self>, _out: &[(u8, Value)]) {}
+    /// Fill in what the server leaves out, before anything reads the event.
+    fn prepare(_server: &Server, _data: &mut EventData<Self>) {}
+    /// What Carve does with the event after the scripts.
+    fn finish(_data: &mut EventData<Self>) {}
 }
 
 impl EventAccess for PlayerJoinEvent {
@@ -2711,6 +2787,38 @@ impl EventAccess for PlayerLeaveEvent {
 }
 
 impl EventAccess for PlayerChatEvent {
+    /// Pumpkin gives no recipients for a chat from a Java player, which means
+    /// everyone.
+    fn prepare(server: &Server, d: &mut EventData<Self>) {
+        if d.recipients.is_empty() {
+            d.recipients = server.get_all_players();
+        }
+    }
+    /// A player with a prefix or suffix, and no script changed the format.
+    fn finish(d: &mut EventData<Self>) {
+        if d.cancelled {
+            return;
+        }
+        let uuid = uuid::to_string(d.player.get_id());
+        let prefix = saved_row("prefix", &uuid).unwrap_or_default();
+        let suffix = saved_row("suffix", &uuid).unwrap_or_default();
+        let name = d.player.get_name();
+        let Some((head, message)) = carve_core::affixes::default_chat(&prefix, &name, &suffix, &d.message)
+        else {
+            return;
+        };
+        d.cancelled = true;
+        for p in &d.recipients {
+            // The brackets are parts of their own, so no name reads as a tag.
+            let line = TextComponent::text("<")
+                .add_child(text(&head))
+                .add_child(TextComponent::text("> "))
+                .add_child(TextComponent::text(&message));
+            p.send_system_message(line, false);
+        }
+        let head = carve_core::colors::strip(&head);
+        plog(ApiLevel::Info, &format!("<{head}> {message}"));
+    }
     fn effect_command(d: &EventData<Self>, st: &mut State, host: &mut WasmHost) -> bool {
         let Some(line) = st.config.effect_line(&d.message) else {
             return false;
@@ -2910,6 +3018,15 @@ impl EventAccess for InventoryClickEvent {
             cursor: d.cursor.as_ref().map(inv::pair),
             hotbar: u8::try_from(d.hotbar_button).ok().filter(|n| *n < 9),
         }));
+        if c.inv.as_ref().is_some_and(|i| i.menu.is_none()) {
+            let id = uuid::to_string(d.player.get_id());
+            // No window type: the player's own inventory screen.
+            c.window = match d.window_type {
+                Some(_) => windows::get(&id),
+                None => Some(carve_core::windows::Window::of(carve_core::windows::PLAYER, None)),
+            }
+            .map(Box::new);
+        }
         c
     }
     fn set_cancelled(d: &mut EventData<Self>) {
@@ -2935,6 +3052,12 @@ impl EventHandler<InventoryCloseEvent> for OnInvClose {
         // `event-inventory` of a menu the scripts opened.
         let menu = inv::menu_info(&who.uuid);
         inv::forget(&who.uuid);
+        let window = match (windows::forget(&who.uuid), data.window_type) {
+            _ if menu.is_some() => None,
+            (Some(w), _) => Some(w),
+            (None, None) => Some(carve_core::windows::Window::of(carve_core::windows::PLAYER, None)),
+            (None, Some(_)) => None,
+        };
         with_state(&server, None, |st, host| {
             if !st.engine.table().has_event(EventKind::InventoryClose) && st.engine.gui_count() == 0 {
                 return;
@@ -2949,6 +3072,7 @@ impl EventHandler<InventoryCloseEvent> for OnInvClose {
                 menu,
                 ..Default::default()
             }));
+            ctx.window = window.map(Box::new);
             st.engine.fire(EventKind::InventoryClose, ctx, &mut th);
         });
         data
@@ -3054,6 +3178,7 @@ impl<E: EventAccess> EventHandler<E> for OnEvent<E> {
                 expr_player_state::touch(&u);
             }
         }
+        E::prepare(&server, &mut data);
         let left = E::left(&data);
         if let Some(u) = &left {
             sb::forget(u);
@@ -3088,6 +3213,7 @@ impl<E: EventAccess> EventHandler<E> for OnEvent<E> {
                 E::set_message(&mut data, &m);
             }
         }
+        E::finish(&mut data);
         if let Some(u) = &left {
             events_movement::left(u);
         }
@@ -3199,6 +3325,7 @@ fn at_pos(world: Option<String>, p: &pumpkin_plugin_api::common::BlockPos) -> Va
         z: f64::from(p.z),
         world,
         rot: None,
+        block: false,
     }
 }
 
@@ -3591,6 +3718,12 @@ fn listen_all(ctx: &Listeners, engine: &Engine, data_dir: &str) {
         ctx.register_event_handler::<PlayerLeaveEvent, _>(dialogs::OnLeave, EventPriority::Lowest, false),
         ctx.register_event_handler::<PlayerInteractEvent, _>(OnInteract, EventPriority::Normal, true),
         ctx.register_event_handler::<InventoryCloseEvent, _>(OnInvClose, EventPriority::Normal, true),
+        // Last, so a cancelled open is known.
+        ctx.register_event_handler::<pumpkin_plugin_api::events::InventoryOpenEvent, _>(
+            windows::Tracker,
+            EventPriority::Lowest,
+            true,
+        ),
         ctx.register_event_handler::<EntityDamageEvent, _>(
             combat::OnDamage,
             server_priority(engine.table().event_priority(EventKind::Damage)),
@@ -3892,6 +4025,10 @@ impl CommandHandler for AdminCommand {
                 // The old scripts see `on unload` before they are replaced.
                 events_step_jump::fire_unload_here(st, host, false);
             }
+            if self.sub == "uuids" {
+                // The backup copies what is saved, so save first.
+                persist_now(st);
+            }
             let mut store = DirStore(st.scripts_dir());
             let env = carve_core::admin::AdminEnv {
                 sender: recipient,
@@ -4072,6 +4209,9 @@ fn load_saved(data_dir: &str) -> Saved {
     let dir = std::path::Path::new(data_dir);
     let mut out = Saved::default();
     let mut seen = Vec::new();
+    if let Ok(mut d) = BACKUP_DIR.lock() {
+        data_dir.clone_into(&mut d);
+    }
     match store::Store::open(&dir.join(store::FILE)) {
         Err(e) => plog(
             ApiLevel::Error,

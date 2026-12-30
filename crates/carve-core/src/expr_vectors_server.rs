@@ -981,6 +981,7 @@ pub fn arith(x: &Value, op: BinOp, y: &Value) -> Result<Value, String> {
                         z: lz + c,
                         world: world.clone(),
                         rot: None,
+                        block: false,
                     }),
                     (
                         Value::Location {
@@ -998,6 +999,7 @@ pub fn arith(x: &Value, op: BinOp, y: &Value) -> Result<Value, String> {
                         z: lz - c,
                         world: world.clone(),
                         rot: None,
+                        block: false,
                     }),
                     (
                         Value::Vector { x: a, y: b, z: c },
@@ -1015,6 +1017,7 @@ pub fn arith(x: &Value, op: BinOp, y: &Value) -> Result<Value, String> {
                         z: lz + c,
                         world: world.clone(),
                         rot: None,
+                        block: false,
                     }),
                     _ => bad(),
                 },
@@ -1157,6 +1160,7 @@ pub fn apply(op: Op, a: &[Value], host: &mut dyn Host) -> Result<Value, String> 
                 z: v.2,
                 world,
                 rot: None,
+                block: false,
             })
         }
         Op::Offset => match (loc_of(first, host), v2) {
@@ -1166,6 +1170,7 @@ pub fn apply(op: Op, a: &[Value], host: &mut dyn Host) -> Result<Value, String> 
                 z: l.2 + v.2,
                 world: l.3,
                 rot: None,
+                block: false,
             },
             _ => Value::None,
         },
@@ -1296,6 +1301,7 @@ pub fn component(prop: Prop, v: &Value) -> Option<Value> {
             z,
             world: None,
             rot: None,
+            block: false,
         },
     })
 }

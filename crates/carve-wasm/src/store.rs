@@ -152,6 +152,45 @@ impl Store {
 
     /// Write everything queued in one transaction. On failure the queue is kept for the next try.
     /// Returns how many rows were written.
+    /// Write everything that is queued, then copy every table into a new file
+    /// at `path` and read it back. Gives the number of variables in it. An
+    /// existing file is never touched.
+    pub fn backup(&mut self, path: &Path) -> Result<usize, String> {
+        self.flush()?;
+        if path.exists() {
+            return Err(format!("{} exists already", path.display()));
+        }
+        let tables = [VARIABLES, BOUNDS, SEEN, BALANCES, KV];
+        let rows: Vec<Vec<Entry>> = tables
+            .iter()
+            .map(|t| self.read_table(*t))
+            .collect::<Result<_, _>>()?;
+        let written = (|| {
+            let db = Database::create(path).map_err(|e| e.to_string())?;
+            let tx = db.begin_write().map_err(|e| e.to_string())?;
+            for (def, rows) in tables.iter().zip(&rows) {
+                let mut t = tx.open_table(*def).map_err(|e| e.to_string())?;
+                for (k, v) in rows {
+                    t.insert(k.as_str(), v.as_slice()).map_err(|e| e.to_string())?;
+                }
+            }
+            tx.commit().map_err(|e| e.to_string())?;
+            drop(db);
+            let copy = Store::open(path)?;
+            for (def, rows) in tables.iter().zip(&rows) {
+                if copy.read_table(*def)? != *rows {
+                    return Err("the copy does not match".to_string());
+                }
+            }
+            Ok(rows[0].len())
+        })();
+        written.map_err(|e| {
+            // A half-written backup must not look like one.
+            let _ = std::fs::remove_file(path);
+            format!("can't write {}: {e}", path.display())
+        })
+    }
+
     pub fn flush(&mut self) -> Result<usize, String> {
         if self.pending.is_empty() {
             return Ok(0);
@@ -481,6 +520,31 @@ mod tests {
         assert!(dir.join("variables.json.broken").exists());
         assert!(dir.join("first_join.txt.old").exists());
         assert_eq!(uuids(&s.load().unwrap().seen), vec!["uuid-a".to_string()]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn backup_copies_everything_and_never_overwrites() {
+        let dir = temp_dir("backup");
+        let mut s = Store::open(&dir.join(FILE)).unwrap();
+        s.queue(Changes {
+            vars: vec![("a::steve".into(), Some(b"1".to_vec()))],
+            bounds: vec![("spawn".into(), Some(b"{}".to_vec()))],
+            balances: vec![("u1".into(), Some(b"5".to_vec()))],
+        });
+        s.queue_seen(&seen("u1", 3, Some("Steve")));
+        let copy = dir.join("copy");
+        assert_eq!(s.backup(&copy).unwrap(), 1, "queued rows are saved first");
+        let c = Store::open(&copy).unwrap().load().unwrap();
+        let l = s.load().unwrap();
+        assert_eq!(
+            (c.vars, c.bounds, c.balances, c.seen),
+            (l.vars, l.bounds, l.balances, l.seen)
+        );
+        std::fs::write(dir.join("taken"), "mine").unwrap();
+        assert!(s.backup(&dir.join("taken")).is_err());
+        assert_eq!(std::fs::read_to_string(dir.join("taken")).unwrap(), "mine");
+        assert!(s.backup(&dir.join("no-such-folder").join("x")).is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

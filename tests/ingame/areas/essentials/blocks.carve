@@ -1,0 +1,25 @@
+function show(b: block):
+    broadcast "fn:%{_b}%|%type of {_b}%|"
+
+command /bkeep <integer> <integer> <integer>:
+    trigger:
+        set {_b} to block at location(arg-1, arg-2, arg-3)
+        set {kept} to {_b}
+        set {_t} to type of {_b}
+        if {_b} is chest:
+            send "was chest" to player
+        set block at {_b} to stone
+        send "kept:%{_b}%|%{_t}%|%{kept}%|%location of {_b}%|" to player
+        show({_b})
+        give {_b} to player
+command /bsaved:
+    trigger:
+        send "saved:%{kept}%|" to player
+on break:
+    set {_b} to event-block
+    set {broken} to event-block
+    broadcast "broke:%{_b}%|%type of {_b}%|"
+    show(event-block)
+on place:
+    set {_b} to event-block
+    broadcast "placed:%{_b}%|"

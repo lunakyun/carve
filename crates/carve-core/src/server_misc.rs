@@ -254,6 +254,7 @@ pub fn eval(q: ServerQ, world: Option<Value>, host: &mut dyn Host) -> Value {
                     z,
                     world: Some(w),
                     rot: None,
+                    block: false,
                 },
                 None => Value::None,
             }

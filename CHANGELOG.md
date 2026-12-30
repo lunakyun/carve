@@ -14,6 +14,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- `set chat format to` reached nobody when the chat came from a Java player
+  (Pumpkin gives no recipient list, which means everyone).
+
 - `isn't`, `aren't` and `are` work in comparisons.
 - A default before a parameter without one no longer stops a function from loading.
 - `a if <condition>, else b`, `1 of {_item}`, `loop entities`, `loop player's inventory`, `number of players in {_world}` and the old name `zombie pigman` load.
@@ -37,6 +40,17 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   tags) loads.
 
 ### Added
+
+- Blocks as values: `set {_b} to block at x` (and `event-block` stored in a
+  variable or passed to a `: block` parameter) keeps the place and reads as the
+  block there now. In messages a block is its type, not its coordinates; use
+  `location of` for those.
+
+- Player prefix and suffix: `set player's prefix to "..."`, `suffix`, `reset`\n  and `delete`, saved in `carve.redb`, shown in chat. `player's prefix` no longer\n  loads with a warning.\n
+- `event-inventory` for chests, barrels, shulker boxes, hoppers, furnaces,\n  ender chests, the player inventory and other windows Carve did not open, with\n  its name, type, holder and slots. `clicked inventory` is now the player's\n  inventory for a click below a menu (it was `<none>`).\n
+- `use player UUIDs in variable names` in `config.sk` (off by default), and
+  `/carve uuids [confirm]` to move variables saved under player names, after a
+  backup of `carve.redb`.
 
 - `/carve reload` adds new commands at once, with aliases, permissions and tab
   completion. Events and conditions a script uses for the first time also work

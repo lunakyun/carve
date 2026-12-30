@@ -1,0 +1,24 @@
+command /pre <text>:
+    trigger:
+        set player's prefix to arg-1
+        set player's suffix to " *"
+        send "set:%player's prefix%|%suffix of player%|" to player
+command /unpre:
+    trigger:
+        reset player's prefix
+        delete player's suffix
+        send "now:%player's prefix%%player's suffix%|" to player
+command /preof <text>:
+    trigger:
+        send "of:%prefix of arg-1%|" to player
+command /preoff:
+    trigger:
+        set {_p} to "Gone" parsed as offline player
+        set {_p}'s prefix to "gone"
+        send "off:%{_p}'s prefix%|%prefix of ""Gone""%|" to player
+command /fmt:
+    trigger:
+        set {fmt} to true
+on chat:
+    if {fmt} is true:
+        set chat format to "F %player's prefix%%player%: %message%"

@@ -55,6 +55,16 @@ impl EnumVal {
     }
 }
 
+/// The value `id` of the named type `ty`.
+pub(crate) fn value_named(ty: &str, id: &str) -> Option<crate::value::Value> {
+    let t = ENUMS.iter().position(|d| d.name == ty)?;
+    let i = ENUMS.get(t)?.values.iter().position(|v| *v == id)?;
+    Some(crate::value::Value::Enum(EnumVal {
+        ty: u8::try_from(t).ok()?,
+        idx: u16::try_from(i).ok()?,
+    }))
+}
+
 /// One named-value type.
 pub struct EnumDef {
     pub name: &'static str,

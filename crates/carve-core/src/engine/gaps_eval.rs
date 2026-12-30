@@ -7,6 +7,7 @@ use crate::gaps::{GapCond, GapEff, GapExpr, HeldOp, InvVal, next_id, regex_repla
 use crate::host::{Host, LogLevel};
 use crate::inventories::InvTarget;
 use crate::value::{EntityRef, PlayerRef, Value};
+use crate::windows::Window;
 
 const MAX_SPEED: f64 = 20.0;
 
@@ -44,21 +45,51 @@ impl Engine {
         online(&p, &mut ex.seen, host)
     }
 
-    /// `event-inventory`: the menu of the click, its contents read live.
+    /// `event-inventory`: the menu or window of the event, its contents read
+    /// live. `clicked`: the inventory that holds the clicked slot.
     fn event_inv(&mut self, clicked: bool, ex: &mut Exec) -> Value {
         let (Some(c), Some(p)) = (ex.ctx.inv.as_deref(), ex.ctx.player.as_ref()) else {
             return Value::None;
         };
-        let Some((id, title, rows)) = c.menu.clone() else {
+        let (mut inv, size) = if let Some((id, title, rows)) = c.menu.clone() {
+            let mut inv = InvVal::new(id, rows, title);
+            inv.slots.clear();
+            inv.viewer = Some(p.uuid.clone());
+            (inv, i32::from(rows) * 9)
+        } else if let Some(w) = ex.ctx.window.as_deref() {
+            // The player's own screen numbers its slots its own way.
+            let size = if w.is_player() {
+                i32::MAX
+            } else {
+                i32::from(w.size)
+            };
+            (InvVal::window(p.uuid.clone(), w.clone()), size)
+        } else {
             return Value::None;
         };
-        if clicked && !(0..i32::from(rows) * 9).contains(&c.slot) {
-            return Value::None;
+        if clicked {
+            if c.slot < 0 {
+                return Value::None;
+            }
+            if c.slot >= size {
+                inv = InvVal::window(p.uuid.clone(), Window::of(crate::windows::PLAYER, None));
+            }
         }
-        let mut inv = InvVal::new(id, rows, title);
-        inv.slots.clear();
-        inv.viewer = Some(p.uuid.clone());
         Value::Inventory(Box::new(inv))
+    }
+
+    /// One slot of a live inventory, seen by `p`.
+    fn live_slot(inv: &InvVal, p: &PlayerRef, slot: u32, host: &mut dyn Host) -> Value {
+        match &inv.window {
+            Some(w) => host.window_get(p, w, slot).unwrap_or(Value::None),
+            None => host
+                .inv_get(p, true, i64::from(slot))
+                .map_or(Value::None, |(id, count)| Value::Item {
+                    id,
+                    count,
+                    meta: None,
+                }),
+        }
     }
 
     /// The slots of an inventory value; a live one is read from the menu.
@@ -69,15 +100,8 @@ impl Engine {
         let Some(p) = self.viewer(u, ex, host) else {
             return Vec::new();
         };
-        (0..inv.size() as i64)
-            .map(|s| {
-                host.inv_get(&p, true, s)
-                    .map_or(Value::None, |(id, count)| Value::Item {
-                        id,
-                        count,
-                        meta: None,
-                    })
-            })
+        (0..inv.size() as u32)
+            .map(|s| Self::live_slot(inv, &p, s, host))
             .collect()
     }
 
@@ -130,14 +154,8 @@ impl Engine {
                 };
                 if let Some(u) = &inv.viewer {
                     return Ok(match self.viewer(u, ex, host) {
-                        Some(p) => host
-                            .inv_get(&p, true, i64::from(s))
-                            .map_or(Value::None, |(id, count)| Value::Item {
-                                id,
-                                count,
-                                meta: None,
-                            }),
-                        None => Value::None,
+                        Some(p) if (s as usize) < inv.size() => Self::live_slot(&inv, &p, s, host),
+                        _ => Value::None,
                     });
                 }
                 inv.slots.get(s as usize).cloned().unwrap_or(Value::None)
@@ -165,6 +183,34 @@ impl Engine {
                 Some(p) => Value::List(host.inv_items(&p)),
                 None => Value::List(Vec::new()),
             },
+            GapExpr::PlayerInv { who, current } => {
+                let Some(p) = self.player(who, ex, host)? else {
+                    return Ok(Value::None);
+                };
+                let own = || InvVal::window(p.uuid.clone(), Window::of(crate::windows::PLAYER, None));
+                if !*current {
+                    return Ok(Value::Inventory(Box::new(own())));
+                }
+                if let Some((id, title, rows)) = host.open_menu_info(&p) {
+                    let mut inv = InvVal::new(id, rows, title);
+                    inv.slots.clear();
+                    inv.viewer = Some(p.uuid.clone());
+                    Value::Inventory(Box::new(inv))
+                } else {
+                    Value::Inventory(Box::new(match host.open_window(&p) {
+                        Some(w) => InvVal::window(p.uuid.clone(), w),
+                        None => own(),
+                    }))
+                }
+            }
+            GapExpr::InvType(inv) => match self.as_inv(inv, ex, host)? {
+                Some(i) => {
+                    let kind = i.window.as_ref().map_or("chest", |w| &w.kind);
+                    crate::named_types::value_named("inventory type", &Window::type_id(kind))
+                        .unwrap_or(Value::None)
+                }
+                None => Value::None,
+            },
             GapExpr::Regex { text, pat, with, all } => {
                 let t = self.text(text, ex, host)?;
                 let p = self.text(pat, ex, host)?;
@@ -184,6 +230,7 @@ impl Engine {
     ) -> Result<bool, String> {
         let hay = self.eval(&c.inv, ex, host)?;
         let want = self.eval(&c.item, ex, host)?;
+        let want = self.as_item(want, ex, host);
         let hit = match (&hay, &want) {
             (Value::Inventory(inv), Value::Item { id, count, .. }) => {
                 let have: u32 = self
@@ -233,9 +280,9 @@ impl Engine {
                 });
             };
             let changed = f(&mut inv);
-            let (id, live) = (inv.id, inv.viewer.clone());
+            let (id, live, window) = (inv.id, inv.viewer.clone(), inv.window.clone());
             self.store(v.local, &k, Value::Inventory(inv), ex, host);
-            return self.push_changes(id, live, changed, ex, host);
+            return self.push_changes(id, live, changed, window.as_deref(), ex, host);
         }
         if matches!(target, Expr::Gui(_)) {
             return match self.gui_of(target, ex, host)? {
@@ -247,7 +294,14 @@ impl Engine {
             return Ok(());
         };
         let changed = f(&mut inv);
-        self.push_changes(inv.id, inv.viewer.clone(), changed, ex, host)
+        self.push_changes(
+            inv.id,
+            inv.viewer.clone(),
+            changed,
+            inv.window.as_deref(),
+            ex,
+            host,
+        )
     }
 
     fn push_changes(
@@ -255,6 +309,7 @@ impl Engine {
         id: u64,
         live: Option<String>,
         changed: Vec<(u32, Value)>,
+        window: Option<&Window>,
         ex: &mut Exec,
         host: &mut dyn Host,
     ) -> Result<(), String> {
@@ -262,7 +317,10 @@ impl Engine {
             Some(u) => {
                 if let Some(p) = self.viewer(&u, ex, host) {
                     for (s, item) in &changed {
-                        host.menu_set(&p, *s, item);
+                        match window {
+                            Some(w) => host.window_set(&p, w, *s, item),
+                            None => host.menu_set(&p, *s, item),
+                        }
                     }
                 }
             }
@@ -412,7 +470,8 @@ impl Engine {
             GapEff::Enchants(fx) => self.enchant_edit(fx, ex, host)?,
             GapEff::SetSlot { slot, inv, item } => {
                 let s = self.slot_no(slot, ex, host)?;
-                let item = slot_item(self.eval(item, ex, host)?)?;
+                let item = self.eval(item, ex, host)?;
+                let item = slot_item(self.as_item(item, ex, host))?;
                 let mut bad = false;
                 self.edit_inv(inv, ex, host, |i| {
                     if i.viewer.is_none() {
@@ -449,7 +508,8 @@ impl Engine {
                         nums.push(n.floor() as u32);
                     }
                 }
-                let item = slot_item(self.eval(item, ex, host)?)?;
+                let item = self.eval(item, ex, host)?;
+                let item = slot_item(self.as_item(item, ex, host))?;
                 let mut bad = None;
                 self.edit_inv(inv, ex, host, |i| {
                     let mut changes = Vec::new();

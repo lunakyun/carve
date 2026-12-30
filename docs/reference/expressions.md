@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 214 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 216 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -299,7 +299,7 @@ targeted block [of %player%]
 %player%'s targeted block
 ```
 
-A block position. `targeted block` looks up to 100 blocks.
+A block: it keeps the place and reads as the block there now (`location of` gives the place). `targeted block` looks up to 100 blocks.
 
 ```carve
 set {_b} to block below player
@@ -1042,7 +1042,7 @@ event-inventory
 [the] clicked inventory
 ```
 
-In `on inventory click`: the menu Carve opened, with its name and live contents. `clicked inventory` is `<none>` when the click was in the player's own inventory below the menu. Both are `<none>` for windows Carve did not open.
+In `on inventory open`, `click` and `close`: the menu or window of the event, with its name and live contents (chests, furnaces, ender chest, the player's own inventory and more). `clicked inventory` is the one that holds the clicked slot: that window, or the player's inventory below it.
 
 ```carve
 on inventory click:
@@ -2270,6 +2270,23 @@ send "%head of player% %player% <sprite:item/diamond>" to player
 
 Since **unreleased** · Guide: [skbee-text](../syntax/skbee-text.md)
 
+## Player inventory {#player_inventory_value}
+
+```carve
+%player%'s [current] inventory
+[the] [current] inventory of %player%
+```
+
+A player's inventory as a value; `current inventory` is the menu or window they have open, if any.
+
+```carve
+on inventory click:
+    if event-inventory is player's inventory:
+        cancel event
+```
+
+Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+
 ## Player skull {#player_skull}
 
 ```carve
@@ -2369,7 +2386,7 @@ Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-part
 (prefix|suffix) of %player%
 ```
 
-Needs a chat or permission plugin, so it is always empty text on this server (the script loads with a warning).
+The player's prefix or suffix, built in and saved; empty text when there is none. Works for offline players.
 
 ```carve
 send "%player's prefix%%player%"
@@ -3155,6 +3172,22 @@ if tool of player is diamond sword:
 ```
 
 Since **unreleased** · Guide: [types](../syntax/types.md)
+
+## Type of an inventory {#inventory_type_of}
+
+```carve
+type of %inventory%
+```
+
+The inventory type: `chest`, `ender chest`, `furnace`, `player`, ... `holder of` it is the block (a location) or the player.
+
+```carve
+on inventory open:
+    if type of event-inventory is ender chest:
+        cancel event
+```
+
+Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
 
 ## Unknown command message {#unknown_command_message}
 

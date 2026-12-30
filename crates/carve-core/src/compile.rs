@@ -440,6 +440,8 @@ pub enum Effect {
     MobsItems(Box<crate::conditions_mobs_items::MobItemEffect>),
     /// Chat message edits, look at and the warn-only lines (`skript_compat`).
     Compat(Box<crate::skript_compat::Fx>),
+    /// `set player's prefix to ...` (see `affixes`).
+    Affix(Box<crate::affixes::AffixFx>),
     /// Changes of `entity_block_properties` expressions (scale, target, sea pickles, ...).
     EntityBlockProps(Box<crate::entity_block_properties::PropertyEffect>),
     /// Changes of `block_state_lists` block properties.
@@ -1533,6 +1535,7 @@ impl Cx<'_> {
         }
         match parse_expr(&toks, &self.env) {
             Ok(e) if want.accepts(e.ty(&self.env)) => {
+                let e = if want == Ty::Object { kept_block(e) } else { e };
                 self.emit(Instr::Return(Some(e)), num);
             }
             Ok(e) => self.err(
@@ -2485,6 +2488,17 @@ impl Cx<'_> {
                 return;
             }
         }
+        match crate::affixes::parse_effect(&toks, &self.env) {
+            Ok(Some(eff)) => {
+                self.emit(Instr::Eff(eff), num);
+                return;
+            }
+            Ok(None) => {}
+            Err(msg) => {
+                self.err(num, msg);
+                return;
+            }
+        }
         match crate::skript_compat::parse_effect(&toks, &self.env) {
             Ok(Some(eff)) => {
                 self.emit(Instr::Eff(eff), num);
@@ -2995,7 +3009,7 @@ fn build_effect(kind: EffKind, mut c: Vec<Option<Capture>>) -> Option<Effect> {
         EffKind::WaitSeconds => Effect::Wait(take_expr(c, 0)?, 20),
         EffKind::Set => {
             let v = take_var(c, 0)?;
-            match take_expr(c, 1)? {
+            match kept_block(take_expr(c, 1)?) {
                 Expr::Split(a, b) if v.is_list() => Effect::SetSplit(v, *a, *b),
                 e => Effect::Set(v, e),
             }
@@ -3011,6 +3025,7 @@ fn build_effect(kind: EffKind, mut c: Vec<Option<Capture>>) -> Option<Effect> {
         EffKind::Add => {
             let v = take_var(c, 1)?;
             let e = take_expr(c, 0)?;
+            let e = if v.is_list() { kept_block(e) } else { e };
             if v.is_list() {
                 Effect::ListAdd(v, e)
             } else {
@@ -3352,6 +3367,23 @@ fn apply_options(file: &str, tree: Vec<Line>) -> (Vec<Line>, Vec<ScriptError>) {
     (rest, errors)
 }
 
+/// `event-block` that is stored or passed on keeps its place.
+pub(crate) fn kept_block(e: Expr) -> Expr {
+    match e {
+        Expr::ClickedBlock => Expr::Blk(Box::new(crate::block_ops::BlockExpr::Event)),
+        e => e,
+    }
+}
+
+/// A function's parameter or return type. A `block` is a place or an item type.
+fn value_type(name: &str) -> Option<Ty> {
+    if name.trim().eq_ignore_ascii_case("block") {
+        Some(Ty::Object)
+    } else {
+        type_from_name(name)
+    }
+}
+
 pub fn type_from_name(name: &str) -> Option<Ty> {
     Some(match name.trim().to_ascii_lowercase().as_str() {
         "text" | "string" => Ty::Text,
@@ -3423,7 +3455,7 @@ fn parse_function_header(
                 "unexpected '{tail}' after the parameters (use ':: type' for the return type)"
             ))
         })?;
-        Some(type_from_name(t).ok_or_else(|| err(format!("unknown return type '{}'", t.trim())))?)
+        Some(value_type(t).ok_or_else(|| err(format!("unknown return type '{}'", t.trim())))?)
     };
     let mut params = Vec::new();
     let mut defaults = Vec::new();
@@ -3440,7 +3472,7 @@ fn parse_function_header(
                 ))
             })?;
             let pname = pname.trim().to_ascii_lowercase();
-            let ty = type_from_name(pty).ok_or_else(|| {
+            let ty = value_type(pty).ok_or_else(|| {
                 err(format!("unknown type '{}' for parameter {pname} (use text, number, player, boolean, item, location, world or object; for lists use numbers, texts, players, objects and so on)", pty.trim()))
             })?;
             params.push((format!("_{pname}"), ty, default.is_some()));

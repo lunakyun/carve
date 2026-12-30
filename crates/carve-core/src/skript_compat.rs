@@ -158,7 +158,7 @@ impl Engine {
 pub enum Op {
     /// `region at <place>`: needs WorldGuard; always `<none>`.
     RegionAt,
-    /// `<player>'s prefix`: needs a chat plugin; always empty.
+    /// `<player>'s prefix` (see `affixes`).
     Prefix,
     Suffix,
     /// `<player>'s offhand tool`.
@@ -293,7 +293,18 @@ impl Engine {
                     _ => Value::None,
                 }
             }
-            Op::Prefix | Op::Suffix => Value::Text(String::new()),
+            Op::Prefix | Op::Suffix => {
+                let Some(a) = n.args.first() else {
+                    return Ok(Value::None);
+                };
+                let who = self.eval(a, ex, host)?;
+                let which = if n.op == Op::Prefix { "prefix" } else { "suffix" };
+                let text = match self.affix_owner(&who, host) {
+                    Some(uuid) => host.saved_get(which, &uuid),
+                    None => None,
+                };
+                Value::Text(text.unwrap_or_default())
+            }
             Op::CurrentInput => Value::Text(self.tab.as_ref().map_or_else(String::new, |t| t.input.clone())),
             Op::Offhand => {
                 let Some(a) = n.args.first() else {
@@ -333,9 +344,6 @@ impl P<'_> {
     pub(crate) fn compat_poss(&mut self, lw: &str, e: &Expr) -> Option<(Expr, usize)> {
         match lw {
             "prefix" | "suffix" => {
-                compile_warn(format!(
-                    "'{lw}' needs a chat or permission plugin: it is always empty on this server"
-                ));
                 let op = if lw == "prefix" { Op::Prefix } else { Op::Suffix };
                 Some((node(op, vec![e.clone()]), 1))
             }
@@ -467,9 +475,6 @@ impl P<'_> {
             "prefix" | "suffix" if self.compat_lit(0, "of") && !self.compat_lit(1, "team") => {
                 self.pos += 1;
                 let who = self.primary()?;
-                compile_warn(format!(
-                    "'{lw}' needs a chat or permission plugin: it is always empty on this server"
-                ));
                 node(if lw == "prefix" { Op::Prefix } else { Op::Suffix }, vec![who])
             }
             "offhand" if self.compat_lit(0, "tool") || self.compat_lit(0, "item") => {

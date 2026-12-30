@@ -78,15 +78,17 @@ Carve itself. For the full feature-by-feature status, see the
 
 - **Chest menus only.** Inventory values (`chest inventory with 3 rows`) are
   chests. Hoppers, furnaces and other window types can't be built.
-- **`event-inventory` only knows Carve's menus.** For a chest block or any
-  other window Carve did not open, `event-inventory` is `<none>`.
+- **Some windows have no readable contents.** `event-inventory` of a crafting
+  table, anvil, villager trade, minecart chest or another plugin's menu has a
+  type and a name, but its slots are `<none>`. A block's custom name is not
+  known either, and closing a window can't be cancelled.
 
 ## Variables
 
-- A player in a variable name is written as the player's **name**, not their
-  UUID (Skript uses the UUID by default). A player who changes their name
-  starts over. Use `%uuid of player%` in the name if you want Skript's
-  behavior.
+- A player in a variable name is written as the player's **name** unless
+  `config.sk` has `use player UUIDs in variable names: true`. Skript's own
+  `config.sk` ships with `true`; Carve keeps `false`, so saved variables stay
+  where they are.
 - Carve keeps variables, bounds, balances and the players that joined (UUID,
   first join, last name) in one file, `carve.redb`. Old
   `variables.json`, `bounds.json` and `first_join.txt` files are imported once and renamed to

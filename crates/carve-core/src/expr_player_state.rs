@@ -229,6 +229,7 @@ fn at_point(p: Option<(f64, f64, f64, String)>) -> Value {
             z,
             world: Some(w),
             rot: None,
+            block: false,
         },
         None => Value::None,
     }
@@ -309,6 +310,7 @@ fn safe_location(at: &Value, host: &mut dyn Host) -> Value {
                 z: f64::from(bz) + 0.5,
                 world,
                 rot: None,
+                block: false,
             };
         }
         (ground, feet) = (feet, head);
@@ -461,6 +463,7 @@ pub fn apply(f: ExtFn, a: &[Value], host: &mut dyn Host) -> Value {
                     z: bz,
                     world,
                     rot: None,
+                    block: false,
                 },
                 None => Value::None,
             }

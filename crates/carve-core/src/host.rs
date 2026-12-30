@@ -191,6 +191,49 @@ pub trait Host {
         None
     }
 
+    /// Save everything and write a copy of the saved state next to it, for
+    /// `/carve uuids confirm`. Gives the file's name and how many variables it
+    /// holds. The copy must be complete on disk when this returns `Ok`.
+    fn backup_store(&mut self) -> Result<(String, usize), String> {
+        Err("this server has no store to back up".into())
+    }
+
+    /// The window the player has open that is not a Carve menu.
+    fn open_window(&mut self, _player: &PlayerRef) -> Option<crate::windows::Window> {
+        None
+    }
+
+    /// Id, title and rows of the Carve menu the player has open.
+    fn open_menu_info(&mut self, _player: &PlayerRef) -> Option<(u64, String, u8)> {
+        None
+    }
+
+    /// An item of a window's own inventory; `None` for an empty slot or a
+    /// window whose contents can't be read.
+    fn window_get(
+        &mut self,
+        player: &PlayerRef,
+        window: &crate::windows::Window,
+        slot: u32,
+    ) -> Option<crate::value::Value> {
+        self.inv_get(player, !window.is_player(), i64::from(slot))
+            .map(|(id, count)| crate::value::Value::Item {
+                id,
+                count,
+                meta: None,
+            })
+    }
+
+    fn window_set(
+        &mut self,
+        player: &PlayerRef,
+        window: &crate::windows::Window,
+        slot: u32,
+        item: &crate::value::Value,
+    ) {
+        self.inv_set_item(player, !window.is_player(), i64::from(slot), item);
+    }
+
     /// Everyone the server has seen, for `loop all offline players`. The
     /// default is the players online now.
     fn offline_players(&mut self) -> Vec<PlayerRef> {
@@ -543,6 +586,13 @@ pub trait Host {
 
     /// Set the display name (`&` colors allowed); `None` resets it.
     fn set_display_name(&mut self, _player: &PlayerRef, _name: Option<&str>) {}
+    /// A row Carve keeps for itself in carve.redb (not a variable), like a
+    /// player's prefix. `None`: not there.
+    fn saved_get(&mut self, _namespace: &str, _key: &str) -> Option<String> {
+        None
+    }
+    /// Write such a row, or delete it with `None`.
+    fn saved_set(&mut self, _namespace: &str, _key: &str, _value: Option<&str>) {}
 
     /// The name shown in the player list (tab list), `None` when not set.
     fn tab_list_name(&mut self, _player: &PlayerRef) -> Option<String> {

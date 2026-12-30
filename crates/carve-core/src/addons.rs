@@ -799,6 +799,7 @@ fn value_at(v: &Json, depth: usize) -> Result<Value, String> {
                         Some(_) => Some(text_of(body, "world", MAX_NAME * 2)?),
                     },
                     rot: None,
+                    block: false,
                 },
                 "item" => item_value(body)?,
                 "timespan" => Value::Timespan {

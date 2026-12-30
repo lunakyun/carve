@@ -1,0 +1,42 @@
+on inventory open:
+    broadcast "open:%type of event-inventory%|%name of event-inventory%|%holder of event-inventory%|%slot 0 of event-inventory%|"
+    if {shut} is true:
+        cancel event
+
+on inventory click:
+    broadcast "click:%type of clicked inventory%:%clicked slot%:%slot 0 of event-inventory%:%slot 27 of event-inventory%|"
+    if event-inventory is player's inventory:
+        broadcast "click:own"
+    if {deny} is true:
+        cancel event
+
+on inventory close:
+    broadcast "close:%type of event-inventory%:%slot 1 of event-inventory%|"
+
+command /wshut:
+    trigger:
+        set {shut} to true
+command /wopen:
+    trigger:
+        delete {shut}
+command /wdeny:
+    trigger:
+        set {deny} to true
+command /wallow:
+    trigger:
+        delete {deny}
+command /wset <integer>:
+    trigger:
+        set {_i} to player's current inventory
+        set slot arg-1 of {_i} to 7 emerald
+        send "set:%slot arg-1 of {_i}%|" to player
+command /wread <integer>:
+    trigger:
+        set {_i} to player's current inventory
+        send "read:%slot arg-1 of {_i}%|" to player
+command /wkeep:
+    trigger:
+        set {_i} to player's current inventory
+        wait 3 seconds
+        set slot 2 of {_i} to 4 gold ingot
+        send "kept:%slot 2 of {_i}%|" to player

@@ -57,6 +57,8 @@ pub struct EventCtx {
     pub damage: Option<f64>,
     /// `attacker` in `on damage` / `on death`, when it is a player.
     pub attacker: Option<PlayerRef>,
+    /// The window of an inventory event that is not a Carve menu.
+    pub window: Option<Box<crate::windows::Window>>,
     /// `clicked block` in click events (block id without `minecraft:`).
     pub block: Option<String>,
     /// Position of `event-block` (break and place events): x, y, z, world.
@@ -98,6 +100,7 @@ impl EventCtx {
             block_at: None,
             extra: None,
             inv: None,
+            window: None,
             ev: Vec::new(),
             ext: None,
             death_message: None,
@@ -124,6 +127,7 @@ impl EventCtx {
             block_at: None,
             extra: None,
             inv: None,
+            window: None,
             ev: Vec::new(),
             ext: None,
             death_message: None,
@@ -600,6 +604,11 @@ pub(crate) fn online(
             uuid: p.uuid.clone(),
             name: name.to_string(),
         }),
+        // A UUID as text (a `loop-index` with UUIDs in variable names).
+        Value::Text(id) if crate::uuid_vars::is_uuid(id) => resolve(seen, id, host).map(|name| PlayerRef {
+            uuid: id.clone(),
+            name: name.to_string(),
+        }),
         Value::Text(name) => host.find_player(name),
         _ => None,
     }
@@ -662,6 +671,8 @@ pub struct Engine {
     pub bounds: crate::skbee_bound::Bounds,
     /// The built-in economy (`economy`), saved with the variables.
     pub balances: crate::economy::Balances,
+    /// The `use player UUIDs in variable names` setting.
+    pub uuid_names: bool,
     /// Sidebar boards by player uuid (not saved).
     pub(crate) boards: crate::skbee_scoreboard_teams::Boards,
     /// The dialog open for each player (see `dialogs`).
@@ -801,6 +812,7 @@ impl Engine {
             timings: None,
             bounds: crate::skbee_bound::Bounds::default(),
             balances: crate::economy::Balances::default(),
+            uuid_names: false,
             boards: Default::default(),
             guis: Default::default(),
             bedrock_warned: Default::default(),
@@ -832,6 +844,7 @@ impl Engine {
     pub fn apply_config(&mut self, config: &crate::config::Config) {
         self.set_economy_mode(config.economy);
         self.feed.enabled = config.errors_to_ops;
+        self.uuid_names = config.uuid_names;
         crate::value::set_display(config.number_accuracy, &config.date_format);
     }
 
@@ -981,6 +994,11 @@ impl Engine {
         for p in players {
             self.remember_player(p);
         }
+    }
+
+    /// Everyone who joined, with their last name.
+    pub fn known_players(&self) -> &[PlayerRef] {
+        &self.known_players
     }
 
     /// How often scripts were loaded. A new number means a new table.
@@ -1666,6 +1684,7 @@ impl Engine {
                         z,
                         world,
                         rot: None,
+                        block: false,
                     },
                 }
             }
@@ -1829,8 +1848,10 @@ impl Engine {
             {
                 return Ok(cmp_nums(f.pos as f64, *op, *n));
             }
-            let a = self.eval(a, ex, host)?;
-            let b = self.eval(b, ex, host)?;
+            let mut va = self.eval(a, ex, host)?;
+            let mut vb = self.eval(b, ex, host)?;
+            self.block_pair(a, &mut va, b, &mut vb, ex, host);
+            let (a, b) = (va, vb);
             return Ok(match op {
                 CmpOp::Eq => a.loose_eq(&b),
                 CmpOp::Ne => !a.loose_eq(&b),
@@ -1856,8 +1877,10 @@ impl Engine {
         match c {
             Cond::Addon(c) => self.addon_check(c, ex, host),
             Cond::Cmp(a, op, b) => {
-                let a = self.eval(a, ex, host)?;
-                let b = self.eval(b, ex, host)?;
+                let mut va = self.eval(a, ex, host)?;
+                let mut vb = self.eval(b, ex, host)?;
+                self.block_pair(a, &mut va, b, &mut vb, ex, host);
+                let (a, b) = (va, vb);
                 Ok(match op {
                     CmpOp::Eq => a.loose_eq(&b),
                     CmpOp::Ne => !a.loose_eq(&b),
@@ -1889,6 +1912,7 @@ impl Engine {
             Cond::HasItem { player, item, negate } => {
                 let p = self.eval(player, ex, host)?;
                 let item = self.eval(item, ex, host)?;
+                let item = self.as_item(item, ex, host);
                 let Some(p) = online(&p, &mut ex.seen, host) else {
                     return Ok(false);
                 };
@@ -2163,11 +2187,56 @@ impl Engine {
             Key::Static(k) => Ok(Cow::Borrowed(k)),
             Key::Dynamic(parts) => {
                 let mut s = String::new();
-                crate::value::exact_text(|| self.write_parts(parts, ex, host, &mut s))?;
+                crate::value::exact_text(|| self.write_key_parts(parts, ex, host, &mut s))?;
                 s.make_ascii_lowercase();
                 Ok(Cow::Owned(s))
             }
         }
+    }
+
+    /// The parts of a variable name. A block is written as its place, and a
+    /// player as their UUID when the setting says so.
+    fn write_key_parts(
+        &mut self,
+        parts: &[Part],
+        ex: &mut Exec,
+        host: &mut dyn Host,
+        out: &mut String,
+    ) -> Result<(), String> {
+        for p in parts {
+            match p {
+                Part::Lit(l) => out.push_str(l),
+                Part::Expr(Expr::Player) if self.uuid_names => match &ex.ctx.player {
+                    Some(p) => out.push_str(&p.uuid),
+                    None => out.push_str("<none>"),
+                },
+                Part::Expr(Expr::Var(v)) if v.list => {
+                    let mut items = self.list_items(v, ex, host)?;
+                    if self.uuid_names {
+                        for (_, item) in &mut items {
+                            if let Value::Player(p) = item {
+                                *item = Value::Text(p.uuid.clone());
+                            }
+                        }
+                    }
+                    join_list(&items, out);
+                }
+                Part::Expr(e) => {
+                    let v = self.eval(e, ex, host)?;
+                    match &v {
+                        Value::Player(p) if self.uuid_names => out.push_str(&p.uuid),
+                        v => v.push_to(out),
+                    }
+                }
+            }
+            if out.len() > MAX_TEXT_BYTES {
+                return Err(format!("this text is longer than {MAX_TEXT_BYTES} characters"));
+            }
+        }
+        if out.len() > 4096 {
+            self.charge(out.len() / 64)?;
+        }
+        Ok(())
     }
 
     fn write_parts(
@@ -2205,7 +2274,12 @@ impl Engine {
             Expr::Num(n) => push_num(out, *n),
             Expr::Text(parts) => self.write_parts(parts, ex, host, out)?,
             Expr::Var(v) if v.list => {
-                let items = self.list_items(v, ex, host)?;
+                let mut items = self.list_items(v, ex, host)?;
+                for (_, item) in &mut items {
+                    if matches!(item, Value::Location { block: true, .. }) {
+                        *item = self.as_item(std::mem::replace(item, Value::None), ex, host);
+                    }
+                }
                 join_list(&items, out);
             }
             Expr::Var(v) => {
@@ -2216,6 +2290,10 @@ impl Engine {
                     self.vars.get_ref(&k)
                 };
                 match val {
+                    Some(val @ (Value::Location { block: true, .. } | Value::List(_))) => {
+                        let val = val.clone();
+                        self.shown(val, ex, host).push_to(out);
+                    }
                     Some(val) => val.push_to(out),
                     None => out.push_str("<none>"),
                 }
@@ -2229,10 +2307,17 @@ impl Engine {
             }
             Expr::Message => out.push_str(ex.ctx.message.as_deref().unwrap_or("<none>")),
             Expr::Arg(i) => match ex.ctx.args.get(i.wrapping_sub(1)) {
+                Some(v @ Value::Location { block: true, .. }) => {
+                    let v = v.clone();
+                    self.as_item(v, ex, host).push_to(out);
+                }
                 Some(v) => v.push_to(out),
                 None => out.push_str("<none>"),
             },
-            _ => self.eval(e, ex, host)?.push_to(out),
+            _ => {
+                let v = self.eval(e, ex, host)?;
+                self.shown(v, ex, host).push_to(out);
+            }
         }
         Ok(())
     }
@@ -2684,6 +2769,7 @@ impl Engine {
                     z,
                     world,
                     rot: None,
+                    block: false,
                 }
             }
             Expr::Distance(a, b) => {
@@ -2927,6 +3013,7 @@ impl Engine {
                             z: *z,
                             world: w.clone(),
                             rot: None,
+                            block: false,
                         },
                         None => Value::None,
                     }
@@ -3193,6 +3280,7 @@ impl Engine {
             }
             Effect::Give(p, n, item) => {
                 let item = self.eval(item, ex, host)?;
+                let item = self.as_item(item, ex, host);
                 let Value::Item { id, count, meta } = item else {
                     return Err(format!("expected an item, got {} ({item})", item.type_name()));
                 };
@@ -3360,6 +3448,7 @@ impl Engine {
             }
             Effect::MobsItems(w) => self.run_mobs_items(w, ex, host)?,
             Effect::Compat(f) => self.compat_effect(f, ex, host)?,
+            Effect::Affix(f) => self.affix_effect(f, ex, host)?,
             Effect::Rtw(w) => {
                 let name = self.eval(&w.name, ex, host)?;
                 crate::skbee_raytrace_world::run_effect(w, &name, host)?;

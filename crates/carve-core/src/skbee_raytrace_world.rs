@@ -361,6 +361,7 @@ fn loc_value(p: (i32, i32, i32), world: Option<String>) -> Value {
         z: f64::from(p.2),
         world,
         rot: None,
+        block: false,
     }
 }
 
@@ -425,6 +426,7 @@ pub fn apply(op: Op, vals: &[Value], host: &mut dyn Host) -> Result<Value, Strin
                     z: h.position.2,
                     world: h.world.clone(),
                     rot: None,
+                    block: false,
                 },
                 HitField::Entity => h.entity.clone().unwrap_or(Value::None),
                 HitField::Face => h.face.clone().map_or(Value::None, Value::Text),
