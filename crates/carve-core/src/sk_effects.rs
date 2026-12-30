@@ -491,6 +491,14 @@ pub(crate) fn parse_effect(t: &[Tok], env: &Env) -> Result<Option<Rewrite>, Stri
     {
         return Ok(Some(Rewrite::Line(line)));
     }
+    // `delete all dropped items`: the item entities.
+    if matches!(first.as_str(), "delete" | "remove" | "kill")
+        && let Some(d) = (1..t.len()).find(|i| lit(t, *i, "dropped") && lit(t, i + 1, "items"))
+    {
+        let mut line = t.to_vec();
+        line.remove(d);
+        return Ok(Some(Rewrite::Line(line)));
+    }
     Ok(match first.as_str() {
         "add" | "remove" if max_health(t).is_some() => max_health(t).map(Rewrite::Line),
         "teleport" => teleport_to_player(t, env).map(|e| Rewrite::Effects(vec![e])),

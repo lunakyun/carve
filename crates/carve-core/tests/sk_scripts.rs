@@ -193,3 +193,14 @@ fn health_and_display_wordings() {
     assert!(!bad("spawn text display 1.5 above player"));
     assert!(bad("spawn text display somewhere nice"));
 }
+
+#[test]
+fn script_aliases() {
+    for line in [
+        "send \"%player's displayname%\" to player",
+        "send \"%displayname of player%\" to player",
+    ] {
+        assert!(!bad(line), "{line}");
+    }
+    assert!(!bad("break block at player"));
+}

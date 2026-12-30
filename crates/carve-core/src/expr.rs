@@ -351,7 +351,7 @@ impl Prop {
             "gamemode" => Prop::Gamemode,
             "level" => Prop::Level,
             "xp" | "exp" | "experience" => Prop::Xp,
-            "nickname" => Prop::DisplayName,
+            "nickname" | "displayname" => Prop::DisplayName,
             "ping" => Prop::Ping,
             "ip" => Prop::Ip,
             "balance" | "money" => Prop::Balance,
@@ -1759,7 +1759,7 @@ impl P<'_> {
         match first {
             "display" if lit(at, "name") => Some((Prop::DisplayName, at + 1)),
             "tab" if lit(at, "list") && lit(at + 1, "name") => Some((Prop::TabName, at + 2)),
-            "nickname" => Some((Prop::DisplayName, at)),
+            "nickname" | "displayname" => Some((Prop::DisplayName, at)),
             "ping" => Some((Prop::Ping, at)),
             "ip" if lit(at, "address") => Some((Prop::Ip, at + 1)),
             "ip" => Some((Prop::Ip, at)),
@@ -2954,7 +2954,7 @@ impl P<'_> {
                         self.pos += n - 1;
                         self.prop_of(prop)
                     }
-                    "display" | "tab" | "nickname" | "ping" | "ip"
+                    "display" | "displayname" | "tab" | "nickname" | "ping" | "ip"
                         if self.admin_prop_at(&lw, self.pos).is_some_and(|(_, np)| {
                             if np >= self.toks.len() {
                                 self.hit_end.set(true);
@@ -3504,7 +3504,7 @@ impl P<'_> {
         }
         let (field, used) = match lw {
             "command" if !self.is_word(0, "sender") => ("event-command", 0),
-            "full" if self.is_word(0, "command") => ("event-full-command", 1),
+            "full" | "complete" if self.is_word(0, "command") => ("event-full-command", 1),
             "past" if self.is_word(0, "event-location") => ("event-past-location", 1),
             "past" if self.is_word(0, "event-world") => ("event-past-world", 1),
             _ => return Ok(None),
@@ -3610,7 +3610,7 @@ impl P<'_> {
                 self.pos += 1;
                 Ok(Some(Self::textdir_op(TextOp::DamageCause, Vec::new())))
             }
-            "command" | "full" | "past"
+            "command" | "full" | "complete" | "past"
                 if !self.env.in_function
                     && (!self.env.ev_fields.is_empty() || self.env.world_event.is_some()) =>
             {
