@@ -28,6 +28,9 @@ Not changed: `heal amount`, attributes, the `attack damage` and `max health` of
 custom items, vehicle damage and the `player_health` placeholder.
 
 ### Added
+- Block entity data: `banner patterns of` placed banners (also `1st banner
+  pattern of`), `command block command of`, `target flower of` a beehive,
+  `stored entity count of` it and `buried item of` suspicious sand and gravel.
 
 - Item colour, item rarity, banner patterns and fire resistance on item
   values and `player's tool`.

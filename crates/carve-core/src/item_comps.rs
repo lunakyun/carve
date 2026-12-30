@@ -33,7 +33,7 @@ pub struct Pattern {
 }
 
 impl Pattern {
-    fn new(kind: &str, color: &str) -> Option<Pattern> {
+    pub(crate) fn new(kind: &str, color: &str) -> Option<Pattern> {
         let kind = kind.trim().to_ascii_lowercase().replace([' ', '-'], "_");
         let kind = kind.strip_prefix("minecraft:").unwrap_or(&kind);
         Some(Pattern {
@@ -42,12 +42,20 @@ impl Pattern {
         })
     }
 
-    fn kind_name(self) -> &'static str {
+    pub(crate) fn kind_name(self) -> &'static str {
         PATTERNS.get(usize::from(self.kind)).copied().unwrap_or("base")
     }
 
-    fn color_name(self) -> &'static str {
+    pub(crate) fn color_name(self) -> &'static str {
         DYES.get(usize::from(self.color)).copied().unwrap_or("white")
+    }
+
+    pub(crate) fn value(self) -> Value {
+        pattern_value(self)
+    }
+
+    pub(crate) fn of(v: &Value) -> Result<Pattern, String> {
+        as_pattern(v)
     }
 
     pub fn push_to(self, out: &mut String) {
@@ -466,6 +474,21 @@ fn rgb_of(v: &Value) -> Result<(u8, u8, u8), String> {
     .ok_or_else(|| format!("{v} is not a colour"))
 }
 
+/// The banner patterns an item's meta holds.
+pub(crate) fn patterns_of(meta: Option<&ItemMeta>) -> Vec<Pattern> {
+    comp(meta, PATTERN_KEY)
+        .and_then(patterns_of_text)
+        .unwrap_or_default()
+}
+
+pub(crate) fn patterns_value(meta: Option<&ItemMeta>) -> Value {
+    Value::List(patterns_of(meta).into_iter().map(pattern_value).collect())
+}
+
+pub(crate) fn set_patterns(meta: &mut ItemMeta, all: &[Pattern]) {
+    put(meta, PATTERN_KEY, (!all.is_empty()).then(|| patterns_text(all)));
+}
+
 /// The part of an item value.
 fn read(part: Part, id: &str, meta: Option<&ItemMeta>) -> Value {
     match part {
@@ -485,14 +508,7 @@ fn read(part: Part, id: &str, meta: Option<&ItemMeta>) -> Value {
                 .map_or("common", |(_, r)| r);
             Value::Text(set.unwrap_or(default).to_string())
         }
-        Part::Patterns => Value::List(
-            comp(meta, PATTERN_KEY)
-                .and_then(patterns_of_text)
-                .unwrap_or_default()
-                .into_iter()
-                .map(pattern_value)
-                .collect(),
-        ),
+        Part::Patterns => patterns_value(meta),
     }
 }
 
@@ -557,6 +573,11 @@ impl Engine {
         Ok(match c {
             CompExpr::Part(part, of) => match self.eval(of, ex, host)? {
                 Value::Item { id, meta, .. } => read(*part, &id, meta.as_deref()),
+                Value::Location { .. } if *part == Part::Patterns => {
+                    let get =
+                        crate::server_things::SrvExpr::Get(crate::server_things::Prop::Patterns, of.clone());
+                    self.things_eval(&get, ex, host)?
+                }
                 _ => Value::None,
             },
             CompExpr::Fire(of, on) => match self.eval(of, ex, host)? {
@@ -611,8 +632,24 @@ impl Engine {
         match &f.place {
             Place::Var(var) => {
                 let k = self.key(var, ex, host)?;
-                let Value::Item { id, count, meta } = self.eval(&Expr::Var(var.clone()), ex, host)? else {
-                    return Ok(());
+                let (id, count, meta) = match self.eval(&Expr::Var(var.clone()), ex, host)? {
+                    Value::Item { id, count, meta } => (id, count, meta),
+                    Value::Location { .. } if f.part == Part::Patterns => {
+                        let fx = crate::server_things::SrvFx {
+                            prop: crate::server_things::Prop::Patterns,
+                            nth: None,
+                            of: Expr::Var(var.clone()),
+                            change: match f.change {
+                                CompChange::Set => crate::parity::Change::Set,
+                                CompChange::Add => crate::parity::Change::Add,
+                                CompChange::Remove => crate::parity::Change::Remove,
+                                CompChange::Reset => crate::parity::Change::Reset,
+                            },
+                            value: f.value.clone(),
+                        };
+                        return self.things_effect(&fx, ex, host);
+                    }
+                    _ => return Ok(()),
                 };
                 let mut m = meta.map(|m| *m).unwrap_or_default();
                 changed(f.part, f.change, &values, &mut m)?;

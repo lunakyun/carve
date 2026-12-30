@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 234 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 239 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -261,6 +261,21 @@ on join:
 
 Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 
+## Banner Patterns Of A Block {#block-banner-patterns}
+
+```carve
+[all [[of] the]|the] banner pattern[s] of %blocks%
+[the] %integer%(st|nd|rd|th) [banner] pattern of %blocks/items%
+```
+
+The patterns of a placed banner: read, set, add, remove, reset, also by number.
+
+```carve
+add a creeper banner pattern colored red to banner patterns of block at location(0, 64, 0)
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+
 ## Barter input / drops {#mobitem_barter}
 
 ```carve
@@ -320,6 +335,20 @@ set honey level of block at location(0, 64, 0) to 5
 ```
 
 Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
+
+## Beehive Target Flower {#beehive-flower}
+
+```carve
+target flower of %blocks%
+```
+
+The flower a beehive remembers: get, set, delete.
+
+```carve
+set target flower of block at location(0, 64, 0) to location(2, 64, 0)
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Block {#block}
 
@@ -541,6 +570,20 @@ send "%brushing stage of block at location(0, 64, 0)%"
 
 Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
 
+## Buried Item {#buried-item}
+
+```carve
+(brushable|buried) item of %blocks%
+```
+
+The item in suspicious sand or gravel: get, set, delete. Only type and amount are kept.
+
+```carve
+set buried item of block at location(0, 64, 0) to emerald
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+
 ## Chat message {#message}
 
 ```carve
@@ -653,6 +696,20 @@ set {_plain} to uncolored "<red>Hello"
 ```
 
 Since **unreleased** · Guide: [colors](../syntax/colors.md)
+
+## Command Block Command {#command-block-command}
+
+```carve
+[command[ ]block] command of %blocks%
+```
+
+The command of a command block: get, set, reset. Command block minecarts have none.
+
+```carve
+set command of block at location(0, 64, 0) to "say hi"
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Config Nodes {#config-nodes}
 
@@ -1100,6 +1157,20 @@ reset scale attribute of player
 ```
 
 Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+
+## Entity Storage Entity Count {#entity-storage-count}
+
+```carve
+[max[imum]] [stored] entity count of %blocks%
+```
+
+How many bees are in a beehive. Read only: the maximum is always 3.
+
+```carve
+send "%stored entity count of block at location(0, 64, 0)%"
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Entity values {#entity_values}
 

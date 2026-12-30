@@ -109,11 +109,12 @@ impl State {
     ) -> FireOutcome {
         // Without a by-entity event nothing caused the hit.
         let direct = attacker.and(self.hit_direct.take());
-        let source = self.damage_source(host, &cause, attacker, direct.or(attacker));
+        let source = carve_core::damage_source::uses_event_source()
+            .then(|| self.damage_source(host, &cause, attacker, direct.or(attacker)));
         let mut ctx = self.victim_ctx(host, victim);
         ctx.damage = Some(f64::from(damage));
         ctx.damage_cause = Some(cause);
-        ctx.damage_source = Some(source);
+        ctx.damage_source = source;
         if let Some(a) = attacker {
             self.set_attacker(host, &mut ctx, a);
         }

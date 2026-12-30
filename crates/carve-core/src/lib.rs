@@ -96,6 +96,7 @@ pub mod scoreboards_bossbars;
 pub mod sections;
 pub mod senders;
 pub mod server_misc;
+pub mod server_things;
 pub mod sk_effects;
 pub mod sk_items;
 mod sk_more;

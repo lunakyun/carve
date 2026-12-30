@@ -278,7 +278,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Change: Set/Add/Remove/Remove All/Delete/Reset — set/add/remove/remove all/delete/reset on variables and lists, including list literals like `set {x::*} to 1, 2 and 3`; `reset` of other expressions only where they have a reset of their own (display name, tab list name, spectator target, ...)
 - ✅ Charge Creeper — `make <creeper> [un|not ]charged`/`powered`; checked in game
 - ⛔ Charge Entity (creeper state is not exposed)
-- ⛔ Clear Entity Storage (no bee or entity storage in Pumpkin)
+- ✅ Clear Entity Storage — `clear the stored entities of %block%` (also `empty`, `entity storage`); verified in-game
 - ✅ Color Items — the held item (`dye player's tool red`)
 - ✅ Command — `execute console command`, `execute command "x" [by player]`, `make player execute command "x"`, `player command "x"`, `console command "x"`, `command "x" by console`
 - ✅ Conditional / Unconditional — a condition on its own line stops the trigger; `make command block at {_loc} conditional` / `unconditional`; verified in-game
@@ -636,7 +636,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Attacker — the attacking player or entity; in `on death` the last hit within 5 seconds
 - ✅ Banner Pattern — `[a] <type> [banner pattern] colored <dye colour>`: a value to add to a banner item (in-game)
 - ✅ Banner Pattern Item — `banner pattern item of "creeper"` (the 10 patterns that have a loom item)
-- 🟡 Banner Patterns — of banner items only: list, set, add, remove, reset on a variable or `player's tool` (in-game); no banner blocks, no numbered positions
+- ✅ Banner Patterns — `banner patterns of` banner items and placed banners, and `1st banner pattern of`: list, set, add, remove, reset; verified in-game (numbered set by unit test)
 - ✅ Barter Drops — `barter drops` in `on piglin barter`; changed drops are thrown in place of the server's, verified in-game
 - ✅ Barter Input — `barter input` in `on piglin barter`
 - ✅ Beacon Effects — `primary beacon effect of {_b}`, can be set (and deleted: not verified in-game); set and read verified in-game
@@ -644,7 +644,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Beacon Tier — `beacon tier of {loc}`
 - ✅ Bed — `bed location of player`, `set player's bed location to ...` (the respawn location)
 - ✅ Beehive Honey Level — `[max] [beehive] honey level of <block>` (set, add, remove, reset, clamped to 0 to 5; read from the block-state property)
-- ⛔ Beehive Target Flower — the plugin API has no beehive flower data
+- ✅ Beehive Target Flower — `target flower of <hive>`: get, set, delete (block entity data); verified in-game
 - ✅ Biome — `biome at {loc}`, `biome of player`: a text like `birch_forest`
 - ✅ Blank Equippable Component — `a blank equippable component`, with a section that sets its parts
 - ✅ Block ⭐ — `block at <loc>`, `block below player`
@@ -667,7 +667,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Brewing Time — `brewing time of {loc}`: a time span
 - ✅ Broadcast Message — `broadcast message` in `on broadcast` (read only)
 - ✅ Brushing Stage — `[max] brushing stage|progress of <block>` (the `dusted` property, 0 to 3; set, add, remove, reset)
-- ⛔ Buried Item — the decorated pot API has no item access
+- 🟡 Buried Item — `buried item` / `brushable item of <suspicious sand or gravel>`: get, set, delete; only the type and amount are kept (names, lore and enchantments are lost); verified in-game
 - ✅ Burn/Cook Time — `burn time of {loc}`, `cook time of {loc}`, `total cook time of {loc}`: time spans
 - ✅ Case Text ⭐ — `uppercase of x`, `x in lower case`, `capitalized x`, `x in proper case`
 - ✅ Center of World Border — `world border center of <border or world>` (get, set, reset; y is 0)
@@ -685,7 +685,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Colored / Uncolored ⭐ — `colored`, `uncolored`
 - ✅ Colored/Formatted/Uncolored — `colored`, `formatted`, `uncolored`, `unformatted`
 - ✅ Command — args, permission, aliases, usage, executable by; no cooldown
-- ⛔ Command Block Command — needs block entity handles
+- 🟡 Command Block Command — `[command block] command of <command block>`: get, set, reset; verified in-game. Command block minecarts have no command in Carve (no minecart data in the plugin API)
 - ✅ Command Executor — `executor`, same as `sender`
 - ⛔ Command Info — the plugin API cannot list or inspect other commands
 - ✅ Command Sender ⭐ — `sender`, `command sender`, `sender is a player`
@@ -758,7 +758,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Entity Size — `entity size of <slime>` (also magma cubes): set, add, remove; phantoms not done; checked in game with a slime
 - ⛔ Entity Snapshot — the plugin API has no entity snapshots
 - ⛔ Entity Sound — the plugin API cannot read an entity's sounds
-- ⛔ Entity Storage Entity Count — bee hives and nests are not in the plugin API
+- 🟡 Entity Storage Entity Count — `[max[imum]] [stored] entity count of <hive>`; read only: Pumpkin fixes the room at 3 (`beehive.rs` `MAX_OCCUPANTS`); verified in-game
 - 🟡 Entity/Player/World from UUID — `player from uuid "..."` for online players; worlds and other entities cannot be looked up by UUID
 - ✅ Equippable Component — `equippable component of <item>`; set it on an item variable or `player's tool` (not on worn armour slots)
 - ✅ Equippable Component - Allowed Entities — read, set, reset on an item variable or `player's tool`; verified in-game

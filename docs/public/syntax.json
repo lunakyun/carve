@@ -9095,6 +9095,20 @@
     },
     {
       "category": "expression",
+      "description": "The patterns of a placed banner: read, set, add, remove, reset, also by number.",
+      "example": "add a creeper banner pattern colored red to banner patterns of block at location(0, 64, 0)",
+      "id": "block-banner-patterns",
+      "name": "Banner Patterns Of A Block",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "[all [[of] the]|the] banner pattern[s] of %blocks%",
+        "[the] %integer%(st|nd|rd|th) [banner] pattern of %blocks/items%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "In `on piglin barter`: the item the piglin took and the items it will throw.",
       "example": "on piglin barter:\n    broadcast \"%barter drops%\"",
       "id": "mobitem_barter",
@@ -9144,6 +9158,19 @@
       "page": "syntax/block-state-lists",
       "patterns": [
         "[the] [max[imum]] [bee[ ]hive|bee nest] honey level of %block%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The flower a beehive remembers: get, set, delete.",
+      "example": "set target flower of block at location(0, 64, 0) to location(2, 64, 0)",
+      "id": "beehive-flower",
+      "name": "Beehive Target Flower",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "target flower of %blocks%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9346,6 +9373,19 @@
     },
     {
       "category": "expression",
+      "description": "The item in suspicious sand or gravel: get, set, delete. Only type and amount are kept.",
+      "example": "set buried item of block at location(0, 64, 0) to emerald",
+      "id": "buried-item",
+      "name": "Buried Item",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "(brushable|buried) item of %blocks%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The chat text. Only in `on chat`.",
       "example": "on chat:\n    send \"You said: %message%\" to player",
       "id": "message",
@@ -9436,6 +9476,19 @@
       "patterns": [
         "(colored|formatted) %text%",
         "(uncolored|unformatted) %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The command of a command block: get, set, reset. Command block minecarts have none.",
+      "example": "set command of block at location(0, 64, 0) to \"say hi\"",
+      "id": "command-block-command",
+      "name": "Command Block Command",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "[command[ ]block] command of %blocks%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -9829,6 +9882,19 @@
       "page": "syntax/block-shapes-ai",
       "patterns": [
         "[the] %attribute type% [(total|final|modified)] attribute [value] of %entity%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "How many bees are in a beehive. Read only: the maximum is always 3.",
+      "example": "send \"%stored entity count of block at location(0, 64, 0)%\"",
+      "id": "entity-storage-count",
+      "name": "Entity Storage Entity Count",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "[max[imum]] [stored] entity count of %blocks%"
       ],
       "since": "unreleased",
       "source": "hand"

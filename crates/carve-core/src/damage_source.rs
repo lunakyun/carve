@@ -5,6 +5,8 @@
 //! location a script gives a custom source can be read back but do not travel
 //! with the hit.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use crate::compile::{Cond, Effect};
 use crate::data::damage_types::DAMAGE_TYPES;
 use crate::engine::{Engine, Exec};
@@ -151,6 +153,21 @@ pub const PARTS: &[(&str, &str, Part)] = &[
     ("damage", "type", Part::Type),
     ("food", "exhaustion", Part::Exhaustion),
 ];
+
+/// Set by the parser once a script reads the damage source of a hit, so the game
+/// only looks up its entities then.
+static USES_SOURCE: AtomicBool = AtomicBool::new(false);
+
+#[must_use]
+pub fn uses_event_source() -> bool {
+    USES_SOURCE.load(Ordering::Relaxed)
+}
+
+/// `damage source` in `on damage`, as an expression.
+pub(crate) fn event_source() -> Src {
+    USES_SOURCE.store(true, Ordering::Relaxed);
+    Src::Event
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Src {

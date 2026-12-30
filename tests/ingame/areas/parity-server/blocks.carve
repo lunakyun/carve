@@ -1,0 +1,30 @@
+command /bset:
+    trigger:
+        set {b} to location(3, -60, 3)
+        add a creeper banner pattern colored red to banner patterns of block at {b}
+        add a flow banner pattern colored blue to banner patterns of block at {b}
+        send "p:%banner patterns of block at {b}%|"
+        send "p1:%1st banner pattern of block at {b}%|"
+        set command of block at location(5, -60, 3) to "say carved"
+        send "c:%command block command of block at location(5, -60, 3)%|"
+        set target flower of block at location(7, -60, 3) to location(1, 2, 3)
+        send "f:%x of target flower of block at location(7, -60, 3)%,%z of target flower of block at location(7, -60, 3)%|"
+        send "n:%stored entity count of block at location(7, -60, 3)%/%maximum entity count of block at location(7, -60, 3)%|"
+        set brushable item of block at location(9, -60, 3) to emerald
+        send "i:%buried item of block at location(9, -60, 3)%|"
+
+command /bclear:
+    trigger:
+        clear the stored entities of block at location(7, -60, 3)
+        send "n:%stored entity count of block at location(7, -60, 3)%|"
+        delete target flower of block at location(7, -60, 3)
+        if target flower of block at location(7, -60, 3) is not set:
+            send "f:none|"
+        reset command of block at location(5, -60, 3)
+        if command of block at location(5, -60, 3) is not set:
+            send "c:none|"
+        clear brushable item of block at location(9, -60, 3)
+        if brushable item of block at location(9, -60, 3) is not set:
+            send "i:none|"
+        remove a creeper banner pattern colored red from banner patterns of block at location(3, -60, 3)
+        send "p:%banner patterns of block at location(3, -60, 3)%|"

@@ -1347,7 +1347,7 @@ fn warn(host: &mut dyn Host, msg: &str) {
 }
 
 impl Engine {
-    fn par_block(&mut self, v: &Value, ex: &mut Exec, host: &mut dyn Host) -> Option<BlockPos> {
+    pub(crate) fn par_block(&mut self, v: &Value, ex: &mut Exec, host: &mut dyn Host) -> Option<BlockPos> {
         let (x, y, z, world) = self.as_location(v, ex, host)?;
         let world = world.or_else(|| host.default_world());
         Some(BlockPos {
