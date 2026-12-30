@@ -209,7 +209,6 @@ impl T {
         let env = AdminEnv {
             sender: Recipient::Console,
             allowed: &allowed,
-            registered: &self.registered,
             version: "0.2.0",
             api: "v0.1",
             data_folder: "plugins/data/carve",
