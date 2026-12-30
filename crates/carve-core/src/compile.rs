@@ -1274,7 +1274,7 @@ impl Cx<'_> {
         let Ok(toks) = lex(line.head()) else {
             return false;
         };
-        self.parse_cond(&toks).is_some()
+        self.parse_cond(&toks).is_some() || crate::sk_more::condition(self, &toks).is_some()
     }
 
     /// The `if` / `else if` / `else` chain starting at `lines[*i]`. `prefix` is

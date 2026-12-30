@@ -110,6 +110,8 @@ pub enum GuiFx {
         item: Expr,
         removable: bool,
         close: bool,
+        /// `with "right" click`: only this kind of click runs it.
+        click: Option<String>,
     },
 }
 
@@ -118,11 +120,12 @@ pub enum GuiFx {
 struct Formatted {
     /// Title and rows of that chest: another window has other slots.
     shape: (String, u8),
-    slots: HashMap<u32, FormatSlot>,
+    slots: HashMap<u32, Vec<FormatSlot>>,
 }
 
 #[derive(Debug, Clone)]
 struct FormatSlot {
+    only: Option<String>,
     removable: bool,
     close: bool,
     click: Body,
@@ -1077,11 +1080,16 @@ impl Engine {
             return false;
         }
         // Double clicking collects items from other slots too.
-        if c.click == "double click" && f.slots.values().any(|s| !s.removable) {
+        if c.click == "double click" && f.slots.values().flatten().any(|s| !s.removable) {
             return true;
         }
-        let Some(s) = u32::try_from(c.slot).ok().and_then(|n| f.slots.get(&n)).cloned() else {
+        let Some(all) = u32::try_from(c.slot).ok().and_then(|n| f.slots.get(&n)) else {
             return false;
+        };
+        let fits = |s: &&FormatSlot| s.only.as_ref().is_none_or(|o| c.click.contains(o.as_str()));
+        // Other clicks on a button do not take it either.
+        let Some(s) = all.iter().find(fits).cloned() else {
+            return all.iter().any(|s| !s.removable);
         };
         let (code, pc, locals) = s.click;
         let gui = c.menu.as_ref().map(|m| m.0).filter(|id| self.guis.map.contains_key(id));
@@ -1398,6 +1406,7 @@ impl Engine {
                 item,
                 removable,
                 close,
+                click: only,
             } => {
                 let slots = match self.eval(slot, ex, host)? {
                     Value::List(l) => l,
@@ -1431,14 +1440,16 @@ impl Engine {
                             return Err(format!("that chest has no slot {n}"));
                         }
                         let n = *n as u32;
-                        f.slots.insert(
-                            n,
-                            FormatSlot {
-                                removable: *removable,
-                                close: *close,
-                                click: click.clone(),
-                            },
-                        );
+                        let new = FormatSlot {
+                            only: only.clone(),
+                            removable: *removable,
+                            close: *close,
+                            click: click.clone(),
+                        };
+                        let all = f.slots.entry(n).or_default();
+                        // One button for each kind of click; a plain one replaces all.
+                        all.retain(|s| only.is_some() && s.only.is_some() && s.only != *only);
+                        all.push(new);
                         host.menu_set(&p, n, &item);
                     }
                 }

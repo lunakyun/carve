@@ -9,7 +9,7 @@ use crate::blocks::Line;
 use crate::compile::{Cond, Cx, Effect, Instr, LoopSrc};
 use crate::list_ops::ListSrc;
 use crate::gui::GuiFx;
-use crate::expr::{Env, Expr, LoopKind, Ty, parse_expr};
+use crate::expr::{BinOp, Env, Expr, P, LoopKind, Ty, parse_expr};
 use crate::inventories::InvEff;
 use crate::lexer::Tok;
 
@@ -377,7 +377,16 @@ fn format_slot(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
         let Some(item) = line.get(with + 1..end).and_then(|x| item_of(x, &cx.env)) else {
             continue;
         };
-        let Some(action) = Action::parse(line.get(end + 1..).unwrap_or_default(), end == line.len()) else {
+        let mut after = line.get(end + 1..).unwrap_or_default();
+        let mut only = None;
+        if let [rest @ .., with, Tok::Str(kind), click] = after
+            && with.is_lit("with")
+            && click.is_lit("click")
+        {
+            only = Some(kind.to_ascii_lowercase());
+            after = rest;
+        }
+        let Some(action) = Action::parse(after, end == line.len()) else {
             continue;
         };
         let mark = cx.mark();
@@ -390,6 +399,7 @@ fn format_slot(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
             item,
             removable: action.removable,
             close: action.close,
+            click: only,
         };
         cx.emit(Instr::Eff(Effect::Gui(Box::new(fx))), num);
         let jump = cx.emit(Instr::Jump(usize::MAX), num);
@@ -495,15 +505,15 @@ fn broadcast(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
     for p in &parts {
         typed(p, env, &text)?;
     }
-    let mut out = words("broadcast join");
+    let mut out = words("broadcast concat");
+    out.push(Tok::Sym("("));
     for (i, p) in parts.iter().enumerate() {
         if i > 0 {
-            out.push(word("and"));
+            out.push(Tok::Sym(","));
         }
         out.extend_from_slice(p);
     }
-    out.push(word("with"));
-    out.push(Tok::Str(String::new()));
+    out.push(Tok::Sym(")"));
     Some(out)
 }
 
@@ -537,6 +547,130 @@ fn shown_potion(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
     false
 }
 
+/// `event-item` of a click is the tool.
+fn click_item(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
+    let click = env.trigger_name.contains("click") && !env.trigger_name.contains("inventory");
+    if !click || !t.iter().any(|x| x.is_lit("event-item")) {
+        return None;
+    }
+    let tool = |x: &Tok| if x.is_lit("event-item") { word("tool") } else { x.clone() };
+    Some(t.iter().map(tool).collect())
+}
+
+/// Words for the click types Carve gives.
+fn click_name(t: &[Tok]) -> Option<&'static str> {
+    let text: Vec<String> = t
+        .iter()
+        .map(|x| match x {
+            Tok::Word(w) => w.to_ascii_lowercase(),
+            Tok::Sym(s) => (*s).to_string(),
+            _ => "?".into(),
+        })
+        .collect();
+    Some(match text.join(" ").replace(" + ", " ").trim() {
+        "lmb" | "left mouse button" | "left mouse" => "left",
+        "rmb" | "right mouse button" | "right mouse" => "right",
+        "shift lmb" | "shift left mouse button" => "shift left",
+        "shift rmb" | "shift right mouse button" => "shift right",
+        "mmb" | "middle mouse button" => "middle",
+        _ => return None,
+    })
+}
+
+const DIRECTIONS: &[&str] = &["north", "south", "east", "west", "up", "down"];
+
+/// `click action is lmb`, `player's facing is east or west`.
+fn compared(t: &[Tok]) -> Option<Vec<Tok>> {
+    let is = top(t, 1, &["is", "isn't", "="])?;
+    let not = lit(t, is + 1, "not");
+    let head = t.get(..is)?;
+    let value = t.get(is + 1 + usize::from(not)..)?;
+    let verb = join(&[t.get(is..=is + usize::from(not))?]);
+    if let [a, b] = head
+        && a.is_lit("click")
+        && (b.is_lit("action") || b.is_lit("type"))
+    {
+        let kind = Tok::Str(click_name(value)?.to_string());
+        return Some(join(&[&words("click type"), &verb, &[kind]]));
+    }
+    if !head.iter().any(|x| x.is_lit("facing")) {
+        return None;
+    }
+    let mut out = words("concat");
+    out.push(Tok::Sym("("));
+    out.extend_from_slice(head);
+    out.push(Tok::Sym(")"));
+    out.extend(verb);
+    for (i, v) in value.iter().enumerate() {
+        match v {
+            Tok::Word(w) if i % 2 == 0 && DIRECTIONS.contains(&w.to_ascii_lowercase().as_str()) => {
+                out.push(Tok::Str(w.to_ascii_lowercase()));
+            }
+            v if i % 2 == 1 && v.is_lit("or") => out.push(v.clone()),
+            _ => return None,
+        }
+    }
+    Some(out)
+}
+
+/// `block 2 blocks below event-block` is `block 2 below location of
+/// event-block`; `clicked entity` is `event-entity`.
+fn places(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
+    let mut out = Vec::with_capacity(t.len());
+    let mut i = 0;
+    while let Some(x) = t.get(i) {
+        if any(t, i, &["blocks", "block"])
+            && i > 0
+            && matches!(t.get(i - 1), Some(Tok::Num(_)))
+            && any(t, i + 1, &["above", "below", "under", "infront", "in", "behind"])
+        {
+            i += 1;
+            continue;
+        }
+        if x.is_lit("event-block") && i > 0 && any(t, i - 1, &["above", "below", "under", "infront", "behind", "of"])
+            && i > 1
+            && (matches!(t.get(i - 2), Some(Tok::Num(_))) || any(t, i - 2, &["block", "location", "infront"]))
+        {
+            out.extend(words("location of event-block"));
+        } else if x.is_lit("clicked") && lit(t, i + 1, "entity") && env.trigger_name.contains("click") {
+            out.push(word("event-entity"));
+            i += 1;
+        } else {
+            out.push(x.clone());
+        }
+        i += 1;
+    }
+    (out != t).then_some(out)
+}
+
+/// SkBee's order: `register shaped recipe for X using ... with id "y"`.
+fn recipe(t: &[Tok]) -> Option<Vec<Tok>> {
+    if !lit(t, 0, "register") {
+        return None;
+    }
+    let start = 1 + usize::from(lit(t, 1, "new"));
+    let recipe = top(t, start, &["recipe"])?;
+    if !lit(t, recipe + 1, "for") {
+        return None;
+    }
+    let with = (recipe + 2..t.len()).find(|i| {
+        lit(t, *i, "with") && lit(t, i + 1, "id") && matches!(t.get(i + 2), Some(Tok::Str(_)))
+    })?;
+    Some(join(&[
+        &words("register"),
+        t.get(start..=recipe)?,
+        t.get(with + 2..=with + 2)?,
+        t.get(recipe + 1..with)?,
+        t.get(with + 3..)?,
+    ]))
+}
+
+/// `play "x" to player` without the word `sound`.
+fn play(t: &[Tok]) -> Option<Vec<Tok>> {
+    (lit(t, 0, "play") && matches!(t.get(1), Some(Tok::Str(_))))
+        .then(|| join(&[&words("play sound"), t.get(1..).unwrap_or_default()]))
+}
+
 /// The line in another way. False when none of them compiles.
 pub(crate) fn effect(cx: &mut Cx, num: usize, toks: &[Tok]) -> bool {
     if toks.len() > MAX_TOKS {
@@ -556,6 +690,17 @@ pub(crate) fn effect(cx: &mut Cx, num: usize, toks: &[Tok]) -> bool {
         && try_line(cx, num, line)
     {
         return true;
+    }
+    let others = [
+        click_item(toks, &cx.env),
+        places(toks, &cx.env),
+        recipe(toks),
+        play(toks),
+    ];
+    for line in others.into_iter().flatten() {
+        if try_line(cx, num, line) {
+            return true;
+        }
     }
     if shown_potion(cx, num, toks) {
         return true;
@@ -584,6 +729,14 @@ pub(crate) fn condition(cx: &Cx, t: &[Tok]) -> Option<Cond> {
         };
         let line = join(&[t.get(i + 1..)?, &words(verb), t.get(..end)?]);
         return cx.parse_cond(&line);
+    }
+    if let Some(line) = click_item(t, &cx.env) {
+        return cx.parse_cond(&line);
+    }
+    for line in [compared(t), places(t, &cx.env)].into_iter().flatten() {
+        if let Some(c) = cx.parse_cond(&line) {
+            return Some(c);
+        }
     }
     // `chat message` is `message`.
     if let Some(i) = (1..t.len()).find(|i| lit(t, *i, "message") && lit(t, i - 1, "chat")) {
@@ -656,4 +809,22 @@ pub(crate) fn triggers(tree: &[Line]) -> Cow<'_, [Line]> {
         }
     }
     Cow::Owned(out)
+}
+
+impl P<'_> {
+    /// `PI radians` as degrees, which the trigonometry functions take. Only
+    /// where the sum goes on, so `rotate ... by 2 radians` keeps its words.
+    pub(crate) fn angle_post(&mut self, e: Expr) -> Expr {
+        let here = self.toks.get(self.pos).is_some_and(|t| t.is_lit("radians"));
+        let goes_on = self
+            .toks
+            .get(self.pos + 1)
+            .is_some_and(|t| [")", "*", "/", "+", "-"].iter().any(|s| t.is_lit(s)));
+        if !here || !goes_on || e.ty(self.env) != Ty::Number {
+            return e;
+        }
+        self.pos += 1;
+        let degrees = Expr::Num(180.0 / std::f64::consts::PI);
+        Expr::Bin(Box::new(e), BinOp::Mul, Box::new(degrees))
+    }
 }

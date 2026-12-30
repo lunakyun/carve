@@ -912,6 +912,7 @@ impl P<'_> {
         e = self.vector_post(e)?;
         e = self.potion_post(e)?;
         e = self.parse_post(e)?;
+        e = self.angle_post(e);
         e = self.shape_post(e)?;
         e = self.quat_post(e)?;
         e = self.parity_post(e)?;
