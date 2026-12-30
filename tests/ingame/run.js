@@ -398,7 +398,8 @@ async function gaps (srv, tester, say) {
   }
 
   const mob = await say('tmob', 't:mob ')
-  check('gaps: spawn named + set velocity to vector', !!mob && mob.text.includes('t:mob Bob 0.5'), mob ? mob.text.slice(0, 50) : 'no reply')
+  // 0.4116 is 0.5 after one tick of gravity and drag: Pumpkin may tick the mob in between (docs/limits.md).
+  check('gaps: spawn named + set velocity to vector', !!mob && /t:mob Bob 0\.(5|4116)$/.test(mob.text.trim()), mob ? mob.text.slice(0, 50) : 'no reply')
   const push = await tester.waitFor(has('system', 't:mobpush'), 3000, mob ? mob.t : 0)
   const px = push ? Number(push.text.split(' ')[1]) : NaN
   check('gaps: push away from', px > 0.5, push ? push.text.slice(0, 40) : 'no reply')
