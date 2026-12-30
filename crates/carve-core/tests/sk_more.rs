@@ -264,5 +264,6 @@ fn a_players_potion_particles_stay_hidden() {
         warnings("apply speed 2 without particles to the last spawned zombie"),
         0
     );
+    assert_eq!(warnings("apply instant damage 1 to player without particles"), 0);
     assert_eq!(warnings("apply banana without particles to player"), 1);
 }

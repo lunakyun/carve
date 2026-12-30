@@ -185,6 +185,10 @@ fn hidden_potion(t: &[Tok]) -> Option<Vec<Tok>> {
     }
     let mut line = t.to_vec();
     line.drain(w..w + n);
+    // An instant effect happens at once: it has no particles to hide.
+    if (1..w).any(|i| lit(&line, i, "instant")) {
+        return Some(line);
+    }
     let to = top(&line, 1, &["to", "on"])?;
     let dur = top(&line, to + 1, &["for"]);
     let effect = line.get(1..to)?;
