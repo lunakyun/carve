@@ -679,7 +679,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Chat Recipients — `chat recipients` in `on chat`
 - ⛔ Choice Argument — command arguments only support text, number and player so far
 - 🟡 Chunk — `chunk x of loc`, `chunk z of loc` (numbers only, no chunk value)
-- 🟡 Clicked Block/Entity/Inventory/Slot — `clicked block`, `clicked slot`, `clicked item`, `clicked inventory` (Carve menus); no clicked entity
+- 🟡 Clicked Block/Entity/Inventory/Slot — `clicked block`, `clicked slot` (counts through the whole window), `clicked item`, `clicked inventory` (the window or the player's inventory); no clicked entity
 - ✅ Color from Hex Code ⭐ — `<#rrggbb>`, `&#rrggbb` and `&x&r...` in text; `rgb(r, g, b)` colors (`"<%rgb(255, 0, 0)%>red"`, `with color rgb(0, 255, 0)` on particles)
 - ⛔ Color of — item and entity colours are not reachable (item-meta and entities topics)
 - ✅ Colored / Uncolored ⭐ — `colored`, `uncolored`
@@ -835,7 +835,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Inventory ⭐ — `player's inventory`, `player's current inventory`, chest inventory values in variables, `event-inventory`
 - ✅ Inventory Action — `inventory action` in `on inventory click`, Bukkit's names worked out from the click
 - ⛔ Inventory Close Reason — Pumpkin's inventory close event carries no reason
-- ✅ Inventory Holder/Viewers/Rows/Slots — `rows of`, `amount of slots of`, `viewers of` and `holder of` chest menus made by scripts (holder is always none, as in Skript)
+- ✅ Inventory Holder/Viewers/Rows/Slots — `rows of`, `amount of slots of`, `viewers of` and `holder of`; the holder of a block's window is its location, of an ender chest or player inventory the player, of a script's menu none
 - ✅ Inventory Slot ⭐ — `slot 3 of player's inventory`, `set slot 3 of player's current inventory to diamond`
 - ✅ Inverse Boolean — `not x`
 - ✅ IP — `ip of player`
@@ -943,7 +943,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Offline players — `loop all offline players` covers everyone who joined since Carve was installed: Carve saves each player's UUID and last name in `carve.redb` on join. Players who joined only before Carve was installed, or only while it ran 0.3.3 or older, show up after their next join (the plugin API has no list of past players); at most 10,000
 - ✅ On-Screen Kick Message — in `on kick`; changing it has no effect on Pumpkin
 - ✅ Online Player Count ⭐ — `online players count`, `amount of players`, `player count`
-- 🟡 Opened Inventory — `current inventory` of a player, for menus opened by Carve (not done yet: Vanilla containers are reachable: track the block a player right-clicked (player-interact-event) and use the container block-entity get-inventory, kept until inventory-close-event (event.wit:225))
+- 🟡 Opened Inventory — `current inventory` of a player: Carve menus, chests, furnaces and other block containers, ender chest; other windows have no readable slots; verified in-game
 - ⛔ Panda Gene — the plugin API has no panda access
 - 🟡 Parse — `parsed as number`, `integer` (whole numbers only), `boolean` (true/yes/on, false/no/off), `player` (online name), `offline player`, `item type`, `timespan` and `text`; not location, world or date text
 - ✅ Parse Error — `parse error` after a failed `parsed as number`

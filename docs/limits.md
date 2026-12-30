@@ -78,8 +78,10 @@ Carve itself. For the full feature-by-feature status, see the
 
 - **Chest menus only.** Inventory values (`chest inventory with 3 rows`) are
   chests. Hoppers, furnaces and other window types can't be built.
-- **`event-inventory` only knows Carve's menus.** For a chest block or any
-  other window Carve did not open, `event-inventory` is `<none>`.
+- **Some windows have no readable contents.** `event-inventory` of a crafting
+  table, anvil, villager trade, minecart chest or another plugin's menu has a
+  type and a name, but its slots are `<none>`. A block's custom name is not
+  known either, and closing a window can't be cancelled.
 
 ## Variables
 

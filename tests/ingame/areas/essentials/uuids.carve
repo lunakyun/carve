@@ -1,0 +1,4 @@
+command /uvisit:
+    trigger:
+        add 1 to {visits::%player%}
+        send "visits:%{visits::%player%}%" to player

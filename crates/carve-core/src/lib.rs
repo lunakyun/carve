@@ -109,6 +109,7 @@ pub mod uuid_vars;
 pub mod value;
 pub mod vars;
 pub mod weather_time;
+pub mod windows;
 pub mod world_effects;
 pub mod xp_level;
 

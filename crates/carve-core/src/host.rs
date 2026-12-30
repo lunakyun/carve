@@ -198,6 +198,42 @@ pub trait Host {
         Err("this server has no store to back up".into())
     }
 
+    /// The window the player has open that is not a Carve menu.
+    fn open_window(&mut self, _player: &PlayerRef) -> Option<crate::windows::Window> {
+        None
+    }
+
+    /// Id, title and rows of the Carve menu the player has open.
+    fn open_menu_info(&mut self, _player: &PlayerRef) -> Option<(u64, String, u8)> {
+        None
+    }
+
+    /// An item of a window's own inventory; `None` for an empty slot or a
+    /// window whose contents can't be read.
+    fn window_get(
+        &mut self,
+        player: &PlayerRef,
+        window: &crate::windows::Window,
+        slot: u32,
+    ) -> Option<crate::value::Value> {
+        self.inv_get(player, !window.is_player(), i64::from(slot))
+            .map(|(id, count)| crate::value::Value::Item {
+                id,
+                count,
+                meta: None,
+            })
+    }
+
+    fn window_set(
+        &mut self,
+        player: &PlayerRef,
+        window: &crate::windows::Window,
+        slot: u32,
+        item: &crate::value::Value,
+    ) {
+        self.inv_set_item(player, !window.is_player(), i64::from(slot), item);
+    }
+
     /// Everyone the server has seen, for `loop all offline players`. The
     /// default is the players online now.
     fn offline_players(&mut self) -> Vec<PlayerRef> {

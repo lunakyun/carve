@@ -57,6 +57,8 @@ pub struct EventCtx {
     pub damage: Option<f64>,
     /// `attacker` in `on damage` / `on death`, when it is a player.
     pub attacker: Option<PlayerRef>,
+    /// The window of an inventory event that is not a Carve menu.
+    pub window: Option<Box<crate::windows::Window>>,
     /// `clicked block` in click events (block id without `minecraft:`).
     pub block: Option<String>,
     /// Position of `event-block` (break and place events): x, y, z, world.
@@ -98,6 +100,7 @@ impl EventCtx {
             block_at: None,
             extra: None,
             inv: None,
+            window: None,
             ev: Vec::new(),
             ext: None,
             death_message: None,
@@ -124,6 +127,7 @@ impl EventCtx {
             block_at: None,
             extra: None,
             inv: None,
+            window: None,
             ev: Vec::new(),
             ext: None,
             death_message: None,

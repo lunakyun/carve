@@ -71,12 +71,46 @@ on inventory click:
         send "This is the stored shop." to player
 ```
 
-- `event-inventory` is the menu Carve opened, with its name and its live
+- `event-inventory` is the menu or window of the event, with its live
   contents (`slot 4 of event-inventory`, `items in event-inventory`).
-  `set slot 4 of event-inventory to stone` changes the open menu.
-- `clicked inventory` is the same menu, but `<none>` when the player clicked
-  their own inventory below the menu.
-- Both are `<none>` for windows Carve did not open (a chest block, say).
+  `set slot 4 of event-inventory to stone` changes it.
+- `clicked inventory` is the inventory that holds the clicked slot: the menu
+  or window on top, or the player's inventory below it.
+
+## Chests and other windows
+
+```
+on inventory open:
+    if type of event-inventory is ender chest:
+        cancel event
+
+on inventory click:
+    if type of clicked inventory is chest inventory:
+        send "%slot 0 of event-inventory% at %holder of event-inventory%" to player
+    if event-inventory is player's inventory:
+        send "your own inventory" to player
+```
+
+- Works in `on inventory open`, `on inventory click` and `on inventory close`
+  for chests (both halves of a large chest, the right half on top), trapped
+  chests, barrels, shulker boxes, hoppers, dispensers, droppers, furnaces,
+  smokers, brewing stands, ender chests and the player's own inventory.
+- `name of` it gives the usual title (`Chest`, `Large Chest`, `Furnace`, ...).
+  A block's custom name is not known to Pumpkin's plugin API.
+- `type of` it gives `chest`, `furnace`, `ender chest`, `player` and so on;
+  `if type of event-inventory is chest inventory:` works too.
+- `holder of` it is the block's location, or the player for their own
+  inventory and their ender chest.
+- A stored `event-inventory` keeps meaning that block: writing to it later
+  changes that chest, not whatever is open then. If the block is gone, slots
+  are `<none>` and writes do nothing.
+- Windows without a block that holds items (crafting table, anvil, villager
+  trade, minecart chests, other plugins' menus) have a type and a name, but
+  their slots read as `<none>` and can't be set.
+- `clicked slot` counts through the whole window: the slots below continue
+  after the top ones (27 is the first one under a single chest). On the
+  player's own inventory screen, 36 to 44 are the hotbar.
+- `cancel event` works on open and click. Pumpkin can't cancel a close.
 
 ## Slots
 
@@ -91,8 +125,8 @@ set {_item} to slot 3 of player's current inventory
 - `player's inventory` is the player's own inventory. Slots 0 to 8 are the
   hotbar, 9 to 35 the rest, 36 to 39 the boots, leggings, chestplate and
   helmet, and 40 the off hand.
-- `player's current inventory` is the menu the player has open, if Carve
-  opened it. If there is none, it is the player's own inventory.
+- `player's current inventory` is the menu or window the player has open. If
+  there is none, it is the player's own inventory.
 - `air` empties the slot.
 - A slot that is empty reads as unset: `if slot 3 of player's inventory is not set:`.
 - A slot below 0 is a runtime error.
@@ -157,6 +191,5 @@ In `on inventory click`:
 ## Not done
 
 - Closing a window (see above).
-- `inventory type`, `inventory holder`, `viewers of`, and slot ranges
-  (`slots 0 to 8 of {_gui}`).
-- Rows other than a chest (hopper, furnace, anvil and so on).
+- `viewers of`, and slot ranges (`slots 0 to 8 of {_gui}`).
+- Building windows other than a chest (hopper, furnace, anvil and so on).

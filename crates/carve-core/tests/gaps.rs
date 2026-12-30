@@ -339,7 +339,7 @@ fn event_inventory_in_click() {
     );
     let mut h = Mock::steve();
     e.fire(EventKind::InventoryClick, click(40, Some((7, "Shop", 3))), &mut h);
-    assert_eq!(h.msgs, vec!["shop 40", "below", "<none>"]);
+    assert_eq!(h.msgs, vec!["shop 40", "<none>"]);
     // Not a Carve menu: no event-inventory.
     let mut h = Mock::steve();
     e.fire(EventKind::InventoryClick, click(1, None), &mut h);

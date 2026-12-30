@@ -1158,6 +1158,13 @@ impl P<'_> {
                 )));
                 continue;
             }
+            let current =
+                lw == "current" && matches!(self.toks.get(self.pos + 2), Some(t) if t.is_lit("inventory"));
+            if (lw == "inventory" || current) && matches!(e.ty(self.env), Ty::Player | Ty::Object) {
+                self.pos += 2 + usize::from(current);
+                e = Expr::Gap(Box::new(crate::gaps::GapExpr::PlayerInv { who: e, current }));
+                continue;
+            }
             let (prop, extra) = match crate::health_food::words_from(self.toks, self.pos + 1) {
                 Some((p, n)) => (p, n - 1),
                 None => match lw.as_str() {

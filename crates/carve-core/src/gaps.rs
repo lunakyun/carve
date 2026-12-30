@@ -12,12 +12,13 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{Map, Value as Json, json};
 
-use crate::compile::{Cond, Effect};
+use crate::compile::{CmpOp, Cond, Effect};
 use crate::expr::{Env, Expr, P, Ty, VarRef, parse_expr, parse_varref};
 use crate::inventories::{InvTarget, inv_target, inv_target_len};
 use crate::lexer::Tok;
 use crate::named_types::T_INVENTORY;
 use crate::value::Value;
+use crate::windows::Window;
 
 /// The inventory type, for `Expr::ty`.
 pub const INV_TY: Ty = Ty::T1(T_INVENTORY);
@@ -39,6 +40,8 @@ pub struct InvVal {
     pub viewer: Option<String>,
     /// Nothing can be taken or put (a GUI without removable slots).
     pub locked: bool,
+    /// Set for a window Carve did not open (with `viewer`).
+    pub window: Option<Box<Window>>,
 }
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(0);
@@ -62,11 +65,28 @@ impl InvVal {
             slots: vec![Value::None; usize::from(rows) * 9],
             viewer: None,
             locked: false,
+            window: None,
+        }
+    }
+
+    /// A live window that is not a Carve menu, seen by `viewer`.
+    pub fn window(viewer: String, w: Window) -> Self {
+        InvVal {
+            id: 0,
+            rows: (w.size.div_ceil(9)).min(6) as u8,
+            title: w.title.clone(),
+            slots: Vec::new(),
+            viewer: Some(viewer),
+            locked: false,
+            window: Some(Box::new(w)),
         }
     }
 
     pub fn size(&self) -> usize {
-        usize::from(self.rows) * 9
+        match &self.window {
+            Some(w) => usize::from(w.size),
+            None => usize::from(self.rows) * 9,
+        }
     }
 
     /// Same inventory: the same id, or for unnamed menus the same viewer.
@@ -74,11 +94,21 @@ impl InvVal {
         if self.id != 0 || o.id != 0 {
             return self.id == o.id;
         }
-        self.viewer.is_some() && self.viewer == o.viewer
+        if self.viewer.is_none()
+            || self.window.as_ref().map(|w| &w.kind) != o.window.as_ref().map(|w| &w.kind)
+        {
+            return false;
+        }
+        match self.window.as_ref().and_then(|w| w.holder.as_ref()) {
+            // Two players looking into the same chest see one inventory.
+            Some(h) => o.window.as_ref().and_then(|w| w.holder.as_ref()) == Some(h),
+            None => self.viewer == o.viewer,
+        }
     }
 
     pub fn push_to(&self, out: &mut String) {
-        out.push_str("chest inventory named \"");
+        out.push_str(self.window.as_ref().map_or("chest", |w| &w.kind));
+        out.push_str(" inventory named \"");
         out.push_str(&self.title);
         out.push('"');
     }
@@ -165,6 +195,10 @@ pub enum GapExpr {
     Items(Expr),
     /// `items in player's inventory`
     PlayerItems(InvTarget),
+    /// `player's inventory`, `player's current inventory`.
+    PlayerInv { who: Expr, current: bool },
+    /// `type of <inventory>`: `chest inventory`, ...
+    InvType(Expr),
     /// `x with all regex "a+" replaced with "b"`
     Regex {
         text: Expr,
@@ -177,7 +211,8 @@ pub enum GapExpr {
 impl GapExpr {
     pub fn ty(&self) -> Ty {
         match self {
-            GapExpr::NewChest { .. } | GapExpr::EventInv(_) => INV_TY,
+            GapExpr::NewChest { .. } | GapExpr::EventInv(_) | GapExpr::PlayerInv { .. } => INV_TY,
+            GapExpr::InvType(_) => Ty::Object,
             GapExpr::Slot { .. } => Ty::Item,
             GapExpr::Items(_) | GapExpr::PlayerItems(_) => Ty::List,
             GapExpr::Regex { .. } => Ty::Text,
@@ -798,6 +833,9 @@ fn push(toks: &[Tok], env: &Env) -> Result<Option<GapEff>, String> {
 
 /// `{_gui} contains diamond`, `event-inventory doesn't contain 2 diamonds`.
 pub fn parse_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
+    if let Some(c) = type_cond(toks, env) {
+        return Some(c);
+    }
     let c = toks
         .iter()
         .position(|t| t.is_lit("contains") || t.is_lit("contain"))?;
@@ -813,6 +851,45 @@ pub fn parse_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
         return None;
     }
     Some(Cond::Gap(Box::new(GapCond { inv, item, negate })))
+}
+
+/// `type of event-inventory is [not] [a] chest [inventory]`.
+fn type_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
+    let [t, of, rest @ ..] = toks else {
+        return None;
+    };
+    if !(t.is_lit("type") && of.is_lit("of")) {
+        return None;
+    }
+    let i = rest.iter().position(|t| t.is_lit("is"))?;
+    let inv = inv_value(rest.get(..i)?, env)?;
+    if matches!(inv, Expr::Var(_)) {
+        return None;
+    }
+    let mut words = rest.get(i + 1..)?;
+    let mut op = CmpOp::Eq;
+    if words.first().is_some_and(|t| t.is_lit("not")) {
+        op = CmpOp::Ne;
+        words = words.get(1..)?;
+    }
+    if words.first().is_some_and(|t| t.is_lit("a") || t.is_lit("an")) {
+        words = words.get(1..)?;
+    }
+    if words.last().is_some_and(|t| t.is_lit("inventory")) {
+        words = words.get(..words.len() - 1)?;
+    }
+    let named: Vec<String> = words
+        .iter()
+        .map(|t| match t {
+            Tok::Word(w) => Some(w.to_ascii_lowercase()),
+            _ => None,
+        })
+        .collect::<Option<_>>()?;
+    let kind = Window::kind_named(&named.join(" "))?;
+    let want = Expr::Text(vec![crate::expr::Part::Lit(
+        Window::type_id(kind).replace('_', " "),
+    )]);
+    Some(Cond::Cmp(gap(GapExpr::InvType(inv)), op, want))
 }
 
 // ---------- expressions ----------
@@ -849,10 +926,36 @@ impl P<'_> {
                 self.pos += 1;
                 Ok(Some(gap(GapExpr::EventInv(lw == "clicked"))))
             }
+            "type" if is(self.toks.get(self.pos), "of") => Ok(self.inv_type()),
+            "inventory" if is(self.toks.get(self.pos), "of") => {
+                let save = self.pos;
+                self.pos += 1;
+                let who = self.primary()?;
+                if player_like(&who, self.env) {
+                    Ok(Some(gap(GapExpr::PlayerInv { who, current: false })))
+                } else {
+                    self.pos = save;
+                    Ok(None)
+                }
+            }
             "slot" => Ok(self.gap_slot()),
             "items" | "all" => self.items_in(lw),
             _ => Ok(None),
         }
+    }
+
+    /// `type of event-inventory`; `self.pos` is at `of`. A variable is left
+    /// to `type of {_b}`, which looks at what it holds when it runs.
+    fn inv_type(&mut self) -> Option<Expr> {
+        let save = self.pos;
+        self.pos += 1;
+        if !matches!(self.toks.get(self.pos), Some(Tok::Var(_)))
+            && let Some(inv) = self.inv_operand()
+        {
+            return Some(gap(GapExpr::InvType(inv)));
+        }
+        self.pos = save;
+        None
     }
 
     /// `{_gui}`, `event-inventory` or `clicked inventory` at the current position.

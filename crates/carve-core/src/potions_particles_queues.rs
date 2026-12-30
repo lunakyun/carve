@@ -715,7 +715,7 @@ pub fn apply(op: Op, vals: &[Value], host: &mut dyn Host) -> Result<Value, Strin
                 Op::InvRows => Value::Num(f64::from(inv.rows)),
                 Op::InvSlots => Value::Num(inv.size() as f64),
                 // Chest inventories made by scripts have no holder.
-                Op::InvHolder => Value::None,
+                Op::InvHolder => holder(&inv, host),
                 _ => host.potion_particle_query(Q::Viewers(inv.id, inv.viewer.as_deref())),
             }
         }
@@ -1569,4 +1569,30 @@ pub fn is_list_expr(toks: &[Tok]) -> bool {
     let skip = usize::from(lit(0, "the")) + usize::from(lit(0, "active") || lit(1, "active"));
     (lit(skip, "potion") && lit(skip + 1, "effects") && lit(skip + 2, "of"))
         || (lit(0, "viewers") && lit(1, "of"))
+}
+
+/// The block or player that holds a window Carve did not open.
+fn holder(inv: &crate::gaps::InvVal, host: &mut dyn Host) -> Value {
+    let Some(w) = &inv.window else {
+        return Value::None;
+    };
+    if w.is_player() || w.kind == "ender chest" {
+        let Some(uuid) = inv.viewer.clone() else {
+            return Value::None;
+        };
+        return match host.resolve_player(&uuid) {
+            Some(name) => Value::Player(crate::value::PlayerRef { uuid, name }),
+            None => Value::None,
+        };
+    }
+    match &w.holder {
+        Some((x, y, z, world)) => Value::Location {
+            x: f64::from(*x),
+            y: f64::from(*y),
+            z: f64::from(*z),
+            world: world.clone(),
+            rot: None,
+        },
+        None => Value::None,
+    }
 }

@@ -28,6 +28,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- `event-inventory` for chests, barrels, shulker boxes, hoppers, furnaces,\n  ender chests, the player inventory and other windows Carve did not open, with\n  its name, type, holder and slots. `clicked inventory` is now the player's\n  inventory for a click below a menu (it was `<none>`).\n
 - `use player UUIDs in variable names` in `config.sk` (off by default), and
   `/carve uuids [confirm]` to move variables saved under player names, after a
   backup of `carve.redb`.

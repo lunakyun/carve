@@ -116,6 +116,7 @@ use live::Listeners;
 mod recheck;
 
 mod v02;
+mod windows;
 use v02::API;
 
 const SCRIPTS_DIR: &str = "scripts";
@@ -1183,6 +1184,39 @@ impl WasmHost<'_> {
         }
     }
 
+    fn open_window(&mut self, p: &PlayerRef) -> Option<carve_core::windows::Window> {
+        windows::get(&p.uuid)
+    }
+
+    fn open_menu_info(&mut self, p: &PlayerRef) -> Option<(u64, String, u8)> {
+        inv::menu_info(&p.uuid)
+    }
+
+    fn window_get(&mut self, p: &PlayerRef, w: &carve_core::windows::Window, slot: u32) -> Option<Value> {
+        let pl = self.get(p)?;
+        let stack = if w.is_player() {
+            inv::get_stack(pl, &p.uuid, false, i64::from(slot))
+        } else {
+            windows::get_stack(pl, w, slot)
+        }?;
+        Some(gaps::value_of(&stack))
+            .filter(|v| !matches!(v, Value::Item { id, count, .. } if id == "air" || *count == 0))
+    }
+
+    fn window_set(&mut self, p: &PlayerRef, w: &carve_core::windows::Window, slot: u32, item: &Value) {
+        let stack = match item {
+            Value::Item { id, .. } if id == "air" => None,
+            _ => gaps::stack_of(item),
+        };
+        if let Some(pl) = self.get(p) {
+            if w.is_player() {
+                inv::set_stack(pl, &p.uuid, false, i64::from(slot), stack);
+            } else {
+                windows::set_stack(pl, w, slot, stack);
+            }
+        }
+    }
+
     fn inv_get(&mut self, p: &PlayerRef, current: bool, slot: i64) -> Option<(String, u32)> {
         let pl = self.get(p)?;
         inv::get(pl, &p.uuid, current, slot)
@@ -2122,6 +2156,10 @@ impl Host for TickHost<'_, '_> {
         score(holder: &str, objective: &str) -> Option<i32>;
     }
     delegate! {
+        open_window(player: &PlayerRef) -> Option<carve_core::windows::Window>;
+        open_menu_info(player: &PlayerRef) -> Option<(u64, String, u8)>;
+        window_get(player: &PlayerRef, window: &carve_core::windows::Window, slot: u32) -> Option<Value>;
+        window_set(player: &PlayerRef, window: &carve_core::windows::Window, slot: u32, item: &Value);
         send_message(to: &Recipient, msg: &str);
         entity_network(entity: &carve_core::EntityRef) -> Option<(i32, String)>;
         player_skin(player: &PlayerRef) -> Option<(String, Option<String>)>;
@@ -2918,6 +2956,15 @@ impl EventAccess for InventoryClickEvent {
             cursor: d.cursor.as_ref().map(inv::pair),
             hotbar: u8::try_from(d.hotbar_button).ok().filter(|n| *n < 9),
         }));
+        if c.inv.as_ref().is_some_and(|i| i.menu.is_none()) {
+            let id = uuid::to_string(d.player.get_id());
+            // No window type: the player's own inventory screen.
+            c.window = match d.window_type {
+                Some(_) => windows::get(&id),
+                None => Some(carve_core::windows::Window::of(carve_core::windows::PLAYER, None)),
+            }
+            .map(Box::new);
+        }
         c
     }
     fn set_cancelled(d: &mut EventData<Self>) {
@@ -2943,6 +2990,12 @@ impl EventHandler<InventoryCloseEvent> for OnInvClose {
         // `event-inventory` of a menu the scripts opened.
         let menu = inv::menu_info(&who.uuid);
         inv::forget(&who.uuid);
+        let window = match (windows::forget(&who.uuid), data.window_type) {
+            _ if menu.is_some() => None,
+            (Some(w), _) => Some(w),
+            (None, None) => Some(carve_core::windows::Window::of(carve_core::windows::PLAYER, None)),
+            (None, Some(_)) => None,
+        };
         with_state(&server, None, |st, host| {
             if !st.engine.table().has_event(EventKind::InventoryClose) && st.engine.gui_count() == 0 {
                 return;
@@ -2957,6 +3010,7 @@ impl EventHandler<InventoryCloseEvent> for OnInvClose {
                 menu,
                 ..Default::default()
             }));
+            ctx.window = window.map(Box::new);
             st.engine.fire(EventKind::InventoryClose, ctx, &mut th);
         });
         data
@@ -3599,6 +3653,12 @@ fn listen_all(ctx: &Listeners, engine: &Engine, data_dir: &str) {
         ctx.register_event_handler::<PlayerLeaveEvent, _>(dialogs::OnLeave, EventPriority::Lowest, false),
         ctx.register_event_handler::<PlayerInteractEvent, _>(OnInteract, EventPriority::Normal, true),
         ctx.register_event_handler::<InventoryCloseEvent, _>(OnInvClose, EventPriority::Normal, true),
+        // Last, so a cancelled open is known.
+        ctx.register_event_handler::<pumpkin_plugin_api::events::InventoryOpenEvent, _>(
+            windows::Tracker,
+            EventPriority::Lowest,
+            true,
+        ),
         ctx.register_event_handler::<EntityDamageEvent, _>(
             combat::OnDamage,
             server_priority(engine.table().event_priority(EventKind::Damage)),

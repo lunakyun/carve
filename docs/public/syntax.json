@@ -9557,7 +9557,7 @@
     },
     {
       "category": "expression",
-      "description": "In `on inventory click`: the menu Carve opened, with its name and live contents. `clicked inventory` is `<none>` when the click was in the player's own inventory below the menu. Both are `<none>` for windows Carve did not open.",
+      "description": "In `on inventory open`, `click` and `close`: the menu or window of the event, with its name and live contents (chests, furnaces, ender chest, the player's own inventory and more). `clicked inventory` is the one that holds the clicked slot: that window, or the player's inventory below it.",
       "example": "on inventory click:\n    if name of event-inventory is \"Shop\":\n        cancel event",
       "id": "event_inventory",
       "name": "Event inventory",
@@ -10643,6 +10643,20 @@
     },
     {
       "category": "expression",
+      "description": "A player's inventory as a value; `current inventory` is the menu or window they have open, if any.",
+      "example": "if event-inventory is player's inventory:\n    cancel event",
+      "id": "player_inventory_value",
+      "name": "Player inventory",
+      "page": "syntax/inventories",
+      "patterns": [
+        "%player%'s [current] inventory",
+        "[the] [current] inventory of %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "A player head with that player's skin, for `give`.",
       "example": "give skull of player to player",
       "id": "player_skull",
@@ -11419,6 +11433,19 @@
         "tool of %player%",
         "%player%'s tool",
         "held item of %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The inventory type: `chest`, `ender chest`, `furnace`, `player`, ... `holder of` it is the block (a location) or the player.",
+      "example": "on inventory open:\n    if type of event-inventory is ender chest:\n        cancel event",
+      "id": "inventory_type_of",
+      "name": "Type of an inventory",
+      "page": "syntax/inventories",
+      "patterns": [
+        "type of %inventory%"
       ],
       "since": "unreleased",
       "source": "hand"
