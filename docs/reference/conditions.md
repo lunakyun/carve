@@ -7,7 +7,7 @@ editLink: false
 
 # Conditions
 
-Conditions go after `if`, `else if` and `while`, or on a line of their own. 202 entries. Search all of them on the [reference home](./index.md).
+Conditions go after `if`, `else if` and `while`, or on a line of their own. 201 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -2635,21 +2635,6 @@ on damage:
 ```
 
 Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
-
-## Scoreboard Tag Check {#has-scoreboard-tag-values}
-
-```carve
-%entity% (has|have|doesn't have) [the] scoreboard tag[s] %texts%
-```
-
-Whether an entity has the tags.
-
-```carve
-if player has the scoreboard tag "vip":
-    send "hi"
-```
-
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Script is loaded {#script_loaded}
 

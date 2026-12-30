@@ -5,7 +5,7 @@
 //! names serves `<name> of x`, `x's <name>` and the change effects.
 
 use crate::block_ops::BlockPos;
-use crate::compile::{Cond, Effect};
+use crate::compile::Effect;
 use crate::conditions_mob_block_state::Q;
 use crate::engine::{Engine, Exec};
 use crate::events_blocks_players::ExtEvent;
@@ -17,7 +17,7 @@ use crate::item_comps::Pattern;
 use crate::lexer::Tok;
 use crate::parity::{Change, HostOp};
 use crate::skbee_nbt::{Compound, Tag};
-use crate::vals::{VCond, VExpr, VFx};
+use crate::vals::{VExpr, VFx};
 use crate::value::{PlayerRef, Value};
 
 /// Vanilla's (and Pumpkin's) room in a beehive.
@@ -142,13 +142,6 @@ impl SrvExpr {
             SrvExpr::Nth(..) | SrvExpr::Relative(_) | SrvExpr::Egg => Ty::Object,
         }
     }
-}
-
-/// `x has [not] the scoreboard tag(s) y`.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SrvCond {
-    who: Expr,
-    tags: Expr,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -294,18 +287,6 @@ fn action(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
     if !(word(toks, 0, "make") || word(toks, 0, "force")) {
         return Ok(None);
     }
-    for (tail, on) in [
-        ("not charged", false),
-        ("not powered", false),
-        ("uncharged", false),
-        ("unpowered", false),
-        ("charged", true),
-        ("powered", true),
-    ] {
-        if let Some(at) = ends(toks, tail) {
-            return Ok(srv_fx(SrvFx::Charge(part(1, at)?, on)));
-        }
-    }
     let skip = usize::from(word(toks, 0, "force"));
     let subject_end = |at: usize| at - usize::from(skip == 1 && at > 0 && word(toks, at - 1, "to"));
     for tail in [
@@ -409,37 +390,6 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
         change,
         value: value(env)?,
     }))))
-}
-
-/// `x (has|have) [the] score[ ]board tag[s] y` and the negations.
-pub fn parse_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
-    let tag = (0..toks.len())
-        .find(|&i| word(toks, i, "scoreboard") || words_at(toks, i, "score board").is_some())?;
-    let after = tag + if word(toks, tag, "scoreboard") { 1 } else { 2 };
-    if !(word(toks, after, "tag") || word(toks, after, "tags")) {
-        return None;
-    }
-    let mut at = tag;
-    at -= usize::from(at > 0 && word(toks, at - 1, "the"));
-    at = at.checked_sub(1)?;
-    if !(word(toks, at, "has") || word(toks, at, "have")) {
-        return None;
-    }
-    let mut negate = false;
-    let prev = at.checked_sub(1)?;
-    if word(toks, prev, "doesn't") || word(toks, prev, "don't") {
-        negate = true;
-        at = prev;
-    } else if word(toks, prev, "not") {
-        negate = true;
-        at = prev.checked_sub(1)?;
-    }
-    let who = parse_expr(toks.get(..at).filter(|t| !t.is_empty())?, env).ok()?;
-    let tags = parse_expr(toks.get(after + 1..).filter(|t| !t.is_empty())?, env).ok()?;
-    Some(Cond::Vals(Box::new((
-        VCond::Server(Box::new(SrvCond { who, tags })),
-        negate,
-    ))))
 }
 
 impl P<'_> {
@@ -837,27 +787,6 @@ impl Engine {
             },
             None => Vec::new(),
         })
-    }
-
-    pub(crate) fn things_cond(
-        &mut self,
-        c: &SrvCond,
-        ex: &mut Exec,
-        host: &mut dyn Host,
-    ) -> Result<Option<bool>, String> {
-        let who = self.things_values(Some(&c.who), ex, host)?;
-        let tags = self.things_values(Some(&c.tags), ex, host)?;
-        if who.is_empty() || tags.is_empty() {
-            return Ok(Some(false));
-        }
-        Ok(Some(who.iter().all(|w| {
-            let has = match host.server_op(SrvOp::Tags(w)) {
-                Some(Value::List(l)) => l,
-                _ => Vec::new(),
-            };
-            tags.iter()
-                .all(|t| has.iter().any(|h| h.to_string() == t.to_string()))
-        })))
     }
 
     pub(crate) fn things_effect(

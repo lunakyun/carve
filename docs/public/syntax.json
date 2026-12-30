@@ -8800,19 +8800,6 @@
     },
     {
       "category": "condition",
-      "description": "Whether an entity has the tags.",
-      "example": "if player has the scoreboard tag \"vip\":\n    send \"hi\"",
-      "id": "has-scoreboard-tag-values",
-      "name": "Scoreboard Tag Check",
-      "page": "syntax/parity-server",
-      "patterns": [
-        "%entity% (has|have|doesn't have) [the] scoreboard tag[s] %texts%"
-      ],
-      "since": "unreleased",
-      "source": "hand"
-    },
-    {
-      "category": "condition",
       "description": "Whether a script file is loaded.",
       "example": "",
       "id": "script_loaded",
@@ -9402,7 +9389,7 @@
     {
       "category": "expression",
       "description": "The parents in on entity breed. Pumpkin has not spawned the child yet at that point.",
-      "example": "send \"%breeding mother%\"",
+      "example": "on entity breed:\n    broadcast \"%breeding mother%\"",
       "id": "breeding-family",
       "name": "Breeding Family",
       "page": "syntax/parity-server",
@@ -11172,7 +11159,7 @@
     {
       "category": "expression",
       "description": "What the player picked in on player pick item. The item is the block's type; there is none for an entity.",
-      "example": "send \"%picked block%\"",
+      "example": "on player picking a block:\n    send \"%picked block%\"",
       "id": "picked-item",
       "name": "Picked Item/Block/Entity",
       "page": "syntax/parity-server",
@@ -11705,7 +11692,7 @@
     {
       "category": "expression",
       "description": "In on send command list: the commands the client will be told about. Remove, set or delete them.",
-      "example": "remove \"plugins\" from command list",
+      "example": "on send command list:\n    remove \"plugins\" from command list",
       "id": "sent-command-list",
       "name": "Sent Command List",
       "page": "syntax/parity-server",
@@ -12095,7 +12082,7 @@
     {
       "category": "expression",
       "description": "The egg entity in on throwing of an egg.",
-      "example": "send \"%thrown egg%\"",
+      "example": "on egg throw:\n    send \"%thrown egg%\"",
       "id": "the-egg",
       "name": "The Egg",
       "page": "syntax/parity-server",
@@ -12229,7 +12216,7 @@
     {
       "category": "expression",
       "description": "In on unleash. Pumpkin always says unleashed.",
-      "example": "send \"%unleash reason%\"",
+      "example": "on unleash:\n    broadcast \"%unleash reason%\"",
       "id": "unleash-reason",
       "name": "Unleash Reason",
       "page": "syntax/parity-server",

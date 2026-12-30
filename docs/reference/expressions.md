@@ -536,7 +536,8 @@ bred offspring
 The parents in on entity breed. Pumpkin has not spawned the child yet at that point.
 
 ```carve
-send "%breeding mother%"
+on entity breed:
+    broadcast "%breeding mother%"
 ```
 
 Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
@@ -2503,7 +2504,8 @@ Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.m
 What the player picked in on player pick item. The item is the block's type; there is none for an entity.
 
 ```carve
-send "%picked block%"
+on player picking a block:
+    send "%picked block%"
 ```
 
 Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
@@ -3093,7 +3095,8 @@ Since **unreleased** · Guide: [senders](../syntax/senders.md)
 In on send command list: the commands the client will be told about. Remove, set or delete them.
 
 ```carve
-remove "plugins" from command list
+on send command list:
+    remove "plugins" from command list
 ```
 
 Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
@@ -3523,7 +3526,8 @@ Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 The egg entity in on throwing of an egg.
 
 ```carve
-send "%thrown egg%"
+on egg throw:
+    send "%thrown egg%"
 ```
 
 Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
@@ -3676,7 +3680,8 @@ unleash[ing] reason
 In on unleash. Pumpkin always says unleashed.
 
 ```carve
-send "%unleash reason%"
+on unleash:
+    broadcast "%unleash reason%"
 ```
 
 Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)

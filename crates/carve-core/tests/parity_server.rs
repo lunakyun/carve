@@ -254,10 +254,6 @@ on join:
     add "vip" and "old" to scoreboard tags of player
     remove "old" from player's scoreboard tags
     send "%scoreboard tags of player%"
-    if player has the scoreboard tag "vip":
-        send "has"
-    if player doesn't have scoreboard tag "old":
-        send "not old"
     set scoreboard tags of player to "new"
     send "%scoreboard tags of player%"
     clear scoreboard tags of player
@@ -269,19 +265,7 @@ on join:
 "#,
         &mut mock,
     );
-    assert_eq!(
-        out,
-        [
-            "cobblestone",
-            "cobblestone",
-            "vip",
-            "has",
-            "not old",
-            "new",
-            "0",
-            "3.5"
-        ]
-    );
+    assert_eq!(out, ["cobblestone", "cobblestone", "vip", "new", "0", "3.5"]);
     assert_eq!(mock.calls, ["drops 1 false", "drops 1 true"]);
 }
 
@@ -291,7 +275,7 @@ fn charge_sleep_and_completions() {
     run(
         r#"
 on join:
-    make player charged
+    charge player
     uncharge player
     make player sleep
     make player go to sleep at location(1, 2, 3)
