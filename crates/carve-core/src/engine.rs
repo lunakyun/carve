@@ -3386,6 +3386,7 @@ impl Engine {
             }
             Effect::MobsItems(w) => self.run_mobs_items(w, ex, host)?,
             Effect::Compat(f) => self.compat_effect(f, ex, host)?,
+            Effect::Affix(f) => self.affix_effect(f, ex, host)?,
             Effect::Rtw(w) => {
                 let name = self.eval(&w.name, ex, host)?;
                 crate::skbee_raytrace_world::run_effect(w, &name, host)?;

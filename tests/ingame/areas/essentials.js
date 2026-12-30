@@ -47,6 +47,7 @@ t.run(async () => {
   }
 
   await containers({ t, srv, bot, heard, cmd, con })
+  await affixes({ t, srv, bot, heard, cmd, con })
   await uuids({ t, srv, bot, heard, cmd, con, data, config })
 })
 
@@ -140,6 +141,35 @@ async function containers ({ t, bot, heard, cmd, con }) {
   t.check('own inventory: event-inventory is the player inventory', /click:player:36:/.test(r) && r.includes('click:own'), r)
   await heard('click:', () => bot.clickSlot(36, { windowId: 0 }))
   await con(`setblock ${x} ${y} ${z} air`)
+}
+
+async function affixes ({ t, srv, bot, heard, cmd }) {
+  const say = (text) => heard('', () => bot.chat(text))
+  let r = await cmd('pre &c[VIP]_', 'set:')
+  t.check('prefix and suffix set and read', r === 'set:[VIP]_| *|', r)
+  r = await say('plain words &a<red>here')
+  t.check('default chat shows prefix and suffix, the message as typed', r.includes('<[VIP]_Ess *> plain words &a<red>here'), r)
+  r = await cmd('preof Ess', 'of:')
+  t.check('prefix of a player by name', r === 'of:[VIP]_|', r)
+  const gone = await joinBot('Gone', { port: t.port })
+  await sleep(1000)
+  await gone.quit()
+  await sleep(1500)
+  r = await cmd('preoff', 'off:')
+  t.check('prefix of an offline player', r === 'off:gone|gone|', r)
+  r = await cmd('unpre', 'now:')
+  t.check('reset and delete', r === 'now:|', r)
+  r = await say('after reset')
+  t.check('no prefix: chat is left to the server', !r.includes('<[VIP]'), r)
+  await cmd('pre <click:run_command:/op_Ess>x', 'set:')
+  const at = Date.now()
+  await say('tagged')
+  const line = bot.packets.find((p) => p.name === 'system_chat' && p.t >= at && p.data.text.includes('tagged'))
+  t.check('a click tag in a prefix is only text', !!line && line.data.text.includes('click:run_command') && !JSON.stringify(line.data).includes('click_event'), JSON.stringify(line && line.data))
+  await cmd('pre kept', 'set:')
+  await cmd('fmt')
+  r = await say('formatted line')
+  t.check('a chat format reaches the players', r.includes('F keptEss: formatted line'), r)
 }
 
 async function uuids ({ t, srv, bot, cmd, con, data, config }) {

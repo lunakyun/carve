@@ -5243,6 +5243,21 @@
     },
     {
       "category": "effect",
+      "description": "Sets or removes a player's prefix or suffix. Shown in the default chat when no script sets the chat format. Colors stay; other tags show as plain text.",
+      "example": "set player's prefix to \"&c[Admin] \"",
+      "id": "set_prefix",
+      "name": "Set a prefix or suffix",
+      "page": "syntax/skript-compat",
+      "patterns": [
+        "set %player%'s (prefix|suffix) to %text%",
+        "set (prefix|suffix) of %player% to %text%",
+        "(reset|delete|clear) %player%'s (prefix|suffix)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Places a block of that type. Any block form works on the left.",
       "example": "set block below player to diamond block",
       "id": "set_block",
@@ -10740,7 +10755,7 @@
     },
     {
       "category": "expression",
-      "description": "Needs a chat or permission plugin, so it is always empty text on this server (the script loads with a warning).",
+      "description": "The player's prefix or suffix, built in and saved; empty text when there is none. Works for offline players.",
       "example": "send \"%player's prefix%%player%\"",
       "id": "prefix",
       "name": "Prefix and suffix",

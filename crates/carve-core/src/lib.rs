@@ -3,6 +3,7 @@
 
 pub mod addons;
 pub mod admin;
+pub mod affixes;
 pub mod bedrock;
 pub mod block_ops;
 pub mod block_shapes_ai;

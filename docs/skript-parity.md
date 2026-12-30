@@ -66,7 +66,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 
 ### Blocked (⛔)
 
-- **Regions, groups, prefixes:** these come from Bukkit plugins (WorldGuard, LuckPerms). Carve could
+- **Regions, groups:** these come from Bukkit plugins (WorldGuard, LuckPerms). Carve could
   add its own versions later. Money is built in, or comes from the PVault plugin (see [economy](./syntax/economy)).
 
 ## Events (186)
@@ -981,7 +981,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Potion Effect Tier
 - ✅ Potion Effect Type Category — beneficial, harmful or neutral
 - 🟡 Potion Effects of Entity/Item — players only: the API has no effects for other entities, and item values carry no potion contents
-- 🟡 Prefix/Suffix — `player's prefix`, `prefix of player` load with a warning and are always empty text: they need a chat or permission plugin (Vault, LuckPerms) and Pumpkin's plugin API has none
+- ✅ Prefix/Suffix — built in: `set player's prefix to`, `suffix`, `reset`, `delete`, `player's prefix`, `prefix of player`, offline players too; shown in the default chat; tab list and name tag are not changed; verified in-game
 - ✅ Progress — `progress of bossbar "id"` (0 to 100)
 - ⛔ Projectile Critical State — the API has no arrow state, and `/data` cannot report back to a plugin
 - ✅ Projectile Force — in `on entity shoot bow`; Pumpkin fires that event only for mobs

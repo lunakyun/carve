@@ -586,6 +586,13 @@ pub trait Host {
 
     /// Set the display name (`&` colors allowed); `None` resets it.
     fn set_display_name(&mut self, _player: &PlayerRef, _name: Option<&str>) {}
+    /// A row Carve keeps for itself in carve.redb (not a variable), like a
+    /// player's prefix. `None`: not there.
+    fn saved_get(&mut self, _namespace: &str, _key: &str) -> Option<String> {
+        None
+    }
+    /// Write such a row, or delete it with `None`.
+    fn saved_set(&mut self, _namespace: &str, _key: &str, _value: Option<&str>) {}
 
     /// The name shown in the player list (tab list), `None` when not set.
     fn tab_list_name(&mut self, _player: &PlayerRef) -> Option<String> {

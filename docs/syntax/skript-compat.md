@@ -115,12 +115,32 @@ on chat:
 field, so `set chat format to` cancels the chat and sends your formatted line to
 the recipients itself. Other plugins that change chat don't see that message.
 
+## Prefix and suffix
+
+```
+set player's prefix to "&c[Admin] "
+set suffix of player to " &7*"
+send "%player's prefix%%player%" to player
+reset player's prefix
+delete player's suffix
+```
+
+- Built in: no chat or permission plugin is needed. Saved in `carve.redb` under
+  the player's UUID. Offline players work too (`"Name" parsed as offline player`, or the
+  name of a player Carve has seen).
+- When a script sets `chat format`, the prefix shows where the script puts it.
+  When none does, a player with a prefix or suffix chats as
+  `<prefix name suffix> message`, and the message is shown as typed.
+- Colors stay. Other tags (click, hover, gradient, ...) show as plain text.
+  128 characters at most, color codes included.
+- The tab list and name tag don't change by themselves: use
+  `set player's tab list name` or a team prefix.
+
 ## Loads with a warning
 
 | Line | What happens |
 |---|---|
 | `"%region at player%"` | Needs WorldGuard. Always `<none>`, so `contains "none"` is true everywhere. |
-| `player's prefix`, `prefix of player` | Needs a chat plugin. Always empty text. |
 | `set explosive yield of <entity> to 15` | Does nothing: the plugin API has no explosion power on entities. |
 | `on tab complete:` | Runs while a script command argument is typed. `tab arg-1` reads the first one. |
 | `suggestions:` in a command | Sets the completions. `current input` is the text typed after the command. |

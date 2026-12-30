@@ -2339,7 +2339,7 @@ Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-part
 (prefix|suffix) of %player%
 ```
 
-Needs a chat or permission plugin, so it is always empty text on this server (the script loads with a warning).
+The player's prefix or suffix, built in and saved; empty text when there is none. Works for offline players.
 
 ```carve
 send "%player's prefix%%player%"

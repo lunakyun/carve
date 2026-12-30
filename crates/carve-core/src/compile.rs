@@ -440,6 +440,8 @@ pub enum Effect {
     MobsItems(Box<crate::conditions_mobs_items::MobItemEffect>),
     /// Chat message edits, look at and the warn-only lines (`skript_compat`).
     Compat(Box<crate::skript_compat::Fx>),
+    /// `set player's prefix to ...` (see `affixes`).
+    Affix(Box<crate::affixes::AffixFx>),
     /// Changes of `entity_block_properties` expressions (scale, target, sea pickles, ...).
     EntityBlockProps(Box<crate::entity_block_properties::PropertyEffect>),
     /// Changes of `block_state_lists` block properties.
@@ -2422,6 +2424,17 @@ impl Cx<'_> {
             }
         }
         match crate::scoreboards_bossbars::parse_effect(&toks, &self.env) {
+            Ok(Some(eff)) => {
+                self.emit(Instr::Eff(eff), num);
+                return;
+            }
+            Ok(None) => {}
+            Err(msg) => {
+                self.err(num, msg);
+                return;
+            }
+        }
+        match crate::affixes::parse_effect(&toks, &self.env) {
             Ok(Some(eff)) => {
                 self.emit(Instr::Eff(eff), num);
                 return;

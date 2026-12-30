@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 238 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 239 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -2760,6 +2760,22 @@ set [the] potion (tier|level) of %variable% to %number%
 _No description yet._
 
 Since **unreleased**
+
+## Set a prefix or suffix {#set_prefix}
+
+```carve
+set %player%'s (prefix|suffix) to %text%
+set (prefix|suffix) of %player% to %text%
+(reset|delete|clear) %player%'s (prefix|suffix)
+```
+
+Sets or removes a player's prefix or suffix. Shown in the default chat when no script sets the chat format. Colors stay; other tags show as plain text.
+
+```carve
+set player's prefix to "&c[Admin] "
+```
+
+Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Set block {#set_block}
 

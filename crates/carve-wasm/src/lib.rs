@@ -1558,6 +1558,16 @@ impl WasmHost<'_> {
         self.get(p).map(|pl| pl.get_display_name().get_text())
     }
 
+    fn saved_get(&mut self, namespace: &str, key: &str) -> Option<String> {
+        saved_row(namespace, key)
+    }
+
+    fn saved_set(&mut self, namespace: &str, key: &str, value: Option<&str>) {
+        let value = value.map(|v| v.as_bytes().to_vec());
+        // Written with the rest at the next tick.
+        store::with(|s| s.queue_kv(namespace, key, value));
+    }
+
     fn set_display_name(&mut self, p: &PlayerRef, name: Option<&str>) {
         if let Some(pl) = self.get(p) {
             // Resetting means going back to the account name.
@@ -2160,6 +2170,8 @@ impl Host for TickHost<'_, '_> {
         open_menu_info(player: &PlayerRef) -> Option<(u64, String, u8)>;
         window_get(player: &PlayerRef, window: &carve_core::windows::Window, slot: u32) -> Option<Value>;
         window_set(player: &PlayerRef, window: &carve_core::windows::Window, slot: u32, item: &Value);
+        saved_get(namespace: &str, key: &str) -> Option<String>;
+        saved_set(namespace: &str, key: &str, value: Option<&str>);
         send_message(to: &Recipient, msg: &str);
         entity_network(entity: &carve_core::EntityRef) -> Option<(i32, String)>;
         player_skin(player: &PlayerRef) -> Option<(String, Option<String>)>;
@@ -2601,6 +2613,12 @@ static BACKUP_DIR: Mutex<String> = Mutex::new(String::new());
 /// The error the last store write gave, so a failure that repeats every tick is logged once.
 static STORE_ERROR: Mutex<String> = Mutex::new(String::new());
 
+/// A row of the generic table as text.
+fn saved_row(namespace: &str, key: &str) -> Option<String> {
+    let bytes = store::with(|s| s.kv_get(namespace, key))?.ok()??;
+    String::from_utf8(bytes).ok()
+}
+
 /// Queue what changed (if anything) and write everything queued in one transaction.
 /// A failed write stays queued and is tried again at the next flush.
 fn store_flush(changes: Option<carve_core::persist::Changes>) {
@@ -2717,6 +2735,10 @@ trait EventAccess: FromIntoEvent {
     }
     /// Values the script changed (`FireOutcome::set`), such as cancelled drops.
     fn apply_out(_data: &mut EventData<Self>, _out: &[(u8, Value)]) {}
+    /// Fill in what the server leaves out, before anything reads the event.
+    fn prepare(_server: &Server, _data: &mut EventData<Self>) {}
+    /// What Carve does with the event after the scripts.
+    fn finish(_data: &mut EventData<Self>) {}
 }
 
 impl EventAccess for PlayerJoinEvent {
@@ -2757,6 +2779,38 @@ impl EventAccess for PlayerLeaveEvent {
 }
 
 impl EventAccess for PlayerChatEvent {
+    /// Pumpkin gives no recipients for a chat from a Java player, which means
+    /// everyone.
+    fn prepare(server: &Server, d: &mut EventData<Self>) {
+        if d.recipients.is_empty() {
+            d.recipients = server.get_all_players();
+        }
+    }
+    /// A player with a prefix or suffix, and no script changed the format.
+    fn finish(d: &mut EventData<Self>) {
+        if d.cancelled {
+            return;
+        }
+        let uuid = uuid::to_string(d.player.get_id());
+        let prefix = saved_row("prefix", &uuid).unwrap_or_default();
+        let suffix = saved_row("suffix", &uuid).unwrap_or_default();
+        let name = d.player.get_name();
+        let Some((head, message)) = carve_core::affixes::default_chat(&prefix, &name, &suffix, &d.message)
+        else {
+            return;
+        };
+        d.cancelled = true;
+        for p in &d.recipients {
+            // The brackets are parts of their own, so no name reads as a tag.
+            let line = TextComponent::text("<")
+                .add_child(text(&head))
+                .add_child(TextComponent::text("> "))
+                .add_child(TextComponent::text(&message));
+            p.send_system_message(line, false);
+        }
+        let head = carve_core::colors::strip(&head);
+        plog(ApiLevel::Info, &format!("<{head}> {message}"));
+    }
     fn effect_command(d: &EventData<Self>, st: &mut State, host: &mut WasmHost) -> bool {
         let Some(line) = st.config.effect_line(&d.message) else {
             return false;
@@ -3116,6 +3170,7 @@ impl<E: EventAccess> EventHandler<E> for OnEvent<E> {
                 expr_player_state::touch(&u);
             }
         }
+        E::prepare(&server, &mut data);
         let left = E::left(&data);
         if let Some(u) = &left {
             sb::forget(u);
@@ -3150,6 +3205,7 @@ impl<E: EventAccess> EventHandler<E> for OnEvent<E> {
                 E::set_message(&mut data, &m);
             }
         }
+        E::finish(&mut data);
         if let Some(u) = &left {
             events_movement::left(u);
         }
