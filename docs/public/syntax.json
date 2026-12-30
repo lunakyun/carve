@@ -3020,6 +3020,20 @@
     },
     {
       "category": "effect",
+      "description": "Charges a creeper. Wither skulls can't be charged.",
+      "example": "make target entity charged",
+      "id": "charge-entity",
+      "name": "Charge Entity",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "make %entities% [un|not ](charged|powered)",
+        "[un](charge|power) %entities%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Empties the player's inventory, armor and off hand included, or the open menu.",
       "example": "clear player's inventory",
       "id": "clear_inventory",
@@ -5985,6 +5999,21 @@
     },
     {
       "category": "effect",
+      "description": "Puts players to bed or wakes them. Pumpkin may wake them again at once when it does not count the time as night.",
+      "example": "make player sleep at location(0, 64, 0)",
+      "id": "sleep-wake",
+      "name": "Wake And Sleep",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "make %players% (start sleeping|[go to] sleep) [at] %location% [with force]",
+        "(wake up|stop sleeping) %players%",
+        "make %players% (wake up|stop sleeping) [without spawn [location] update]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Runs the block while the condition holds. Checked before every round.",
       "example": "set {_i} to 0\nwhile {_i} < 5:\n    add 1 to {_i}",
       "id": "while",
@@ -8745,6 +8774,19 @@
     },
     {
       "category": "condition",
+      "description": "Whether an entity has the tags.",
+      "example": "if player has the scoreboard tag \"vip\":\n    send \"hi\"",
+      "id": "has-scoreboard-tag-values",
+      "name": "Scoreboard Tag Check",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "%entity% (has|have|doesn't have) [the] scoreboard tag[s] %texts%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "condition",
       "description": "Whether a script file is loaded.",
       "example": "",
       "id": "script_loaded",
@@ -9333,6 +9375,20 @@
     },
     {
       "category": "expression",
+      "description": "The parents in on entity breed. Pumpkin has not spawned the child yet at that point.",
+      "example": "send \"%breeding mother%\"",
+      "id": "breeding-family",
+      "name": "Breeding Family",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "breeding (mother|father)",
+        "bred offspring"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "An item in a brewing stand, read from and written to the block entity data. Can be set.",
       "example": "set ingredient slot of block at {_stand} to nether wart",
       "id": "brewing_slot",
@@ -9734,6 +9790,19 @@
     },
     {
       "category": "expression",
+      "description": "The culling size of a display entity: get, set, add, remove, reset.",
+      "example": "set display width of target entity to 3",
+      "id": "display-size",
+      "name": "Display Height/Width",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "display (height|width) of %displayentities%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The rotation of a display entity, as a quaternion.",
       "example": "send \"%left rotation of {_display}%\" to player",
       "id": "display_rotation",
@@ -9769,6 +9838,19 @@
       "page": "syntax/types",
       "patterns": [
         "distance between %location% and %location%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "What breaking the block would drop.",
+      "example": "send \"%drops of block at location(0, 64, 0) using iron pickaxe%\"",
+      "id": "drops-of-block",
+      "name": "Drops Of Block",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "[all [of] [the]] drops of %block% [(using|with) %itemtype% [as %entity%]]"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -11132,6 +11214,19 @@
     },
     {
       "category": "expression",
+      "description": "Words the client offers while typing chat: add, set, remove, delete. They can't be read.",
+      "example": "add \"Carve\" to chat completions of player",
+      "id": "chat-completions",
+      "name": "Player Chat Completions",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "[custom] chat completions of %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "A player's face, or a block or item texture, inside a text. Sprites work in chat and the action bar only.",
       "example": "send \"%head of player% %player% <sprite:item/diamond>\" to player",
       "id": "head_in_text",
@@ -11143,6 +11238,19 @@
         "<head:NAME>",
         "<sprite:block/NAME>",
         "<sprite:item/NAME>"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The movement keys a player is holding.",
+      "example": "send \"%input keys of player%\"",
+      "id": "input-keys",
+      "name": "Player Input Keys",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "[current] (inputs|input keys) of %player%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -11513,6 +11621,20 @@
     },
     {
       "category": "expression",
+      "description": "The scoreboard tags of an entity: get, add, remove, set, delete.",
+      "example": "add \"vip\" to scoreboard tags of player",
+      "id": "scoreboard-tags",
+      "name": "Scoreboard Tags",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "[scoreboard] tags of %entity%",
+        "%entity%'s scoreboard tags"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The pickle count of a sea pickle block (1 to 4); `min` and `max` are 1 and 4. The count can be set, added to and removed from.",
       "example": "add 1 to sea pickles of block at location(0, 64, 0)",
       "id": "c6_sea_pickles",
@@ -11537,6 +11659,19 @@
         "console",
         "me",
         "myself"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "In on send command list: the commands the client will be told about. Remove, set or delete them.",
+      "example": "remove \"plugins\" from command list",
+      "id": "sent-command-list",
+      "name": "Sent Command List",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "[the] [sent] [server] command[s] list"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -11920,6 +12055,19 @@
     },
     {
       "category": "expression",
+      "description": "The egg entity in on throwing of an egg.",
+      "example": "send \"%thrown egg%\"",
+      "id": "the-egg",
+      "name": "The Egg",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "[the] [thrown] egg"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "A length of time, like `1 hour and 30 seconds`.",
       "example": "set {delay} to 1 minute and 30 seconds",
       "id": "timespan",
@@ -12035,6 +12183,19 @@
       "page": "syntax/pumpkin-031",
       "patterns": [
         "[the] unknown command message"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "In on unleash. Pumpkin always says unleashed.",
+      "example": "send \"%unleash reason%\"",
+      "id": "unleash-reason",
+      "name": "Unleash Reason",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "unleash[ing] reason"
       ],
       "since": "unreleased",
       "source": "hand"

@@ -11,7 +11,7 @@ use crate::host::Host;
 use crate::item_comps::{self as ic, CompExpr, CompFx};
 use crate::lexer::Tok;
 use crate::list_values::ListExpr;
-use crate::server_things::{self as st, SrvExpr, SrvFx};
+use crate::server_things::{self as st, SrvCond, SrvExpr, SrvFx};
 use crate::value::Value;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -27,6 +27,7 @@ pub enum VExpr {
 #[derive(Debug, Clone, PartialEq)]
 pub enum VCond {
     Source(SrcCond),
+    Server(Box<SrvCond>),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -260,6 +261,7 @@ impl Engine {
     ) -> Result<bool, String> {
         let got = match c {
             VCond::Source(s) => self.source_cond(s, ex, host)?,
+            VCond::Server(s) => self.things_cond(s, ex, host)?,
         };
         Ok(got.is_some_and(|b| b != negate))
     }

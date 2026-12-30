@@ -254,7 +254,7 @@ impl ExtEvent {
             SystemTime(_) => &[],
             Tame => &[r!("entity"), r!("owner")],
             Target => &[r!("entity"), r!("target")],
-            EggThrow => &[w!("hatching"), w!("hatches"), r!("hatch-type")],
+            EggThrow => &[w!("hatching"), w!("hatches"), r!("hatch-type"), r!("egg")],
             ToolChange => &[
                 r!("previous-slot"),
                 r!("new-slot"),

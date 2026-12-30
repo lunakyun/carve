@@ -635,18 +635,19 @@ impl Engine {
                 let (id, count, meta) = match self.eval(&Expr::Var(var.clone()), ex, host)? {
                     Value::Item { id, count, meta } => (id, count, meta),
                     Value::Location { .. } if f.part == Part::Patterns => {
-                        let fx = crate::server_things::SrvFx {
-                            prop: crate::server_things::Prop::Patterns,
-                            nth: None,
-                            of: Expr::Var(var.clone()),
-                            change: match f.change {
-                                CompChange::Set => crate::parity::Change::Set,
-                                CompChange::Add => crate::parity::Change::Add,
-                                CompChange::Remove => crate::parity::Change::Remove,
-                                CompChange::Reset => crate::parity::Change::Reset,
-                            },
-                            value: f.value.clone(),
-                        };
+                        let fx =
+                            crate::server_things::SrvFx::Change(Box::new(crate::server_things::SrvChange {
+                                prop: crate::server_things::Prop::Patterns,
+                                nth: None,
+                                of: Expr::Var(var.clone()),
+                                change: match f.change {
+                                    CompChange::Set => crate::parity::Change::Set,
+                                    CompChange::Add => crate::parity::Change::Add,
+                                    CompChange::Remove => crate::parity::Change::Remove,
+                                    CompChange::Reset => crate::parity::Change::Reset,
+                                },
+                                value: f.value.clone().into_iter().collect(),
+                            }));
                         return self.things_effect(&fx, ex, host);
                     }
                     _ => return Ok(()),

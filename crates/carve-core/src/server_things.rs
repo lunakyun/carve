@@ -1,19 +1,23 @@
-//! Properties of blocks, entities and players that live on the server: block
-//! entity data (banner patterns, command block command, beehive flower and bee
-//! count, buried item). One table of names serves `<name> of x`, `x's <name>`
-//! and the change effects.
+//! Values that live on the server: block entity data (banner patterns, command
+//! block command, beehive flower and bee count, buried item), block drops,
+//! scoreboard tags, display size, chat completions, input keys, the values of
+//! a few events and the effects `charge`, `sleep` and `wake up`. One table of
+//! names serves `<name> of x`, `x's <name>` and the change effects.
 
 use crate::block_ops::BlockPos;
-use crate::compile::Effect;
+use crate::compile::{Cond, Effect};
+use crate::conditions_mob_block_state::Q;
 use crate::engine::{Engine, Exec};
+use crate::events_game::{Ev, Slot};
+use crate::events_world_vehicles::ExtEvent as WorldEv;
 use crate::expr::{Env, Expr, P, Ty, parse_expr};
 use crate::host::Host;
 use crate::item_comps::Pattern;
 use crate::lexer::Tok;
 use crate::parity::{Change, HostOp};
 use crate::skbee_nbt::{Compound, Tag};
-use crate::vals::{VExpr, VFx};
-use crate::value::Value;
+use crate::vals::{VCond, VExpr, VFx};
+use crate::value::{PlayerRef, Value};
 
 /// Vanilla's (and Pumpkin's) room in a beehive.
 const HIVE_ROOM: f64 = 3.0;
@@ -21,6 +25,28 @@ const HIVES: &[&str] = &["beehive", "bee_nest"];
 const BRUSHABLE: &[&str] = &["suspicious_sand", "suspicious_gravel"];
 /// Loom and command limits are far lower.
 const MAX_LAYERS: usize = 64;
+/// Where a changed command list goes in the event's outcome.
+pub const COMMANDS_SLOT: u8 = 0;
+const KEYS: [&str; 7] = ["forward", "backward", "left", "right", "jump", "sneak", "sprint"];
+
+/// Game work of this module, for `Host::server_op`.
+#[derive(Debug, Clone, Copy)]
+pub enum SrvOp<'a> {
+    /// The scoreboard tags of an entity: a list of texts.
+    Tags(&'a Value),
+    /// Add (true) or remove a scoreboard tag.
+    Tag(&'a Value, &'a str, bool),
+    /// What the block drops, mined with the tool by the entity.
+    Drops(&'a BlockPos, Option<&'a Value>, Option<&'a Value>),
+    /// Read or set a display's width (true) or height.
+    DisplaySize(&'a Value, bool, Option<f32>),
+    /// Make a creeper charged or not.
+    Charge(&'a Value, bool),
+    /// Put a player to sleep in the bed at a position, or wake them.
+    Sleep(&'a PlayerRef, Option<&'a BlockPos>),
+    /// Change a player's custom chat completions.
+    Completions(&'a PlayerRef, Change, &'a [String]),
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Prop {
@@ -34,6 +60,14 @@ pub enum Prop {
     EntityCount(bool),
     /// `(brushable|buried) item of <block>`.
     Brushable,
+    /// `scoreboard tags of <entities>`.
+    Tags,
+    /// `display width` (true) or `height` of a display entity.
+    DisplaySize(bool),
+    /// `[custom] chat completions of <players>`.
+    Completions,
+    /// `[current] input keys of <player>`.
+    InputKeys,
 }
 
 const NAMES: &[(&str, Prop)] = &[
@@ -51,6 +85,30 @@ const NAMES: &[(&str, Prop)] = &[
     ("maximum entity count", Prop::EntityCount(true)),
     ("brushable item", Prop::Brushable),
     ("buried item", Prop::Brushable),
+    ("scoreboard tags", Prop::Tags),
+    ("score board tags", Prop::Tags),
+    ("display width", Prop::DisplaySize(true)),
+    ("display height", Prop::DisplaySize(false)),
+    ("chat completions", Prop::Completions),
+    ("chat completion", Prop::Completions),
+    ("custom chat completions", Prop::Completions),
+    ("custom chat completion", Prop::Completions),
+    ("input keys", Prop::InputKeys),
+    ("inputs", Prop::InputKeys),
+    ("current input keys", Prop::InputKeys),
+    ("current inputs", Prop::InputKeys),
+];
+
+/// `[sent] [server] command[s] list` in `on send command list`.
+const COMMAND_LIST: &[&str] = &[
+    "command list",
+    "commands list",
+    "sent command list",
+    "sent commands list",
+    "server command list",
+    "server commands list",
+    "sent server command list",
+    "sent server commands list",
 ];
 
 #[derive(Debug, Clone, PartialEq)]
@@ -58,6 +116,14 @@ pub enum SrvExpr {
     Get(Prop, Expr),
     /// `1st banner pattern of x`: the number and the banner.
     Nth(Expr, Expr),
+    /// `drops of x [using tool [as entity]]`.
+    Drops(Expr, Option<Expr>, Option<Expr>),
+    /// `breeding mother`, `father`, `offspring`: a value slot of `on breed`.
+    Relative(u8),
+    /// `the egg` in `on egg throw`.
+    Egg,
+    /// The sent command list.
+    Commands,
 }
 
 impl SrvExpr {
@@ -68,19 +134,42 @@ impl SrvExpr {
             SrvExpr::Get(Prop::Flower, _) => Ty::Location,
             SrvExpr::Get(Prop::EntityCount(_), _) => Ty::Number,
             SrvExpr::Get(Prop::Brushable, _) => Ty::Item,
-            SrvExpr::Nth(..) => Ty::Object,
+            SrvExpr::Get(Prop::DisplaySize(_), _) => Ty::Number,
+            SrvExpr::Get(Prop::Tags | Prop::Completions | Prop::InputKeys, _)
+            | SrvExpr::Drops(..)
+            | SrvExpr::Commands => Ty::List,
+            SrvExpr::Nth(..) | SrvExpr::Relative(_) | SrvExpr::Egg => Ty::Object,
         }
     }
 }
 
+/// `x has [not] the scoreboard tag(s) y`.
 #[derive(Debug, Clone, PartialEq)]
-pub struct SrvFx {
+pub struct SrvCond {
+    who: Expr,
+    tags: Expr,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum SrvFx {
+    Change(Box<SrvChange>),
+    Charge(Expr, bool),
+    /// Who, and the bed to sleep in; `None`: where they are.
+    Sleep(Expr, Option<Expr>),
+    Wake(Expr),
+    /// The sent command list.
+    Commands(Change, Vec<Expr>),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SrvChange {
     pub prop: Prop,
     /// The layer number of `set 2nd banner pattern of x`.
     pub nth: Option<Expr>,
     pub of: Expr,
     pub change: Change,
-    pub value: Option<Expr>,
+    /// Several for `"a" and "b"`.
+    pub value: Vec<Expr>,
 }
 
 fn expr(s: SrvExpr) -> Expr {
@@ -127,6 +216,9 @@ fn fits(prop: Prop, of: &Expr, env: &Env) -> bool {
         Prop::Patterns | Prop::CommandText | Prop::Flower | Prop::EntityCount(_) | Prop::Brushable => {
             blockish
         }
+        Prop::Tags | Prop::DisplaySize(_) | Prop::Completions | Prop::InputKeys => {
+            !matches!(of, Expr::Blk(_) | Expr::ClickedBlock) && !matches!(of.ty(env), Ty::Location | Ty::Item)
+        }
     }
 }
 
@@ -170,8 +262,84 @@ fn target(toks: &[Tok], env: &Env) -> Result<Option<(Prop, Option<Expr>, Expr)>,
     }
 }
 
-/// `(set|add|remove|reset|clear|delete) <property> ...`.
+fn srv_fx(f: SrvFx) -> Option<Effect> {
+    Some(Effect::Vals(Box::new(VFx::Server(Box::new(f)))))
+}
+
+fn word(toks: &[Tok], i: usize, w: &str) -> bool {
+    toks.get(i).is_some_and(|t| t.is_lit(w))
+}
+
+/// Where `words` start when the line ends with them.
+fn ends(toks: &[Tok], words: &str) -> Option<usize> {
+    let at = toks.len().checked_sub(words.split(' ').count())?;
+    words_at(toks, at, words).map(|_| at)
+}
+
+/// `make x (start sleeping|[go to] sleep) [at bed]`, `wake up`, `charge`.
+fn action(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
+    let part = |a: usize, b: usize| {
+        let t = toks.get(a..b).filter(|t| !t.is_empty()).ok_or("missing value")?;
+        parse_expr(t, env)
+    };
+    if ["charge", "power", "uncharge", "unpower"]
+        .iter()
+        .any(|w| word(toks, 0, w))
+        && toks.len() > 1
+    {
+        let on = word(toks, 0, "charge") || word(toks, 0, "power");
+        return Ok(srv_fx(SrvFx::Charge(part(1, toks.len())?, on)));
+    }
+    if !(word(toks, 0, "make") || word(toks, 0, "force")) {
+        return Ok(None);
+    }
+    for (tail, on) in [
+        ("not charged", false),
+        ("not powered", false),
+        ("uncharged", false),
+        ("unpowered", false),
+        ("charged", true),
+        ("powered", true),
+    ] {
+        if let Some(at) = ends(toks, tail) {
+            return Ok(srv_fx(SrvFx::Charge(part(1, at)?, on)));
+        }
+    }
+    let skip = usize::from(word(toks, 0, "force"));
+    let subject_end = |at: usize| at - usize::from(skip == 1 && at > 0 && word(toks, at - 1, "to"));
+    for tail in [
+        "stop sleeping without spawn location update",
+        "wake up without spawn location update",
+        "stop sleeping without spawn update",
+        "wake up without spawn update",
+        "stop sleeping",
+        "wake up",
+    ] {
+        if let Some(at) = ends(toks, tail) {
+            return Ok(srv_fx(SrvFx::Wake(part(1, subject_end(at))?)));
+        }
+    }
+    for words in ["start sleeping", "go to sleep", "sleep"] {
+        let Some((at, n)) = (2..toks.len()).find_map(|i| words_at(toks, i, words).map(|n| (i, n))) else {
+            continue;
+        };
+        let mut rest = at + n;
+        rest += usize::from(word(toks, rest, "at"));
+        let mut end = toks.len();
+        if let Some(f) = ends(toks, "with force") {
+            end = f;
+        }
+        let bed = if rest < end { Some(part(rest, end)?) } else { None };
+        return Ok(srv_fx(SrvFx::Sleep(part(1, subject_end(at))?, bed)));
+    }
+    Ok(None)
+}
+
+/// `(set|add|remove|reset|clear|delete) <property> ...` and the actions.
 pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
+    if let Some(e) = action(toks, env)? {
+        return Ok(Some(e));
+    }
     let Some(verb) = toks.first() else {
         return Ok(None);
     };
@@ -200,36 +368,89 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
             }
         }
     };
+    let value = |env: &Env| -> Result<Vec<Expr>, String> {
+        let Some(v) = value else {
+            return Ok(Vec::new());
+        };
+        match crate::list_literals::split_items(v, env) {
+            Some(items) => Ok(items),
+            None => Ok(vec![parse_expr(v, env)?]),
+        }
+    };
+    if env.trigger_name == "'on send command list'"
+        && let Some(h) = head
+    {
+        let h = h.get(usize::from(word(h, 0, "the"))..).unwrap_or_default();
+        if COMMAND_LIST.iter().any(|w| words_at(h, 0, w) == Some(h.len())) {
+            return Ok(srv_fx(SrvFx::Commands(change, value(env)?)));
+        }
+    }
     let Some((prop, nth, of)) = (match head {
         Some(h) => target(h, env)?,
         None => None,
     }) else {
         return Ok(None);
     };
-    let many = prop == Prop::Patterns && nth.is_none();
-    if matches!(change, Change::Add | Change::Remove) && !many {
+    let many = (prop == Prop::Patterns && nth.is_none()) || matches!(prop, Prop::Tags | Prop::Completions);
+    if matches!(change, Change::Add | Change::Remove) && !many && !matches!(prop, Prop::DisplaySize(_)) {
         return Err("that can only be set or reset".into());
     }
     if matches!(prop, Prop::EntityCount(_)) {
         return Err("the entity count of a beehive can't be changed on Pumpkin".into());
     }
-    let value = match value {
-        Some(v) => Some(parse_expr(v, env)?),
-        None => None,
-    };
-    Ok(Some(Effect::Vals(Box::new(VFx::Server(Box::new(SrvFx {
+    if prop == Prop::InputKeys {
+        return Err("input keys can't be changed".into());
+    }
+    Ok(srv_fx(SrvFx::Change(Box::new(SrvChange {
         prop,
         nth,
         of,
         change,
-        value,
-    }))))))
+        value: value(env)?,
+    }))))
+}
+
+/// `x (has|have) [the] score[ ]board tag[s] y` and the negations.
+pub fn parse_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
+    let tag = (0..toks.len())
+        .find(|&i| word(toks, i, "scoreboard") || words_at(toks, i, "score board").is_some())?;
+    let after = tag + if word(toks, tag, "scoreboard") { 1 } else { 2 };
+    if !(word(toks, after, "tag") || word(toks, after, "tags")) {
+        return None;
+    }
+    let mut at = tag;
+    at -= usize::from(at > 0 && word(toks, at - 1, "the"));
+    at = at.checked_sub(1)?;
+    if !(word(toks, at, "has") || word(toks, at, "have")) {
+        return None;
+    }
+    let mut negate = false;
+    let prev = at.checked_sub(1)?;
+    if word(toks, prev, "doesn't") || word(toks, prev, "don't") {
+        negate = true;
+        at = prev;
+    } else if word(toks, prev, "not") {
+        negate = true;
+        at = prev.checked_sub(1)?;
+    }
+    let who = parse_expr(toks.get(..at).filter(|t| !t.is_empty())?, env).ok()?;
+    let tags = parse_expr(toks.get(after + 1..).filter(|t| !t.is_empty())?, env).ok()?;
+    Some(Cond::Vals(Box::new((
+        VCond::Server(Box::new(SrvCond { who, tags })),
+        negate,
+    ))))
 }
 
 impl P<'_> {
     /// Called with the head word read. `Ok(None)`: not one of ours.
     pub(crate) fn things_head(&mut self, lw: &str) -> Result<Option<Expr>, String> {
         let start = self.pos - 1;
+        if let Some(e) = self.things_event(start)? {
+            return Ok(Some(e));
+        }
+        if let Some(e) = self.drops_head(start)? {
+            return Ok(Some(e));
+        }
         if NAMES.iter().any(|(w, _)| w.starts_with(lw)) && self.pos + 3 > self.toks.len() {
             self.hit_end.set(true);
         }
@@ -242,10 +463,90 @@ impl P<'_> {
         self.pos = start + n + 1;
         let of = self.primary()?;
         if fits(prop, &of, self.env) {
+            if prop == Prop::InputKeys {
+                crate::conditions_mob_block_state::use_keys();
+            }
             return Ok(Some(expr(SrvExpr::Get(prop, of))));
         }
         self.pos = start + 1;
         Ok(None)
+    }
+
+    /// Values of one event each.
+    fn things_event(&mut self, start: usize) -> Result<Option<Expr>, String> {
+        let toks = self.toks;
+        let take = |words: &str| words_at(toks, start, words);
+        let env = self.env;
+        if env.in_function {
+            return Ok(None);
+        }
+        let found = if env.trigger_name == "'on unleash'" {
+            ["unleash reason", "unleashing reason"]
+                .iter()
+                .find_map(|w| take(w))
+                .map(|n| (Expr::Message, n))
+        } else if env.ext_event == Some(Ev::Breed) {
+            [
+                ("breeding mother", 1),
+                ("breeding father", 0),
+                ("bred offspring", 2),
+                ("bred child", 2),
+                ("offspring", 2),
+                ("breeding child", 2),
+            ]
+            .iter()
+            .find_map(|(w, i)| take(w).map(|n| (expr(SrvExpr::Relative(*i)), n)))
+        } else if env.world_event == Some(WorldEv::EggThrow)
+            || env.ev_fields == crate::events_blocks_players::ExtEvent::EggThrow.fields()
+        {
+            ["thrown egg", "egg"]
+                .iter()
+                .find_map(|w| take(w))
+                .map(|n| (expr(SrvExpr::Egg), n))
+        } else if env.trigger_name == "'on send command list'" {
+            COMMAND_LIST
+                .iter()
+                .find_map(|w| take(w))
+                .map(|n| (expr(SrvExpr::Commands), n))
+        } else {
+            None
+        };
+        Ok(found.map(|(e, n)| {
+            self.pos = start + n;
+            e
+        }))
+    }
+
+    /// `[all [of] [the]] drops of x [(using|with) tool [as entity]]`.
+    fn drops_head(&mut self, start: usize) -> Result<Option<Expr>, String> {
+        let mut at = start;
+        for w in ["all", "of", "the"] {
+            at += usize::from(self.toks.get(at).is_some_and(|t| t.is_lit(w)));
+        }
+        let Some(n) = words_at(self.toks, at, "drops of") else {
+            return Ok(None);
+        };
+        self.pos = at + n;
+        let of = self.primary()?;
+        if !fits(Prop::Patterns, &of, self.env) {
+            self.pos = start + 1;
+            return Ok(None);
+        }
+        let mut tool = None;
+        let mut entity = None;
+        if self
+            .toks
+            .get(self.pos)
+            .is_some_and(|t| t.is_lit("using") || t.is_lit("with"))
+        {
+            self.pos += 1;
+            tool = Some(self.primary()?);
+            if self.toks.get(self.pos).is_some_and(|t| t.is_lit("as")) {
+                self.pos += 1;
+                entity = Some(self.primary()?);
+            }
+        }
+        Ok(Some(expr(SrvExpr::Drops(of, tool, entity))))
     }
 
     /// `x's <name>` and `1st [banner] pattern of x`. `true`: consumed.
@@ -272,6 +573,9 @@ impl P<'_> {
             return Ok(false);
         }
         self.pos += 1 + n;
+        if prop == Prop::InputKeys {
+            crate::conditions_mob_block_state::use_keys();
+        }
         *e = expr(SrvExpr::Get(prop, e.clone()));
         Ok(true)
     }
@@ -377,6 +681,7 @@ impl Engine {
                 },
                 _ => Value::None,
             },
+            Prop::Tags | Prop::DisplaySize(_) | Prop::Completions | Prop::InputKeys => Value::None,
             Prop::EntityCount(true) => Value::Num(HIVE_ROOM),
             Prop::EntityCount(false) => Value::Num(match nbt.get("bees") {
                 Some(Tag::List(l)) => l.len() as f64,
@@ -407,6 +712,64 @@ impl Engine {
         host: &mut dyn Host,
     ) -> Result<Value, String> {
         Ok(match s {
+            SrvExpr::Get(Prop::Tags, of) => {
+                let v = self.eval(of, ex, host)?;
+                host.server_op(SrvOp::Tags(&v)).unwrap_or(Value::List(Vec::new()))
+            }
+            SrvExpr::Get(Prop::DisplaySize(width), of) => {
+                let v = self.eval(of, ex, host)?;
+                host.server_op(SrvOp::DisplaySize(&v, *width, None))
+                    .unwrap_or(Value::None)
+            }
+            SrvExpr::Get(Prop::InputKeys, of) => {
+                let v = self.eval(of, ex, host)?;
+                let Some(p) = crate::engine::online(&v, &mut ex.seen, host) else {
+                    return Ok(Value::None);
+                };
+                let mut held = Vec::new();
+                for (i, key) in KEYS.iter().enumerate() {
+                    if host.mob_block_check(Q::Key(&p, 1 << i)) == Some(Value::Bool(true)) {
+                        held.push(Value::Text((*key).into()));
+                    }
+                }
+                Value::List(held)
+            }
+            // Pumpkin can't tell a plugin what it sent before.
+            SrvExpr::Get(Prop::Completions, _) => Value::None,
+            SrvExpr::Drops(of, tool, entity) => {
+                let of = self.eval(of, ex, host)?;
+                let Some(at) = self.par_block(&of, ex, host) else {
+                    return Ok(Value::None);
+                };
+                let tool = match tool {
+                    Some(e) => Some(self.eval(e, ex, host)?),
+                    None => None,
+                };
+                let entity = match entity {
+                    Some(e) => Some(self.eval(e, ex, host)?),
+                    None => None,
+                };
+                host.server_op(SrvOp::Drops(&at, tool.as_ref(), entity.as_ref()))
+                    .unwrap_or(Value::List(Vec::new()))
+            }
+            SrvExpr::Relative(slot) => match crate::events_game::read(&ex.ctx, Slot::Num(*slot)) {
+                Value::Num(id) => host.entity_by_id(id as i32).map_or(Value::None, Value::Entity),
+                _ => Value::None,
+            },
+            // Slot 3 of either of the two egg throw events.
+            SrvExpr::Egg => [&ex.ctx.args, &ex.ctx.ev]
+                .iter()
+                .find_map(|v| v.get(3).filter(|v| matches!(v, Value::Entity(_))).cloned())
+                .unwrap_or(Value::None),
+            SrvExpr::Commands => Value::List(
+                ex.ctx
+                    .message
+                    .as_deref()
+                    .unwrap_or_default()
+                    .split_whitespace()
+                    .map(|w| Value::Text(w.into()))
+                    .collect(),
+            ),
             SrvExpr::Get(prop, of) => {
                 let v = self.eval(of, ex, host)?;
                 match v {
@@ -438,13 +801,26 @@ impl Engine {
         })
     }
 
-    pub(crate) fn things_effect(
+    fn things_all(
         &mut self,
-        f: &SrvFx,
+        values: &[Expr],
         ex: &mut Exec,
         host: &mut dyn Host,
-    ) -> Result<(), String> {
-        let values = match &f.value {
+    ) -> Result<Vec<Value>, String> {
+        let mut out = Vec::new();
+        for v in values {
+            out.extend(self.things_values(Some(v), ex, host)?);
+        }
+        Ok(out)
+    }
+
+    fn things_values(
+        &mut self,
+        value: Option<&Expr>,
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<Vec<Value>, String> {
+        Ok(match value {
             Some(Expr::Var(v)) if v.list => self
                 .list_items(v, ex, host)?
                 .into_iter()
@@ -456,7 +832,146 @@ impl Engine {
                 v => vec![v],
             },
             None => Vec::new(),
-        };
+        })
+    }
+
+    pub(crate) fn things_cond(
+        &mut self,
+        c: &SrvCond,
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<Option<bool>, String> {
+        let who = self.things_values(Some(&c.who), ex, host)?;
+        let tags = self.things_values(Some(&c.tags), ex, host)?;
+        if who.is_empty() || tags.is_empty() {
+            return Ok(Some(false));
+        }
+        Ok(Some(who.iter().all(|w| {
+            let has = match host.server_op(SrvOp::Tags(w)) {
+                Some(Value::List(l)) => l,
+                _ => Vec::new(),
+            };
+            tags.iter()
+                .all(|t| has.iter().any(|h| h.to_string() == t.to_string()))
+        })))
+    }
+
+    pub(crate) fn things_effect(
+        &mut self,
+        f: &SrvFx,
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<(), String> {
+        match f {
+            SrvFx::Change(c) => self.things_change(c, ex, host),
+            SrvFx::Charge(who, on) => {
+                for v in self.things_values(Some(who), ex, host)? {
+                    host.server_op(SrvOp::Charge(&v, *on));
+                }
+                Ok(())
+            }
+            SrvFx::Sleep(who, bed) => {
+                let bed = match bed {
+                    Some(e) => {
+                        let v = self.eval(e, ex, host)?;
+                        Some(self.par_block(&v, ex, host).ok_or("the bed needs a location")?)
+                    }
+                    None => None,
+                };
+                for v in self.things_values(Some(who), ex, host)? {
+                    if let Some(p) = crate::engine::online(&v, &mut ex.seen, host) {
+                        let here = match &bed {
+                            Some(b) => Some(b.clone()),
+                            None => self.par_block(&Value::Player(p.clone()), ex, host),
+                        };
+                        host.server_op(SrvOp::Sleep(&p, here.as_ref()));
+                    }
+                }
+                Ok(())
+            }
+            SrvFx::Wake(who) => {
+                for v in self.things_values(Some(who), ex, host)? {
+                    if let Some(p) = crate::engine::online(&v, &mut ex.seen, host) {
+                        host.server_op(SrvOp::Sleep(&p, None));
+                    }
+                }
+                Ok(())
+            }
+            SrvFx::Commands(change, value) => {
+                let new: Vec<String> = self
+                    .things_all(value, ex, host)?
+                    .iter()
+                    .map(|v| v.to_string().trim_start_matches('/').to_string())
+                    .collect();
+                let mut all: Vec<String> = ex
+                    .ctx
+                    .message
+                    .as_deref()
+                    .unwrap_or_default()
+                    .split_whitespace()
+                    .map(String::from)
+                    .collect();
+                change_texts(&mut all, *change, &new);
+                ex.ctx.message = Some(all.join(" "));
+                let list = Value::List(all.into_iter().map(Value::Text).collect());
+                self.ext_out.push((COMMANDS_SLOT, list));
+                Ok(())
+            }
+        }
+    }
+
+    fn things_change(&mut self, f: &SrvChange, ex: &mut Exec, host: &mut dyn Host) -> Result<(), String> {
+        let values = self.things_all(&f.value, ex, host)?;
+        match f.prop {
+            Prop::Tags => {
+                let new: Vec<String> = values.iter().map(Value::to_string).collect();
+                for who in self.things_values(Some(&f.of), ex, host)? {
+                    let old: Vec<String> = match host.server_op(SrvOp::Tags(&who)) {
+                        Some(Value::List(l)) => l.iter().map(Value::to_string).collect(),
+                        _ => Vec::new(),
+                    };
+                    if matches!(f.change, Change::Set | Change::Reset) {
+                        for t in &old {
+                            host.server_op(SrvOp::Tag(&who, t, false));
+                        }
+                    }
+                    for t in &new {
+                        host.server_op(SrvOp::Tag(&who, t, f.change != Change::Remove));
+                    }
+                }
+                return Ok(());
+            }
+            Prop::Completions => {
+                let new: Vec<String> = values.iter().map(Value::to_string).collect();
+                for who in self.things_values(Some(&f.of), ex, host)? {
+                    if let Some(p) = crate::engine::online(&who, &mut ex.seen, host) {
+                        host.server_op(SrvOp::Completions(&p, f.change, &new));
+                    }
+                }
+                return Ok(());
+            }
+            Prop::DisplaySize(width) => {
+                for who in self.things_values(Some(&f.of), ex, host)? {
+                    let n = match values.first() {
+                        Some(v) => v.as_num().ok_or_else(|| format!("{v} is not a number"))?,
+                        None => 0.0,
+                    };
+                    let old = host
+                        .server_op(SrvOp::DisplaySize(&who, width, None))
+                        .and_then(|v| v.as_num())
+                        .unwrap_or(0.0);
+                    let new = match f.change {
+                        Change::Set => n,
+                        Change::Add => old + n,
+                        Change::Remove => old - n,
+                        Change::Reset => 0.0,
+                    };
+                    host.server_op(SrvOp::DisplaySize(&who, width, Some(new.max(0.0) as f32)));
+                }
+                return Ok(());
+            }
+            _ => {}
+        }
         let nth = match &f.nth {
             Some(e) => {
                 let v = self.eval(e, ex, host)?;
@@ -530,10 +1045,29 @@ impl Engine {
                     }
                 }
             }
-            Prop::EntityCount(_) => {}
+            Prop::EntityCount(_)
+            | Prop::Tags
+            | Prop::DisplaySize(_)
+            | Prop::Completions
+            | Prop::InputKeys => {}
         }
         host.parity(HostOp::BlockNbt(at, nbt.to_bytes()?))?;
         Ok(())
+    }
+}
+
+fn change_texts(all: &mut Vec<String>, change: Change, new: &[String]) {
+    match change {
+        Change::Set => *all = new.to_vec(),
+        Change::Add => {
+            for n in new {
+                if !all.contains(n) {
+                    all.push(n.clone());
+                }
+            }
+        }
+        Change::Remove => all.retain(|c| !new.contains(c)),
+        Change::Reset => all.clear(),
     }
 }
 

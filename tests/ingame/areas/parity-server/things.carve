@@ -1,0 +1,75 @@
+command /sdrops:
+    trigger:
+        set {b} to location(3, 150, 6)
+        send "d:%drops of block at {b}%|%drops of block at {b} using iron pickaxe%|"
+
+command /stags:
+    trigger:
+        add "vip" and "old" to scoreboard tags of player
+        remove "old" from player's scoreboard tags
+        send "t:%scoreboard tags of player%|"
+        if player has the scoreboard tag "vip":
+            send "t:has|"
+        if player doesn't have the scoreboard tag "old":
+            send "t:no old|"
+
+command /sdisplay:
+    trigger:
+        spawn a text display at player
+        set {d} to last spawned entity
+        set display width of {d} to 3
+        add 1.5 to display height of {d}
+        send "w:%display width of {d}% %{d}'s display height%|"
+
+command /scharge:
+    trigger:
+        spawn a creeper at player
+        set {c} to last spawned entity
+        make {c} charged
+        if {c} is charged:
+            send "g:charged|"
+
+command /suncharge:
+    trigger:
+        uncharge {c}
+        if {c} is charged:
+            send "g:still|"
+        else:
+            send "g:not charged|"
+
+command /ssleep:
+    trigger:
+        make player go to sleep at location(3, 150, 10)
+
+command /schat:
+    trigger:
+        add "Carvely" to chat completions of player
+
+command /skeys:
+    trigger:
+        send "k:%input keys of player%|"
+
+command /sleash:
+    trigger:
+        spawn a pig at location(2, 150, -2)
+
+on unleash:
+    broadcast "u:%unleash reason%|"
+
+on throwing of an egg:
+    broadcast "egg:%x of location of the egg% %thrown egg%|"
+
+on entity breed:
+    set {_m} to breeding mother
+    set {_f} to the breeding father
+    set {_c} to bred offspring
+    broadcast "br:%{_m}%,%{_f}%,%{_c}%|"
+
+on send command list:
+    send "cl:%size of sent command list%|" to player
+    remove "ban-ip" from command list
+    if sent command list contains "ban-ip":
+        broadcast "cl:still|"
+
+on bed leave:
+    send "z:left %y of player%|" to player

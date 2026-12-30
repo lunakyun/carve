@@ -263,6 +263,11 @@ pub trait Host {
 
     /// Teleport, optionally into another world (by name).
     /// `teleport_to` that also turns the player (yaw, pitch).
+    /// Game work of the `server_things` module. `None` when this host can't.
+    fn server_op(&mut self, _op: crate::server_things::SrvOp<'_>) -> Option<crate::value::Value> {
+        None
+    }
+
     /// Game work of the `parity` module. Reads answer a value; `None` when
     /// this host can't.
     fn parity(&mut self, _op: crate::parity::HostOp) -> Result<crate::value::Value, String> {

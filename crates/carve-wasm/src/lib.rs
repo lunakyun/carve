@@ -116,6 +116,7 @@ mod pvault;
 mod quaternions_protocol;
 use live::Listeners;
 mod recheck;
+mod server_things;
 
 mod v02;
 mod windows;
@@ -720,6 +721,10 @@ impl WasmHost<'_> {
                 pl.teleport((x, y, z), None, None, w).await;
             });
         }
+    }
+
+    fn server_op(&mut self, op: carve_core::server_things::SrvOp<'_>) -> Option<Value> {
+        self.things_op(op)
     }
 
     fn parity(&mut self, op: carve_core::parity::HostOp) -> Result<Value, String> {
@@ -2359,6 +2364,7 @@ impl Host for TickHost<'_, '_> {
         biome_at(world: &str, x: i32, y: i32, z: i32) -> Option<String>;
         armor_item(p: &PlayerRef, slot: carve_core::expr_item_world_facts::ArmorSlot) -> Option<(String, u32)>;
         block_entity_nbt(world: &str, x: i32, y: i32, z: i32) -> Option<Vec<u8>>;
+        server_op(op: carve_core::server_things::SrvOp<'_>) -> Option<Value>;
         compass_target(p: &PlayerRef) -> Option<(f64, f64, f64, Option<String>)>;
         set_compass_target(p: &PlayerRef, x: f64, y: f64, z: f64, world: Option<&str>);
     }
@@ -3662,6 +3668,10 @@ ext_event!(
             Value::Bool(d.hatching),
             Value::Num(f64::from(d.num_hatches)),
             Value::Text(d.hatching_type.clone()),
+            Value::Entity(carve_core::EntityRef {
+                uuid: pumpkin_plugin_api::uuid::to_string(d.egg_uuid),
+                kind: "egg".into(),
+            }),
         ]
     ),
     |d| d.cancelled = true,

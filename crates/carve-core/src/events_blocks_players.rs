@@ -253,7 +253,12 @@ impl ExtEvent {
                 ("event-entity", Ty::Object),
             ],
             Dispense => &[LOC, ITEM],
-            EggThrow => &[("event-boolean", Ty::Boolean), NUM, TEXT],
+            EggThrow => &[
+                ("event-boolean", Ty::Boolean),
+                NUM,
+                TEXT,
+                ("event-egg", Ty::Object),
+            ],
             ElytraBoost => &[NUM],
             StopUsing => &[ITEM, ("event-timespan", Ty::Timespan)],
             Stonecutting => &[],

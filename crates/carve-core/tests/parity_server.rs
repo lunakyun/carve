@@ -5,7 +5,8 @@ use std::collections::HashMap;
 
 use carve_core::block_ops::BlockPos;
 use carve_core::compile::EventKind;
-use carve_core::parity::HostOp;
+use carve_core::parity::{Change, HostOp};
+use carve_core::server_things::SrvOp;
 use carve_core::skbee_nbt::{Compound, Tag};
 use carve_core::*;
 
@@ -15,6 +16,10 @@ struct Mock {
     logs: Vec<String>,
     /// x -> (block id, block entity data)
     blocks: HashMap<i32, (String, Compound)>,
+    tags: Vec<String>,
+    width: f64,
+    /// The other server calls, as text.
+    calls: Vec<String>,
 }
 
 impl Mock {
@@ -44,9 +49,6 @@ impl Host for Mock {
     fn resolve_player(&mut self, _uuid: &str) -> Option<String> {
         Some("Steve".into())
     }
-    fn find_player(&mut self, _name: &str) -> Option<PlayerRef> {
-        None
-    }
     fn has_permission(&mut self, _p: &PlayerRef, _n: &str) -> bool {
         false
     }
@@ -72,6 +74,62 @@ impl Host for Mock {
     }
     fn block_entity_nbt(&mut self, _w: &str, x: i32, _y: i32, _z: i32) -> Option<Vec<u8>> {
         self.blocks.get(&x).and_then(|b| b.1.to_bytes().ok())
+    }
+    fn find_player(&mut self, name: &str) -> Option<PlayerRef> {
+        None.or_else(|| {
+            (name == "Steve").then(|| PlayerRef {
+                uuid: "u1".into(),
+                name: "Steve".into(),
+            })
+        })
+    }
+    fn player_location(&mut self, _p: &PlayerRef) -> Option<(f64, f64, f64, String)> {
+        Some((8.0, 64.0, 9.0, "world".into()))
+    }
+    fn server_op(&mut self, op: SrvOp<'_>) -> Option<Value> {
+        match op {
+            SrvOp::Tags(_) => Some(Value::List(self.tags.iter().cloned().map(Value::Text).collect())),
+            SrvOp::Tag(_, t, true) => {
+                self.tags.push(t.into());
+                None
+            }
+            SrvOp::Tag(_, t, false) => {
+                self.tags.retain(|x| x != t);
+                None
+            }
+            SrvOp::Drops(at, tool, _) => {
+                self.calls.push(format!("drops {} {}", at.x, tool.is_some()));
+                Some(Value::List(vec![Value::Item {
+                    id: "cobblestone".into(),
+                    count: 1,
+                    meta: None,
+                }]))
+            }
+            SrvOp::DisplaySize(_, _, new) => {
+                if let Some(n) = new {
+                    self.width = f64::from(n);
+                }
+                Some(Value::Num(self.width))
+            }
+            SrvOp::Charge(_, on) => {
+                self.calls.push(format!("charge {on}"));
+                None
+            }
+            SrvOp::Sleep(_, at) => {
+                self.calls
+                    .push(at.map_or_else(|| "wake".into(), |a| format!("sleep {} {} {}", a.x, a.y, a.z)));
+                None
+            }
+            SrvOp::Completions(_, change, words) => {
+                let how = match change {
+                    Change::Add => "add",
+                    Change::Remove => "remove",
+                    _ => "set",
+                };
+                self.calls.push(format!("{how} {}", words.join(",")));
+                None
+            }
+        }
     }
     fn parity(&mut self, op: HostOp) -> Result<Value, String> {
         if let HostOp::BlockNbt(at, bytes) = op
@@ -183,4 +241,105 @@ on join:
             "nothing buried"
         ]
     );
+}
+
+#[test]
+fn drops_tags_and_display_size() {
+    let mut mock = Mock::with(&[(1, "stone")]);
+    let out = run(
+        r#"
+on join:
+    send "%drops of block at location(1, 2, 3)%"
+    send "%all drops of block at location(1, 2, 3) using iron pickaxe%"
+    add "vip" and "old" to scoreboard tags of player
+    remove "old" from player's scoreboard tags
+    send "%scoreboard tags of player%"
+    if player has the scoreboard tag "vip":
+        send "has"
+    if player doesn't have scoreboard tag "old":
+        send "not old"
+    set scoreboard tags of player to "new"
+    send "%scoreboard tags of player%"
+    clear scoreboard tags of player
+    send "%size of scoreboard tags of player%"
+    set display width of player to 3
+    add 1.5 to player's display width
+    remove 1 from display width of player
+    send "%display width of player%"
+"#,
+        &mut mock,
+    );
+    assert_eq!(
+        out,
+        [
+            "cobblestone",
+            "cobblestone",
+            "vip",
+            "has",
+            "not old",
+            "new",
+            "0",
+            "3.5"
+        ]
+    );
+    assert_eq!(mock.calls, ["drops 1 false", "drops 1 true"]);
+}
+
+#[test]
+fn charge_sleep_and_completions() {
+    let mut mock = Mock::default();
+    run(
+        r#"
+on join:
+    make player charged
+    uncharge player
+    make player sleep
+    make player go to sleep at location(1, 2, 3)
+    make player wake up
+    force player to stop sleeping
+    add "Skript" and "Carve" to chat completions of player
+    remove "Skript" from player's chat completions
+    clear player's chat completions
+"#,
+        &mut mock,
+    );
+    assert_eq!(
+        mock.calls,
+        [
+            "charge true",
+            "charge false",
+            "sleep 8 64 9",
+            "sleep 1 2 3",
+            "wake",
+            "wake",
+            "add Skript,Carve",
+            "remove Skript",
+            "set "
+        ]
+    );
+}
+
+#[test]
+fn event_values_parse_in_their_events_only() {
+    let load = |script: &str| {
+        let mut e = Engine::default();
+        let errs = e.load(&[("t.carve".into(), script.into())]).1;
+        for x in &errs {
+            println!("{x}");
+        }
+        errs.len()
+    };
+    assert_eq!(load("on unleash:\n    broadcast \"%unleash reason%\""), 0);
+    assert_eq!(
+        load("on entity breed:\n    broadcast \"%breeding mother% %breeding father% %bred offspring%\""),
+        0
+    );
+    assert_eq!(load("on egg throw:\n    broadcast \"%the egg% %thrown egg%\""), 0);
+    assert_eq!(
+        load(
+            "on send command list:\n    remove \"plugins\" from command list\n    broadcast \"%sent commands list%\""
+        ),
+        0
+    );
+    assert_ne!(load("on join:\n    broadcast \"%unleash reason%\""), 0);
 }

@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 247 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 249 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -554,6 +554,21 @@ set saturation of player to 5
 ```
 
 Since **unreleased** · Guide: [health-food](../syntax/health-food.md)
+
+## Charge Entity {#charge-entity}
+
+```carve
+make %entities% [un|not ](charged|powered)
+[un](charge|power) %entities%
+```
+
+Charges a creeper. Wither skulls can't be charged.
+
+```carve
+make target entity charged
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Clear inventory {#clear_inventory}
 
@@ -3535,6 +3550,22 @@ send "5 seconds later" to player
 ```
 
 Since **0.1.0** · Guide: [timespans](../syntax/timespans.md)
+
+## Wake And Sleep {#sleep-wake}
+
+```carve
+make %players% (start sleeping|[go to] sleep) [at] %location% [with force]
+(wake up|stop sleeping) %players%
+make %players% (wake up|stop sleeping) [without spawn [location] update]
+```
+
+Puts players to bed or wakes them. Pumpkin may wake them again at once when it does not count the time as night.
+
+```carve
+make player sleep at location(0, 64, 0)
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## While loop {#while}
 

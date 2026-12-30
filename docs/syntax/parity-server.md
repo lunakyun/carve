@@ -26,3 +26,36 @@ command /hive:
 | `target flower of <block>` | beehives, bee nests | set, delete |
 | `stored entity count of <block>`, `maximum entity count of <block>` | beehives, bee nests | none. The maximum is always 3 |
 | `buried item of <block>` (or `brushable item`) | suspicious sand and gravel | set, delete. Only the type and amount are kept |
+
+## Entities, players and events
+
+```
+command /kit:
+    trigger:
+        send "%drops of target block using iron pickaxe%"
+        add "vip" to scoreboard tags of player
+        add "Carve" to chat completions of player
+        send "%input keys of player%"
+
+command /sparky:
+    trigger:
+        make target entity charged
+        set display width of target entity to 3
+
+on send command list:
+    remove "plugins" from command list
+```
+
+| Syntax | What it does | Limits |
+|---|---|---|
+| `drops of <block> [using <item> [as <entity>]]` | what breaking it would drop | one block at a time |
+| `scoreboard tags of <entity>`, `<entity> has the scoreboard tag <text>` | get, add, remove, set, delete, check | |
+| `display width of <display>`, `display height of <display>` | get, set, add, remove, reset | display entities |
+| `make <creeper> charged`, `uncharge <creeper>` | charged creepers | no wither skulls |
+| `make <player> sleep at <location>`, `wake <player> up` | beds | players only; Pumpkin may wake them again at once |
+| `chat completions of <player>` | add, set, remove, delete | can't be read |
+| `input keys of <player>` | the movement keys held | |
+| `breeding mother`, `breeding father` in `on entity breed` | the parents | the child is not there yet |
+| `thrown egg` in `on throwing of an egg` | the egg | |
+| `unleash reason` in `on unleash` | why | Pumpkin always says `unleashed` |
+| `command list` in `on send command list` | what the client is told about | nothing can be added |

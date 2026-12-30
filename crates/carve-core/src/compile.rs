@@ -1882,6 +1882,10 @@ impl Cx<'_> {
         if let Some(c) = crate::pvault::parse_cond(toks, &self.env) {
             return Some(c);
         }
+        // Before the other `has` conditions.
+        if let Some(c) = crate::server_things::parse_cond(toks, &self.env) {
+            return Some(c);
+        }
         if let Some(c) = crate::gui::parse_cond(toks, &self.env) {
             return Some(c);
         }

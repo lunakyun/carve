@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 239 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 248 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -526,6 +526,21 @@ on break:
 
 Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
+## Breeding Family {#breeding-family}
+
+```carve
+breeding (mother|father)
+bred offspring
+```
+
+The parents in on entity breed. Pumpkin has not spawned the child yet at that point.
+
+```carve
+send "%breeding mother%"
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+
 ## Brewing stand slot {#brewing_slot}
 
 ```carve
@@ -985,6 +1000,20 @@ send "Hi %display name of player%" to player
 
 Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
+## Display Height/Width {#display-size}
+
+```carve
+display (height|width) of %displayentities%
+```
+
+The culling size of a display entity: get, set, add, remove, reset.
+
+```carve
+set display width of target entity to 3
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+
 ## Display rotation {#display_rotation}
 
 ```carve
@@ -1029,6 +1058,20 @@ set {_d} to distance between player and location(0, 64, 0)
 ```
 
 Since **unreleased** · Guide: [types](../syntax/types.md)
+
+## Drops Of Block {#drops-of-block}
+
+```carve
+[all [of] [the]] drops of %block% [(using|with) %itemtype% [as %entity%]]
+```
+
+What breaking the block would drop.
+
+```carve
+send "%drops of block at location(0, 64, 0) using iron pickaxe%"
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Enchant item, cost, bonus and hint {#enchant_event_values}
 
@@ -2527,6 +2570,20 @@ send "Hi %player%" to player
 
 Since **0.1.0** · Guide: [expressions](../syntax/expressions.md)
 
+## Player Chat Completions {#chat-completions}
+
+```carve
+[custom] chat completions of %player%
+```
+
+Words the client offers while typing chat: add, set, remove, delete. They can't be read.
+
+```carve
+add "Carve" to chat completions of player
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+
 ## Player head in text {#head_in_text}
 
 ```carve
@@ -2544,6 +2601,20 @@ send "%head of player% %player% <sprite:item/diamond>" to player
 ```
 
 Since **unreleased** · Guide: [skbee-text](../syntax/skbee-text.md)
+
+## Player Input Keys {#input-keys}
+
+```carve
+[current] (inputs|input keys) of %player%
+```
+
+The movement keys a player is holding.
+
+```carve
+send "%input keys of player%"
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Player inventory {#player_inventory_value}
 
@@ -2952,6 +3023,21 @@ reset scale of player
 
 Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
+## Scoreboard Tags {#scoreboard-tags}
+
+```carve
+[scoreboard] tags of %entity%
+%entity%'s scoreboard tags
+```
+
+The scoreboard tags of an entity: get, add, remove, set, delete.
+
+```carve
+add "vip" to scoreboard tags of player
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+
 ## Sea pickles {#c6_sea_pickles}
 
 ```carve
@@ -2983,6 +3069,20 @@ send "hello" to sender
 ```
 
 Since **unreleased** · Guide: [senders](../syntax/senders.md)
+
+## Sent Command List {#sent-command-list}
+
+```carve
+[the] [sent] [server] command[s] list
+```
+
+In on send command list: the commands the client will be told about. Remove, set or delete them.
+
+```carve
+remove "plugins" from command list
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Server frozen state {#tick_rate}
 
@@ -3400,6 +3500,20 @@ on join:
 
 Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
 
+## The Egg {#the-egg}
+
+```carve
+[the] [thrown] egg
+```
+
+The egg entity in on throwing of an egg.
+
+```carve
+send "%thrown egg%"
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+
 ## Timespan {#timespan}
 
 ```carve
@@ -3538,6 +3652,20 @@ set the unknown command message to "what?"
 ```
 
 Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+
+## Unleash Reason {#unleash-reason}
+
+```carve
+unleash[ing] reason
+```
+
+In on unleash. Pumpkin always says unleashed.
+
+```carve
+send "%unleash reason%"
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## UUID {#uuid}
 

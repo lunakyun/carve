@@ -28,6 +28,10 @@ Not changed: `heal amount`, attributes, the `attack damage` and `max health` of
 custom items, vehicle damage and the `player_health` placeholder.
 
 ### Added
+
+- Drops of a block, scoreboard tags, display width and height, charged creepers,
+  sleeping and waking players, chat completions, held input keys, breeding parents,
+  the thrown egg, the unleash reason and the sent command list.
 - Block entity data: `banner patterns of` placed banners (also `1st banner
   pattern of`), `command block command of`, `target flower of` a beehive,
   `stored entity count of` it and `buried item of` suspicious sand and gravel.

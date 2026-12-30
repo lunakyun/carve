@@ -145,6 +145,11 @@ pub enum Q<'a> {
 /// player input (a high-volume event it only subscribes to on demand).
 static KEYS_USED: AtomicBool = AtomicBool::new(false);
 
+/// A script reads the input keys another way.
+pub(crate) fn use_keys() {
+    KEYS_USED.store(true, Ordering::Relaxed);
+}
+
 /// Does any compiled script use `is pressing <key>`?
 pub fn keys_used() -> bool {
     KEYS_USED.load(Ordering::Relaxed)

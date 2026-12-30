@@ -67,17 +67,6 @@ macro_rules! ext {
     };
 }
 
-macro_rules! ext_nocancel {
-    ($ty:ty, |$d:ident| $body:expr) => {
-        impl ExtEvent for $ty {
-            fn extract($d: &EventData<Self>) -> Extract {
-                $body
-            }
-            fn cancel(_d: &mut EventData<Self>) {}
-        }
-    };
-}
-
 ext!(PlayerKickEvent, |d| Extract {
     player: Some(player_ref(&d.player)),
     text: Some(d.reason.clone()),
@@ -207,11 +196,24 @@ ext!(EntityResurrectEvent, |d| Extract {
     entity: Some(d.entity_id),
     ..Extract::default()
 });
-ext_nocancel!(PlayerCommandSendEvent, |d| Extract {
-    player: Some(player_ref(&d.player)),
-    text: Some(d.commands.join(" ")),
-    ..Extract::default()
-});
+impl ExtEvent for PlayerCommandSendEvent {
+    fn extract(d: &EventData<Self>) -> Extract {
+        Extract {
+            player: Some(player_ref(&d.player)),
+            text: Some(d.commands.join(" ")),
+            ..Extract::default()
+        }
+    }
+    fn cancel(d: &mut EventData<Self>) {
+        d.commands.clear();
+    }
+    fn apply(d: &mut EventData<Self>, o: &FireOutcome) {
+        let slot = carve_core::server_things::COMMANDS_SLOT;
+        if let Some((_, Value::List(l))) = o.set.iter().rev().find(|(s, _)| *s == slot) {
+            d.commands = l.iter().map(Value::to_string).collect();
+        }
+    }
+}
 ext!(LootGenerateEvent, |d| Extract {
     text: Some(d.loot_table.clone()),
     ..Extract::default()
