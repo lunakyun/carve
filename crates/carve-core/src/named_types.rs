@@ -766,6 +766,12 @@ pub static ENUMS: &[EnumDef] = &[
         false,
     ),
     def("zombie nautilus variant", &[], &["temperate", "warm"], true),
+    def(
+        "item rarity",
+        &["itemrarity"],
+        &["common", "uncommon", "rare", "epic"],
+        true,
+    ),
 ];
 
 /// Names of types that are plain object slots: the value is whatever
@@ -802,7 +808,6 @@ const LOOSE: &[&str] = &[
     "node",
     "banner pattern",
     "banner patterns",
-    "item rarity",
     "item rarities",
     "firework effect",
     "firework effects",

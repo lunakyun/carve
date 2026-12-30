@@ -11,7 +11,7 @@ use pumpkin_plugin_api::{EntityDisplayExt, uuid};
 
 use super::WasmHost;
 
-fn category(name: &str) -> Option<SoundCategory> {
+pub(super) fn category(name: &str) -> Option<SoundCategory> {
     Some(match name {
         "master" => SoundCategory::Master,
         "music" => SoundCategory::Music,

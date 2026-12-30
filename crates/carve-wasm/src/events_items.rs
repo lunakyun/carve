@@ -239,6 +239,7 @@ impl EventHandler<PlayerInteractEntityEvent> for OnEntityClick {
             let extra = EventExtra {
                 entity,
                 entity_id: Some(data.entity_id),
+                hit_entity: Some(super::events_step_jump::ent(st, host, data.entity_id)),
                 ..Default::default()
             };
             let ctx = EventCtx::with_extra(player_ref(&data.player), extra);
@@ -274,11 +275,17 @@ pub(super) fn fire_projectile_hit(
     st: &mut State,
     host: &mut WasmHost,
     location: Option<EvPos>,
-    hit_player: Option<PlayerRef>,
+    projectile: Option<Value>,
+    hit_entity: Option<Value>,
 ) -> bool {
     let extra = EventExtra {
         location,
-        hit_player,
+        hit_player: match &hit_entity {
+            Some(Value::Player(p)) => Some(p.clone()),
+            _ => None,
+        },
+        projectile,
+        hit_entity,
         ..Default::default()
     };
     let mut th = TickHost {
@@ -307,13 +314,13 @@ impl EventHandler<ProjectileHitEvent> for OnProjectileHit {
             if !st.engine.table().has_event(EventKind::ProjectileHit) {
                 return false;
             }
-            let hit_player = match data.hit_entity_id {
-                Some(id) => st.player_by_entity(host, id),
-                None => None,
-            };
+            let hit = data
+                .hit_entity_id
+                .map(|id| super::events_step_jump::ent(st, host, id));
+            let shot = super::events_step_jump::ent(st, host, data.entity_id);
             let (x, y, z) = data.hit_position;
             let at = Some(EvPos { x, y, z, world: None });
-            fire_projectile_hit(st, host, at, hit_player)
+            fire_projectile_hit(st, host, at, Some(shot), hit)
         });
         if cancelled == Some(true) {
             data.cancelled = true;

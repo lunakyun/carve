@@ -392,6 +392,7 @@ impl Potion {
                     ticks: if ticks < 0.0 { INFINITE } else { ticks as u32 },
                     ambient: flag_of(e, "ambient", false),
                     particles: flag_of(e, "show_particles", true),
+                    icon: flag_of(e, "show_icon", flag_of(e, "show_particles", true)),
                 })
             })
             .collect::<Option<Vec<_>>>()?;
@@ -418,11 +419,17 @@ impl Potion {
                 .map(|p| {
                     let ticks = if p.ticks == INFINITE { -1 } else { i64::from(p.ticks) };
                     format!(
-                        "{{id:\"minecraft:{}\",amplifier:{},duration:{ticks},ambient:{}b,show_particles:{}b}}",
+                        "{{id:\"minecraft:{}\",amplifier:{},duration:{ticks},ambient:{}b,show_particles:{}b{}}}",
                         p.effect,
                         p.amplifier,
                         u8::from(p.ambient),
-                        u8::from(p.particles)
+                        u8::from(p.particles),
+                        // The icon follows the particles unless told otherwise.
+                        match (p.icon == p.particles, p.icon) {
+                            (true, _) => "",
+                            (_, true) => ",show_icon:1b",
+                            _ => ",show_icon:0b",
+                        }
                     )
                 })
                 .collect();
@@ -452,7 +459,7 @@ impl Potion {
             o.varint(if p.ticks == INFINITE { u32::MAX } else { p.ticks });
             o.bool(p.ambient);
             o.bool(p.particles);
-            o.bool(p.particles);
+            o.bool(p.icon);
             o.bool(false);
         }
         o.maybe_text(self.name.as_deref());
@@ -473,7 +480,7 @@ impl Potion {
             let effect = crate::data::named_types::EFFECT_TYPES.get(i.varint()? as usize)?;
             let amplifier = u8::try_from(i.varint()?).ok()?;
             let ticks = i.varint()?;
-            let (ambient, particles, _icon) = (i.bool()?, i.bool()?, i.bool()?);
+            let (ambient, particles, icon) = (i.bool()?, i.bool()?, i.bool()?);
             // A weaker effect hidden below this one: a form Carve does not write.
             if i.bool()? {
                 return None;
@@ -484,6 +491,7 @@ impl Potion {
                 ticks: if ticks > i32::MAX as u32 { INFINITE } else { ticks },
                 ambient,
                 particles,
+                icon,
             })
         })?;
         Some(Potion {
@@ -504,6 +512,7 @@ impl Potion {
                 ticks: *ticks,
                 ambient: false,
                 particles: true,
+                icon: true,
             })
             .chain(self.effects.iter().cloned())
             .collect()
@@ -701,7 +710,7 @@ pub fn to_bytes(key: &str, text: &str) -> Option<Vec<u8>> {
         GLINT => o.bool(text == "true" || text == "1b"),
         TOOLTIP => {
             let c = Compound::parse(text).ok()?;
-            o.bool(false);
+            o.bool(flag_of(&c, "split_lines", true));
             o.bool(flag_of(&c, "hide_tooltip", false));
             let hidden = list_of(&c, "hidden_components");
             o.count(hidden.len());

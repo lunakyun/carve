@@ -384,6 +384,11 @@ class TestBot extends Bot {
   }
   // Left-click with a spear held: the client sends a jab, not an attack.
   jab () { this.send('player_action', varint(9), blockPos(0, 0, 0), [0], varint(0)) } // 26.4 wire id
+  // Let go of a drawn bow, trident or crossbow.
+  releaseItem () { this.send('player_action', varint(6), blockPos(0, 0, 0), [0], varint(0)) } // 26.4 wire id
+  // Middle-click a block or an entity.
+  pickBlock (x, y, z) { this.send('pick_item_from_block', blockPos(x, y, z), [0]) }
+  pickEntity (id) { this.send('pick_item_from_entity', varint(id), [0]) }
   setHotbar (slot) { this.send('set_carried_item', i16(slot)) }
   swapHands () { this.send('player_action', varint(8), blockPos(0, 0, 0), [0], varint(0)) }
   _input (bit, on) { this.input = on ? this.input | bit : this.input & ~bit; this.send('player_input', [this.input]) }

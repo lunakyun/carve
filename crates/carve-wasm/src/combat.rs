@@ -215,9 +215,10 @@ impl EventHandler<EntityDamageByEntityEvent> for OnDamageByEntity {
             // on an entity is reported from its damage event.
             let wind = st.wind_hit.take() == Some((data.entity_id, st.hs.tick));
             if wind && st.engine.table().has_event(EventKind::ProjectileHit) {
-                let hit_player = st.player_by_entity(host, data.entity_id);
+                let hit = super::events_step_jump::ent(st, host, data.entity_id);
+                let shot = super::events_step_jump::ent(st, host, data.damager_id);
                 let location = host.location_of_id(data.entity_id);
-                if super::events_items::fire_projectile_hit(st, host, location, hit_player) {
+                if super::events_items::fire_projectile_hit(st, host, location, Some(shot), Some(hit)) {
                     data.cancelled = true;
                     return None;
                 }

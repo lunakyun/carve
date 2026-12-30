@@ -109,6 +109,11 @@ impl WasmHost<'_> {
                 if let Some(mob) = e.as_mob() {
                     return match mob.get_mob_data() {
                         MobData::Creeper(d) => Some(d.is_powered),
+                        // The game charges a wither at half health.
+                        _ if e.get_type() == pumpkin_plugin_api::EntityType::Wither => {
+                            let l = e.as_living()?;
+                            Some(l.get_health() <= l.get_max_health() / 2.0)
+                        }
                         _ => Some(false),
                     };
                 }
@@ -187,13 +192,11 @@ impl WasmHost<'_> {
             Bk::Persistent => prop(&props(), "persistent").map(|v| v == "true"),
             Bk::Powered => {
                 let p = props();
-                if let Some(v) = prop(&p, "powered") {
-                    return Some(v == "true");
-                }
-                if let Some(v) = prop(&p, "power") {
-                    return Some(v.parse::<u32>().is_ok_and(|n| n > 0));
-                }
-                prop(&p, "lit").map(|v| v == "true")
+                // Levers, wire, lamps and doors say it themselves.
+                let own = prop(&p, "powered").is_some_and(|v| v == "true")
+                    || prop(&p, "power").is_some_and(|v| v.parse::<u32>().is_ok_and(|n| n > 0))
+                    || prop(&p, "lit").is_some_and(|v| v == "true");
+                Some(own || super::power::powered(&w, pos))
             }
             Bk::Lootable => {
                 let nbt = w.get_block_entity_nbt(pos)?;
@@ -324,13 +327,13 @@ impl WasmHost<'_> {
     }
 }
 
-fn st_props(id: u16) -> Vec<(String, String)> {
+pub(super) fn st_props(id: u16) -> Vec<(String, String)> {
     pumpkin_plugin_api::BlockState::from_id(id)
         .map(|s| s.get_properties())
         .unwrap_or_default()
 }
 
-fn prop<'a>(props: &'a [(String, String)], key: &str) -> Option<&'a str> {
+pub(super) fn prop<'a>(props: &'a [(String, String)], key: &str) -> Option<&'a str> {
     props.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
 }
 

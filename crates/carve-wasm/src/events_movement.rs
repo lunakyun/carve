@@ -147,6 +147,73 @@ fn cause_name(c: TeleportCause) -> &'static str {
     }
 }
 
+/// Where each player looked at the last tick.
+static LOOKS: Mutex<Vec<(String, f32, f32)>> = Mutex::new(Vec::new());
+
+/// `on turn around`: the server has no event for it, so the views are compared
+/// once per tick, and only while a script asks.
+pub(super) fn poll_turns(server: &Server, st: &mut super::State, host: &mut super::WasmHost) {
+    let used: Vec<EventKind> = [MvEvent::Rotate, MvEvent::MoveOrRotate]
+        .into_iter()
+        .map(EventKind::Mv)
+        .filter(|k| st.engine.table().has_event(*k))
+        .collect();
+    if used.is_empty() {
+        return;
+    }
+    let mut now = Vec::new();
+    let mut turned = Vec::new();
+    {
+        let Ok(mut old) = LOOKS.lock() else { return };
+        for p in server.get_all_players() {
+            let who = player_ref(&p);
+            let (yaw, pitch) = (p.get_yaw(), p.get_pitch());
+            if let Some((_, y, t)) = old.iter().find(|(u, _, _)| *u == who.uuid)
+                && (*y != yaw || *t != pitch)
+            {
+                let mut ev = mv::loc_vals(
+                    p.get_position(),
+                    p.get_position(),
+                    Some(world_name(&p.get_world())),
+                );
+                for (v, r) in ev.iter_mut().zip([(yaw, pitch), (*y, *t)]) {
+                    if let Value::Location { rot, .. } = v {
+                        *rot = Some(r);
+                    }
+                }
+                turned.push((who.clone(), ev, (*y, *t)));
+            }
+            now.push((who.uuid, yaw, pitch));
+        }
+        *old = now;
+    }
+    for (who, ev, (yaw, pitch)) in turned {
+        let mut cancelled = false;
+        for kind in &used {
+            let mut ctx = EventCtx::player(who.clone());
+            ctx.ev = ev.clone();
+            let mut th = TickHost {
+                inner: host,
+                hs: &mut st.hs,
+            };
+            cancelled |= st.engine.fire(*kind, ctx, &mut th).cancelled;
+        }
+        if cancelled {
+            // Look the old way again; that is no turn of its own.
+            if let Ok(mut old) = LOOKS.lock()
+                && let Some(e) = old.iter_mut().find(|(u, _, _)| *u == who.uuid)
+            {
+                (e.1, e.2) = (yaw, pitch);
+            }
+            let mut th = TickHost {
+                inner: host,
+                hs: &mut st.hs,
+            };
+            carve_core::Host::set_rotation(&mut th, &who, yaw, pitch);
+        }
+    }
+}
+
 struct OnMv<E>(PhantomData<fn() -> E>);
 
 impl<E: MvAccess> EventHandler<E> for OnMv<E> {
@@ -165,7 +232,10 @@ impl<E: MvAccess> EventHandler<E> for OnMv<E> {
             crate::expr_player_state::touch(&u);
         }
         let cancelled = with_state(&server, None, |st, host| {
-            if !st.engine.table().has_event(kind) {
+            // A move also runs `on move or turn around`.
+            let both = EventKind::Mv(MvEvent::MoveOrRotate);
+            let both = (E::KIND == MvEvent::Move && st.engine.table().has_event(both)).then_some(both);
+            if !st.engine.table().has_event(kind) && both.is_none() {
                 return false;
             }
             let Some(mut ctx) = E::ctx(&data) else {
@@ -178,7 +248,8 @@ impl<E: MvAccess> EventHandler<E> for OnMv<E> {
                 inner: host,
                 hs: &mut st.hs,
             };
-            st.engine.fire(kind, ctx, &mut th).cancelled
+            let too = both.is_some_and(|k| st.engine.fire(k, ctx.clone(), &mut th).cancelled);
+            st.engine.fire(kind, ctx, &mut th).cancelled || too
         });
         if cancelled == Some(true) {
             E::cancel(&mut data);

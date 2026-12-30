@@ -42,12 +42,26 @@ fn fire(st: &mut State, host: &mut WasmHost<'_>, k: ExtEvent, player: Option<Pla
 }
 
 /// An entity as a script value: the player, the entity, or its id.
-fn ent(st: &mut State, host: &mut WasmHost<'_>, id: i32) -> Value {
+pub(super) fn ent(st: &mut State, host: &mut WasmHost<'_>, id: i32) -> Value {
     if let Some(p) = st.player_by_entity(host, id) {
         return Value::Player(p);
     }
     host.entity_by_id(id)
         .map_or(Value::Num(f64::from(id)), Value::Entity)
+}
+
+/// The projectile of a shoot event. It is not in the world yet, so only its
+/// type is known.
+pub(super) fn shot(weapon: &str) -> Value {
+    let kind = if weapon.ends_with("trident") {
+        "trident"
+    } else {
+        "arrow"
+    };
+    Value::Entity(carve_core::EntityRef {
+        uuid: String::new(),
+        kind: kind.into(),
+    })
 }
 
 fn at(p: (f64, f64, f64), world: Option<String>) -> Value {
@@ -180,7 +194,8 @@ impl StepEvent for BlockRedstoneEvent {
             return None;
         }
         let w = host.server.get_world_by_name(&world_name(&d.target_world))?;
-        if !logic::is_pressure_plate(&w.get_block(d.block_pos).name) {
+        let plate = w.get_block(d.block_pos).name;
+        if !logic::is_pressure_plate(&plate) {
             return None;
         }
         let loc = Value::Location {
@@ -191,7 +206,10 @@ impl StepEvent for BlockRedstoneEvent {
             rot: None,
             block: false,
         };
-        Some((None, vec![loc, Value::Num(f64::from(d.new_current))]))
+        Some((
+            None,
+            vec![loc, Value::Num(f64::from(d.new_current)), super::ev_item(&plate)],
+        ))
     }
     fn cancel(d: &mut EventData<Self>) {
         d.cancelled = true;
@@ -217,9 +235,13 @@ impl StepEvent for ProjectileLaunchEvent {
             Some(p.clone()),
             vec![
                 Value::Player(p),
-                Value::Text(weapon),
+                Value::Text(weapon.clone()),
                 Value::None,
-                ent(st, host, d.entity_id),
+                match ent(st, host, d.entity_id) {
+                    Value::Num(_) => shot(&weapon),
+                    e => e,
+                },
+                super::ev_item(&weapon),
             ],
         ))
     }

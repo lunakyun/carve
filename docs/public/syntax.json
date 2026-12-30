@@ -102,6 +102,19 @@
     },
     {
       "category": "event",
+      "description": "Runs when the clock of that world reaches the time. Has `event-world`.",
+      "example": "",
+      "id": "at-time-in-world",
+      "name": "At a time in a world",
+      "page": "syntax/parity-events",
+      "patterns": [
+        "at <time> in world %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "A player gets into a bed. Has `player`. Can be cancelled.",
       "example": "",
       "id": "bed_enter",
@@ -879,6 +892,25 @@
     },
     {
       "category": "event",
+      "description": "The same events, only for that type. Several types are joined with `or`.",
+      "example": "on dispense of a diamond:\n    cancel event",
+      "id": "typed-events",
+      "name": "Events with a type",
+      "page": "syntax/parity-events",
+      "patterns": [
+        "on dispense of <item>",
+        "on [player] leash of <entity type>",
+        "on unleash of <entity type>",
+        "on [player] picking [a] <block or entity type>",
+        "on bucket catching of <entity type>",
+        "on <entity type> shooting bow",
+        "on attempting to attack <entity type>"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
       "description": "A player's experience changes. Has `player`.",
       "example": "",
       "id": "experience_change",
@@ -1519,6 +1551,19 @@
       "page": "",
       "patterns": [
         "on at time"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "event",
+      "description": "",
+      "example": "",
+      "id": "on_move_or_rotate",
+      "name": "on move or rotate",
+      "page": "",
+      "patterns": [
+        "on move or rotate"
       ],
       "since": "unreleased",
       "source": "registry"
@@ -2265,6 +2310,21 @@
         "on tree growth",
         "on structure grow",
         "on structure growth"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
+      "description": "A player looks another way. `event-location` has the new view, `past event-location` the old one. Can be cancelled.",
+      "example": "on player turning around:\n    send action bar \"%yaw of player%\" to player",
+      "id": "turn-around",
+      "name": "Turning around",
+      "page": "syntax/parity-events",
+      "patterns": [
+        "on [player] turning around",
+        "on rotate",
+        "on [player] move or turn around"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -3259,6 +3319,19 @@
     },
     {
       "category": "effect",
+      "description": "Starts the cure of the game. The villager keeps its name and job.",
+      "example": "unzombify last spawned entity in 30 seconds",
+      "id": "cure-zombie-villager",
+      "name": "Cure a zombie villager",
+      "page": "syntax/parity-events",
+      "patterns": [
+        "unzombify %entities% [in %timespan%]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Removes poison from a player.",
       "example": "",
       "id": "cure_poison",
@@ -3476,6 +3549,19 @@
       "page": "syntax/jukebox",
       "patterns": [
         "eject [the] [music] disc (from|of) %location%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Makes everything that rides an entity get off.",
+      "example": "eject passengers of last spawned entity",
+      "id": "eject-passengers",
+      "name": "Eject passengers",
+      "page": "syntax/parity-events",
+      "patterns": [
+        "eject [all] passengers of %entities%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -5020,6 +5106,19 @@
     },
     {
       "category": "effect",
+      "description": "Spawns the entity where the rider stands and puts the rider on it.",
+      "example": "make player ride a saddled pig",
+      "id": "ride-new",
+      "name": "Ride a new entity",
+      "page": "syntax/parity-events",
+      "patterns": [
+        "make %entities% ride [a|an] [saddled] <entity type>"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Puts any entity or player on another entity, or takes it off. A player can not be the vehicle.",
       "example": "spawn a pig at player\nmake player ride last spawned entity\nmake player dismount",
       "id": "ride_any",
@@ -5601,6 +5700,20 @@
     },
     {
       "category": "effect",
+      "description": "Shoots from the event entity or the player when `from` is left out. The shooter owns the projectile.",
+      "example": "shoot an arrow from player at speed 2 upwards",
+      "id": "shoot-direction",
+      "name": "Shoot with a direction",
+      "page": "syntax/parity-events",
+      "patterns": [
+        "shoot <projectile> [from %entities/locations%] [at speed %number%] [<direction>]",
+        "make %entities% shoot <projectile> [at speed %number%] [<direction>]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "",
       "example": "",
       "id": "show_object_at_object",
@@ -5664,6 +5777,19 @@
       "page": "syntax/list-ops",
       "patterns": [
         "sort %list% [in descending order]"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Plays sounds in a volume category. A seed always picks the same variant. On an entity the sound follows it.",
+      "example": "play sound \"block.note_block.pling\" in jukebox category to player",
+      "id": "sound-category",
+      "name": "Sound with a category, seed or entity",
+      "page": "syntax/parity-events",
+      "patterns": [
+        "play sound[s] %texts% [with seed %number%] [(in|from) [the] <category> category] [with volume %number%] [with pitch %number%] [(at|on) %location/entity%] [(to|for) %players%]"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -6050,6 +6176,20 @@
     },
     {
       "category": "effect",
+      "description": "Takes worn items off players and mobs. With items only the pieces of that type come off.",
+      "example": "unequip diamond helmet from player",
+      "id": "unequip",
+      "name": "Unequip",
+      "page": "syntax/parity-events",
+      "patterns": [
+        "unequip %items% [from %entities%]",
+        "unequip %entities%'s (armor|equipment)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Sets a block to the given block data again, updating its neighbours unless told not to.",
       "example": "update {_door} as \"oak_door[open=true]\" without physics updates",
       "id": "update_block",
@@ -6252,6 +6392,19 @@
       "category": "condition",
       "description": "",
       "example": "",
+      "id": "object_doesn_t_does_not_don_t_do_not_have_an_icon_icons",
+      "name": "%object% (doesn't|does not|don't|do not) have [an] (icon|icons)",
+      "page": "",
+      "patterns": [
+        "%object% (doesn't|does not|don't|do not) have [an] (icon|icons)"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
       "id": "object_doesn_t_does_not_don_t_do_not_have_custom_model_data_colors_colours",
       "name": "%object% (doesn't|does not|don't|do not) have [custom] model data (colors|colours)",
       "page": "",
@@ -6304,6 +6457,19 @@
       "category": "condition",
       "description": "",
       "example": "",
+      "id": "object_doesn_t_does_not_don_t_do_not_have_particles",
+      "name": "%object% (doesn't|does not|don't|do not) have particles",
+      "page": "",
+      "patterns": [
+        "%object% (doesn't|does not|don't|do not) have particles"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
       "id": "object_has_have_a_custom_model_data",
       "name": "%object% (has|have) [a] [custom] model data",
       "page": "",
@@ -6322,6 +6488,19 @@
       "page": "",
       "patterns": [
         "%object% (has|have) [an] (enchantment glint (overridden|override)|overridden enchantment glint)"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_has_have_an_icon_icons",
+      "name": "%object% (has|have) [an] (icon|icons)",
+      "page": "",
+      "patterns": [
+        "%object% (has|have) [an] (icon|icons)"
       ],
       "since": "unreleased",
       "source": "registry"
@@ -6382,6 +6561,19 @@
       "category": "condition",
       "description": "",
       "example": "",
+      "id": "object_has_have_particles",
+      "name": "%object% (has|have) particles",
+      "page": "",
+      "patterns": [
+        "%object% (has|have) particles"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
       "id": "object_is_not_isn_t_passable",
       "name": "%object% (is not|isn't) passable",
       "page": "",
@@ -6426,6 +6618,19 @@
       "page": "",
       "patterns": [
         "%object% (is not|isn't) within %object%"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_isn_t_is_not_aren_t_are_not_ambient",
+      "name": "%object% (isn't|is not|aren't|are not) ambient",
+      "page": "",
+      "patterns": [
+        "%object% (isn't|is not|aren't|are not) ambient"
       ],
       "since": "unreleased",
       "source": "registry"
@@ -6608,6 +6813,19 @@
       "page": "",
       "patterns": [
         "%object% (isn't|is not|aren't|are not) using [the] [experimental] feature %object%"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "object_is_are_ambient",
+      "name": "%object% (is|are) ambient",
+      "page": "",
+      "patterns": [
+        "%object% (is|are) ambient"
       ],
       "since": "unreleased",
       "source": "registry"
@@ -8925,6 +9143,21 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "Reads potion effect values, of players, mobs and items.",
+      "example": "if potion effects of player have particles:\n    send \"you glitter\"",
+      "id": "potion-value-flags",
+      "name": "Potion effect has an icon or particles",
+      "page": "syntax/parity-events",
+      "patterns": [
+        "%potion effects% (has|have) [an] icon[s]",
+        "%potion effects% (has|have) particles",
+        "%potion effects% (is|are) ambient"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "condition",

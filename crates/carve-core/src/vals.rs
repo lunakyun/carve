@@ -40,6 +40,7 @@ pub enum VFx {
     Server(Box<SrvFx>),
     Fin(Box<FinFx>),
     Keyed(Box<crate::value_forms::KeyedSet>),
+    Act(Box<crate::acts::ActFx>),
 }
 
 impl VExpr {
@@ -77,7 +78,10 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
     if let Some(e) = crate::value_forms::parse_effect(toks, env)? {
         return Ok(Some(e));
     }
-    finish::parse_effect(toks, env)
+    if let Some(e) = finish::parse_effect(toks, env)? {
+        return Ok(Some(e));
+    }
+    crate::acts::parse_effect(toks, env)
 }
 
 pub fn parse_cond(toks: &[Tok], env: &Env) -> Option<Cond> {
@@ -297,6 +301,7 @@ impl Engine {
             VFx::Server(f) => self.things_effect(f, ex, host),
             VFx::Fin(f) => self.fin_effect(f, ex, host),
             VFx::Keyed(k) => self.keyed_set(k, ex, host),
+            VFx::Act(f) => self.act_effect(f, ex, host),
         }
     }
 }

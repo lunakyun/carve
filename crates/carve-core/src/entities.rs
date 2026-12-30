@@ -48,6 +48,8 @@ pub enum EntFx {
         kind: String,
         who: Expr,
         speed: Option<Expr>,
+        /// Not where `who` looks: `upwards`, a vector.
+        dir: Option<Expr>,
     },
     /// `set y velocity of <e> to 1`: axis 0, 1 or 2.
     SetVel {
@@ -507,6 +509,23 @@ fn is_entity_expr(e: &Expr) -> bool {
     matches!(e, Expr::Ent(_))
 }
 
+/// `event-projectile` and the other event values that are an entity.
+fn is_event_entity(e: &Expr, env: &Env) -> bool {
+    use crate::events_items::EventVal;
+    match e {
+        Expr::EventVal(EventVal::Projectile | EventVal::HitEntity) => true,
+        Expr::WorldEventVal(i) => env
+            .world_event
+            .and_then(|ev| ev.slots().get(usize::from(*i)))
+            .is_some_and(|(n, _)| matches!(*n, "entity" | "projectile" | "hit-entity")),
+        Expr::ExtVal(i) => env
+            .ev_fields
+            .get(usize::from(*i))
+            .is_some_and(|(n, _)| *n == "event-entity"),
+        _ => false,
+    }
+}
+
 /// A variable or loop value, which may hold an entity at run time.
 fn is_value_ref(e: &Expr) -> bool {
     matches!(e, Expr::Var(_) | Expr::LoopValue(_))
@@ -553,7 +572,7 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
             Some(f) => Some(f),
             None => push(toks, env)?,
         },
-        "shoot" | "launch" => shoot(toks, env, 0)?,
+        "shoot" | "launch" => shoot(toks, env)?,
         "make" => make_shoot(toks, env)?,
         "set" => set(toks, env)?,
         "teleport" | "tp" => teleport(toks, env)?,
@@ -636,7 +655,7 @@ fn kill(toks: &[Tok], env: &Env) -> Result<Option<EntFx>, String> {
     // `despawn` only means entities, so a variable holding one is fine;
     // `delete {x}` / `remove {x}` stay variable and list effects.
     let despawn = toks.first().is_some_and(|t| is(t, "despawn"));
-    if !(said || is_entity_expr(&e) || (despawn && is_value_ref(&e))) {
+    if !(said || is_entity_expr(&e) || is_event_entity(&e, env) || (despawn && is_value_ref(&e))) {
         return Ok(None);
     }
     Ok(Some(if verb == Some(true) {
@@ -658,6 +677,10 @@ const DIRS: &[(&str, (f64, f64, f64))] = &[
     ("east", (1.0, 0.0, 0.0)),
     ("west", (-1.0, 0.0, 0.0)),
 ];
+
+pub(crate) fn is_direction(word: &str) -> bool {
+    DIRS.iter().any(|(n, _)| word.eq_ignore_ascii_case(n))
+}
 
 /// `push <who> upwards [with speed 2]`.
 fn push(toks: &[Tok], env: &Env) -> Result<Option<EntFx>, String> {
@@ -739,62 +762,96 @@ fn speed_of(after: &[Tok], env: &Env) -> Result<Option<Expr>, String> {
     Ok(Some(parse_expr(n, env)?))
 }
 
-/// `shoot [a] primed tnt from player at speed 2`, `shoot fireball from player with speed 0.2`.
-fn shoot(toks: &[Tok], env: &Env, _skip: usize) -> Result<Option<EntFx>, String> {
-    let Some(from_i) = pos_of(toks, 1, &["from"]) else {
+/// `shoot <kind> [from <who>] [at speed <n>] [<direction>]`.
+fn shoot(toks: &[Tok], env: &Env) -> Result<Option<EntFx>, String> {
+    let (toks, speed, dir) = aim(toks, env)?;
+    let from = pos_of(toks, 1, &["from"]);
+    let Some(kind) = shot_kind(toks.get(1..from.unwrap_or(toks.len())).unwrap_or_default())? else {
         return Ok(None);
     };
-    let mut kind_toks = toks.get(1..from_i).unwrap_or_default();
-    while kind_toks
-        .first()
-        .is_some_and(|t| is(t, "a") || is(t, "an") || is(t, "the"))
-    {
-        kind_toks = kind_toks.get(1..).unwrap_or_default();
-    }
-    let Some(name) = joined(kind_toks) else {
-        return Ok(None);
+    let who = match from {
+        Some(f) => sub(toks, f + 1, toks.len(), env)?,
+        // The event's entity, else its player.
+        None => match parse_expr(&[Tok::Word("event-entity".into())], env) {
+            Ok(e) => e,
+            Err(_) => parse_expr(&[Tok::Word("player".into())], env)?,
+        },
     };
-    let Some(kind) = kind_of(&name) else {
-        return Err(format!("unknown entity '{}'", name.replace('_', " ")));
-    };
-    let rest = toks.get(from_i + 1..).unwrap_or_default();
-    let stop = pos_of(rest, 0, &["with", "at", "by", "using"]).unwrap_or(rest.len());
-    let who = sub(rest, 0, stop, env)?;
-    let speed = speed_of(rest.get(stop..).unwrap_or_default(), env)?;
     Ok(Some(EntFx::Shoot {
-        kind: kind.to_string(),
+        kind,
         who,
         speed,
+        dir,
     }))
 }
 
-/// `make <who> shoot an egg [at speed 1]`.
+/// `make <who> shoot an egg [at speed 1] [<direction>]`.
 fn make_shoot(toks: &[Tok], env: &Env) -> Result<Option<EntFx>, String> {
     let Some(sh) = pos_of(toks, 2, &["shoot"]) else {
         return Ok(None);
     };
+    let (toks, speed, dir) = aim(toks, env)?;
+    let Some(kind) = shot_kind(toks.get(sh + 1..).unwrap_or_default())? else {
+        return Ok(None);
+    };
     let who = sub(toks, 1, sh, env)?;
-    let rest = toks.get(sh + 1..).unwrap_or_default();
-    let stop = pos_of(rest, 0, &["with", "at", "by", "using"]).unwrap_or(rest.len());
-    let mut kind_toks = rest.get(..stop).unwrap_or_default();
-    while kind_toks
+    Ok(Some(EntFx::Shoot {
+        kind,
+        who,
+        speed,
+        dir,
+    }))
+}
+
+fn shot_kind(toks: &[Tok]) -> Result<Option<String>, String> {
+    let mut toks = toks;
+    while toks
         .first()
         .is_some_and(|t| is(t, "a") || is(t, "an") || is(t, "the"))
     {
-        kind_toks = kind_toks.get(1..).unwrap_or_default();
+        toks = toks.get(1..).unwrap_or_default();
     }
-    let Some(name) = joined(kind_toks) else {
+    let Some(name) = joined(toks) else {
         return Ok(None);
     };
-    let Some(kind) = kind_of(&name) else {
-        return Err(format!("unknown entity '{}'", name.replace('_', " ")));
-    };
-    let speed = speed_of(rest.get(stop..).unwrap_or_default(), env)?;
-    Ok(Some(EntFx::Shoot {
-        kind: kind.to_string(),
-        who,
-        speed,
-    }))
+    match kind_of(&name) {
+        Some(kind) => Ok(Some(kind.to_string())),
+        None => Err(format!("unknown entity '{}'", name.replace('_', " "))),
+    }
+}
+
+type Aim<'a> = (&'a [Tok], Option<Expr>, Option<Expr>);
+
+/// Take the speed and the direction off the end of a `shoot` line.
+fn aim<'a>(toks: &'a [Tok], env: &Env) -> Result<Aim<'a>, String> {
+    let mut left = toks;
+    let mut dir = None;
+    let vector = pos_of(left, 2, &["vector"]).filter(|v| {
+        // `from {_x} vector(0, 1, 0)`, not `from (vector ...)`.
+        left.get(v + 1).is_some_and(|t| matches!(t, Tok::Sym("(")))
+    });
+    if let Some(v) = vector {
+        dir = Some(sub(left, v, left.len(), env)?);
+        left = left.get(..v).unwrap_or_default();
+        while left
+            .last()
+            .is_some_and(|t| is(t, "direction") || is(t, "in") || is(t, "the") || is(t, "towards"))
+        {
+            left = left.get(..left.len() - 1).unwrap_or_default();
+        }
+    } else if let Some((Tok::Word(w), rest)) = left.split_last()
+        && let Some((_, (x, y, z))) = DIRS.iter().find(|(n, _)| w.eq_ignore_ascii_case(n))
+    {
+        let text = format!("vector({x}, {y}, {z})");
+        dir = Some(parse_expr(&crate::lexer::lex(&text)?, env)?);
+        left = rest;
+    }
+    let mut speed = None;
+    if let Some(s) = pos_of(left, 2, &["with", "at", "by", "using"]) {
+        speed = speed_of(left.get(s..).unwrap_or_default(), env)?;
+        left = left.get(..s).unwrap_or_default();
+    }
+    Ok((left, speed, dir))
 }
 
 /// `set [the] name of <entity> to "x"`, `set [the] y velocity of <e> to 1`.
@@ -834,7 +891,7 @@ fn set(toks: &[Tok], env: &Env) -> Result<Option<EntFx>, String> {
         let Ok(who) = parse_expr(who_toks, env) else {
             return Ok(None);
         };
-        if !(said || is_entity_expr(&who) || is_value_ref(&who)) {
+        if !(said || is_entity_expr(&who) || is_event_entity(&who, env) || is_value_ref(&who)) {
             return Ok(None);
         }
         return Ok(Some(EntFx::SetName {
@@ -1059,25 +1116,28 @@ impl Engine {
                     }
                 }
             }
-            EntFx::Shoot { kind, who, speed } => {
+            EntFx::Shoot {
+                kind,
+                who,
+                speed,
+                dir,
+            } => {
                 let s = self.ent_num(speed, 1.0, MAX_SPEED, ex, host)?;
-                let wv = self.eval(who, ex, host)?;
-                let Some(mut pos) = self.ent_pos(who, ex, host)? else {
-                    return Ok(());
+                let dir = match dir {
+                    Some(d) => match self.eval(d, ex, host)? {
+                        Value::Vector { x, y, z } => {
+                            let len = (x * x + y * y + z * z).sqrt();
+                            if !len.is_finite() || len == 0.0 {
+                                return Err("the direction has no length".into());
+                            }
+                            Some((x / len, y / len, z / len))
+                        }
+                        other => return Err(format!("expected a direction, got {}", other.type_name())),
+                    },
+                    None => None,
                 };
-                let Some(dir) = self.look_dir(&wv, ex, host) else {
-                    return Ok(());
-                };
-                if matches!(wv, Value::Player(_) | Value::Text(_)) {
-                    pos.y += 1.5;
-                }
-                pos.x += dir.0 * 0.5;
-                pos.y += dir.1 * 0.5;
-                pos.z += dir.2 * 0.5;
-                self.charge(crate::engine::SPAWN_COST)?;
-                if let Some(e) = host.spawn_entity(kind, &pos) {
-                    host.set_entity_velocity(&e, (dir.0 * s, dir.1 * s, dir.2 * s));
-                    ex.last_entity = Some(Box::new(e));
+                for v in self.ent_targets(who, ex, host)? {
+                    self.shoot_one(kind, &v, dir, s, ex, host)?;
                 }
             }
             EntFx::SetVel { who, axis, value } => {
@@ -1164,6 +1224,51 @@ impl Engine {
         let yaw = host.pstat(&p, PStat::Yaw).unwrap_or(0.0).to_radians();
         let pitch = host.pstat(&p, PStat::Pitch).unwrap_or(0.0).to_radians();
         Some((-yaw.sin() * pitch.cos(), -pitch.sin(), yaw.cos() * pitch.cos()))
+    }
+
+    /// Throw a new entity from a player, an entity or a location.
+    fn shoot_one(
+        &mut self,
+        kind: &str,
+        v: &Value,
+        dir: Option<(f64, f64, f64)>,
+        speed: f64,
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<(), String> {
+        let shooter = self.live_handle(v, ex, host);
+        let looks = |yaw: f64, pitch: f64| {
+            let (yaw, pitch) = (yaw.to_radians(), pitch.to_radians());
+            (-yaw.sin() * pitch.cos(), -pitch.sin(), yaw.cos() * pitch.cos())
+        };
+        let own = match v {
+            Value::Entity(e) => host.entity_rotation(e).map(|(y, p)| looks(y, p)),
+            Value::Location { rot, .. } => {
+                let (y, p) = rot.unwrap_or_default();
+                Some(looks(f64::from(y), f64::from(p)))
+            }
+            v => self.look_dir(v, ex, host),
+        };
+        let Some((x, y, z, world)) = self.as_location(v, ex, host) else {
+            return Ok(());
+        };
+        let Some(dir) = dir.or(own) else { return Ok(()) };
+        let up = if shooter.is_some() { 1.5 } else { 0.0 };
+        let pos = FxPos {
+            x: x + dir.0 * 0.5,
+            y: y + up + dir.1 * 0.5,
+            z: z + dir.2 * 0.5,
+            world,
+        };
+        self.charge(crate::engine::SPAWN_COST)?;
+        if let Some(e) = host.spawn_entity(kind, &pos) {
+            host.set_entity_velocity(&e, (dir.0 * speed, dir.1 * speed, dir.2 * speed));
+            if let Some(s) = shooter {
+                crate::acts::own(&e, &s.uuid, host);
+            }
+            ex.last_entity = Some(Box::new(e));
+        }
+        Ok(())
     }
 
     fn live_handle(&mut self, v: &Value, ex: &mut Exec, host: &mut dyn Host) -> Option<EntityRef> {

@@ -719,9 +719,9 @@ fn body(v: &Value) -> Option<PlayerRef> {
 }
 
 /// Helmet to boots, as slots of a player's inventory.
-const ARMOR: [i64; 4] = [39, 38, 37, 36];
+pub(crate) const ARMOR: [i64; 4] = [39, 38, 37, 36];
 
-fn air() -> Value {
+pub(crate) fn air() -> Value {
     Value::Item {
         id: "air".into(),
         count: 1,
@@ -730,7 +730,7 @@ fn air() -> Value {
 }
 
 /// What a player or a mob wears in a slot, air when empty.
-fn gear(v: &Value, slot: i64, host: &mut dyn Host) -> Option<Value> {
+pub(crate) fn gear(v: &Value, slot: i64, host: &mut dyn Host) -> Option<Value> {
     match v {
         Value::Player(p) => Some(host.inv_item(p, false, slot).unwrap_or_else(air)),
         Value::Entity(_) => host.server_op(SrvOp::Fin(FinOp::Gear(v, slot, None))),
@@ -1117,7 +1117,7 @@ impl Engine {
     }
 
     /// Entities ride; a kind (`a cow`) is spawned first, or names who gets off.
-    fn fin_passengers(
+    pub(crate) fn fin_passengers(
         &mut self,
         change: Change,
         vehicle: &Value,

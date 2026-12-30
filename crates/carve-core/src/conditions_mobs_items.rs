@@ -79,6 +79,8 @@ pub enum Kind {
     Effect(EffFlag),
     /// Like `Effect`, with the player first (`player's speed effect ...`).
     EffectP(EffFlag),
+    /// Of a potion effect value.
+    EffectV(EffFlag),
     Pack,
     /// `x is any of list`.
     AnyOf,
@@ -251,6 +253,31 @@ pub const CONDITION_PATTERNS: &[(&str, CondKind)] = &[
         "%player%'s %object% [potion] effect (isn't|is not|aren't|are not) ambient",
         k(Kind::EffectP(EffFlag::Ambient), true),
     ),
+    // After the forms with a player, which these would read too.
+    (
+        "%object% (has|have) [an] (icon|icons)",
+        k(Kind::EffectV(EffFlag::Icon), false),
+    ),
+    (
+        "%object% (doesn't|does not|don't|do not) have [an] (icon|icons)",
+        k(Kind::EffectV(EffFlag::Icon), true),
+    ),
+    (
+        "%object% (has|have) particles",
+        k(Kind::EffectV(EffFlag::Particles), false),
+    ),
+    (
+        "%object% (doesn't|does not|don't|do not) have particles",
+        k(Kind::EffectV(EffFlag::Particles), true),
+    ),
+    (
+        "%object% (is|are) ambient",
+        k(Kind::EffectV(EffFlag::Ambient), false),
+    ),
+    (
+        "%object% (isn't|is not|aren't|are not) ambient",
+        k(Kind::EffectV(EffFlag::Ambient), true),
+    ),
     (
         "[the] text of %object% (has|have) [a] (drop|text) shadow",
         h(Check::TextShadow, false),
@@ -324,6 +351,7 @@ const KEY_WORDS: &[&str] = &[
     "lid",
     "lids",
     "icon",
+    "icons",
     "particles",
     "ambient",
     "shadow",
@@ -642,6 +670,14 @@ fn check_one(kind: Kind, v: &Value, b: Option<&Value>, host: &mut dyn Host) -> O
             ),
             _ => None,
         },
+        Kind::EffectV(flag) => {
+            let p = crate::potions_particles_queues::potion(v)?;
+            Some(match flag {
+                EffFlag::Icon => p.icon,
+                EffFlag::Particles => p.particles,
+                EffFlag::Ambient => p.ambient,
+            })
+        }
         Kind::Glint | Kind::Effect(_) | Kind::EffectP(_) | Kind::Pack | Kind::AnyOf | Kind::AnyOfRev => None,
     }
 }

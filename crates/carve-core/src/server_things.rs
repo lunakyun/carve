@@ -49,6 +49,8 @@ pub enum SrvOp<'a> {
     Completions(&'a PlayerRef, Change, &'a [String]),
     /// The work of `finish`.
     Fin(crate::finish::FinOp<'a>),
+    /// A sound with a category, a seed or an entity it comes from.
+    Sound(&'a crate::acts::SoundCall<'a>),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

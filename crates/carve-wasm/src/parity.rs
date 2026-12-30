@@ -86,7 +86,7 @@ fn wpos(x: i32, y: i32, z: i32) -> WitPos {
     WitPos { x, y, z }
 }
 
-fn varint(mut n: u32, out: &mut Vec<u8>) {
+pub(super) fn varint(mut n: u32, out: &mut Vec<u8>) {
     loop {
         let b = (n & 0x7f) as u8;
         n >>= 7;

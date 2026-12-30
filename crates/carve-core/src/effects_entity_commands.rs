@@ -16,10 +16,12 @@ use std::sync::OnceLock;
 use crate::compile::Effect;
 use crate::engine::{Engine, Exec};
 use crate::expr::{Env, Expr, VarRef};
+use crate::finish::{FinOp, MobPart};
 use crate::host::Host;
 use crate::lexer::Tok;
 use crate::pattern::{Capture, Pattern};
-use crate::value::{PlayerRef, Value};
+use crate::server_things::SrvOp;
+use crate::value::{EntityRef, PlayerRef, Value};
 use crate::world_effects::FxPos;
 
 /// Which script action (`enable script "x"` ...).
@@ -73,8 +75,7 @@ pub enum Fx {
     Silent(Expr, bool),
     Scream(Expr, bool),
     Tree(&'static str, Expr),
-    /// `zombify` (true) / `unzombify` (false).
-    Zombify(Expr, bool),
+    Zombify(Expr),
     Duplicate(Expr),
     Script(ScriptOp, Expr),
     /// `reset {x}`: back to the default of the held value.
@@ -108,6 +109,34 @@ pub enum Fx {
         span: Expr,
         ip: bool,
     },
+}
+
+/// Tameable mobs the API has no data for: they are tamed through their NBT.
+const TAMABLE: &[&str] = &[
+    "horse",
+    "donkey",
+    "mule",
+    "llama",
+    "trader_llama",
+    "skeleton_horse",
+    "zombie_horse",
+    "parrot",
+];
+
+fn tame_nbt(e: &EntityRef, on: bool, owner: Option<&PlayerRef>, host: &mut dyn Host) {
+    let parrot = e.kind == "parrot";
+    if on {
+        let tame = if parrot { "IsTame" } else { "Tame" };
+        host.execute_command(&format!("data merge entity {} {{{tame}:1b}}", e.uuid));
+        if let Some(p) = owner {
+            crate::acts::set_owner(e, &p.uuid, host);
+        }
+    } else {
+        host.execute_command(&format!("data remove entity {} Owner", e.uuid));
+        if !parrot {
+            host.execute_command(&format!("data merge entity {} {{Tame:0b}}", e.uuid));
+        }
+    }
 }
 
 // ------------------------------------------------------------------ pure logic
@@ -190,7 +219,7 @@ enum K {
     Silent(bool),
     Scream(bool),
     Tree(&'static str),
-    Zombify(bool),
+    Zombify,
     Duplicate,
     Script(ScriptOp),
     Reset,
@@ -246,8 +275,7 @@ fn raw() -> Vec<(&'static str, K)> {
         ("force %object% to (start screaming|scream)", Scream(true)),
         ("make %object% stop screaming", Scream(false)),
         ("force %object% to stop screaming", Scream(false)),
-        ("zombify %object%", Zombify(true)),
-        ("unzombify %object%", Zombify(false)),
+        ("zombify %object%", Zombify),
         ("make %object% (duplicate|clone)", Duplicate),
         (
             "(enable|load) script [(file|named)] %text% [with errors]",
@@ -496,7 +524,7 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
         K::Silent(on) => Fx::Silent(need(&mut c, 0)?, on),
         K::Scream(on) => Fx::Scream(need(&mut c, 0)?, on),
         K::Tree(f) => Fx::Tree(f, need(&mut c, 0)?),
-        K::Zombify(on) => Fx::Zombify(need(&mut c, 0)?, on),
+        K::Zombify => Fx::Zombify(need(&mut c, 0)?),
         K::Duplicate => Fx::Duplicate(need(&mut c, 0)?),
         K::Script(op) => Fx::Script(op, need(&mut c, 0)?),
         K::Reset => Fx::Reset(take_var(&mut c, 0).ok_or("expected a variable")?),
@@ -673,15 +701,10 @@ impl Engine {
                     ));
                 }
             }
-            Fx::Zombify(who, on) => {
-                let (from, to) = if *on {
-                    ("villager", "zombie_villager")
-                } else {
-                    ("zombie_villager", "villager")
-                };
+            Fx::Zombify(who) => {
                 for v in each(self.eval(who, ex, host)?) {
                     let Value::Entity(e) = &v else { continue };
-                    if e.kind != from {
+                    if e.kind != "villager" {
                         continue;
                     }
                     let Some((x, y, z, world)) = host.entity_location(e) else {
@@ -689,6 +712,10 @@ impl Engine {
                     };
                     let name = host.entity_name(e);
                     let health = host.entity_health(e);
+                    let mut part = |p| host.server_op(SrvOp::Fin(FinOp::Mob(&v, p, None)));
+                    let job = part(MobPart::Profession);
+                    let level = part(MobPart::Level).and_then(|l| l.as_num());
+                    let xp = part(MobPart::Experience).and_then(|l| l.as_num()).unwrap_or(0.0);
                     host.entity_remove(e);
                     let pos = FxPos {
                         x,
@@ -696,7 +723,7 @@ impl Engine {
                         z,
                         world: Some(world),
                     };
-                    if let Some(z) = host.spawn_entity(to, &pos) {
+                    if let Some(z) = host.spawn_entity("zombie_villager", &pos) {
                         // The new entity is only findable on the next tick, so name and health go
                         // through a console command that runs then (the queued command is the only
                         // call that runs after the entity exists).
@@ -707,6 +734,19 @@ impl Engine {
                         }
                         if let Some(h) = health {
                             nbt.push_str(&format!("Health:{:.1}f,", h.min(20.0)));
+                        }
+                        if let (Some(Value::Text(job)), Some(level)) = (job, level) {
+                            nbt.push_str(&format!(
+                                "VillagerData:{{profession:\"minecraft:{job}\",level:{},type:\"minecraft:plains\"}},Xp:{},",
+                                level as i64, xp as i64
+                            ));
+                        }
+                        // The variable that named it now holds the new one.
+                        if let Expr::Var(var) = who
+                            && !var.list
+                        {
+                            let key = self.key(var, ex, host)?;
+                            self.store(var.local, &key, Value::Entity(z.clone()), ex, host);
                         }
                         if uuid_ok(&z.uuid) && !nbt.is_empty() {
                             nbt.pop();
@@ -963,6 +1003,9 @@ impl Engine {
                 for target in each(who) {
                     let Some(sel) = selector(&target) else { continue };
                     for it in &items {
+                        if crate::acts::wear(&target, it, host) {
+                            continue;
+                        }
                         let id = match it {
                             Value::Item { id, .. } => crate::conditions_entity_block::norm_id(id),
                             Value::Text(t) => crate::conditions_entity_block::norm_id(t),
@@ -1037,6 +1080,13 @@ impl Engine {
             Fx::Tame(who, on) => {
                 let owner = ex.ctx.player.clone();
                 for v in each(self.eval(who, ex, host)?) {
+                    if let Value::Entity(e) = &v
+                        && TAMABLE.contains(&e.kind.as_str())
+                        && uuid_ok(&e.uuid)
+                    {
+                        tame_nbt(e, *on, owner.as_ref(), host);
+                        continue;
+                    }
                     entcmd_run(host, HostOp::Tame(&v, *on, owner.as_ref()), "tame");
                 }
             }

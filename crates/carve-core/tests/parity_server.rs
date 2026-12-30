@@ -88,6 +88,7 @@ impl Host for Mock {
     }
     fn server_op(&mut self, op: SrvOp<'_>) -> Option<Value> {
         match op {
+            SrvOp::Sound(_) => None,
             SrvOp::Tags(_) => Some(Value::List(self.tags.iter().cloned().map(Value::Text).collect())),
             SrvOp::Tag(_, t, true) => {
                 self.tags.push(t.into());

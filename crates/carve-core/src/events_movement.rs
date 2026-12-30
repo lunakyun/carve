@@ -22,6 +22,10 @@ pub enum MvEvent {
     Teleport,
     /// A player arrives in another world.
     WorldChange,
+    /// A player looks another way.
+    Rotate,
+    /// Both `Move` and `Rotate`.
+    MoveOrRotate,
     /// A player presses tab in a command: never fires, the plugin API has no such event.
     TabComplete,
 }
@@ -35,6 +39,10 @@ const NAMES: &[(&str, MvEvent)] = &[
     ("move", MvEvent::Move),
     ("player move", MvEvent::Move),
     ("walk", MvEvent::Move),
+    ("player walk", MvEvent::Move),
+    ("rotate", MvEvent::Rotate),
+    ("player rotate", MvEvent::Rotate),
+    ("move or rotate", MvEvent::MoveOrRotate),
     ("swap hand items", MvEvent::SwapHands),
     ("swap hands", MvEvent::SwapHands),
     ("hand swap", MvEvent::SwapHands),
@@ -78,7 +86,13 @@ impl MvEvent {
     pub fn cancellable(self) -> bool {
         matches!(
             self,
-            MvEvent::Command | MvEvent::Move | MvEvent::SwapHands | MvEvent::Teleport | MvEvent::TabComplete
+            MvEvent::Command
+                | MvEvent::Move
+                | MvEvent::Rotate
+                | MvEvent::MoveOrRotate
+                | MvEvent::SwapHands
+                | MvEvent::Teleport
+                | MvEvent::TabComplete
         )
     }
 
@@ -86,7 +100,7 @@ impl MvEvent {
     pub fn fields(self) -> F {
         match self {
             MvEvent::Command => COMMAND_FIELDS,
-            MvEvent::Move => LOC_FIELDS,
+            MvEvent::Move | MvEvent::Rotate | MvEvent::MoveOrRotate => LOC_FIELDS,
             MvEvent::Teleport => TELEPORT_FIELDS,
             MvEvent::WorldChange => WORLD_FIELDS,
             MvEvent::FirstJoin | MvEvent::SwapHands | MvEvent::TabComplete => &[],
@@ -98,6 +112,8 @@ impl MvEvent {
             MvEvent::Command,
             MvEvent::FirstJoin,
             MvEvent::Move,
+            MvEvent::Rotate,
+            MvEvent::MoveOrRotate,
             MvEvent::SwapHands,
             MvEvent::Teleport,
             MvEvent::WorldChange,

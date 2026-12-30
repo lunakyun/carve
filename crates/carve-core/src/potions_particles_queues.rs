@@ -47,6 +47,7 @@ pub struct PotionVal {
     pub ticks: u32,
     pub ambient: bool,
     pub particles: bool,
+    pub icon: bool,
 }
 
 /// Ticks of an infinite effect. Pumpkin stores durations as `i32`, and -1
@@ -208,6 +209,7 @@ pub(crate) fn potion_of(v: &Value) -> Option<PotionVal> {
         ticks: DEFAULT_TICKS,
         ambient: false,
         particles: true,
+        icon: true,
     })
 }
 
@@ -489,7 +491,7 @@ fn num(v: &Value) -> Option<f64> {
     v.as_num().filter(|n| n.is_finite())
 }
 
-fn potion(v: &Value) -> Option<&PotionVal> {
+pub(crate) fn potion(v: &Value) -> Option<&PotionVal> {
     match v {
         Value::Obj(o) => match &**o {
             Obj::Potion(p) => Some(p),
@@ -658,6 +660,7 @@ pub fn apply(op: Op, vals: &[Value], host: &mut dyn Host) -> Result<Value, Strin
                 ticks,
                 ambient,
                 particles: !hidden,
+                icon: true,
             })
         }
         Op::PotionGet(f) => match potion(a) {

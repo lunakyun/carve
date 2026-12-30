@@ -275,9 +275,15 @@ impl ScriptTable {
 
     /// Any `at <time>:` trigger.
     pub fn has_at(&self) -> bool {
-        self.events
-            .keys()
-            .any(|k| matches!(k, EventKind::Ext(crate::events_blocks_players::ExtEvent::At(_))))
+        self.events.keys().any(|k| {
+            matches!(
+                k,
+                EventKind::Ext(
+                    crate::events_blocks_players::ExtEvent::At(_)
+                        | crate::events_blocks_players::ExtEvent::AtIn(_)
+                )
+            )
+        })
     }
 
     pub fn has_every(&self) -> bool {
@@ -1181,14 +1187,21 @@ impl Engine {
     /// Run the `at <time>:` triggers whose time the world clock passed when it
     /// went from `prev` to `cur` (ticks of the day). Call once per tick when
     /// `table().has_at()`.
-    pub fn fire_at_time(&mut self, prev: i64, cur: i64, host: &mut dyn Host) {
+    ///
+    /// `main`: this is the first world, whose clock headers without a world follow.
+    pub fn fire_at_time(&mut self, world: &str, main: bool, prev: i64, cur: i64, host: &mut dyn Host) {
         use crate::events_blocks_players::{ExtEvent, crossed};
         let table = self.table.clone();
         for k in table.events.keys() {
-            if let EventKind::Ext(ExtEvent::At(t)) = k
-                && crossed(prev, cur, *t)
-            {
-                self.fire(*k, EventCtx::console(), host);
+            let t = match k {
+                EventKind::Ext(ExtEvent::At(t)) if main => *t,
+                EventKind::Ext(ExtEvent::AtIn(t)) => *t,
+                _ => continue,
+            };
+            if crossed(prev, cur, t) {
+                let mut ctx = EventCtx::console();
+                ctx.ev = vec![Value::World(world.to_string())];
+                self.fire(*k, ctx, host);
             }
         }
     }
@@ -3600,64 +3613,7 @@ impl Engine {
                 }
             }
             Effect::TextDirections(k, a) => self.run_text_directions(*k, a, ex, host)?,
-            Effect::PlaySound(ps) => {
-                let crate::compile::PlaySound {
-                    sound,
-                    volume,
-                    pitch,
-                    to,
-                    at,
-                } = &**ps;
-                let id = crate::sounds::clean_id(&self.text(sound, ex, host)?)?;
-                let volume = match volume {
-                    Some(v) => self.num(v, ex, host)?,
-                    None => 1.0,
-                };
-                let pitch = match pitch {
-                    Some(v) => self.num(v, ex, host)?,
-                    None => 1.0,
-                };
-                let at = match at {
-                    Some(l) => {
-                        let l = self.eval(l, ex, host)?;
-                        let Some((x, y, z, _)) = self.as_location(&l, ex, host) else {
-                            return Err(format!("expected a location, got {} ({l})", l.type_name()));
-                        };
-                        Some((x, y, z))
-                    }
-                    None => None,
-                };
-                match (to, at) {
-                    // A location with no player: everyone online hears it.
-                    (None, Some(_)) => {
-                        for p in host.online_players() {
-                            host.play_sound(&p, &id, volume, pitch, at);
-                        }
-                    }
-                    (to, at) => {
-                        let mut targets: Vec<PlayerRef> = Vec::new();
-                        match to {
-                            Some(t) => {
-                                let v = self.eval(t, ex, host)?;
-                                match v {
-                                    Value::List(items) => {
-                                        for it in &items {
-                                            if let Some(p) = online(it, &mut ex.seen, host) {
-                                                targets.push(p);
-                                            }
-                                        }
-                                    }
-                                    v => targets.extend(online(&v, &mut ex.seen, host)),
-                                }
-                            }
-                            None => targets.extend(self.player(&Expr::Player, ex, host)?),
-                        }
-                        for p in targets {
-                            host.play_sound(&p, &id, volume, pitch, at);
-                        }
-                    }
-                }
-            }
+            Effect::PlaySound(ps) => self.act_sound(ps, ex, host)?,
             Effect::StopSound(sound, from) => {
                 let id = match sound {
                     Some(s) => Some(crate::sounds::clean_id(&self.text(s, ex, host)?)?),

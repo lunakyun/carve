@@ -32,6 +32,7 @@ impl WasmHost<'_> {
     pub(super) fn things_op(&mut self, op: SrvOp<'_>) -> Option<Value> {
         match op {
             SrvOp::Fin(op) => self.fin_op(op),
+            SrvOp::Sound(call) => self.act_sound(call),
             SrvOp::Tags(v) => {
                 let tags = self.thing_entity(v)?.get_scoreboard_tags();
                 Some(Value::List(tags.into_iter().map(Value::Text).collect()))

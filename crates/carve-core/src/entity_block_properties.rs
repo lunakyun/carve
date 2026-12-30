@@ -579,6 +579,7 @@ const HEADS: &[&str] = &[
     "source",
     "tamer",
     "shooter",
+    "projectile",
     "spawning",
 ];
 
@@ -662,6 +663,7 @@ impl P<'_> {
                 }
                 ("tamer", ExtEvent::Tame) => ev.slot_index("owner"),
                 ("shooter", ExtEvent::Shoot) => ev.slot_index("entity"),
+                ("projectile", _) if !self.prop_lit(0, "of") => ev.slot_index("projectile"),
                 ("target", ExtEvent::Target) if !self.prop_lit(0, "of") => ev.slot_index("target"),
                 _ => None,
             };
@@ -1088,67 +1090,58 @@ pub(crate) fn shoot_section(cx: &mut crate::compile::Cx, l: &crate::blocks::Line
     let lower = head.to_ascii_lowercase();
     let body = head.get("shoot ".len()..).unwrap_or("").trim();
     let lbody = lower.get("shoot ".len()..).unwrap_or("").trim().to_string();
-    let find = |w: &str| lbody.find(w);
-    let speed_at = ["at speed", "with speed", "at velocity", "with velocity"]
+    let mut line = format!("shoot {body}");
+    if !["at speed", "with speed", "at velocity", "with velocity"]
         .iter()
-        .filter_map(|w| find(&format!(" {w} ")).map(|i| (i, w.len() + 2)))
-        .min();
-    let from_at = find(" from ");
-    let proj_end = [from_at, speed_at.map(|s| s.0)]
-        .into_iter()
-        .flatten()
-        .min()
-        .unwrap_or(body.len());
-    let mut proj = body.get(..proj_end).unwrap_or("").trim();
-    for a in ["a ", "an ", "the ", "1 "] {
-        if let Some(p) = proj.strip_prefix(a) {
-            proj = p.trim();
-        }
+        .any(|w| lbody.contains(&format!(" {w} ")))
+    {
+        // In front of a direction, which comes last.
+        let word = lbody.rsplit(' ').next().unwrap_or_default();
+        let dir = lbody
+            .find(" vector(")
+            .or_else(|| crate::entities::is_direction(word).then(|| lbody.len() - word.len() - 1));
+        let at = "shoot ".len() + dir.unwrap_or(body.len());
+        line.insert_str(at, &format!(" at speed {DEFAULT_SHOOT_SPEED}"));
     }
-    let shooter = match from_at {
-        Some(i) => {
-            let end = speed_at.filter(|s| s.0 > i).map_or(body.len(), |s| s.0);
-            body.get(i + " from ".len()..end).unwrap_or("").trim()
+    let errors = cx.mark();
+    // `from all players`: the section runs once for each.
+    let from = lbody.find(" from ").map(|i| i + " from ".len());
+    let many = from.and_then(|f| lbody.get(f..)).is_some_and(|f| {
+        f.starts_with("all ")
+            || f.starts_with("players")
+            || f.split(' ').next().is_some_and(|w| w.ends_with("::*}"))
+    });
+    if many && let Some(f) = from.map(|f| f + "shoot ".len()) {
+        if !cx.env.loops.is_empty() {
+            cx.err(l.num, "in a loop, shoot from one entity: loop over them");
+            return;
         }
-        None => "player",
-    };
-    let speed = match speed_at {
-        Some((i, n)) => {
-            let end = from_at.filter(|f| *f > i).unwrap_or(body.len());
-            body.get(i + n..end).unwrap_or("").trim()
-        }
-        None => "",
-    };
-    if proj.is_empty() || shooter.is_empty() || (speed_at.is_some() && speed.is_empty()) {
+        let end = [" at ", " with ", " vector("]
+            .iter()
+            .filter_map(|w| line.get(f..).and_then(|r| r.find(w)))
+            .min()
+            .map_or(line.len(), |e| f + e);
+        let who = line.get(f..end).unwrap_or_default().to_string();
+        line.replace_range(f..end, "loop-value");
+        cx.block(&[crate::blocks::Line {
+            num: l.num,
+            text: format!("loop {who}:"),
+            children: vec![crate::blocks::Line {
+                num: l.num,
+                text: format!("{line}:"),
+                children: l.children.clone(),
+            }],
+        }]);
+        return;
+    }
+    cx.effect(l.num, &line);
+    if !cx.keep_if_ok(errors) {
         cx.err(
             l.num,
-            "expected 'shoot <projectile> [from <entity>] [at speed <number>]:'",
+            "expected 'shoot <projectile> [from <entity>] [at speed <number>] [<direction>]:'",
         );
         return;
     }
-    let speed = if speed.is_empty() {
-        format!("{DEFAULT_SHOOT_SPEED}")
-    } else {
-        speed.to_string()
-    };
-    // Brackets only around phrases: `(player)` reads as something else in a velocity line.
-    let wrap = |s: &str| {
-        if s.contains(' ') {
-            format!("({s})")
-        } else {
-            s.to_string()
-        }
-    };
-    let (shooter, speed) = (wrap(shooter), wrap(&speed));
-    let dir = format!("(vector from direction of {shooter})");
-    cx.effect(
-        l.num,
-        &format!("spawn {proj} at (eye location of {shooter}) offset by {dir}"),
-    );
-    cx.effect(
-        l.num,
-        &format!("set velocity of last spawned entity to {dir} * {speed}"),
-    );
     let body = crate::sections::rewrite_lines(
         &l.children,
         &[

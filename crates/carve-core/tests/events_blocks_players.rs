@@ -447,14 +447,14 @@ fn at_time_parse_and_fire() {
     let mut e = engine(src);
     assert!(e.table().has_at());
     let mut h = Mock::default();
-    e.fire_at_time(11998, 11999, &mut h);
+    e.fire_at_time("world", true, 11998, 11999, &mut h);
     assert!(h.calls.is_empty());
-    e.fire_at_time(11999, 12000, &mut h);
+    e.fire_at_time("world", true, 11999, 12000, &mut h);
     assert_eq!(h.calls, ["broadcast night"]);
     h.calls.clear();
-    e.fire_at_time(12000, 12001, &mut h);
+    e.fire_at_time("world", true, 12000, 12001, &mut h);
     assert!(h.calls.is_empty());
-    e.fire_at_time(23999, 1, &mut h);
+    e.fire_at_time("world", true, 23999, 1, &mut h);
     assert_eq!(h.calls, ["broadcast morning"]);
 }
 

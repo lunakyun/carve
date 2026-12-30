@@ -29,6 +29,15 @@ custom items, vehicle damage and the `player_health` placeholder.
 
 ### Added
 
+- `unequip`, `eject passengers of` any entity, `ride a saddled pig`,
+  `unzombify ... in <time>`, and `tame` for horses, llamas and parrots.
+- Sounds with a category, a seed, several at once, or following an entity.
+- `shoot` without `from`, with a direction, and with the shooter as owner.
+- Types in event headers (`on dispense of a diamond`, `on player leash of a
+  sheep`), Skript's `-ing` wordings, `on player turning around`, `at <time> in
+  world "..."`, and `event-projectile` and `victim` in `on projectile hit`.
+- `has an icon`, `has particles` and `is infinite` for any potion effect value;
+  redstone power from neighbour blocks; `is lootable` for mobs; charged withers.
 - For any entity: last attacker, last damage cause, time lived, max freeze time,
   passengers and potion effects you can change, `persistent data` saved with the
   entity, `metadata` (blocks too), and `entity`, `world` and `offline player from

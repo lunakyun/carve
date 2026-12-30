@@ -144,6 +144,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Custom items', link: '/syntax/custom-items' },
       { text: 'Damage sources and item values', link: '/syntax/parity-values' },
       { text: 'Entity, item and block properties', link: '/syntax/parity-finish' },
+      { text: 'Mobs, sounds and event types', link: '/syntax/parity-events' },
       { text: 'Options', link: '/syntax/functions#options' },
       { text: 'Variables', link: '/variables' },
       { text: 'More syntax', collapsed: true, items: moreSyntax() },

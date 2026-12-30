@@ -235,7 +235,13 @@ impl ExtEvent {
             ],
             PrepareCraft => &[r!("item"), r!("recipe")],
             SheepRegrowWool => &[r!("entity")],
-            Shoot => &[r!("entity"), r!("weapon"), r!("force"), r!("projectile")],
+            Shoot => &[
+                r!("entity"),
+                r!("weapon"),
+                r!("force"),
+                r!("projectile"),
+                r!("item"),
+            ],
             SignChange => &[
                 r!("block"),
                 w!("line-1"),
@@ -279,7 +285,7 @@ impl ExtEvent {
             Riptide => &[r!("item")],
             ExperienceSpawn => &[r!("entity"), r!("location")],
             ProjectileCollide => &[r!("entity"), r!("hit-entity"), r!("location")],
-            PressurePlate => &[r!("location"), r!("power")],
+            PressurePlate => &[r!("location"), r!("power"), r!("block")],
             ChunkEnter => &[
                 r!("chunk-x"),
                 r!("chunk-z"),
@@ -302,6 +308,11 @@ impl ExtEvent {
 
     /// Position of `event-<name>` in `EventCtx::args`.
     pub fn slot_index(self, name: &str) -> Option<usize> {
+        // The projectile of these events is `event-entity` too.
+        let name = match (self, name) {
+            (ExtEvent::PickupArrow | ExtEvent::ProjectileCollide, "projectile" | "arrow") => "entity",
+            _ => name,
+        };
         self.slots().iter().position(|(n, _)| *n == name)
     }
 

@@ -13,6 +13,8 @@ use crate::expr::Ty;
 pub enum ExtEvent {
     /// `at 18:00:` with the time in world ticks (0..24000).
     At(u16),
+    /// The same with `in <worlds>`: runs for every world, the header picks.
+    AtIn(u16),
     AnvilPrepare,
     ArmSwing,
     BedEnter,
@@ -64,7 +66,7 @@ impl ExtEvent {
     /// Name used in messages and `/carve info`.
     pub fn name(self) -> &'static str {
         match self {
-            ExtEvent::At(_) => "at time",
+            ExtEvent::At(_) | ExtEvent::AtIn(_) => "at time",
             ExtEvent::AnvilPrepare => "anvil prepare",
             ExtEvent::ArmSwing => "arm swing",
             ExtEvent::BedEnter => "bed enter",
@@ -208,6 +210,7 @@ impl ExtEvent {
         !matches!(
             self,
             ExtEvent::At(_)
+                | ExtEvent::AtIn(_)
                 | ExtEvent::AnvilPrepare
                 | ExtEvent::BedLeave
                 | ExtEvent::StopUsing
@@ -220,7 +223,8 @@ impl ExtEvent {
     pub fn fields(self) -> F {
         use ExtEvent::*;
         match self {
-            At(_) | Connect => &[],
+            At(_) | AtIn(_) => &[WORLD],
+            Connect => &[],
             ArmSwing => &[TEXT],
             AnvilPrepare => &[TEXT, NUM],
             BedEnter | BedLeave => &[LOC],

@@ -297,6 +297,8 @@ pub fn parse_kind(toks: &[Tok], at: usize) -> Option<(Kind, usize)> {
     }
     let k = match word(toks.get(at))?.as_str() {
         "offlineplayer" => Kind::OfflinePlayer,
+        // `item rarity` is a named type.
+        "item" if next.as_deref() == Some("rarity") => return None,
         "itemtype" | "item" => Kind::Item,
         "timespan" => Kind::Timespan,
         "integer" | "int" => Kind::Integer,

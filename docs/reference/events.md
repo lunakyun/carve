@@ -7,7 +7,7 @@ editLink: false
 
 # Events
 
-Events and other top-level lines: what starts a trigger. 185 entries. Search all of them on the [reference home](./index.md).
+Events and other top-level lines: what starts a trigger. 189 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -74,6 +74,16 @@ on armor change:
 ```
 
 Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+
+## At a time in a world {#at-time-in-world}
+
+```carve
+at <time> in world %text%
+```
+
+Runs when the clock of that world reaches the time. Has `event-world`.
+
+Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Bed enter {#bed_enter}
 
@@ -778,6 +788,27 @@ An entity turns into another, for example a villager struck by lightning. Can be
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 
+## Events with a type {#typed-events}
+
+```carve
+on dispense of <item>
+on [player] leash of <entity type>
+on unleash of <entity type>
+on [player] picking [a] <block or entity type>
+on bucket catching of <entity type>
+on <entity type> shooting bow
+on attempting to attack <entity type>
+```
+
+The same events, only for that type. Several types are joined with `or`.
+
+```carve
+on dispense of a diamond:
+    cancel event
+```
+
+Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+
 ## Experience change {#experience_change}
 
 ```carve
@@ -1338,6 +1369,16 @@ Since **unreleased** · Guide: [events-movement](../syntax/events-movement.md)
 
 ```carve
 on at time
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## on move or rotate {#on_move_or_rotate}
+
+```carve
+on move or rotate
 ```
 
 _No description yet._
@@ -2063,6 +2104,23 @@ on tree grow:
 ```
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
+## Turning around {#turn-around}
+
+```carve
+on [player] turning around
+on rotate
+on [player] move or turn around
+```
+
+A player looks another way. `event-location` has the new view, `past event-location` the old one. Can be cancelled.
+
+```carve
+on player turning around:
+    send action bar "%yaw of player%" to player
+```
+
+Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Unknown command {#unknown_command}
 

@@ -208,6 +208,7 @@ fn potion_effects_of_player() {
                 ticks: 200,
                 ambient: false,
                 particles: true,
+                icon: true,
             },
             PotionVal {
                 effect: "jump_boost".into(),
@@ -215,6 +216,7 @@ fn potion_effects_of_player() {
                 ticks: 40,
                 ambient: false,
                 particles: true,
+                icon: true,
             },
         ],
         ..Mock::default()

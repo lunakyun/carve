@@ -1,0 +1,152 @@
+# The halves of conditions that need something set up first.
+
+function yes(name: text, ok: boolean):
+    send "%{_name}%:%{_ok}%|" to all players
+
+command /cpotion:
+    trigger:
+        add infinite potion effect of night vision to potion effects of player
+        apply potion effect of speed of tier 2 without particles for 1 minute to player
+        wait 5 ticks
+        loop potion effects of player:
+            if loop-value is infinite:
+                send "p-inf:%loop-value%|"
+            else:
+                send "p-fin:%loop-value%|"
+            if loop-value has particles:
+                send "p-par:%loop-value%|"
+            if loop-value has an icon:
+                send "p-icon:%loop-value%|"
+        spawn a cow at location(3.5, 150, 3.5)
+        set {_c} to last spawned entity
+        wait 5 ticks
+        apply potion effect of speed of tier 1 without particles for 1 minute to {_c}
+        wait 5 ticks
+        if potion effects of {_c} don't have particles:
+            send "p-cow:none|"
+        if potion effects of {_c} have icons:
+            send "p-cow:icon|"
+        hide the icon of player's potion effects
+        wait 5 ticks
+        if potion effects of player don't have icons:
+            send "p-hidden|"
+        if an eternity is infinite:
+            send "p-time:yes|"
+        if 5 minutes is not infinite:
+            send "p-time:no|"
+        remove entity {_c}
+
+command /cride:
+    trigger:
+        spawn a pig at location(3.5, 150, 3.5)
+        set {_p} to last spawned entity
+        wait 5 ticks
+        make player ride {_p}
+        wait 10 ticks
+        if player is riding:
+            send "r-any|"
+        if player is riding a pig:
+            send "r-pig|"
+        if player is riding {_p}:
+            send "r-that|"
+        if player is not riding a cow:
+            send "r-nocow|"
+        if player is not riding a saddled pig:
+            send "r-bare|"
+        eject passengers of {_p}
+        remove entity {_p}
+        wait 5 ticks
+        make player ride a saddled pig
+        wait 10 ticks
+        if player is riding a saddled pig:
+            send "r-saddled|"
+        remove entity vehicle of player
+
+command /cloot:
+    trigger:
+        set block at location(4, 150, 4) to chest
+        wait 2 ticks
+        set {_b} to block at location(4, 150, 4)
+        if {_b} is lootable:
+            send "l-chest|"
+        if {_b} doesn't have a loot table:
+            send "l-none|"
+        set loot table of block at location(4, 150, 4) to "minecraft:chests/simple_dungeon"
+        wait 2 ticks
+        if {_b} has a loot table:
+            send "l-table|"
+        if block at location(4, 149, 4) is not lootable:
+            send "l-stone|"
+        spawn a pig at location(3.5, 150, 3.5)
+        if last spawned entity is lootable:
+            send "l-pig|"
+        remove entity last spawned entity
+        if player is not lootable:
+            send "l-player|"
+        set block at location(4, 150, 4) to air
+
+command /cpower:
+    trigger:
+        set block at location(6, 150, 6) to stone
+        set block at location(6, 151, 6) to gold block
+        set block at location(8, 150, 8) to stone
+        wait 5 ticks
+        if block at location(6, 150, 6) is not redstone powered:
+            send "w-off|"
+        set block at location(5, 150, 6) to redstone block
+        wait 5 ticks
+        if block at location(6, 150, 6) is redstone powered:
+            send "w-on|"
+        if block at location(6, 151, 6) is not redstone powered:
+            send "w-top|"
+        set block data of block at location(8, 151, 8) to "lever[face=floor,powered=true]"
+        set block at location(9, 150, 8) to gold block
+        wait 5 ticks
+        if block at location(9, 150, 8) is indirectly redstone powered:
+            send "w-through|"
+        set block data of block at location(8, 151, 8) to "lever[face=floor,powered=false]"
+        wait 5 ticks
+        if block at location(9, 150, 8) is not redstone powered:
+            send "w-through-off|"
+
+command /cwither:
+    trigger:
+        spawn a wither at location(3.5, 160, 3.5)
+        set {_w} to last spawned entity
+        wait 5 ticks
+        if {_w} is not charged:
+            send "h-full|"
+        set health of {_w} to 20
+        wait 2 ticks
+        if {_w} is charged:
+            send "h-half|"
+        remove entity {_w}
+
+command /cspawner:
+    trigger:
+        set block at location(0, 150, 9) to spawner
+        wait 5 ticks
+        set spawner type of block at location(0, 150, 9) to pig
+        spawn a pig at location(3.5, 150, 3.5)
+        set {_own} to last spawned entity
+        loop 40 times:
+            wait 1 second
+            loop all pigs:
+                if loop-value-2 is from a mob spawner:
+                    if {_own} is not from a mob spawner:
+                        send "sp-yes|"
+                    stop
+
+command /criptide:
+    trigger:
+        if player is riptiding:
+            send "rip-early|"
+        set weather to rain
+        give player trident of riptide 3
+        send "rip-ready|"
+
+on riptide:
+    send "rip-event %event-item%|" to player
+    wait 2 ticks
+    if player is riptiding:
+        send "rip-spin|" to player

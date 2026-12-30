@@ -7,7 +7,7 @@ editLink: false
 
 # Conditions
 
-Conditions go after `if`, `else if` and `while`, or on a line of their own. 213 entries. Search all of them on the [reference home](./index.md).
+Conditions go after `if`, `else if` and `while`, or on a line of their own. 220 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -111,6 +111,16 @@ _No description yet._
 
 Since **unreleased**
 
+## %object% (doesn't|does not|don't|do not) have [an] (icon|icons) {#object_doesn_t_does_not_don_t_do_not_have_an_icon_icons}
+
+```carve
+%object% (doesn't|does not|don't|do not) have [an] (icon|icons)
+```
+
+_No description yet._
+
+Since **unreleased**
+
 ## %object% (doesn't|does not|don't|do not) have [custom] model data (colors|colours) {#object_doesn_t_does_not_don_t_do_not_have_custom_model_data_colors_colours}
 
 ```carve
@@ -151,6 +161,16 @@ _No description yet._
 
 Since **unreleased**
 
+## %object% (doesn't|does not|don't|do not) have particles {#object_doesn_t_does_not_don_t_do_not_have_particles}
+
+```carve
+%object% (doesn't|does not|don't|do not) have particles
+```
+
+_No description yet._
+
+Since **unreleased**
+
 ## %object% (has|have) [a] [custom] model data {#object_has_have_a_custom_model_data}
 
 ```carve
@@ -165,6 +185,16 @@ Since **unreleased**
 
 ```carve
 %object% (has|have) [an] (enchantment glint (overridden|override)|overridden enchantment glint)
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (has|have) [an] (icon|icons) {#object_has_have_an_icon_icons}
+
+```carve
+%object% (has|have) [an] (icon|icons)
 ```
 
 _No description yet._
@@ -211,6 +241,16 @@ _No description yet._
 
 Since **unreleased**
 
+## %object% (has|have) particles {#object_has_have_particles}
+
+```carve
+%object% (has|have) particles
+```
+
+_No description yet._
+
+Since **unreleased**
+
 ## %object% (is not|isn't) passable {#object_is_not_isn_t_passable}
 
 ```carve
@@ -245,6 +285,16 @@ Since **unreleased**
 
 ```carve
 %object% (is not|isn't) within %object%
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (isn't|is not|aren't|are not) ambient {#object_isn_t_is_not_aren_t_are_not_ambient}
+
+```carve
+%object% (isn't|is not|aren't|are not) ambient
 ```
 
 _No description yet._
@@ -385,6 +435,16 @@ Since **unreleased**
 
 ```carve
 %object% (isn't|is not|aren't|are not) using [the] [experimental] feature %object%
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## %object% (is|are) ambient {#object_is_are_ambient}
+
+```carve
+%object% (is|are) ambient
 ```
 
 _No description yet._
@@ -2672,6 +2732,23 @@ plugin %object% (is|are) (enabled|loaded|installed)
 _No description yet._
 
 Since **unreleased**
+
+## Potion effect has an icon or particles {#potion-value-flags}
+
+```carve
+%potion effects% (has|have) [an] icon[s]
+%potion effects% (has|have) particles
+%potion effects% (is|are) ambient
+```
+
+Reads potion effect values, of players, mobs and items.
+
+```carve
+if potion effects of player have particles:
+    send "you glitter"
+```
+
+Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Potion effect has icon / particles / is ambient {#mobitem_effect_flags}
 

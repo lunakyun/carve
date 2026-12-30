@@ -41,6 +41,9 @@ pub struct EventExtra {
     pub recipe: Option<String>,
     /// The player a projectile hit, when it was a player.
     pub hit_player: Option<PlayerRef>,
+    /// The projectile, and who it hit.
+    pub projectile: Option<Value>,
+    pub hit_entity: Option<Value>,
 }
 
 /// One event value. Each event allows only some of them (see `mask`).
@@ -56,6 +59,9 @@ pub enum EventVal {
     NewLevel,
     Recipe,
     HitPlayer,
+    Projectile,
+    HitEntity,
+    Attacker,
 }
 
 impl EventVal {
@@ -73,7 +79,8 @@ impl EventVal {
             | EventVal::Recipe => Ty::Text,
             EventVal::Location => Ty::Location,
             EventVal::OldLevel | EventVal::NewLevel => Ty::Number,
-            EventVal::HitPlayer => Ty::Player,
+            EventVal::HitPlayer | EventVal::Attacker => Ty::Player,
+            EventVal::Projectile | EventVal::HitEntity => Ty::Object,
         }
     }
 }
@@ -83,9 +90,10 @@ pub fn mask(k: EventKind) -> u16 {
     use EventVal::*;
     let bits: &[EventVal] = match k {
         EventKind::Drop | EventKind::PickUp | EventKind::Consume => &[Item],
-        EventKind::ProjectileHit => &[Location, HitPlayer],
+        EventKind::ProjectileHit => &[Location, HitPlayer, Projectile, HitEntity],
         EventKind::MobSpawn => &[Entity, Location, Reason],
-        EventKind::EntityClick | EventKind::EntityAttack | EventKind::EntityAnyClick => &[Entity],
+        EventKind::EntityAttack => &[Entity, HitEntity, Attacker],
+        EventKind::EntityClick | EventKind::EntityAnyClick => &[Entity],
         EventKind::GamemodeChange => &[OldMode, NewMode],
         EventKind::Craft => &[Recipe, Item],
         EventKind::LevelChange => &[OldLevel, NewLevel],
@@ -226,6 +234,8 @@ pub fn filter_ok(k: EventKind, what: &str) -> bool {
             EventKind::Drop | EventKind::PickUp | EventKind::Consume | EventKind::Craft
         ),
         "mode" => k == EventKind::GamemodeChange,
+        // A condition made by `event_forms`.
+        "guard" => true,
         "prefix" => k == EventKind::WorldVehicles(crate::events_world_vehicles::ExtEvent::PlaceholderRequest),
         "command" => k == EventKind::Mv(crate::events_movement::MvEvent::Command),
         "tabcmd" => k == EventKind::Mv(crate::events_movement::MvEvent::TabComplete),
@@ -284,6 +294,9 @@ pub fn parse_val(allowed: u16, first: &str, rest: &[Tok]) -> Option<(EventVal, u
             (EventVal::Item, 0)
         }
         "event-entity" => (EventVal::Entity, 0),
+        "event-projectile" | "projectile" => (EventVal::Projectile, 0),
+        "victim" | "event-victim" | "event-hit-entity" => (EventVal::HitEntity, 0),
+        "attacker" => (EventVal::Attacker, 0),
         "event-location" => (EventVal::Location, 0),
         "event-recipe" => (EventVal::Recipe, 0),
         "recipe" if w(0, "id") => (EventVal::Recipe, 1),
@@ -389,6 +402,9 @@ pub fn eval(v: EventVal, ctx: &EventCtx) -> Value {
         EventVal::OldLevel => num(x.old_level),
         EventVal::NewLevel => num(x.new_level),
         EventVal::Recipe => text(&x.recipe),
+        EventVal::Projectile => x.projectile.clone().unwrap_or(Value::None),
+        EventVal::Attacker => ctx.player.clone().map(Value::Player).unwrap_or(Value::None),
+        EventVal::HitEntity => x.hit_entity.clone().unwrap_or(Value::None),
         EventVal::HitPlayer => x.hit_player.clone().map(Value::Player).unwrap_or(Value::None),
     }
 }

@@ -43,7 +43,7 @@ suppress type hints:
 - `filter` keeps elements where every condition holds. `input` is the element, `input index` its index. Conditions are single lines.
 - `spawn ...:` spawns, then runs the body; `event-entity` is the new entity.
 - `suppress type hints:` just runs its body.
-- `shoot ...:` is refused with an error: Pumpkin cannot launch projectiles from plugins.
+- `shoot ...:` shoots, then runs the body; `event-entity` is the projectile.
 
 ## Structures
 

@@ -1,6 +1,7 @@
 //! Carve core: a small Skript-like language. No game dependencies; the
 //! game is reached only through the [`Host`] trait.
 
+pub mod acts;
 pub mod addons;
 pub mod admin;
 pub mod affixes;
@@ -41,6 +42,7 @@ pub mod entity_names;
 pub mod equip_values;
 pub mod error;
 pub mod error_feed;
+pub mod event_forms;
 pub mod events_blocks_players;
 pub mod events_game;
 pub mod events_items;

@@ -1,0 +1,21 @@
+# Nothing of an item may be lost on its way through a script.
+
+command /kmove:
+    trigger:
+        set slot 4 of player's inventory to player's tool
+        set slot 6 of player's inventory to slot 5 of player's inventory
+        set {_i} to slot 5 of player's inventory
+        give player {_i}
+        set {kept} to slot 5 of player's inventory
+        send "K:moved|"
+
+command /kheld:
+    trigger:
+        set lore of player's tool to "one"
+        add 1 to max durability of player's tool
+        send "K:lore|"
+
+command /kvar:
+    trigger:
+        set slot 7 of player's inventory to {kept}
+        send "K:var|"

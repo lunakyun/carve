@@ -36,13 +36,11 @@ impl WasmHost<'_> {
                             Value::Obj(Box::new(Obj::Potion(PotionVal {
                                 effect: enum_name(&format!("{:?}", e.effect_type)),
                                 amplifier: e.amplifier,
-                                ticks: if e.duration as i32 == -1 {
-                                    INFINITE
-                                } else {
-                                    e.duration
-                                },
+                                // The host turns -1, infinite, into 0.
+                                ticks: if e.duration == 0 { INFINITE } else { e.duration },
                                 ambient: e.ambient,
                                 particles: e.show_particles,
+                                icon: e.show_icon,
                             })))
                         })
                         .collect(),
@@ -62,7 +60,7 @@ impl WasmHost<'_> {
                     amplifier: e.amplifier,
                     ambient: e.ambient,
                     show_particles: e.particles,
-                    show_icon: true,
+                    show_icon: e.icon,
                 };
                 pumpkin_plugin_api::deferred::defer(move || async move {
                     if let Some(pl) = pl {

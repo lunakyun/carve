@@ -1,0 +1,112 @@
+# Events with a type in the header, and the ones a test never made happen.
+
+command /worldtime:
+    trigger:
+        set time of world "world" to 12:59
+        send "T:set|"
+
+command /nethertime:
+    trigger:
+        set time of world "minecraft:the_nether" to 12:59
+        send "T:set|"
+
+at 13:00:
+    send "at-main|" to all players
+
+at 13:00 in world "minecraft:the_nether":
+    send "at-nether %event-world%|" to all players
+
+at 13:00 in world "world" and world "minecraft:the_end":
+    send "at-both %event-world%|" to all players
+
+on player turning around:
+    if {turns} is set:
+        send "turn %yaw of player%|" to player
+
+on player move or turn around:
+    if {turns} is set:
+        send "either|" to player
+
+command /turns:
+    trigger:
+        set {turns} to true
+        send "turns-on|"
+
+command /turnsoff:
+    trigger:
+        delete {turns}
+        send "turns-off|"
+
+on dispense of a diamond:
+    send "disp-diamond %x of event-location%|" to all players
+
+on dispensing:
+    send "disp-any %event-item%|" to all players
+
+on piglin bartering:
+    send "barter %event-item% %size of barter drops%|" to all players
+
+on portal creation:
+    send "portal %event-text% %x of event-location%|" to all players
+
+on player shooting projectile:
+    send "bow-player %event-item%|" to all players
+
+on skeleton shooting bow:
+    send "bow-skeleton|" to all players
+
+on projectile launch:
+    if projectile is an arrow:
+        send "shoot %shooter% arrow|" to all players
+
+on projectile hit:
+    if event-projectile is an arrow:
+        send "hit-arrow|" to all players
+    if victim is a cow:
+        send "hit-cow|" to all players
+
+on projectile collide:
+    send "collide %type of event-projectile% %type of event-hit-entity%|" to all players
+
+on player picking up an arrow:
+    send "pickup %type of event-projectile%|" to player
+
+on leaves decaying:
+    send "decay %type of event-block% %y of event-location%|" to all players
+
+on eating a golden apple:
+    send "eat-gold|" to player
+
+on player eating of an apple or bread:
+    send "eat-plain|" to player
+
+on zombie breaking a wooden door:
+    send "door %type of event-entity%|" to all players
+
+on craft of oak planks:
+    send "craft-planks %event-item%|" to player
+
+on craft of a stick:
+    send "craft-stick|" to player
+
+on player picking a gold block:
+    send "pick-gold %type of event-block%|" to player
+
+on player picking a stone or a dirt:
+    send "pick-stone|" to player
+
+on player pick any sheep:
+    send "pick-sheep|" to player
+
+on attempting to attack a cow:
+    send "attempt %attacker% %type of victim%|" to player
+    cancel event
+
+on player leash of a cow:
+    send "leash-cow|" to player
+
+on leash of a sheep:
+    send "leash-sheep|" to player
+
+on bucket catching of an axolotl:
+    send "bucket %type of event-entity%|" to player

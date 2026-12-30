@@ -113,10 +113,8 @@ fn item(id: &str) -> Value {
 
 /// An entity: the player when it is one, else its numeric entity id.
 fn ent(st: &mut State, host: &mut WasmHost<'_>, id: i32) -> Value {
-    match st.player_by_entity(host, id) {
-        Some(p) => Value::Player(p),
-        None => Value::Num(f64::from(id)),
-    }
+    // An id the server does not know any more stays a number.
+    super::events_step_jump::ent(st, host, id)
 }
 
 fn ent_opt(st: &mut State, host: &mut WasmHost<'_>, id: Option<i32>) -> Value {
@@ -267,7 +265,16 @@ ext!(
             Value::Player(p) => Some(p.clone()),
             _ => None,
         };
-        (p, vec![e, Value::Text(d.weapon_name.clone()), num(d.force)])
+        (
+            p,
+            vec![
+                e,
+                Value::Text(d.weapon_name.clone()),
+                num(d.force),
+                super::events_step_jump::shot(&d.weapon_name),
+                super::ev_item(&d.weapon_name),
+            ],
+        )
     }
 );
 

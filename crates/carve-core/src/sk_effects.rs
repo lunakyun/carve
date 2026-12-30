@@ -145,7 +145,7 @@ fn broadcast(t: &[Tok], env: &Env) -> Option<Vec<Effect>> {
 
 /// `play [raw] sound "x" ...` with the volume, pitch, place and listeners in
 /// any order.
-fn sound(t: &[Tok], env: &Env) -> Option<Effect> {
+pub(crate) fn sound(t: &[Tok], env: &Env) -> Option<Effect> {
     let mut i = 1;
     for filler in ["the", "raw", "a"] {
         if lit(t, i, filler) {
@@ -158,16 +158,34 @@ fn sound(t: &[Tok], env: &Env) -> Option<Effect> {
     let body = t.get(i + 1..)?;
     let marks = top(
         body,
-        &["to", "for", "at", "with", "and", "volume", "pitch", "from"],
+        &["to", "for", "at", "on", "with", "and", "volume", "pitch", "from"],
     );
-    let first = *marks.first()?;
-    let name = expr(body.get(..first)?, env).filter(|e| Ty::Text.accepts(e.ty(env)))?;
+    // The `and` of `sounds "a" and "b"` is not one.
+    let first = marks.iter().copied().find(|m| {
+        !lit(body, *m, "and")
+            || ["at", "with", "volume", "pitch"]
+                .iter()
+                .any(|w| lit(body, m + 1, w))
+    })?;
+    let said = body.get(..first)?;
+    let sound = match crate::list_literals::split_items(said, env) {
+        Some(all) => all,
+        None => vec![expr(said, env)?],
+    };
+    if !sound
+        .iter()
+        .all(|e| Ty::Text.accepts(e.ty(env)) || e.ty(env) == Ty::List)
+    {
+        return None;
+    }
     let mut out = PlaySound {
-        sound: name,
+        sound,
         volume: None,
         pitch: None,
         to: None,
         at: None,
+        category: "master",
+        seed: None,
     };
     let mut k = first;
     while k < body.len() {
@@ -186,7 +204,7 @@ fn sound(t: &[Tok], env: &Env) -> Option<Effect> {
             1
         } else if t.is_lit("to") || t.is_lit("for") {
             2
-        } else if t.is_lit("at") || t.is_lit("from") {
+        } else if t.is_lit("at") || t.is_lit("on") || t.is_lit("from") {
             3
         } else {
             return None;
@@ -207,7 +225,7 @@ fn sound(t: &[Tok], env: &Env) -> Option<Effect> {
         let fits = match kind {
             0 | 1 => Ty::Number.accepts(value.ty(env)),
             2 => matches!(value.ty(env), Ty::Player | Ty::Object | Ty::List),
-            _ => matches!(value.ty(env), Ty::Location | Ty::Player | Ty::Object),
+            _ => matches!(value.ty(env), Ty::Location | Ty::Player | Ty::Object | Ty::List),
         };
         if !fits || slot.replace(value).is_some() {
             return None;

@@ -1,0 +1,111 @@
+# Equipment, riders, cures, taming, sounds, shots and books.
+
+command /aequip:
+    trigger:
+        equip player with diamond helmet named "&aHat" and iron boots
+        spawn a zombie at location(3.5, 150, 3.5)
+        set {z} to last spawned entity
+        wait 10 ticks
+        equip {z} with golden chestplate and leather leggings
+        wait 5 ticks
+        send "e:%name of player's helmet%|%player's boots%|%{z}'s chestplate%|%{z}'s leggings%|"
+        unequip golden chestplate and diamond boots from {z}
+        unequip iron boots from player
+        wait 5 ticks
+        send "e1:%{z}'s chestplate%|%{z}'s leggings%|%player's boots%|"
+        unequip player's armor
+        unequip {z}'s equipment
+        wait 5 ticks
+        send "e2:%player's helmet%|%{z}'s leggings%|"
+        remove entity {z}
+
+command /aride:
+    trigger:
+        make player ride a saddled pig
+        set {p} to last spawned entity
+        wait 10 ticks
+        send "r:%type of vehicle of player%|%saddle of {p}%|"
+        eject passengers of {p}
+        wait 10 ticks
+        if player is not riding:
+            send "r1:off|"
+        remove entity {p}
+
+command /azombify:
+    trigger:
+        spawn a villager at location(3.5, 150, 3.5)
+        set {_v} to last spawned entity
+        wait 10 ticks
+        set villager profession of {_v} to librarian
+        set villager experience of {_v} to 20
+        set name of {_v} to "Bob"
+        wait 5 ticks
+        zombify {_v}
+        send "v:%type of {_v}%|"
+        wait 1 second
+        unzombify {_v} in 2 seconds
+        wait 1 second
+        send "v1:%size of all zombie villagers%|%size of all villagers%|"
+        wait 2 seconds
+        loop all villagers:
+            send "v2:%villager profession of loop-value%|%name of loop-value%|"
+            remove entity loop-value
+
+command /atame:
+    trigger:
+        spawn a horse at location(3.5, 150, 3.5)
+        wait 10 ticks
+        tame last spawned entity
+        send "t:ok|"
+
+command /atame2:
+    trigger:
+        spawn a parrot at location(3.5, 150, 3.5)
+        wait 5 ticks
+        tame last spawned entity
+        spawn a llama at location(5.5, 150, 3.5)
+        wait 5 ticks
+        tame last spawned entity
+        send "t2:ok|"
+
+command /auntame:
+    trigger:
+        untame nearest horse to player
+        send "t1:ok|"
+
+command /asound:
+    trigger:
+        play sound "block.note_block.pling" in jukebox category with volume 0.5 at player's location
+        play sound "block.note_block.bell" with seed 5 to player
+        spawn a cow at location(3.5, 150, 3.5)
+        set {_c} to last spawned entity
+        wait 10 ticks
+        play sound "entity.cow.ambient" from the neutral category on {_c} for player
+        remove entity {_c}
+
+command /ashoot:
+    trigger:
+        spawn a zombie at location(0.5, 150, 4)
+        set {target} to last spawned entity
+        wait 10 ticks
+        shoot an arrow at speed 2
+        wait 1 second
+        send "s:%last attacker of {target}%|%health of {target}%|"
+        remove entity {target}
+        shoot a snowball from player at speed 1 upwards:
+            send "s1:%type of event-entity%|"
+            wait 1 tick
+            if y velocity of event-entity > 0.3:
+                send "s2:up|"
+
+on damage of zombie:
+    if attacker is a player:
+        send "s0:%attacker%|" to all players
+
+command /abook:
+    trigger:
+        set {_b} to player's tool
+        clear player's inventory
+        wait 5 ticks
+        open book {_b} to player
+        send "b:%{_b}%|"

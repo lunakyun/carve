@@ -868,6 +868,9 @@ fn trigger_heads(head: &str) -> Option<Vec<String>> {
         Some(t) => (t, " in real time"),
         None => (rest, ""),
     };
+    if times.contains(" in ") {
+        return None;
+    }
     let times: Vec<&str> = times.split(" and ").collect();
     ((main || times.len() > 1) && times.len() <= MAX_TARGETS)
         .then(|| times.iter().map(|t| format!("at {}{real}", t.trim())).collect())

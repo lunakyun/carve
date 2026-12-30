@@ -147,5 +147,4 @@ send "%fall distance of attacker%" to player
 
 Special state of new mobs: the plugin API has none for copper golem
 weathering, a rolled up armadillo, an active creaking or a happy ghast
-harness. `shoot wind charge from player` has no owner, so `attacker` is the
-wind charge. A wind charge thrown by hand has the player as `attacker`.
+harness.

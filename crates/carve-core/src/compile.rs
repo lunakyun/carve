@@ -120,7 +120,7 @@ impl EventKind {
         }
     }
 
-    fn parse(s: &str) -> Option<Self> {
+    pub(crate) fn parse(s: &str) -> Option<Self> {
         Some(match s {
             "join" | "player join" | "login" => EventKind::Join,
             "quit" | "leave" | "disconnect" | "player quit" => EventKind::Quit,
@@ -548,11 +548,13 @@ pub enum Effect {
 /// `play sound`, boxed to keep [`Effect`] small.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PlaySound {
-    pub sound: Expr,
+    pub sound: Vec<Expr>,
     pub volume: Option<Expr>,
     pub pitch: Option<Expr>,
     pub to: Option<Expr>,
     pub at: Option<Expr>,
+    pub category: &'static str,
+    pub seed: Option<Expr>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -3035,18 +3037,22 @@ fn build_effect(kind: EffKind, mut c: Vec<Option<Capture>>) -> Option<Effect> {
         }
         EffKind::ConsoleCommand => Effect::ConsoleCommand(take_expr(c, 0)?),
         EffKind::PlaySound => Effect::PlaySound(Box::new(PlaySound {
-            sound: take_expr(c, 0)?,
+            sound: vec![take_expr(c, 0)?],
             volume: take_expr(c, 1),
             pitch: take_expr(c, 2),
             to: take_expr(c, 3),
             at: take_expr(c, 4),
+            category: "master",
+            seed: None,
         })),
         EffKind::PlaySoundAtTo => Effect::PlaySound(Box::new(PlaySound {
-            sound: take_expr(c, 0)?,
+            sound: vec![take_expr(c, 0)?],
             volume: take_expr(c, 1),
             pitch: take_expr(c, 2),
             at: take_expr(c, 3),
             to: take_expr(c, 4),
+            category: "master",
+            seed: None,
         })),
         EffKind::StopSound => Effect::StopSound(Some(take_expr(c, 0)?), take_expr(c, 1)),
         EffKind::StopAllSounds => Effect::StopSound(None, take_expr(c, 0)),
@@ -3688,6 +3694,11 @@ pub(crate) fn compile_triggers(
                 }
             };
             prio = p;
+            let (form, form_guard) = match crate::event_forms::normalize(ev) {
+                Some((name, guard)) => (name, guard),
+                None => (ev.to_string(), None),
+            };
+            let ev = form.as_str();
             // `on tab complete of "/home"`: the command is a filter.
             let tab_of = ["tab complete of ", "tab completion of ", "tab complete for "]
                 .iter()
@@ -3700,6 +3711,7 @@ pub(crate) fn compile_triggers(
             let (ev, step_filter) = crate::events_step_jump::split_step_on(ev);
             let (ev, mut filters) = split_click_filters(ev);
             filters.extend(step_filter);
+            filters.extend(form_guard.map(|g| ("guard", g)));
             filters.extend(ev_filter);
             filters.extend(ph_prefix.map(|p| ("prefix", p)));
             filters.extend(tab_of.map(|c| ("tabcmd", c)));
@@ -3811,7 +3823,10 @@ pub(crate) fn compile_triggers(
             };
             (TriggerKind::Event(k), &top.children, env, false)
         } else if let Some(rest) = lower.strip_prefix("at ") {
-            let Some(t) = crate::events_blocks_players::parse_at_time(rest.trim().trim_end_matches(':'))
+            let head = top.head().trim_end_matches(':');
+            let worlds = head.get(3..).and_then(crate::event_forms::at_worlds);
+            let time = worlds.as_ref().map_or(rest, |(t, _)| *t).to_ascii_lowercase();
+            let Some(t) = crate::events_blocks_players::parse_at_time(time.trim().trim_end_matches(':'))
             else {
                 errors.push(ScriptError::new(
                     file,
@@ -3823,10 +3838,17 @@ pub(crate) fn compile_triggers(
             let env = Env {
                 trigger_name: format!("'at {}'", rest.trim().trim_end_matches(':')),
                 no_player: true,
+                ev_fields: crate::events_blocks_players::ExtEvent::At(t).fields(),
                 ..Env::default()
             };
+            let any = worlds.is_some();
+            click_filters.extend(worlds.map(|(_, g)| ("guard", g)));
             (
-                TriggerKind::Event(EventKind::Ext(crate::events_blocks_players::ExtEvent::At(t))),
+                TriggerKind::Event(EventKind::Ext(if any {
+                    crate::events_blocks_players::ExtEvent::AtIn(t)
+                } else {
+                    crate::events_blocks_players::ExtEvent::At(t)
+                })),
                 &top.children,
                 env,
                 false,
@@ -4043,6 +4065,19 @@ pub(crate) fn compile_triggers(
                 if let Some(cond) = cond.filter(|_| header_ok) {
                     let at = cx.emit(Instr::JumpIfNot(cond, usize::MAX), top.num);
                     guards.push(at);
+                }
+                continue;
+            }
+            if what == "guard" {
+                match lex(&text).ok().and_then(|t| cx.parse_cond(&t)) {
+                    Some(cond) => {
+                        let at = cx.emit(Instr::JumpIfNot(cond, usize::MAX), top.num);
+                        guards.push(at);
+                    }
+                    None => {
+                        cx.err(top.num, format!("can't understand this event header: '{text}'"));
+                        header_ok = false;
+                    }
                 }
                 continue;
             }

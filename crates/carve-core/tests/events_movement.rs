@@ -94,7 +94,8 @@ fn aliases() {
     assert_eq!(MvEvent::parse("player move"), Some(MvEvent::Move));
     assert_eq!(MvEvent::parse("swap hands"), Some(MvEvent::SwapHands));
     assert_eq!(MvEvent::parse("first login"), Some(MvEvent::FirstJoin));
-    assert_eq!(MvEvent::parse("rotate"), None);
+    assert_eq!(MvEvent::parse("rotate"), Some(MvEvent::Rotate));
+    assert_eq!(MvEvent::parse("spin"), None);
 }
 
 #[test]

@@ -22,6 +22,7 @@ macro_rules! global {
     };
 }
 
+mod acts;
 mod events_world_vehicles;
 mod finish;
 
@@ -113,6 +114,7 @@ mod live;
 mod parsing_loot_components;
 mod plugins;
 mod potions_particles_queues;
+mod power;
 mod pvault;
 mod quaternions_protocol;
 use live::Listeners;
@@ -161,7 +163,8 @@ struct State {
     /// Tick at which an addon's new syntax is compiled in.
     addon_reload_at: Option<u64>,
     /// World time of the previous tick, for `at <time>:` triggers.
-    at_prev: Option<i64>,
+    /// The clock of each world at the last tick, by name.
+    at_prev: std::collections::HashMap<String, i64>,
 }
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
@@ -3754,6 +3757,9 @@ fn listen_all(ctx: &Listeners, engine: &Engine, data_dir: &str) {
         engine
             .table()
             .has_event(EventKind::Mv(carve_core::events_movement::MvEvent::Move))
+            || engine
+                .table()
+                .has_event(EventKind::Mv(carve_core::events_movement::MvEvent::MoveOrRotate))
             || carve_core::expr_player_state::idle_used(),
     );
     for r in [
@@ -3864,16 +3870,16 @@ fn tick_at_time(server: &Server, st: &mut State, host: &mut WasmHost) {
     if !st.engine.table().has_at() {
         return;
     }
-    let Some(w) = server.get_all_worlds().into_iter().next() else {
-        return;
-    };
-    let cur = (w.get_time_of_day() % 24000) as i64;
-    if let Some(prev) = st.at_prev.replace(cur) {
-        let mut th = TickHost {
-            inner: host,
-            hs: &mut st.hs,
-        };
-        st.engine.fire_at_time(prev, cur, &mut th);
+    for (i, w) in server.get_all_worlds().into_iter().enumerate() {
+        let name = world_name(&w);
+        let cur = (w.get_time_of_day() % 24000) as i64;
+        if let Some(prev) = st.at_prev.insert(name.clone(), cur) {
+            let mut th = TickHost {
+                inner: host,
+                hs: &mut st.hs,
+            };
+            st.engine.fire_at_time(&name, i == 0, prev, cur, &mut th);
+        }
     }
 }
 
@@ -4208,6 +4214,7 @@ fn tick(server: Server) {
             st.engine.tick(now, &mut th);
         }
         tick_at_time(&server, st, host);
+        events_movement::poll_turns(&server, st, host);
         events_step_jump::tick(&server, st, host, now);
         parity::tick(&server, st, host, now);
         modern::tick(st, host, now);
@@ -4508,7 +4515,7 @@ impl Plugin for Carve {
             *g = Some(State {
                 config,
                 addon_reload_at: None,
-                at_prev: None,
+                at_prev: std::collections::HashMap::new(),
                 engine,
                 hs: HostState {
                     tick: 0,

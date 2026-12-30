@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 253 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 259 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -779,6 +779,20 @@ on join:
 
 Since **unreleased** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
 
+## Cure a zombie villager {#cure-zombie-villager}
+
+```carve
+unzombify %entities% [in %timespan%]
+```
+
+Starts the cure of the game. The villager keeps its name and job.
+
+```carve
+unzombify last spawned entity in 30 seconds
+```
+
+Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+
 ## Cure poison {#cure_poison}
 
 ```carve
@@ -1000,6 +1014,20 @@ eject disc from targeted block of player
 ```
 
 Since **unreleased** · Guide: [jukebox](../syntax/jukebox.md)
+
+## Eject passengers {#eject-passengers}
+
+```carve
+eject [all] passengers of %entities%
+```
+
+Makes everything that rides an entity get off.
+
+```carve
+eject passengers of last spawned entity
+```
+
+Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Enable, disable and reload script {#script_switch}
 
@@ -2562,6 +2590,20 @@ Makes a player ride another player.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
 
+## Ride a new entity {#ride-new}
+
+```carve
+make %entities% ride [a|an] [saddled] <entity type>
+```
+
+Spawns the entity where the rider stands and puts the rider on it.
+
+```carve
+make player ride a saddled pig
+```
+
+Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+
 ## Ride and dismount any entity {#ride_any}
 
 ```carve
@@ -3120,6 +3162,21 @@ shoot an arrow from player at speed 2:
 
 Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
+## Shoot with a direction {#shoot-direction}
+
+```carve
+shoot <projectile> [from %entities/locations%] [at speed %number%] [<direction>]
+make %entities% shoot <projectile> [at speed %number%] [<direction>]
+```
+
+Shoots from the event entity or the player when `from` is left out. The shooter owns the projectile.
+
+```carve
+shoot an arrow from player at speed 2 upwards
+```
+
+Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+
 ## show %object% at %object% {#show_object_at_object}
 
 ```carve
@@ -3191,6 +3248,20 @@ sort {_n::*}
 ```
 
 Since **unreleased** · Guide: [list-ops](../syntax/list-ops.md)
+
+## Sound with a category, seed or entity {#sound-category}
+
+```carve
+play sound[s] %texts% [with seed %number%] [(in|from) [the] <category> category] [with volume %number%] [with pitch %number%] [(at|on) %location/entity%] [(to|for) %players%]
+```
+
+Plays sounds in a volume category. A seed always picks the same variant. On an entity the sound follows it.
+
+```carve
+play sound "block.note_block.pling" in jukebox category to player
+```
+
+Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Spawn {#spawn_named}
 
@@ -3576,6 +3647,21 @@ unban "Alex"
 ```
 
 Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+
+## Unequip {#unequip}
+
+```carve
+unequip %items% [from %entities%]
+unequip %entities%'s (armor|equipment)
+```
+
+Takes worn items off players and mobs. With items only the pieces of that type come off.
+
+```carve
+unequip diamond helmet from player
+```
+
+Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Update block {#update_block}
 

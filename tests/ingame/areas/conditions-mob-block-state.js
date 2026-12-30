@@ -126,7 +126,7 @@ t.run(async () => {
   m = await blk(bx, by, bz, 'minecraft:oak_stairs')
   t.check('stairs: passable is false, solid', !has(m, 'pass'), m || 'no message')
   m = await blk(bx, by, bz, 'minecraft:chest')
-  t.check('an ordinary chest is not lootable', !has(m, 'loot') && m !== null, m || 'no message')
+  t.check('a chest is lootable', has(m, 'loot'), m || 'no message')
   srv.console(`setblock ${bx} ${by} ${bz} minecraft:chest`)
   await sleep(400)
   srv.console(`data merge block ${bx} ${by} ${bz} {LootTable:"minecraft:chests/simple_dungeon"}`)

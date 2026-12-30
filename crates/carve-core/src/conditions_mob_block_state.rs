@@ -672,6 +672,9 @@ fn riding_type(toks: &[Tok], env: &Env) -> Option<Cond> {
         Some(t) if t.is_lit("a") || t.is_lit("an") || t.is_lit("the") => &rest[1..],
         _ => rest,
     };
+    // `a saddled pig`: the vehicle wears a saddle too.
+    let saddled = rest.first().is_some_and(|t| t.is_lit("saddled"));
+    let rest = rest.get(usize::from(saddled)..)?;
     let kind = crate::entities::kind_words(rest)?;
     let is_at = toks
         .iter()
@@ -682,12 +685,25 @@ fn riding_type(toks: &[Tok], env: &Env) -> Option<Cond> {
         negate = !negate;
     }
     let subject = crate::expr::parse_expr(toks.get(..is_at)?, env).ok()?;
-    Some(Cond::MobBlockState(Box::new(MobBlockCond {
+    let on_kind = Cond::MobBlockState(Box::new(MobBlockCond {
         kind: Kind::RidingType,
         negate,
         a: Some(subject),
         b: Some(Expr::Text(vec![crate::expr::Part::Lit(kind.to_string())])),
-    })))
+    }));
+    if !saddled {
+        return Some(on_kind);
+    }
+    let mut saddle = crate::lexer::lex("saddle of vehicle of").ok()?;
+    saddle.extend_from_slice(toks.get(..is_at)?);
+    let saddle = crate::expr::parse_expr(&saddle, env).ok()?;
+    let item = crate::expr::parse_expr(&crate::lexer::lex("saddle").ok()?, env).ok()?;
+    use crate::compile::CmpOp;
+    Some(if negate {
+        Cond::Any(vec![on_kind, Cond::Cmp(saddle, CmpOp::Ne, item)])
+    } else {
+        Cond::All(vec![on_kind, Cond::Cmp(saddle, CmpOp::Eq, item)])
+    })
 }
 
 // ---------------------------------------------------------------- helpers
@@ -761,6 +777,82 @@ pub fn in_chunk(x: f64, z: f64, cx: i32, cz: i32) -> bool {
 /// Vectors are normalized when their length is 1 (Bukkit's tolerance).
 pub fn is_normalized(x: f64, y: f64, z: f64) -> bool {
     (x * x + y * y + z * z - 1.0).abs() < 1e-6
+}
+
+/// Blocks that can hold a loot table, besides shulker boxes.
+const LOOT_BLOCKS: &[&str] = &[
+    "chest",
+    "trapped_chest",
+    "barrel",
+    "dispenser",
+    "dropper",
+    "hopper",
+    "crafter",
+    "decorated_pot",
+    "suspicious_sand",
+    "suspicious_gravel",
+];
+
+/// Entities that are neither a mob nor a container.
+const NO_LOOT: &[&str] = &[
+    "area_effect_cloud",
+    "armor_stand",
+    "arrow",
+    "block_display",
+    "breeze_wind_charge",
+    "command_block_minecart",
+    "cushion",
+    "dragon_fireball",
+    "egg",
+    "end_crystal",
+    "ender_pearl",
+    "evoker_fangs",
+    "experience_bottle",
+    "experience_orb",
+    "eye_of_ender",
+    "falling_block",
+    "fireball",
+    "firework_rocket",
+    "fishing_bobber",
+    "frostbite",
+    "furnace_minecart",
+    "glow_item_frame",
+    "ice_ball",
+    "interaction",
+    "item",
+    "item_display",
+    "item_frame",
+    "leash_knot",
+    "lightning_bolt",
+    "lingering_potion",
+    "llama_spit",
+    "mannequin",
+    "marker",
+    "minecart",
+    "ominous_item_spawner",
+    "painting",
+    "player",
+    "shulker_bullet",
+    "small_fireball",
+    "snowball",
+    "spawner_minecart",
+    "spectral_arrow",
+    "splash_potion",
+    "text_display",
+    "tnt",
+    "tnt_minecart",
+    "trident",
+    "wind_charge",
+    "wither_skull",
+];
+
+/// Mobs, and boats and minecarts with a chest or hopper.
+fn loot_entity(kind: &str) -> bool {
+    let boat = kind.ends_with("_boat") || kind.ends_with("_raft");
+    if boat {
+        return kind.contains("chest");
+    }
+    crate::entities::kind_of(kind).is_some() && !NO_LOOT.contains(&kind)
 }
 
 /// Every value of a subject must pass; a value the game cannot answer for
@@ -889,12 +981,11 @@ impl Engine {
                 _ => None,
             }),
             Kind::Infinite => match (&a, b.as_ref()) {
-                (Value::Obj(o), _) => match &**o {
-                    crate::potions_particles_queues::Obj::Potion(p) => {
-                        Some(p.ticks == crate::potions_particles_queues::INFINITE)
-                    }
-                    _ => None,
-                },
+                (Value::Obj(_) | Value::List(_) | Value::Timespan { .. }, None) => all(&a, |v| match v {
+                    Value::Timespan { millis } => Some(*millis >= crate::expr_item_world_facts::ETERNITY_MS),
+                    v => crate::potions_particles_queues::potion(v)
+                        .map(|p| p.ticks == crate::potions_particles_queues::INFINITE),
+                }),
                 // `player's speed effect is infinite`: the player first, then the effect.
                 (who, Some(eff)) => {
                     let p = online(who, &mut ex.seen, host);
@@ -998,8 +1089,9 @@ fn check_one(kind: Kind, v: &Value, host: &mut dyn Host) -> Option<bool> {
         Kind::Occluding => block_check(Bk::Occluding, v, host),
         Kind::Powered | Kind::IndirectPowered => block_check(Bk::Powered, v, host),
         Kind::Lootable => match v {
-            Value::Location { .. } => block_check(Bk::Lootable, v, host),
-            _ => ent(Ck::Lootable),
+            Value::Location { .. } => block_id_at(v, host)
+                .map(|id| LOOT_BLOCKS.contains(&id.as_str()) || id.ends_with("shulker_box")),
+            v => entity_kind(v).map(|k| loot_entity(&k)),
         },
         Kind::Persistent => match v {
             Value::Location { .. } => block_check(Bk::Persistent, v, host),
