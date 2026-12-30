@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 243 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 245 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1242,6 +1242,23 @@ force [the] respawn of %player%
 Respawns a dead player without them clicking the button.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
+
+## Format a slot {#format-slot}
+
+```carve
+(format|make) [a] [gui] slot %number% of %player% with %item% [to close [then] [run [%effect%]]]
+(format|make) [a] [gui] slot %number% of %player% with %item% [to run [function] %function%] [with ("right"|"left") click]
+(format|make) [a] [gui] slot %number% of %player% with %item% to be (stealable|unstealable)
+```
+
+Makes a button in the chest a player has open.
+
+```carve
+open chest with 1 row named "Kit" to player
+format slot 0 of player with diamond to close then run [send "Picked" to player]
+```
+
+Since **unreleased** · Guide: [gui](../syntax/gui.md)
 
 ## Freeze time {#freeze_time}
 
@@ -2979,6 +2996,22 @@ set velocity of player to vector(0, 1, 0)
 ```
 
 Since **unreleased** · Guide: [entities](../syntax/entities.md)
+
+## Several targets in one line {#several-targets}
+
+```carve
+set %variables% to %object%
+add %object% to %variables%
+remove %object% from %variables%
+```
+
+Changes several variables at once.
+
+```carve
+set {_a}, {_b} and {_c} to 0
+```
+
+Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
 
 ## Shear and unshear {#shear}
 

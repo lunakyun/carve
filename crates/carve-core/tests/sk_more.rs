@@ -100,7 +100,11 @@ impl Host for Mock {
 fn load(src: &str) -> Engine {
     let mut e = Engine::default();
     let (_, errs) = e.load(&[("t.carve".into(), src.into())]);
-    let errs: Vec<String> = errs.iter().filter(|e| !e.warning).map(ToString::to_string).collect();
+    let errs: Vec<String> = errs
+        .iter()
+        .filter(|e| !e.warning)
+        .map(ToString::to_string)
+        .collect();
     assert!(errs.is_empty(), "{}", errs.join("\n"));
     e
 }
@@ -125,7 +129,9 @@ fn bad(line: &str) -> bool {
 
 #[test]
 fn several_variables_at_once() {
-    let out = texts("set {_a}, {_b} and {_c} to 5\nremove 1 from {_a} and {_b}\nsend \"%{_a}% %{_b}% %{_c}%\" to player");
+    let out = texts(
+        "set {_a}, {_b} and {_c} to 5\nremove 1 from {_a} and {_b}\nsend \"%{_a}% %{_b}% %{_c}%\" to player",
+    );
     assert_eq!(out, ["4 4 5"]);
     assert!(bad("set {_a} and banana to 5"));
 }
@@ -146,7 +152,9 @@ fn other_words_for_effects() {
     assert_eq!(texts("set action bar of player to \"b\""), ["b"]);
     assert_eq!(texts("broadcast \"a \" + name of player"), ["a Steve"]);
     load("on join:\n    wait for 2 ticks\n    wait a tick\n    make server execute command \"say x\"\n");
-    load("command /x <player>:\n    trigger:\n        make arg 1 invincible\n        damage player's tool by 3\n");
+    load(
+        "command /x <player>:\n    trigger:\n        make arg 1 invincible\n        damage player's tool by 3\n",
+    );
     assert!(bad("wait for banana"));
     assert!(bad("damage banana by 3"));
 }
@@ -174,7 +182,9 @@ fn an_empty_if_keeps_its_else() {
 
 #[test]
 fn trigger_lines() {
-    let e = load("every second in \"world\":\n    stop\nat 6:00 and 21:00 in real time:\n    stop\non player eat:\n    stop\n");
+    let e = load(
+        "every second in \"world\":\n    stop\nat 6:00 and 21:00 in real time:\n    stop\non player eat:\n    stop\n",
+    );
     assert!(e.table().has_event(EventKind::Consume));
     assert!(compile_file("b.carve", "every second in \"nether\":\n    stop\n").is_err());
 }
@@ -221,13 +231,20 @@ fn format_slot_without_a_chest_is_a_runtime_error() {
     let mut h = Mock::default();
     let mut e = load("on join:\n    format slot 1 of player with stone\n");
     e.fire(EventKind::Join, EventCtx::player(steve()), &mut h);
-    assert!(h.errors.iter().any(|e| e.contains("no chest open")), "{:?}", h.errors);
+    assert!(
+        h.errors.iter().any(|e| e.contains("no chest open")),
+        "{:?}",
+        h.errors
+    );
 }
 
 #[test]
 fn items_leave_the_player_a_variable_holds() {
     let mut h = Mock::default();
-    join("set {_p} to player\nremove 3 wheat from {_p}\nset {_i} to player's inventory\nremove 2 sugar from {_i}", &mut h);
+    join(
+        "set {_p} to player\nremove 3 wheat from {_p}\nset {_i} to player's inventory\nremove 2 sugar from {_i}",
+        &mut h,
+    );
     assert_eq!(h.removed, [("wheat".to_string(), 3), ("sugar".to_string(), 2)]);
 }
 
@@ -238,8 +255,14 @@ fn a_players_potion_particles_stay_hidden() {
         let (_, errs) = e.load(&[("t.carve".into(), format!("on join:\n    {line}\n"))]);
         errs.len()
     };
-    assert_eq!(warnings("apply potion of speed 2 without particles to player for 60 seconds"), 0);
+    assert_eq!(
+        warnings("apply potion of speed 2 without particles to player for 60 seconds"),
+        0
+    );
     assert_eq!(warnings("apply speed 2 without any particles to player"), 0);
-    assert_eq!(warnings("apply speed 2 without particles to the last spawned zombie"), 0);
+    assert_eq!(
+        warnings("apply speed 2 without particles to the last spawned zombie"),
+        0
+    );
     assert_eq!(warnings("apply banana without particles to player"), 1);
 }

@@ -71,6 +71,23 @@ function show(g: gui, items: objects):
 A function call like `show(gui, {_items::*})` changes what the player sees
 right away.
 
+## Buttons in an open chest
+
+`format slot` puts an item into the chest a player already has open and says
+what a click on it does.
+
+```applescript
+open chest with 1 row named "Kit" to player
+format slot 0 of player with diamond to be unstealable
+format slot 1 of player with emerald to close then run [make player execute command "/kit"]
+format slot 2 of player with stone to run function reward(player) with "right" click
+format slot 3 of player with dirt to be stealable
+```
+
+A formatted slot can't be taken unless it says `to be stealable`. `to close`
+closes the chest before the rest runs. Local variables of the line are
+available when the button is clicked. Formatting ends when the chest closes.
+
 ## Values in click code
 
 | Value | Gives |

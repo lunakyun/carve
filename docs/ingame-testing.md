@@ -94,6 +94,7 @@ Checks per area (2026-11-15):
 | config | 25830 | 8 | 0 |
 | reload-live | 25880 | 23 | 0 |
 | essentials | 25890 | 47 | 0 |
+| scripts-more | 25900 | 15 | 0 |
 | plugins | 25930 | 29 | 1 |
 | `run.js` | 25565 | 68 | 0 |
 | **all** | | **1442** | **9** |

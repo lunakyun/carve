@@ -1092,7 +1092,11 @@ impl Engine {
             return all.iter().any(|s| !s.removable);
         };
         let (code, pc, locals) = s.click;
-        let gui = c.menu.as_ref().map(|m| m.0).filter(|id| self.guis.map.contains_key(id));
+        let gui = c
+            .menu
+            .as_ref()
+            .map(|m| m.0)
+            .filter(|id| self.guis.map.contains_key(id));
         if s.close {
             host.close_inventory(&p);
         }

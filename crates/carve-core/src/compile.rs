@@ -3868,7 +3868,9 @@ pub(crate) fn compile_triggers(
                     def.players_only = match v.as_str() {
                         "players" | "player" => Some(true),
                         "console" => Some(false),
-                        "players and console" | "console and players" | "player and console"
+                        "players and console"
+                        | "console and players"
+                        | "player and console"
                         | "console and player" => None,
                         _ => {
                             errors.push(ScriptError::new(

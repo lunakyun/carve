@@ -9747,6 +9747,34 @@ send \"%{q}%\"",
         "The title of an inventory, a GUI or the menu a player has open.",
         "send \"%name of player's inventory%\" to player",
     ),
+    doc(
+        Cat::Effect,
+        "format-slot",
+        "Format a slot",
+        NEXT,
+        "syntax/gui",
+        &[
+            "(format|make) [a] [gui] slot %number% of %player% with %item% [to close [then] [run [%effect%]]]",
+            "(format|make) [a] [gui] slot %number% of %player% with %item% [to run [function] %function%] [with (\"right\"|\"left\") click]",
+            "(format|make) [a] [gui] slot %number% of %player% with %item% to be (stealable|unstealable)",
+        ],
+        "Makes a button in the chest a player has open.",
+        "open chest with 1 row named \"Kit\" to player\nformat slot 0 of player with diamond to close then run [send \"Picked\" to player]",
+    ),
+    doc(
+        Cat::Effect,
+        "several-targets",
+        "Several targets in one line",
+        NEXT,
+        "syntax/skript-wordings",
+        &[
+            "set %variables% to %object%",
+            "add %object% to %variables%",
+            "remove %object% from %variables%",
+        ],
+        "Changes several variables at once.",
+        "set {_a}, {_b} and {_c} to 0",
+    ),
 ];
 
 /// `on join:` wrapper for examples that are only effect lines.

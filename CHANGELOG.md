@@ -15,6 +15,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   (`prefixes:` in config.sk); SimpleHolograms holograms; PumpkinSkins
   skins; PumboAuth `is logged in`. `plugin "x" is loaded` works like
   `is enabled`.
+- More of the lines public Skript scripts use: `format slot` buttons in an
+  open chest; several variables in one `set`, `add` or `remove`; effects on a
+  list of players or arguments; `wait for`, `send message`, `radians`,
+  potions `without particles`, items removed from a variable's player,
+  `is in {list::*}`, `enough space for`, and more trigger lines
+  (`on player eat`, `every ... in "world"`, `at ... in real time`).
 
 ### Changed
 
@@ -22,6 +28,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   `using <tool>`. Use `set block at x to air` to remove a block without drops.
 
 ### Fixed
+
+- An empty `if` directly followed by `else` no longer stops the script.
 
 - `set chat format to` reached nobody when the chat came from a Java player
   (Pumpkin gives no recipient list, which means everyone).

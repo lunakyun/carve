@@ -7,11 +7,11 @@ use std::borrow::Cow;
 
 use crate::blocks::Line;
 use crate::compile::{Cond, Cx, Effect, Instr, LoopSrc};
-use crate::list_ops::ListSrc;
+use crate::expr::{BinOp, Env, Expr, LoopKind, P, Ty, parse_expr};
 use crate::gui::GuiFx;
-use crate::expr::{BinOp, Env, Expr, P, LoopKind, Ty, parse_expr};
 use crate::inventories::InvEff;
 use crate::lexer::Tok;
+use crate::list_ops::ListSrc;
 
 /// Longest line that is tried in another way.
 const MAX_TOKS: usize = 160;
@@ -250,7 +250,11 @@ fn each_target(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
     }
     let mark = cx.mark();
     for v in vars {
-        let line = join(&[t.get(..start).unwrap_or_default(), &[v], t.get(i..).unwrap_or_default()]);
+        let line = join(&[
+            t.get(..start).unwrap_or_default(),
+            &[v],
+            t.get(i..).unwrap_or_default(),
+        ]);
         cx.effect_line(num, "", line);
     }
     cx.keep_if_ok(mark)
@@ -284,8 +288,27 @@ fn take_items(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
 
 /// Verbs whose effect on a list is the effect on each of its values.
 const EACH: &[&str] = &[
-    "apply", "clear", "close", "damage", "draw", "extinguish", "feed", "give", "heal", "hide", "ignite",
-    "kick", "kill", "open", "play", "push", "reveal", "send", "show", "strike", "teleport",
+    "apply",
+    "clear",
+    "close",
+    "damage",
+    "draw",
+    "extinguish",
+    "feed",
+    "give",
+    "heal",
+    "hide",
+    "ignite",
+    "kick",
+    "kill",
+    "open",
+    "play",
+    "push",
+    "reveal",
+    "send",
+    "show",
+    "strike",
+    "teleport",
 ];
 
 /// `hide player from all players`, `give {_items::*} to player`: the effect
@@ -299,7 +322,8 @@ fn each_value(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
         return false;
     }
     let players = |i: usize| {
-        (lit(t, i, "all") && lit(t, i + 1, "players")) || (lit(t, i, "players") && any(t, i + 1, &["in", "where"]))
+        (lit(t, i, "all") && lit(t, i + 1, "players"))
+            || (lit(t, i, "players") && any(t, i + 1, &["in", "where"]))
     };
     let mut found = None;
     for i in 1..t.len() {
@@ -308,7 +332,12 @@ fn each_value(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
         // `set` only changes a property of players or several slots, never a
         // variable.
         let slots = set && lit(t, i, "integers") && i > 0 && lit(t, i - 1, "(");
-        let start = slots || players(i) || (!set && (argument || lit(t, i, "all") || matches!(t.get(i), Some(Tok::Var(v)) if v.ends_with("::*"))));
+        let start = slots
+            || players(i)
+            || (!set
+                && (argument
+                    || lit(t, i, "all")
+                    || matches!(t.get(i), Some(Tok::Var(v)) if v.ends_with("::*"))));
         if !start {
             continue;
         }
@@ -394,10 +423,16 @@ fn format_slot(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
     let mut line = t.to_vec();
     let mut kept = Vec::new();
     for (k, tok) in line.iter_mut().enumerate().skip(with) {
-        let now = is_loop_word(tok) || matches!(tok, Tok::Word(w) if w.to_ascii_lowercase().starts_with("arg-"));
+        let now =
+            is_loop_word(tok) || matches!(tok, Tok::Word(w) if w.to_ascii_lowercase().starts_with("arg-"));
         if now {
             let var = Tok::Var(format!("_carve_format{k}"));
-            kept.push(join(&[&words("set"), &[var.clone()], &words("to"), &[tok.clone()]]));
+            kept.push(join(&[
+                &words("set"),
+                &[var.clone()],
+                &words("to"),
+                &[tok.clone()],
+            ]));
             *tok = var;
         }
     }
@@ -555,7 +590,13 @@ fn click_item(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
     if !click || !t.iter().any(|x| x.is_lit("event-item")) {
         return None;
     }
-    let tool = |x: &Tok| if x.is_lit("event-item") { word("tool") } else { x.clone() };
+    let tool = |x: &Tok| {
+        if x.is_lit("event-item") {
+            word("tool")
+        } else {
+            x.clone()
+        }
+    };
     Some(t.iter().map(tool).collect())
 }
 
@@ -636,7 +677,9 @@ fn places(t: &[Tok], env: &Env) -> Option<Vec<Tok>> {
         }
         if x.is_lit("head") && lit(t, i + 1, "of") && i > 0 && lit(t, i - 1, "with") {
             out.push(word("skull"));
-        } else if x.is_lit("event-block") && i > 0 && any(t, i - 1, &["above", "below", "under", "infront", "behind", "of"])
+        } else if x.is_lit("event-block")
+            && i > 0
+            && any(t, i - 1, &["above", "below", "under", "infront", "behind", "of"])
             && i > 1
             && (matches!(t.get(i - 2), Some(Tok::Num(_))) || any(t, i - 2, &["block", "location", "infront"]))
         {
@@ -662,9 +705,8 @@ fn recipe(t: &[Tok]) -> Option<Vec<Tok>> {
     if !lit(t, recipe + 1, "for") {
         return None;
     }
-    let with = (recipe + 2..t.len()).find(|i| {
-        lit(t, *i, "with") && lit(t, i + 1, "id") && matches!(t.get(i + 2), Some(Tok::Str(_)))
-    })?;
+    let with = (recipe + 2..t.len())
+        .find(|i| lit(t, *i, "with") && lit(t, i + 1, "id") && matches!(t.get(i + 2), Some(Tok::Str(_))))?;
     let mut out = join(&[
         &words("register"),
         t.get(start..=recipe)?,
@@ -717,7 +759,10 @@ pub(crate) fn effect(cx: &mut Cx, num: usize, toks: &[Tok]) -> bool {
             return true;
         }
     }
-    format_slot(cx, num, toks) || each_target(cx, num, toks) || take_items(cx, num, toks) || each_value(cx, num, toks)
+    format_slot(cx, num, toks)
+        || each_target(cx, num, toks)
+        || take_items(cx, num, toks)
+        || each_value(cx, num, toks)
 }
 
 /// `x is in {list::*}`, `executor is not a op`: a condition in other words.
@@ -762,7 +807,11 @@ pub(crate) fn condition(cx: &Cx, t: &[Tok]) -> Option<Cond> {
             } else {
                 any(t, verb.wrapping_sub(1), &["doesn't", "don't"]).then(|| verb - 1)
             };
-            let can = if negated.is_some() { "can't hold" } else { "can hold" };
+            let can = if negated.is_some() {
+                "can't hold"
+            } else {
+                "can hold"
+            };
             let line = join(&[t.get(..negated.unwrap_or(verb))?, &words(can), t.get(f + 1..)?]);
             return cx.parse_cond(&line);
         }
@@ -823,7 +872,10 @@ fn trigger_heads(head: &str) -> Option<Vec<String>> {
 /// The triggers of a file with such lines rewritten; one with several times is
 /// one trigger for each.
 pub(crate) fn triggers(tree: &[Line]) -> Cow<'_, [Line]> {
-    if tree.iter().all(|l| !l.opens_block() || trigger_heads(l.head()).is_none()) {
+    if tree
+        .iter()
+        .all(|l| !l.opens_block() || trigger_heads(l.head()).is_none())
+    {
         return Cow::Borrowed(tree);
     }
     let mut out = Vec::new();

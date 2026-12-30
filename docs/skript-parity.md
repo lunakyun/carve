@@ -71,7 +71,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 
 ## Events (186)
 
-- 🟡 At Time — `at 18:00:`, `at 6pm:`, `at noon:`; first world only, no `in world`
+- 🟡 At Time — `at 18:00:`, `at 6pm:`, `at noon:`; first world only: `in "world"` is accepted, other worlds are refused; `at 6:00 and 21:00 in real time` makes one trigger each
 - ⛔ On Anvil Damage — Pumpkin 0.3.1 has no anvil damage event: using an anvil wears it in `AnvilBlock::damage` (called from `entity/player.rs`) without asking plugins; only `prepare-anvil` exists
 - 🟡 On Anvil Prepare — `event-text` (rename), `event-number` (cost); no result item, can't cancel
 - ✅ On AoE Cloud Effect — `on aoe cloud effect` with `event-entity` and `event-affected-entities`; checked in game

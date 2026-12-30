@@ -11,8 +11,8 @@ use crate::compile::{Cond, Effect};
 use crate::engine::{Engine, Exec};
 use crate::expr::{Env, Expr, Ty, parse_expr};
 use crate::host::Host;
-use crate::value::PlayerRef;
 use crate::lexer::Tok;
+use crate::value::PlayerRef;
 use crate::value::Value;
 
 /// What the clicked inventory slot held, for `on inventory click`.
