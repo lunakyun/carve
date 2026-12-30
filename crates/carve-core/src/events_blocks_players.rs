@@ -42,6 +42,8 @@ pub enum ExtEvent {
     ElytraBoost,
     /// The events of `recheck`, seen in the packets.
     StopUsing,
+    /// Pick block key: 0 anything, 1 a block, 2 an entity.
+    PickItem(u8),
     Stonecutting,
     UnknownCommand,
     EndermanEnrage,
@@ -91,6 +93,7 @@ impl ExtEvent {
             ExtEvent::EggThrow => "egg throw",
             ExtEvent::ElytraBoost => "elytra boost",
             ExtEvent::StopUsing => "stop using item",
+            ExtEvent::PickItem(_) => "player pick item",
             ExtEvent::Stonecutting => "stonecutting",
             ExtEvent::UnknownCommand => "unknown command",
             ExtEvent::EndermanEnrage => "enderman enrage",
@@ -148,6 +151,7 @@ impl ExtEvent {
             | "player end using item"
             | "player end item use" => ExtEvent::StopUsing,
             "stonecutting" => ExtEvent::Stonecutting,
+            _ if pick_kind(s).is_some() => ExtEvent::PickItem(pick_kind(s)?),
             "unknown command"
             | "unknown command execution"
             | "non-existent command"
@@ -182,6 +186,7 @@ impl ExtEvent {
                 | EggThrow
                 | ElytraBoost
                 | StopUsing
+                | PickItem(_)
                 | Stonecutting
                 | UnknownCommand
                 | EndermanEnrage
@@ -261,6 +266,7 @@ impl ExtEvent {
             ],
             ElytraBoost => &[NUM],
             StopUsing => &[ITEM, ("event-timespan", Ty::Timespan)],
+            PickItem(_) => &[("event-block", Ty::Item), LOC, ("event-entity", Ty::Object)],
             Stonecutting => &[],
             UnknownCommand => &[TEXT],
             EndermanEnrage => &[("event-entity", Ty::Object)],
@@ -269,6 +275,19 @@ impl ExtEvent {
             Physics => &[LOC],
         }
     }
+}
+
+/// `[player] pick[ing] [of] [a|an|any] (item|block|entity)`.
+fn pick_kind(s: &str) -> Option<u8> {
+    let s = s.strip_prefix("player ").unwrap_or(s);
+    let mut s = s.strip_prefix("picking ").or_else(|| s.strip_prefix("pick "))?;
+    for word in ["of ", "an ", "any ", "a "] {
+        s = s.strip_prefix(word).unwrap_or(s);
+    }
+    ["item", "block", "entity"]
+        .iter()
+        .position(|k| *k == s)
+        .map(|i| i as u8)
 }
 
 /// Index and type of an `event-...` name in the fields of `ev`.

@@ -73,3 +73,17 @@ on send command list:
 
 on bed leave:
     send "z:left %y of player%|" to player
+
+on player picking a block:
+    send "pick:%picked block% %picked item%|" to player
+
+on player picking an entity:
+    send "pick:%picked entity%|" to player
+
+on player pick item:
+    if picked block is "bedrock":
+        cancel event
+
+command /stool:
+    trigger:
+        send "tool:%player's tool%|"

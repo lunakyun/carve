@@ -8,6 +8,7 @@ use crate::block_ops::BlockPos;
 use crate::compile::{Cond, Effect};
 use crate::conditions_mob_block_state::Q;
 use crate::engine::{Engine, Exec};
+use crate::events_blocks_players::ExtEvent;
 use crate::events_game::{Ev, Slot};
 use crate::events_world_vehicles::ExtEvent as WorldEv;
 use crate::expr::{Env, Expr, P, Ty, parse_expr};
@@ -496,13 +497,16 @@ impl P<'_> {
             ]
             .iter()
             .find_map(|(w, i)| take(w).map(|n| (expr(SrvExpr::Relative(*i)), n)))
-        } else if env.world_event == Some(WorldEv::EggThrow)
-            || env.ev_fields == crate::events_blocks_players::ExtEvent::EggThrow.fields()
-        {
+        } else if env.world_event == Some(WorldEv::EggThrow) || env.ev_fields == ExtEvent::EggThrow.fields() {
             ["thrown egg", "egg"]
                 .iter()
                 .find_map(|w| take(w))
                 .map(|n| (expr(SrvExpr::Egg), n))
+        } else if env.ev_fields == ExtEvent::PickItem(0).fields() {
+            ["picked block", "picked item", "picked entity"]
+                .iter()
+                .zip([0, 0, 2])
+                .find_map(|(w, i)| take(w).map(|n| (Expr::ExtVal(i), n)))
         } else if env.trigger_name == "'on send command list'" {
             COMMAND_LIST
                 .iter()

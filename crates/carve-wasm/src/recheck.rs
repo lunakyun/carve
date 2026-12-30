@@ -412,6 +412,12 @@ fn has(payload: &[u8], what: &str) -> bool {
 
 struct Packets;
 
+/// `on pick item` and the event of this `kind` of pick. True when either cancels.
+fn picked(st: &mut State, host: &mut WasmHost, kind: u8, player: PlayerRef, values: Vec<Value>) -> bool {
+    let any = fire(st, host, ExtEvent::PickItem(0), player.clone(), values.clone()).cancelled;
+    fire(st, host, ExtEvent::PickItem(kind), player, values).cancelled || any
+}
+
 /// Fire one of the events of this module for `player`.
 fn fire(
     st: &mut State,
@@ -464,6 +470,39 @@ impl EventHandler<PacketReceivedEvent> for Packets {
                     let values = vec![item, Value::Timespan { millis }];
                     fire(st, host, ExtEvent::StopUsing, player, values);
                 });
+            }
+            JavaIn::SPickItemFromBlock(p) => {
+                let (x, y, z) = p.pos;
+                let world = super::world_name(&data.player.get_world());
+                let player = player_ref(&data.player);
+                let cancelled = with_state(&server, None, |st, host| {
+                    let at = carve_core::block_ops::BlockPos {
+                        x,
+                        y,
+                        z,
+                        world: Some(world.clone()),
+                    };
+                    let block = host.block_type(&at).map_or(Value::None, |b| super::ev_item(&b));
+                    let place = Value::Location {
+                        x: f64::from(x),
+                        y: f64::from(y),
+                        z: f64::from(z),
+                        world: Some(world),
+                        rot: None,
+                        block: false,
+                    };
+                    picked(st, host, 1, player, vec![block, place, Value::None])
+                });
+                data.cancelled |= cancelled == Some(true);
+            }
+            JavaIn::SPickItemFromEntity(p) => {
+                let id = p.id;
+                let player = player_ref(&data.player);
+                let cancelled = with_state(&server, None, |st, host| {
+                    let entity = host.entity_by_id(id).map_or(Value::None, Value::Entity);
+                    picked(st, host, 2, player, vec![Value::None, Value::None, entity])
+                });
+                data.cancelled |= cancelled == Some(true);
             }
             JavaIn::SContainerButtonClick(_) if STONECUTTING.with(|s| s.borrow().contains(&id())) => {
                 let player = player_ref(&data.player);
@@ -565,11 +604,12 @@ impl EventHandler<EntityPickupItemEvent> for Pickup {
 }
 
 /// Events of this module that have a script.
-fn used(table: &carve_core::engine::ScriptTable) -> [bool; 3] {
+fn used(table: &carve_core::engine::ScriptTable) -> [bool; 4] {
     [
         ExtEvent::StopUsing,
         ExtEvent::Stonecutting,
         ExtEvent::UnknownCommand,
+        ExtEvent::PickItem(0),
     ]
     .map(|e| table.has_event(EventKind::Ext(e)))
 }
@@ -577,10 +617,14 @@ fn used(table: &carve_core::engine::ScriptTable) -> [bool; 3] {
 /// Listen for item pickups, and for packets when a script uses their events
 /// (every packet of a player passes them).
 pub(crate) fn register(context: &Listeners, table: &carve_core::engine::ScriptTable) {
-    let [stop, cut, unknown] = used(table);
+    let [stop, cut, unknown, any_pick] = used(table);
+    let pick = any_pick
+        || [1, 2]
+            .iter()
+            .any(|k| table.has_event(EventKind::Ext(ExtEvent::PickItem(*k))));
     let mut results =
         vec![context.register_event_handler::<EntityPickupItemEvent, _>(Pickup, EventPriority::Lowest, true)];
-    if stop || cut || unknown {
+    if stop || cut || unknown || pick {
         results.push(context.register_event_handler::<PacketReceivedEvent, _>(
             Packets,
             EventPriority::Low,

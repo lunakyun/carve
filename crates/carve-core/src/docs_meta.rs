@@ -10171,6 +10171,26 @@ send \"%{q}%\"",
         "Charges a creeper. Wither skulls can't be charged.",
         "make target entity charged",
     ),
+    doc(
+        Ev,
+        "player-pick-item",
+        "Player Pick Item",
+        NEXT,
+        "syntax/parity-server",
+        &["on [player] pick[ing] [of] [a|an|any] (item|block|entity)"],
+        "A player uses the pick block key. Has `player`, `picked block`, `event-location` or `picked entity`. Can be cancelled.",
+        "on player picking a block:\n    send \"%picked block%\" to player",
+    ),
+    doc(
+        Ex,
+        "picked-item",
+        "Picked Item/Block/Entity",
+        NEXT,
+        "syntax/parity-server",
+        &["[the] picked (item|block|entity)"],
+        "What the player picked in on player pick item. The item is the block's type; there is none for an entity.",
+        "send \"%picked block%\"",
+    ),
 ];
 
 /// `on join:` wrapper for examples that are only effect lines.

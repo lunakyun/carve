@@ -192,7 +192,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ On Player Deep Sleep — `on [player] deep sleep`: the player is still in bed 100 ticks after getting in; verified in-game
 - ✅ On Player GameMode Change
 - ✅ On Player Input — `on player input` — `event-text` is the input bits, `event-number` the same as a number (1 forward, 2 back, 4 left, 8 right, 16 jump, 32 sneak, 64 sprint)
-- ⛔ On Player Pick Item — Pumpkin has no pick item event
+- 🟡 On Player Pick Item — `on player pick item|block|entity`, cancellable, verified in-game; no type filter (`on picking a diamond block`) and no slot values
 - 🟡 On Player Pickup Arrow — `on player pickup arrow` (`player`, `event-entity` the arrow, can be cancelled) is wired to Pumpkin's real pickup event; not verified in-game (needs an arrow stuck in the ground)
 - 🟡 On Player Trade — `on player trade` with `event-item`: a click on the result slot of a merchant window; the trade itself and the villager are not known; not verified in-game
 - ✅ On Player World Change — `on world change`, `event-world`, `past event-world`; the nether and end are named `minecraft:the_nether` and `minecraft:the_end`
@@ -501,7 +501,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Is Conditional — `{_block} is conditional`, the command block's `conditional` property
 - ✅ Is Custom Name Visible
 - ⛔ Is Dancing — Pumpkin 0.3.1 `piglin.rs` `set_dancing` only writes tracked data; `mob-data` has no piglin, allay or parrot dance state and there is no entity NBT getter
-- ⛔ Is Eating — no eating or item-in-use state in the 0.3.1 plugin API (`mob-data` has no panda or horse, players have no active-item call)
+- ⛔ Is Eating — the plugin API has no item-in-use call; the use and release packets don't show when eating or drinking finishes
 - ✅ Is Edible — table built from Pumpkin's `items.json` (food or consumable component)
 - ✅ Is Empty — text, lists and unset values
 - ✅ Is Enchanted — `item is enchanted [with sharpness 5]`
@@ -514,7 +514,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Is Frozen — fully frozen at 140 freeze ticks
 - ✅ Is Fuel — table built from Pumpkin's `items.json` (fuel component)
 - ✅ Is Gliding
-- ⛔ Is Hand Raised — the 0.3.1 plugin API has `is-blocking` only; there is no item-in-use call
+- ⛔ Is Hand Raised — the plugin API has no item-in-use call; the use and release packets don't show when eating or drinking finishes (`is-blocking` only covers shields)
 - ✅ Is Holding — `player is holding diamond sword [in main hand|off hand]`, players and mobs, both hands
 - ⛔ Is In Love — `ageable-data.in-love-ticks` exists, but Pumpkin's host hard-codes it to 0, so it can never read true
 - ✅ Is in World
@@ -598,8 +598,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 ## Expressions (547)
 
 - ⛔ Absorbed blocks — needs a sponge event; Pumpkin has none
-- ⛔ Active Item — the plugin API cannot see the item being used
-- ⛔ Active Item Use Time — the plugin API cannot see item use time
+- ⛔ Active Item — the plugin API has no item-in-use call; the use and release packets don't show when eating or drinking finishes
+- ⛔ Active Item Use Time — the plugin API has no item-in-use call; the use and release packets don't show when eating or drinking finishes
 - 🟡 Affected Entities — `affected entities` in `on area cloud effect`, verified in-game; Pumpkin copies only `cancelled` back from the event, so the list can't be changed
 - 🟡 Age of Block/Entity — `age of <block>` and `max age of <block>` (from the block-state `age` property); `age of <entity>` with set/add/remove, checked in game. No max age of entities
 - ✅ All Banned Players/IPs — `all banned players`, `banned ips`
@@ -955,12 +955,12 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Particle with Speed/Extra Value
 - 🟡 Particles with Data — dust, dust transition, block, item and color particles; checked in game. Sculk charge, shriek, vibration and trail are not sent
 - 🟡 Passenger — `passengers of <player|entity>` is a list; read only, add passengers with the `ride` command (Carve has no add passenger effect yet)
-- ⛔ Pathfinding Target Entity — the mob API has `navigate-to-entity` but no getter for the navigator's current target, and Carve has no navigate effect to remember one from
-- ⛔ Pathfinding Target Location — Pumpkin 0.3.1 has no pathfinding event, and a mob only offers `navigate-to-position` and `is-navigating`, no target getter
+- ⛔ Pathfinding Target Entity — the mob API has no getter for where the navigator is heading, and Carve's `pathfind` effect does not remember its target
+- ⛔ Pathfinding Target Location — Pumpkin has no pathfinding event, and a mob has `navigate-to-pos` and `is-navigating` but no target getter
 - ✅ Percent of — `10% of 200`, `{_x}% of 3`, `25 percent of {_y}`
 - 🟡 Persistent Data Value — `persistent data value "key" of <player|world|item>`; saved with the variables file, not in the entity
 - ✅ Pi — `pi`
-- ⛔ Picked Item/Block/Entity — Pumpkin handles the pick-item packet but fires no plugin event for it (nothing in event.wit)
+- 🟡 Picked Item/Block/Entity — `picked block` and `picked entity` verified in-game; `picked item` is only the block's type, and is unset for an entity
 - ✅ Pickup Delay — `pickup delay of <dropped item>`, up to 255 ticks; checked in game
 - ✅ Ping ⭐ — `ping of player`
 - ✅ Plain Item — `plain <item>` drops the name, lore and enchantments and keeps the type and amount

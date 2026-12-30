@@ -37,6 +37,11 @@ t.run(async () => {
     await sleep(700)
     return got
   }
+  const varInt = (n) => {
+    const out = []
+    do { out.push((n & 0x7f) | (n > 127 ? 0x80 : 0)); n >>>= 7 } while (n)
+    return Buffer.from(out)
+  }
   const cmd = (c) => () => bot.command(c)
   // Packets the bot has no decoder for are not kept by it.
   const raw = []
@@ -135,6 +140,13 @@ t.run(async () => {
   bot.interact(pig)
   await sleep(1200)
   bot.interact(pig)
+  if (!await bot.waitText('u:unleashed|', { since, ms: 3000 })) {
+    // The first click can be lost while the lead is still arriving; try again.
+    await give('lead')
+    bot.interact(pig)
+    await sleep(1200)
+    bot.interact(pig)
+  }
   t.check('unleash reason in on unleash', !!await bot.waitText('u:unleashed|', { since, ms: 8000 }), texts(since).join(' | '))
   srv.console('kill @e[type=pig]')
   await give('egg')
@@ -173,4 +185,33 @@ t.run(async () => {
   const sent = texts(since).map((m) => /cl:(\d+)\|/.exec(m)).filter(Boolean).map((m) => Number(m[1])).pop()
   t.check('a command removed from the sent list does not reach the client',
     lists.length > 0 && lists[lists.length - 1] === sent - 1, `${lists} of ${sent}`)
+
+  // ---- the pick block key ----
+  srv.console(`deop ${NAME}`)
+  srv.console(`gamemode creative ${NAME}`)
+  srv.console(`tp ${NAME} 0.5 150 0.5`)
+  srv.console(`clear ${NAME}`)
+  srv.console('setblock 1 150 1 bedrock')
+  srv.console('setblock -1 150 1 stone')
+  await sleep(1500)
+  const position = (x, y, z) => {
+    const b = Buffer.alloc(8)
+    b.writeBigUInt64BE(BigInt.asUintN(64, (BigInt(x & 0x3ffffff) << 38n) | (BigInt(z & 0x3ffffff) << 12n) | BigInt(y & 0xfff)))
+    return b
+  }
+  const pick = (x, y, z) => () => bot.send('pick_item_from_block', position(x, y, z), [0])
+  await expect('the picked block and item', pick(-1, 150, 1), ['pick:stone stone|'])
+  await sleep(600)
+  await expect('the pick goes through', cmd('stool'), ['tool:stone|'])
+  srv.console(`clear ${NAME}`)
+  await sleep(600)
+  await expect('a pick that gets cancelled is still announced', pick(1, 150, 1), ['pick:bedrock bedrock|'])
+  await sleep(600)
+  since = Date.now()
+  bot.command('stool')
+  await sleep(1000)
+  const held = texts(since).find((m) => m.startsWith('tool:'))
+  t.check('a cancelled pick gives nothing', !!held && !held.includes('bedrock'), held || 'no reply')
+  const cow = await spawned('cow', () => srv.console('summon cow 1 150 2'))
+  await expect('the picked entity', () => bot.send('pick_item_from_entity', varInt(cow), [0]), ['pick:cow|'])
 })

@@ -1525,6 +1525,19 @@
     },
     {
       "category": "event",
+      "description": "",
+      "example": "",
+      "id": "on_player_pick_item",
+      "name": "on player pick item",
+      "page": "",
+      "patterns": [
+        "on player pick item"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "event",
       "description": "A block of named constants, used as `{@name}` anywhere in the same file.",
       "example": "options:\n    prefix: &8[&6Shop&8]&r\non join:\n    send \"{@prefix} Welcome\" to player",
       "id": "options",
@@ -1644,6 +1657,19 @@
       "page": "syntax/triggers",
       "patterns": [
         "on player input"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "event",
+      "description": "A player uses the pick block key. Has `player`, `picked block`, `event-location` or `picked entity`. Can be cancelled.",
+      "example": "on player picking a block:\n    send \"%picked block%\" to player",
+      "id": "player-pick-item",
+      "name": "Player Pick Item",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "on [player] pick[ing] [of] [a|an|any] (item|block|entity)"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -11139,6 +11165,19 @@
       "page": "syntax/block-state-lists",
       "patterns": [
         "[all] [the] persistent data (keys|tags) of %object%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "What the player picked in on player pick item. The item is the block's type; there is none for an entity.",
+      "example": "send \"%picked block%\"",
+      "id": "picked-item",
+      "name": "Picked Item/Block/Entity",
+      "page": "syntax/parity-server",
+      "patterns": [
+        "[the] picked (item|block|entity)"
       ],
       "since": "unreleased",
       "source": "hand"

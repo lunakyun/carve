@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 248 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 249 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -2493,6 +2493,20 @@ send "%persistent data keys of player%"
 ```
 
 Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
+
+## Picked Item/Block/Entity {#picked-item}
+
+```carve
+[the] picked (item|block|entity)
+```
+
+What the player picked in on player pick item. The item is the block's type; there is none for an entity.
+
+```carve
+send "%picked block%"
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Ping and IP {#ping}
 

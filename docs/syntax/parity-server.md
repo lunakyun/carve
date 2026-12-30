@@ -58,4 +58,5 @@ on send command list:
 | `breeding mother`, `breeding father` in `on entity breed` | the parents | the child is not there yet |
 | `thrown egg` in `on throwing of an egg` | the egg | |
 | `unleash reason` in `on unleash` | why | Pumpkin always says `unleashed` |
+| `on player pick item` / `block` / `entity` with `picked block`, `picked entity` | the pick block key; `cancel event` stops it | the picked item is the block's type |
 | `command list` in `on send command list` | what the client is told about | nothing can be added |

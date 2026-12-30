@@ -7,7 +7,7 @@ editLink: false
 
 # Events
 
-Events and other top-level lines: what starts a trigger. 183 entries. Search all of them on the [reference home](./index.md).
+Events and other top-level lines: what starts a trigger. 185 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1344,6 +1344,16 @@ _No description yet._
 
 Since **unreleased**
 
+## on player pick item {#on_player_pick_item}
+
+```carve
+on player pick item
+```
+
+_No description yet._
+
+Since **unreleased**
+
 ## Options {#options}
 
 ```carve
@@ -1469,6 +1479,21 @@ on player input
 A player presses or releases a movement key. Has `player`.
 
 Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+
+## Player Pick Item {#player-pick-item}
+
+```carve
+on [player] pick[ing] [of] [a|an|any] (item|block|entity)
+```
+
+A player uses the pick block key. Has `player`, `picked block`, `event-location` or `picked entity`. Can be cancelled.
+
+```carve
+on player picking a block:
+    send "%picked block%" to player
+```
+
+Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Player pickup arrow {#player_pickup_arrow}
 

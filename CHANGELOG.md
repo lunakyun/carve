@@ -31,7 +31,7 @@ custom items, vehicle damage and the `player_health` placeholder.
 
 - Drops of a block, scoreboard tags, display width and height, charged creepers,
   sleeping and waking players, chat completions, held input keys, breeding parents,
-  the thrown egg, the unleash reason and the sent command list.
+  the thrown egg, the unleash reason, the sent command list and `on player pick item`.
 - Block entity data: `banner patterns of` placed banners (also `1st banner
   pattern of`), `command block command of`, `target flower of` a beehive,
   `stored entity count of` it and `buried item of` suspicious sand and gravel.

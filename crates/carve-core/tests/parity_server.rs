@@ -341,5 +341,12 @@ fn event_values_parse_in_their_events_only() {
         ),
         0
     );
+    assert_eq!(
+        load("on player picking a block:\n    broadcast \"%picked block% %picked item%\""),
+        0
+    );
+    assert_eq!(load("on pick entity:\n    broadcast \"%the picked entity%\""), 0);
+    assert_eq!(load("on player pick item:\n    cancel event"), 0);
+    assert_ne!(load("on join:\n    broadcast \"%picked block%\""), 0);
     assert_ne!(load("on join:\n    broadcast \"%unleash reason%\""), 0);
 }
