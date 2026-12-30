@@ -31,6 +31,7 @@ t.run(async () => {
   let r = await run('sitems')
   t.check('an item in a variable is renamed and put in a slot', r.said.join() === 'si:Blade,si:7', r.said.join())
 
+  console.log(bot.packets.filter((p) => p.name === 'system_chat' && p.data.text.startsWith('dbg:')).map((p) => p.data.text))
   r = await run('sworld')
   t.check('coordinates, directions, metadata and inventory names', r.said.join('|') === 'si:y=72|si:block=gold block|si:meta=2|si:inv=Inventory', r.said.join('|'))
 

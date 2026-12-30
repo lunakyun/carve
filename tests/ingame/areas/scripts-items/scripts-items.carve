@@ -10,6 +10,7 @@ command /sitems:
         set {_s}'s custom model data to 7
         set slot 4 of player's inventory to {_s}
         wait 5 ticks
+        send "dbg:%name of {_s}%;%slot 4 of player's inventory%;%name of slot 4 of player's inventory%" to player
         send "si:%name of slot 4 of player's inventory%" to player
         send "si:%custom model data of slot 4 of player's inventory%" to player
 
