@@ -318,24 +318,31 @@ fn each_value(cx: &mut Cx, num: usize, t: &[Tok]) -> bool {
             continue;
         }
         let span = (i + 1..=t.len()).rev().find_map(|j| {
-            let e = typed(t.get(i..j)?, &cx.env, &[Ty::List])?;
-            Some((i, j, e))
+            let part = t.get(i..j)?;
+            // `all players where [...]` is read as a `loop` reads it.
+            let src = if matches!(part, [a, p] if a.is_lit("all") && p.is_lit("players")) {
+                LoopSrc::Players
+            } else if crate::list_ops::looks_like_list_op(part, &cx.env) {
+                LoopSrc::Items(crate::list_ops::parse_src_all(part, &cx.env, true).ok()?)
+            } else {
+                match typed(part, &cx.env, &[Ty::List])? {
+                    Expr::Var(v) => LoopSrc::List(v),
+                    e => LoopSrc::Items(ListSrc::One(e)),
+                }
+            };
+            Some((i, j, src))
         });
         if span.is_some() {
             found = span;
             break;
         }
     }
-    let Some((i, j, list)) = found else {
+    let Some((i, j, src)) = found else {
         return false;
     };
     if set && matches!(t.get(1), Some(Tok::Var(_))) {
         return false;
     }
-    let src = match list {
-        Expr::Var(v) => LoopSrc::List(v),
-        e => LoopSrc::Items(ListSrc::One(e)),
-    };
     let line = join(&[
         t.get(..i).unwrap_or_default(),
         &words("loop-value"),

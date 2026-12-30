@@ -11,6 +11,7 @@ use crate::compile::{Cond, Effect};
 use crate::engine::{Engine, Exec};
 use crate::expr::{Env, Expr, Ty, parse_expr};
 use crate::host::Host;
+use crate::value::PlayerRef;
 use crate::lexer::Tok;
 use crate::value::Value;
 
@@ -386,7 +387,7 @@ impl Engine {
                 let who = match self.eval(who, ex, host)? {
                     Value::Inventory(i) if i.window.as_ref().is_some_and(|w| w.is_player()) => i
                         .viewer
-                        .and_then(|u| crate::engine::online(&Value::Text(u), &mut ex.seen, host)),
+                        .and_then(|uuid| host.resolve_player(&uuid).map(|name| PlayerRef { uuid, name })),
                     _ => self.player(who, ex, host)?,
                 };
                 if let (Some((id, count)), Some(p)) = (item_of(value)?, who) {
