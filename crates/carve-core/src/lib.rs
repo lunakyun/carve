@@ -105,6 +105,7 @@ pub mod text_case_substring;
 pub mod text_join_split;
 pub mod time_dates;
 pub mod timespans;
+pub mod uuid_vars;
 pub mod value;
 pub mod vars;
 pub mod weather_time;

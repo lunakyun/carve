@@ -600,6 +600,11 @@ pub(crate) fn online(
             uuid: p.uuid.clone(),
             name: name.to_string(),
         }),
+        // A UUID as text (a `loop-index` with UUIDs in variable names).
+        Value::Text(id) if crate::uuid_vars::is_uuid(id) => resolve(seen, id, host).map(|name| PlayerRef {
+            uuid: id.clone(),
+            name: name.to_string(),
+        }),
         Value::Text(name) => host.find_player(name),
         _ => None,
     }
@@ -662,6 +667,8 @@ pub struct Engine {
     pub bounds: crate::skbee_bound::Bounds,
     /// The built-in economy (`economy`), saved with the variables.
     pub balances: crate::economy::Balances,
+    /// The `use player UUIDs in variable names` setting.
+    pub uuid_names: bool,
     /// Sidebar boards by player uuid (not saved).
     pub(crate) boards: crate::skbee_scoreboard_teams::Boards,
     /// The dialog open for each player (see `dialogs`).
@@ -801,6 +808,7 @@ impl Engine {
             timings: None,
             bounds: crate::skbee_bound::Bounds::default(),
             balances: crate::economy::Balances::default(),
+            uuid_names: false,
             boards: Default::default(),
             guis: Default::default(),
             bedrock_warned: Default::default(),
@@ -832,6 +840,7 @@ impl Engine {
     pub fn apply_config(&mut self, config: &crate::config::Config) {
         self.set_economy_mode(config.economy);
         self.feed.enabled = config.errors_to_ops;
+        self.uuid_names = config.uuid_names;
         crate::value::set_display(config.number_accuracy, &config.date_format);
     }
 
@@ -981,6 +990,11 @@ impl Engine {
         for p in players {
             self.remember_player(p);
         }
+    }
+
+    /// Everyone who joined, with their last name.
+    pub fn known_players(&self) -> &[PlayerRef] {
+        &self.known_players
     }
 
     /// How often scripts were loaded. A new number means a new table.
@@ -2157,11 +2171,56 @@ impl Engine {
             Key::Static(k) => Ok(Cow::Borrowed(k)),
             Key::Dynamic(parts) => {
                 let mut s = String::new();
-                crate::value::exact_text(|| self.write_parts(parts, ex, host, &mut s))?;
+                crate::value::exact_text(|| self.write_key_parts(parts, ex, host, &mut s))?;
                 s.make_ascii_lowercase();
                 Ok(Cow::Owned(s))
             }
         }
+    }
+
+    /// The parts of a variable name. A block is written as its place, and a
+    /// player as their UUID when the setting says so.
+    fn write_key_parts(
+        &mut self,
+        parts: &[Part],
+        ex: &mut Exec,
+        host: &mut dyn Host,
+        out: &mut String,
+    ) -> Result<(), String> {
+        for p in parts {
+            match p {
+                Part::Lit(l) => out.push_str(l),
+                Part::Expr(Expr::Player) if self.uuid_names => match &ex.ctx.player {
+                    Some(p) => out.push_str(&p.uuid),
+                    None => out.push_str("<none>"),
+                },
+                Part::Expr(Expr::Var(v)) if v.list => {
+                    let mut items = self.list_items(v, ex, host)?;
+                    if self.uuid_names {
+                        for (_, item) in &mut items {
+                            if let Value::Player(p) = item {
+                                *item = Value::Text(p.uuid.clone());
+                            }
+                        }
+                    }
+                    join_list(&items, out);
+                }
+                Part::Expr(e) => {
+                    let v = self.eval(e, ex, host)?;
+                    match &v {
+                        Value::Player(p) if self.uuid_names => out.push_str(&p.uuid),
+                        v => v.push_to(out),
+                    }
+                }
+            }
+            if out.len() > MAX_TEXT_BYTES {
+                return Err(format!("this text is longer than {MAX_TEXT_BYTES} characters"));
+            }
+        }
+        if out.len() > 4096 {
+            self.charge(out.len() / 64)?;
+        }
+        Ok(())
     }
 
     fn write_parts(

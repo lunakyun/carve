@@ -19,6 +19,7 @@ players and from the server console. Every reply starts with `[Carve]`.
 | `/carve vars get <name>` | `carve:vars` | One variable, with its type. |
 | `/carve vars set <name> <value>` | `carve:vars` | Set a global variable. Saved like any other change. |
 | `/carve vars delete <name>` | `carve:vars` | Delete a variable, or a whole list with `name::*`. |
+| `/carve uuids [confirm]` | `carve:vars` | Move variables saved under player names to UUIDs, after a backup. Without `confirm` it only counts. See [Variables](./variables#moving-old-variables). |
 | `/carve run <effect>` | `carve:run` | Runs one line of Carve now, as you. Good for testing. |
 | `/carve timings [on\|off\|reset]` | `carve:admin` | Measures how long triggers take. `/carve timings` shows the top 10. |
 
@@ -194,6 +195,10 @@ number accuracy: 4
 # How dates show without 'formatted as'. Java-style letters, such as
 # dd/MM/yyyy HH:mm, or default for yyyy-MM-dd HH:mm:ss.
 date format: default
+
+# %player% inside a variable name writes the player's UUID instead of the
+# name. Old variables are not renamed by themselves: see /carve uuids.
+use player UUIDs in variable names: false
 ```
 
 - `send errors to ops`: online players with `carve:admin` also get script

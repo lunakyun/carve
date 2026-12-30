@@ -195,10 +195,7 @@ impl T {
             .map(|(n, s)| (n.clone(), s.clone()))
             .collect();
         engine.load(&enabled);
-        T {
-            engine,
-            store,
-        }
+        T { engine, store }
     }
 
     fn lines(&mut self, args: &str) -> Vec<String> {

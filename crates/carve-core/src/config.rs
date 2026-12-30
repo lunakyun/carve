@@ -30,6 +30,10 @@ number accuracy: 4
 # How dates show without 'formatted as'. Java-style letters, such as
 # dd/MM/yyyy HH:mm, or default for yyyy-MM-dd HH:mm:ss.
 date format: default
+
+# %player% inside a variable name writes the player's UUID instead of the
+# name. Old variables are not renamed by themselves: see /carve uuids.
+use player UUIDs in variable names: false
 ";
 
 use crate::pvault::EcoMode;
@@ -45,6 +49,7 @@ pub struct Config {
     pub errors_to_ops: bool,
     pub number_accuracy: u8,
     pub date_format: String,
+    pub uuid_names: bool,
 }
 
 impl Default for Config {
@@ -57,6 +62,7 @@ impl Default for Config {
             errors_to_ops: true,
             number_accuracy: DEFAULT_ACCURACY,
             date_format: DEFAULT_FORMAT.into(),
+            uuid_names: false,
         }
     }
 }
@@ -110,6 +116,10 @@ impl Config {
                 },
                 "send errors to ops" => match flag {
                     Some(b) => c.errors_to_ops = b,
+                    None => bad("use true or false"),
+                },
+                "use player uuids in variable names" => match flag {
+                    Some(b) => c.uuid_names = b,
                     None => bad("use true or false"),
                 },
                 "number accuracy" => match value.parse::<u8>() {

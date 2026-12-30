@@ -2529,6 +2529,18 @@ impl Host for TickHost<'_, '_> {
         }
     }
 
+    fn backup_store(&mut self) -> Result<(String, usize), String> {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_millis());
+        let name = format!("{}.backup-{now}", store::FILE);
+        let path = BACKUP_DIR.lock().map_err(|_| "busy")?.clone();
+        let path = std::path::Path::new(&path).join(&name);
+        store::with(|s| s.backup(&path))
+            .ok_or("carve.redb is not open")?
+            .map(|n| (name, n))
+    }
+
     fn effects_pending(&mut self) -> bool {
         // Commands a script queued also run after it; the next line waits for them.
         pumpkin_plugin_api::deferred::has_deferred() || !self.inner.deferred.is_empty()
@@ -2544,6 +2556,9 @@ impl State {
         format!("{}/{SCRIPTS_DIR}", self.data_dir)
     }
 }
+
+/// The data folder, where `backup_store` writes its copy.
+static BACKUP_DIR: Mutex<String> = Mutex::new(String::new());
 
 /// The error the last store write gave, so a failure that repeats every tick is logged once.
 static STORE_ERROR: Mutex<String> = Mutex::new(String::new());
@@ -3885,6 +3900,10 @@ impl CommandHandler for AdminCommand {
                 // The old scripts see `on unload` before they are replaced.
                 events_step_jump::fire_unload_here(st, host, false);
             }
+            if self.sub == "uuids" {
+                // The backup copies what is saved, so save first.
+                persist_now(st);
+            }
             let mut store = DirStore(st.scripts_dir());
             let env = carve_core::admin::AdminEnv {
                 sender: recipient,
@@ -4065,6 +4084,9 @@ fn load_saved(data_dir: &str) -> Saved {
     let dir = std::path::Path::new(data_dir);
     let mut out = Saved::default();
     let mut seen = Vec::new();
+    if let Ok(mut d) = BACKUP_DIR.lock() {
+        data_dir.clone_into(&mut d);
+    }
     match store::Store::open(&dir.join(store::FILE)) {
         Err(e) => plog(
             ApiLevel::Error,

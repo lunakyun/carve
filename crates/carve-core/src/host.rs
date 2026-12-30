@@ -191,6 +191,13 @@ pub trait Host {
         None
     }
 
+    /// Save everything and write a copy of the saved state next to it, for
+    /// `/carve uuids confirm`. Gives the file's name and how many variables it
+    /// holds. The copy must be complete on disk when this returns `Ok`.
+    fn backup_store(&mut self) -> Result<(String, usize), String> {
+        Err("this server has no store to back up".into())
+    }
+
     /// Everyone the server has seen, for `loop all offline players`. The
     /// default is the players online now.
     fn offline_players(&mut self) -> Vec<PlayerRef> {

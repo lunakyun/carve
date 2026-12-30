@@ -28,6 +28,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- `use player UUIDs in variable names` in `config.sk` (off by default), and
+  `/carve uuids [confirm]` to move variables saved under player names, after a
+  backup of `carve.redb`.
+
 - `/carve reload` adds new commands at once, with aliases, permissions and tab
   completion. Events and conditions a script uses for the first time also work
   without a restart (`on move`, `on jump`, `player is pressing ...` and others).

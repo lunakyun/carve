@@ -26,7 +26,31 @@ A local variable starts empty every time the trigger runs. It is kept across a
   inserted as their name, so this is `{coins::steve}` for Steve.
 
 Because the player's name is used, a player who changes their name starts
-over with new variables.
+over with new variables. To use UUIDs instead, set this in `config.sk`:
+
+```
+use player UUIDs in variable names: true
+```
+
+Then `{coins::%player%}` is `{coins::<uuid>}` (`%offline player%` too), and
+`loop-index` of such a list is the UUID as text. It still works where a player
+is needed: `loop-index parsed as offline player`, or `name of loop-index` for
+an online player. `%name of player%` in a name stays the name.
+
+### Moving old variables
+
+Changing the setting renames nothing. `/carve uuids` shows what is saved under
+a player's name, and `/carve uuids confirm` moves it:
+
+- A whole part of a name (between `::`) that is the last name of a player who
+  joined is moved: `{home::steve}` and `{steve::money}`, not `{kit.steve}`.
+  Read the examples it shows: a list that happens to share a player's name
+  would move too.
+- A name two players had is left alone, and so is a variable whose UUID form
+  exists already.
+- A full copy of `carve.redb` is written next to it first
+  (`carve.redb.backup-<time>`). If that fails, nothing changes. To go back,
+  stop the server and rename the copy to `carve.redb`.
 
 ## Lists
 
