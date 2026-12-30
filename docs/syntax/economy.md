@@ -75,6 +75,8 @@ online-mode server.
 - No Vault API: other plugins can't read or change Carve balances. To share
   balances with other plugins, use PVault.
 
+For the other plugins Carve works with, see [other plugins](../plugins).
+
 ## PVault
 
 [PVault](https://github.com/vyPal/PVault) is a plugin that keeps one economy

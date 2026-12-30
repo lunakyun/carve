@@ -109,7 +109,7 @@ function optional(page: string, text: string): DefaultTheme.SidebarItem[] {
   return existsSync(join(docsDir, `${page}.md`)) ? [{ text, link: `/${page}` }] : []
 }
 
-const integrations = [...optional('skbee', 'SkBee'), ...optional('placeholders', 'Placeholders'), ...optional('addons', 'Addons')]
+const integrations = [...optional('skbee', 'SkBee'), ...optional('placeholders', 'Placeholders'), ...optional('addons', 'Addons'), ...optional('plugins', 'Other plugins')]
 
 const sidebar: DefaultTheme.SidebarItem[] = [
   {

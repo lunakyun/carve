@@ -117,6 +117,8 @@ the recipients itself. Other plugins that change chat don't see that message.
 
 ## Prefix and suffix
 
+They can also come from PumboPerms: see [other plugins](../plugins).
+
 ```
 set player's prefix to "&c[Admin] "
 set suffix of player to " &7*"

@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 216 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 220 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -1293,6 +1293,23 @@ send "%gamemode of player%" to player
 
 Since **unreleased** · Guide: [gamemode](../syntax/gamemode.md)
 
+## Group of a player {#player_group}
+
+```carve
+%player%'s [primary] group
+[primary] group of %player%
+%player%'s groups
+groups of %player%
+```
+
+The groups PumboPerms gives the player; `<none>` without PumboPerms.
+
+```carve
+send "%player's group%: %groups of player%"
+```
+
+Since **unreleased** · Guide: [plugins](../plugins.md)
+
 ## GUI values {#gui_value}
 
 ```carve
@@ -1702,6 +1719,20 @@ send "You are level %level of player%" to player
 ```
 
 Since **unreleased** · Guide: [xp-level](../syntax/xp-level.md)
+
+## Lines of a hologram {#hologram_lines}
+
+```carve
+(lines|text) of hologram %text%
+```
+
+The lines of a SimpleHolograms hologram.
+
+```carve
+send "%lines of hologram "shop"%"
+```
+
+Since **unreleased** · Guide: [plugins](../plugins.md)
 
 ## List elements {#elements}
 
@@ -2556,6 +2587,20 @@ set {_t} to "a-b" with all "-" replaced with " "
 
 Since **unreleased** · Guide: [text-join-split](../syntax/text-join-split.md)
 
+## Reply of a plugin {#reply_of_plugin}
+
+```carve
+reply (of|from) plugin %text% to %text%
+```
+
+Sends text to another plugin and waits for its answer; `<none>` when it is not loaded or refuses. Only for plugins that answer without calling Carve.
+
+```carve
+set {_a} to reply of plugin "SomePlugin" to "hello"
+```
+
+Since **unreleased** · Guide: [plugins](../plugins.md)
+
 ## Respawn anchor charges {#anchor_charges}
 
 ```carve
@@ -2771,6 +2816,21 @@ send "%size of {warps::*}% warps" to player
 ```
 
 Since **unreleased** · Guide: [list-literals](../syntax/list-literals.md)
+
+## Skin of a player {#player_skin}
+
+```carve
+%player%'s skin
+skin of %player%
+```
+
+The skin PumpkinSkins has stored for the player: a UUID, a web address or a custom name.
+
+```carve
+send "%player's skin%"
+```
+
+Since **unreleased** · Guide: [plugins](../plugins.md)
 
 ## Skript item forms {#skript-item-forms}
 

@@ -66,8 +66,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 
 ### Blocked (⛔)
 
-- **Regions, groups:** these come from Bukkit plugins (WorldGuard, LuckPerms). Carve could
-  add its own versions later. Money is built in, or comes from the PVault plugin (see [economy](./syntax/economy)).
+- **Regions, groups:** these come from Bukkit plugins (WorldGuard, LuckPerms). Groups and
+  prefixes are read from PumboPerms (see [other plugins](./plugins)); regions are not possible. Money is built in, or comes from the PVault plugin (see [economy](./syntax/economy)).
 
 ## Events (186)
 
@@ -538,7 +538,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Is Pathfinding — `{_mob} is pathfinding`, the mob navigator has a route
 - 🟡 Is Persistent — leaves: the `persistent` property (checked in game); entities: no persistence flag in the plugin API (`PersistenceRequired` has no getter)
 - ⛔ Is Playing Dead — axolotls exist in Pumpkin, but neither WIT's `mob-data` has an axolotl variant and entity NBT and synched data are not exposed
-- 🟡 Is Plugin Enabled — `plugin "x" is enabled`: probes the plugin IPC call; Carve itself and a plugin that is missing are checked in game, another plugin's answer is not
+- ✅ Is Plugin Enabled — `plugin "x" is enabled` (also `loaded`, `installed`): probes the plugin IPC call; Carve itself, a missing plugin and another plugin are checked in game
 - ✅ Is Poisoned — players and mobs, verified in-game; `poison` and `cure` work on mobs too
 - ✅ Is Preferred Tool — `diamond pickaxe is the preferred tool for <block>` (vanilla tool rules)
 - ✅ Is Pressing Key — `player is pressing the jump key` (forward, backward, left, right, jump, sneak, sprint), from the input packets
@@ -806,7 +806,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Gliding State — `gliding state of player`, `player is gliding`; read only
 - ✅ Glowing — `glowing state of player`, `player is glowing`; `set glowing state of player to true`
 - ✅ Gravity — `gravity of player`; `set gravity of player to false`
-- ⛔ Group — needs a permissions plugin (Vault)
+- 🟡 Group — `player's group`, `primary group of player`, `groups of player`, `player is in group "x"`, read from PumboPerms; in game only against a stand-in
 - ⛔ Hanging Entity/Remover — hanging entities are not in the plugin API
 - ✅ Hash ⭐ — `"x" hashed with MD5` (also SHA-1, SHA-256, SHA-512), lowercase hex
 - 🟡 Hatching Entity Type — wired in `on egg throw` (hatching type slot); not re-checked in-game yet

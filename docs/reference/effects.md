@@ -7,7 +7,7 @@ editLink: false
 
 # Effects
 
-Effects are lines that do something. 240 entries. Search all of them on the [reference home](./index.md).
+Effects are lines that do something. 243 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -282,6 +282,23 @@ add 1 to y-coordinate of {_l}
 ```
 
 Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+
+## Change a hologram {#hologram}
+
+```carve
+create [a] [new] hologram %text% at %location% [with lines %texts%]
+set [the] (lines|text) of hologram %text% to %texts%
+move hologram %text% to %location%
+(delete|remove) [the] hologram %text%
+```
+
+Holograms of SimpleHolograms. The change happens after the trigger has run.
+
+```carve
+create hologram "shop" at player with lines "&aShop" and "Right click"
+```
+
+Since **unreleased** · Guide: [plugins](../plugins.md)
 
 ## Change a mannequin {#change_mannequin}
 
@@ -2542,6 +2559,20 @@ Saves all worlds to disk.
 
 Since **unreleased** · Guide: [effects](../syntax/effects.md)
 
+## Send a plugin message {#send_plugin_message}
+
+```carve
+send plugin message %text% to %text%
+```
+
+Sends text to another plugin after the trigger has run. No answer comes back.
+
+```carve
+send plugin message "ping" to "SomePlugin"
+```
+
+Since **unreleased** · Guide: [plugins](../plugins.md)
+
 ## Send action bar {#action_bar}
 
 ```carve
@@ -2792,6 +2823,21 @@ set player's prefix to "&c[Admin] "
 ```
 
 Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+
+## Set a skin {#set_skin}
+
+```carve
+set %player%'s skin to %text%
+(reset|delete|clear) %player%'s skin
+```
+
+Sets or resets the skin through PumpkinSkins: a web address, a UUID, the name of a player who joined, or a custom skin name.
+
+```carve
+set player's skin to "https://example.com/skin.png"
+```
+
+Since **unreleased** · Guide: [plugins](../plugins.md)
 
 ## Set block {#set_block}
 

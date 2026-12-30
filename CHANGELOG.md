@@ -7,6 +7,15 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+
+- Other plugins (docs: Other plugins). `send plugin message` and
+  `reply of plugin` for any of them; PumpkinPIE placeholders both ways;
+  PumboPerms `player's group`, `is in group` and prefixes
+  (`prefixes:` in config.sk); SimpleHolograms holograms; PumpkinSkins
+  skins; PumboAuth `is logged in`. `plugin "x" is loaded` works like
+  `is enabled`.
+
 ### Changed
 
 - `break block` drops items, like in Skript, and takes `naturally` and

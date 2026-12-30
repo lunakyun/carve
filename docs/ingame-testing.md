@@ -94,12 +94,19 @@ Checks per area (2026-11-15):
 | config | 25830 | 8 | 0 |
 | reload-live | 25880 | 23 | 0 |
 | essentials | 25890 | 47 | 0 |
+| plugins | 25930 | 29 | 1 |
 | `run.js` | 25565 | 68 | 0 |
-| **all** | | **1413** | **8** |
+| **all** | | **1442** | **9** |
 
 The `pvault` area needs the real plugin: build `pvault.wasm` from
 <https://github.com/vyPal/PVault> and set `PVAULT_WASM` to it. Without it only
 the "PVault is missing" checks run.
+
+The `plugins` area builds stand-in plugins from `tests/ingame/plugins/fake`
+(one per name, needs `PUMPKIN_REF_DIR` only for the server) and tests
+[other plugins](./plugins) against them. Set `PLUGINS_WASM_DIR` to a folder
+with the `.wasm` files of PumpkinPIE, PumboPerms, SimpleHolograms,
+PumpkinSkins and PumboAuth to also check the real ones.
 
 **Ports.** Area number `i` uses Java port `25570 + i` (smoke is 0, so
 25570). The harness turns off Bedrock, query, management and LAN broadcast

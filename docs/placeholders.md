@@ -56,7 +56,7 @@ stays as written. Without `for prefix`, the trigger sees every placeholder
 that is not built in. Scripts may parse placeholders inside a request, up to
 8 levels deep.
 
-## Other plugins
+## Asking Carve directly
 
 Pumpkin's plugin API (WIT v0.2) has `ipc.send-ipc-message(recipient, bytes)` and
 a plugin export `handle-ipc-message(sender, bytes)`. Carve implements the export, so
@@ -76,6 +76,11 @@ carve:parse            (or carve:get)
 or an error when the placeholder is unknown. The player must be online.
 Carve answers on the server thread when it is not busy running a script;
 if it is, the call fails with "Carve is busy, try again".
+
+## PumpkinPIE
+
+With PumpkinPIE installed, unknown placeholders are asked from it and your
+prefixes are registered with it: see [other plugins](./plugins).
 
 ## Errors
 

@@ -7,7 +7,7 @@ editLink: false
 
 # Conditions
 
-Conditions go after `if`, `else if` and `while`, or on a line of their own. 194 entries. Search all of them on the [reference home](./index.md).
+Conditions go after `if`, `else if` and `while`, or on a line of their own. 199 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -415,6 +415,26 @@ Since **unreleased**
 
 ```carve
 [the] (tool|held item) of %player% (isn't|is not|aren't|are not) unbreakable
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## [the] plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed) {#the_plugin_object_isn_t_is_not_aren_t_are_not_enabled_loaded_installed}
+
+```carve
+[the] plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed)
+```
+
+_No description yet._
+
+Since **unreleased**
+
+## [the] plugin %object% (is|are) (enabled|loaded|installed) {#the_plugin_object_is_are_enabled_loaded_installed}
+
+```carve
+[the] plugin %object% (is|are) (enabled|loaded|installed)
 ```
 
 _No description yet._
@@ -1086,6 +1106,21 @@ if player has the scoreboard tag "vip":
 
 Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
+## Hologram exists {#hologram_exists}
+
+```carve
+[the] hologram %text% (exists|does not exist)
+```
+
+False both ways without SimpleHolograms.
+
+```carve
+if hologram "shop" exists:
+    delete hologram "shop"
+```
+
+Since **unreleased** · Guide: [plugins](../plugins.md)
+
 ## Inventory contains {#inventory_contains}
 
 ```carve
@@ -1537,6 +1572,21 @@ if player is in creative:
 
 Since **unreleased** · Guide: [gamemode](../syntax/gamemode.md)
 
+## Is in group {#player_in_group}
+
+```carve
+%player% (is|is not) in [the] [permission] group %text%
+```
+
+Whether PumboPerms has the player in the group. False without PumboPerms, negated or not.
+
+```carve
+if player is in group "vip":
+    send "hi"
+```
+
+Since **unreleased** · Guide: [plugins](../plugins.md)
+
 ## Is in liquid {#in_liquid}
 
 ```carve
@@ -1640,6 +1690,21 @@ Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions
 Whether a chunk or world is loaded.
 
 Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+
+## Is logged in {#logged_in}
+
+```carve
+%player% (is|is not) logged in
+```
+
+Whether PumboAuth let the player in. False both ways without PumboAuth.
+
+```carve
+if player is not logged in:
+    stop
+```
+
+Since **unreleased** · Guide: [plugins](../plugins.md)
 
 ## Is lootable {#mobstate_lootable}
 
@@ -2468,20 +2533,20 @@ if player is on bedrock:
 
 Since **unreleased** · Guide: [dialogs](../syntax/dialogs.md)
 
-## plugin %object% (isn't|is not|aren't|are not) enabled {#plugin_object_isn_t_is_not_aren_t_are_not_enabled}
+## plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed) {#plugin_object_isn_t_is_not_aren_t_are_not_enabled_loaded_installed}
 
 ```carve
-plugin %object% (isn't|is not|aren't|are not) enabled
+plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed)
 ```
 
 _No description yet._
 
 Since **unreleased**
 
-## plugin %object% (is|are) enabled {#plugin_object_is_are_enabled}
+## plugin %object% (is|are) (enabled|loaded|installed) {#plugin_object_is_are_enabled_loaded_installed}
 
 ```carve
-plugin %object% (is|are) enabled
+plugin %object% (is|are) (enabled|loaded|installed)
 ```
 
 _No description yet._

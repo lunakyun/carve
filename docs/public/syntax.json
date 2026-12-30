@@ -2770,6 +2770,22 @@
     },
     {
       "category": "effect",
+      "description": "Holograms of SimpleHolograms. The change happens after the trigger has run.",
+      "example": "create hologram \"shop\" at player with lines \"&aShop\" and \"Right click\"",
+      "id": "hologram",
+      "name": "Change a hologram",
+      "page": "plugins",
+      "patterns": [
+        "create [a] [new] hologram %text% at %location% [with lines %texts%]",
+        "set [the] (lines|text) of hologram %text% to %texts%",
+        "move hologram %text% to %location%",
+        "(delete|remove) [the] hologram %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "The skin, the line under the name and the pose of a mannequin.",
       "example": "spawn mannequin at player\nset skin of last spawned entity to \"jeb_\"\nset pose of last spawned entity to sleeping",
       "id": "change_mannequin",
@@ -4979,6 +4995,19 @@
     },
     {
       "category": "effect",
+      "description": "Sends text to another plugin after the trigger has run. No answer comes back.",
+      "example": "send plugin message \"ping\" to \"SomePlugin\"",
+      "id": "send_plugin_message",
+      "name": "Send a plugin message",
+      "page": "plugins",
+      "patterns": [
+        "send plugin message %text% to %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
       "description": "Shows text just above the hotbar.",
       "example": "send action bar \"&7Coins: %{coins::%uuid of player%}%\" to player",
       "id": "action_bar",
@@ -5266,6 +5295,20 @@
         "set %player%'s (prefix|suffix) to %text%",
         "set (prefix|suffix) of %player% to %text%",
         "(reset|delete|clear) %player%'s (prefix|suffix)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "effect",
+      "description": "Sets or resets the skin through PumpkinSkins: a web address, a UUID, the name of a player who joined, or a custom skin name.",
+      "example": "set player's skin to \"https://example.com/skin.png\"",
+      "id": "set_skin",
+      "name": "Set a skin",
+      "page": "plugins",
+      "patterns": [
+        "set %player%'s skin to %text%",
+        "(reset|delete|clear) %player%'s skin"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -6444,6 +6487,32 @@
     },
     {
       "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "the_plugin_object_isn_t_is_not_aren_t_are_not_enabled_loaded_installed",
+      "name": "[the] plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed)",
+      "page": "",
+      "patterns": [
+        "[the] plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed)"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "",
+      "example": "",
+      "id": "the_plugin_object_is_are_enabled_loaded_installed",
+      "name": "[the] plugin %object% (is|are) (enabled|loaded|installed)",
+      "page": "",
+      "patterns": [
+        "[the] plugin %object% (is|are) (enabled|loaded|installed)"
+      ],
+      "since": "unreleased",
+      "source": "registry"
+    },
+    {
+      "category": "condition",
       "description": "Joins conditions. Brackets group them.",
       "example": "if player is sneaking and player is on the ground:\n    send \"crouched\" to player",
       "id": "and_or",
@@ -7100,6 +7169,19 @@
     },
     {
       "category": "condition",
+      "description": "False both ways without SimpleHolograms.",
+      "example": "if hologram \"shop\" exists:\n    delete hologram \"shop\"",
+      "id": "hologram_exists",
+      "name": "Hologram exists",
+      "page": "plugins",
+      "patterns": [
+        "[the] hologram %text% (exists|does not exist)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "condition",
       "description": "Whether the player's inventory holds the item.",
       "example": "if player's inventory contains 2 diamonds:\n    send \"ok\" to player",
       "id": "inventory_contains",
@@ -7550,6 +7632,19 @@
     },
     {
       "category": "condition",
+      "description": "Whether PumboPerms has the player in the group. False without PumboPerms, negated or not.",
+      "example": "if player is in group \"vip\":\n    send \"hi\"",
+      "id": "player_in_group",
+      "name": "Is in group",
+      "page": "plugins",
+      "patterns": [
+        "%player% (is|is not) in [the] [permission] group %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "condition",
       "description": "Whether an entity is in water or lava.",
       "example": "",
       "id": "in_liquid",
@@ -7664,6 +7759,19 @@
       ],
       "since": "unreleased",
       "source": "registry"
+    },
+    {
+      "category": "condition",
+      "description": "Whether PumboAuth let the player in. False both ways without PumboAuth.",
+      "example": "if player is not logged in:\n    stop",
+      "id": "logged_in",
+      "name": "Is logged in",
+      "page": "plugins",
+      "patterns": [
+        "%player% (is|is not) logged in"
+      ],
+      "since": "unreleased",
+      "source": "hand"
     },
     {
       "category": "condition",
@@ -7833,7 +7941,7 @@
         "[the] plugin %object% (isn't|is not|aren't|are not) enabled"
       ],
       "since": "unreleased",
-      "source": "registry"
+      "source": "hand"
     },
     {
       "category": "condition",
@@ -8474,11 +8582,11 @@
       "category": "condition",
       "description": "",
       "example": "",
-      "id": "plugin_object_isn_t_is_not_aren_t_are_not_enabled",
-      "name": "plugin %object% (isn't|is not|aren't|are not) enabled",
+      "id": "plugin_object_isn_t_is_not_aren_t_are_not_enabled_loaded_installed",
+      "name": "plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed)",
       "page": "",
       "patterns": [
-        "plugin %object% (isn't|is not|aren't|are not) enabled"
+        "plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed)"
       ],
       "since": "unreleased",
       "source": "registry"
@@ -8487,11 +8595,11 @@
       "category": "condition",
       "description": "",
       "example": "",
-      "id": "plugin_object_is_are_enabled",
-      "name": "plugin %object% (is|are) enabled",
+      "id": "plugin_object_is_are_enabled_loaded_installed",
+      "name": "plugin %object% (is|are) (enabled|loaded|installed)",
       "page": "",
       "patterns": [
-        "plugin %object% (is|are) enabled"
+        "plugin %object% (is|are) (enabled|loaded|installed)"
       ],
       "since": "unreleased",
       "source": "registry"
@@ -9823,6 +9931,22 @@
     },
     {
       "category": "expression",
+      "description": "The groups PumboPerms gives the player; `<none>` without PumboPerms.",
+      "example": "send \"%player's group%: %groups of player%\"",
+      "id": "player_group",
+      "name": "Group of a player",
+      "page": "plugins",
+      "patterns": [
+        "%player%'s [primary] group",
+        "[primary] group of %player%",
+        "%player%'s groups",
+        "groups of %player%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "The current GUI, other GUIs and the values of a GUI click.",
       "example": "create a gui with virtual chest inventory with 1 row:\n    make gui slot 0 with stone:\n        send \"%gui-click-type%\" to gui-player\nopen the last created gui to player",
       "id": "gui_value",
@@ -10191,6 +10315,19 @@
         "(xp|exp|experience|total experience) of %player%",
         "level progress of %player%",
         "%player%'s level progress"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The lines of a SimpleHolograms hologram.",
+      "example": "send \"%lines of hologram \"shop\"%\"",
+      "id": "hologram_lines",
+      "name": "Lines of a hologram",
+      "page": "plugins",
+      "patterns": [
+        "(lines|text) of hologram %text%"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -10972,6 +11109,19 @@
     },
     {
       "category": "expression",
+      "description": "Sends text to another plugin and waits for its answer; `<none>` when it is not loaded or refuses. Only for plugins that answer without calling Carve.",
+      "example": "set {_a} to reply of plugin \"SomePlugin\" to \"hello\"",
+      "id": "reply_of_plugin",
+      "name": "Reply of a plugin",
+      "page": "plugins",
+      "patterns": [
+        "reply (of|from) plugin %text% to %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Charges of a respawn anchor (0 to 4), or 4 for the maximum. Set with `set charges of <block> to 3`.",
       "example": "send \"%charges of targeted block of player%\"",
       "id": "anchor_charges",
@@ -11160,6 +11310,20 @@
       "page": "syntax/list-literals",
       "patterns": [
         "(size|amount|count|number) of %list%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The skin PumpkinSkins has stored for the player: a UUID, a web address or a custom name.",
+      "example": "send \"%player's skin%\"",
+      "id": "player_skin",
+      "name": "Skin of a player",
+      "page": "plugins",
+      "patterns": [
+        "%player%'s skin",
+        "skin of %player%"
       ],
       "since": "unreleased",
       "source": "hand"
