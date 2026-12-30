@@ -9277,6 +9277,21 @@
     },
     {
       "category": "expression",
+      "description": "The four pieces from helmet to boots, air when empty. Set or clear them all, or one of them.",
+      "example": "set player's helmet to iron helmet\nclear armour of target entity",
+      "id": "armour-of",
+      "name": "Armour of players and mobs",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] armo[u]r[s] of %entity%",
+        "(helmet|chestplate|leggings|boots) of %entity%",
+        "%entity%'s (armo[u]r|helmet|chestplate|leggings|boots)"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "A player's balance in Carve's built-in economy: a number, 0 for a player without one. Kept by UUID, so offline players have one too.",
       "example": "if player's balance is greater than 100:\n    send \"You can buy this.\"",
       "id": "balance",
@@ -9728,6 +9743,20 @@
       "patterns": [
         "(colored|formatted) %text%",
         "(uncolored|unformatted) %text%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "Dyed blocks, sheep, shulkers and the background of text displays. Set it; reset works on text displays. Beds and shulker boxes can be read but not changed.",
+      "example": "set colour of target block to blue",
+      "id": "colour-of-things",
+      "name": "Colour of blocks and mobs",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] colo[u]r of %block/entity%",
+        "%block/entity%'s colo[u]r"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -12055,6 +12084,21 @@
     },
     {
       "category": "expression",
+      "description": "The text on a sign. Set or delete one line; colour codes work. Without a side it is the front.",
+      "example": "set line 1 of target block to \"&aHello\"",
+      "id": "sign-lines",
+      "name": "Sign lines",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "line %number% [of [the] (front|back) [side]] of %block%",
+        "[the] (1st|2nd|3rd|4th|first|second|third|fourth) line [of [the] (front|back) [side]] of %block%",
+        "[[all [of]] the] lines of [the] (front|back) [side] of %block%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
       "description": "Reads from the block entity data: the four front lines of a sign, the profile name and texture value of a skull, the entity a spawner spawns, and the loot table seed of a chest-like block. Unset values are none.",
       "example": "set {_lines::*} to sign text of block at player\nset {_type} to spawner type of block at player",
       "id": "z6_block_entity",
@@ -12207,6 +12251,20 @@
       "patterns": [
         "[the] spawn egg entity of %item%",
         "%item%'s spawn egg entity"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "The mob a spawner makes. Set it, or reset it to a pig.",
+      "example": "set spawner type of target block to zombie",
+      "id": "spawner-type-change",
+      "name": "Spawner type",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] spawner type of %block%",
+        "%block%'s spawner type"
       ],
       "since": "unreleased",
       "source": "hand"
@@ -12633,6 +12691,20 @@
       "patterns": [
         "vehicle of %entity%",
         "passengers of %entity%"
+      ],
+      "since": "unreleased",
+      "source": "hand"
+    },
+    {
+      "category": "expression",
+      "description": "Level (1 to 5) and experience can be set, added to, removed from and reset. The profession is a text like `librarian`; set or delete it.",
+      "example": "set villager profession of target entity to librarian",
+      "id": "villager-parts",
+      "name": "Villager level, experience and profession",
+      "page": "syntax/parity-finish",
+      "patterns": [
+        "[the] villager (level|experience|xp|profession) of %entity%",
+        "%entity%'s villager (level|experience|xp|profession)"
       ],
       "since": "unreleased",
       "source": "hand"

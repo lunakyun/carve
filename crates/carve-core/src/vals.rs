@@ -164,6 +164,9 @@ impl P<'_> {
     /// `x's causing entity`.
     pub(crate) fn vals_post(&mut self, mut e: Expr) -> Result<Expr, String> {
         self.transform_post(&mut e)?;
+        if self.sign_ordinal(&mut e) {
+            return Ok(e);
+        }
         while self.comp_post(&mut e) || self.things_post(&mut e)? {}
         while self.word_at(self.pos, "'s") {
             if self.comp_post(&mut e) || self.things_post(&mut e)? || self.node_post(&mut e)? {

@@ -365,6 +365,11 @@ impl Engine {
                 let item = self.as_item(item, ex, host);
                 // Checks the type; the host gets the whole value, name and lore too.
                 item_of(item.clone())?;
+                if let Some(mob) = self.mob_slot(&inv.who, slot, ex, host)? {
+                    let op = crate::finish::FinOp::Gear(&mob, slot, Some(&item));
+                    host.server_op(crate::server_things::SrvOp::Fin(op));
+                    return Ok(());
+                }
                 if let Some(p) = self.player(&inv.who, ex, host)? {
                     host.inv_set_item(&p, inv.current, slot, &item);
                 }
@@ -425,6 +430,12 @@ impl Engine {
         Ok(match e {
             InvExpr::Slot { slot, inv } => {
                 let slot = slot_index(self.num(slot, ex, host)?)?;
+                if let Some(mob) = self.mob_slot(&inv.who, slot, ex, host)? {
+                    let op = crate::finish::FinOp::Gear(&mob, slot, None);
+                    return Ok(host
+                        .server_op(crate::server_things::SrvOp::Fin(op))
+                        .unwrap_or(Value::None));
+                }
                 match self.player(&inv.who, ex, host)? {
                     Some(p) => host.inv_item(&p, inv.current, slot).unwrap_or(Value::None),
                     None => Value::None,

@@ -61,25 +61,26 @@ impl Engine {
             }
             WorldFact::Armor(slot, e) => {
                 let v = self.eval(e, ex, host)?;
-                match online(&v, &mut ex.seen, host) {
-                    Some(p) if crate::custom_items::any() => {
-                        use crate::expr_item_world_facts::ArmorSlot;
-                        let index = match slot {
-                            ArmorSlot::Boots => 36,
-                            ArmorSlot::Leggings => 37,
-                            ArmorSlot::Chestplate => 38,
-                            ArmorSlot::Helmet => 39,
-                        };
-                        host.inv_item(&p, false, index).unwrap_or(Value::None)
-                    }
-                    Some(p) => host
+                let index = slot.index();
+                if matches!(v, Value::Entity(_)) {
+                    let op = crate::finish::FinOp::Gear(&v, index, None);
+                    return Ok(host
+                        .server_op(crate::server_things::SrvOp::Fin(op))
+                        .unwrap_or(Value::None));
+                }
+                let Some(p) = online(&v, &mut ex.seen, host) else {
+                    return Ok(Value::None);
+                };
+                // The slot has the item's name and data too.
+                match host.inv_item(&p, false, index) {
+                    Some(item) => item,
+                    None => host
                         .armor_item(&p, *slot)
                         .map_or(Value::None, |(id, count)| Value::Item {
                             id,
                             count,
                             meta: None,
                         }),
-                    None => Value::None,
                 }
             }
             WorldFact::BlockEntity(field, e) => {

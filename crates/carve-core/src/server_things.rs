@@ -204,6 +204,14 @@ fn layer_word(toks: &[Tok], at: usize) -> Option<usize> {
 }
 
 /// Can `of` be what `prop` belongs to? Others have a `command` of their own.
+/// Blocks one `drops of` looks at.
+const MAX_DROP_BLOCKS: usize = 4096;
+
+/// Can `drops of x` mean blocks? Lists are checked when it runs.
+fn drops_from(of: &Expr, env: &Env) -> bool {
+    fits(Prop::Patterns, of, env) || of.ty(env) == Ty::List || matches!(of, Expr::Var(_))
+}
+
 fn fits(prop: Prop, of: &Expr, env: &Env) -> bool {
     let blockish = matches!(of, Expr::Var(v) if !v.list)
         || matches!(of, Expr::Blk(_) | Expr::ClickedBlock)
@@ -482,10 +490,15 @@ impl P<'_> {
         };
         self.pos = at + n;
         let of = self.primary()?;
-        if !fits(Prop::Patterns, &of, self.env) {
+        if !drops_from(&of, self.env) {
             self.pos = start + 1;
             return Ok(None);
         }
+        self.drops_tail(of).map(Some)
+    }
+
+    /// `[(using|with) tool [as entity]]` after the blocks.
+    fn drops_tail(&mut self, of: Expr) -> Result<Expr, String> {
         let mut tool = None;
         let mut entity = None;
         if self
@@ -500,7 +513,7 @@ impl P<'_> {
                 entity = Some(self.primary()?);
             }
         }
-        Ok(Some(expr(SrvExpr::Drops(of, tool, entity))))
+        Ok(expr(SrvExpr::Drops(of, tool, entity)))
     }
 
     /// `x's <name>` and `1st [banner] pattern of x`. `true`: consumed.
@@ -519,6 +532,11 @@ impl P<'_> {
         }
         if !self.toks.get(self.pos).is_some_and(|t| t.is_lit("'s")) {
             return Ok(false);
+        }
+        if self.toks.get(self.pos + 1).is_some_and(|t| t.is_lit("drops")) && drops_from(e, self.env) {
+            self.pos += 2;
+            *e = self.drops_tail(e.clone())?;
+            return Ok(true);
         }
         let Some((prop, n)) = name_at(self.toks, self.pos + 1) else {
             return Ok(false);
@@ -691,10 +709,7 @@ impl Engine {
             // Pumpkin can't tell a plugin what it sent before.
             SrvExpr::Get(Prop::Completions, _) => Value::None,
             SrvExpr::Drops(of, tool, entity) => {
-                let of = self.eval(of, ex, host)?;
-                let Some(at) = self.par_block(&of, ex, host) else {
-                    return Ok(Value::None);
-                };
+                let blocks = self.things_values(Some(of), ex, host)?;
                 let tool = match tool {
                     Some(e) => Some(self.eval(e, ex, host)?),
                     None => None,
@@ -703,8 +718,18 @@ impl Engine {
                     Some(e) => Some(self.eval(e, ex, host)?),
                     None => None,
                 };
-                host.server_op(SrvOp::Drops(&at, tool.as_ref(), entity.as_ref()))
-                    .unwrap_or(Value::List(Vec::new()))
+                let mut all = Vec::new();
+                for b in blocks.iter().take(MAX_DROP_BLOCKS) {
+                    let Some(at) = self.par_block(b, ex, host) else {
+                        continue;
+                    };
+                    if let Some(Value::List(l)) =
+                        host.server_op(SrvOp::Drops(&at, tool.as_ref(), entity.as_ref()))
+                    {
+                        all.extend(l);
+                    }
+                }
+                Value::List(all)
             }
             SrvExpr::Relative(slot) => match crate::events_game::read(&ex.ctx, Slot::Num(*slot)) {
                 Value::Num(id) => host.entity_by_id(id as i32).map_or(Value::None, Value::Entity),

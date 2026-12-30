@@ -627,7 +627,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Argument — `arg`, `arg-N`, `arg N`, `argument N`; types `<text>`, `<number>`, `<integer>`, `<player>`, `<offline player>`, `<boolean>`, `<world>`, `<item>`, `<timespan>` and defaults (`<number=5>`)
 - ✅ Arithmetic — + - * /
 - ⛔ Armor Change Item — the plugin API has no equipment change event
-- 🟡 Armor Slot — `helmet of player`, `chestplate`, `leggings`, `boots`: read only
+- 🟡 Armor Slot — `helmet|chestplate|leggings|boots of` players and mobs and `armour of` them: read, set, clear, checked in game on a husk and a player; no body armour or saddle slot
 - ⛔ Arrow Attached Block — no arrow entity API
 - ⛔ Arrow Knockback Strength — no arrow entity API
 - ⛔ Arrows Stuck — no stuck-arrow count in the plugin API, and Pumpkin never fires the arrow body count event
@@ -681,7 +681,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 Chunk — `chunk x of loc`, `chunk z of loc` (numbers only, no chunk value)
 - 🟡 Clicked Block/Entity/Inventory/Slot — `clicked block`, `clicked slot` (counts through the whole window), `clicked item`, `clicked inventory` (the window or the player's inventory); no clicked entity
 - ✅ Color from Hex Code ⭐ — `<#rrggbb>`, `&#rrggbb` and `&x&r...` in text; `rgb(r, g, b)` colors (`"<%rgb(255, 0, 0)%>red"`, `with color rgb(0, 255, 0)` on particles)
-- 🟡 Color of — the dyed colour of items only: get, set, reset on a variable or `player's tool` (in-game); not entities, blocks, fireworks or displays
+- 🟡 Color of — items, dyed blocks, sheep, shulkers and text displays: get and set (reset for items and displays), checked in game; not firework effects, potion types or boss bars, and beds and shulker boxes can't change
 - ✅ Colored / Uncolored ⭐ — `colored`, `uncolored`
 - ✅ Colored/Formatted/Uncolored — `colored`, `formatted`, `uncolored`, `unformatted`
 - ✅ Command — args, permission, aliases, usage, executable by; no cooldown
@@ -739,7 +739,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ⛔ Dropped Item Owner — the plugin API has no item entity owner
 - ⛔ Dropped Item Thrower — the plugin API has no item entity thrower
 - ⛔ Drops — the death events in the plugin API carry no drop list
-- 🟡 Drops Of Block — `drops of <block> [using <item> [as <entity>]]`, verified in-game with and without a tool; one block at a time, no `<block>'s drops` form, `as <entity>` not verified
+- 🟡 Drops Of Block — `drops of <blocks> [using <item> [as <entity>]]` and `<block>'s drops`, several blocks too; checked in game with and without a tool, `as <entity>` not checked
 - ✅ Elements — `first element of`, `last element of`, `element N of`, `first N elements of`, `last N elements of`, `elements N to M of {list::*}`
 - ✅ Enchant Item — `enchant item` in `on enchant prepare` and `on enchant` (read only)
 - ✅ Enchanting Experience Cost — `exp cost` in `on enchant` (read only)
@@ -1033,19 +1033,19 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Sets — `all <type>s` / `every <type>` for the named-value types (difficulties, moon phases, boss bar styles...)
 - ✅ Shooter — `shooter` in `on shoot` (the mob that shot)
 - ✅ Shuffled List ⭐ — `shuffled {x::*}`
-- 🟡 Sign Text — `sign text of <sign block>` (also `lines of`) lists the 4 front lines, read from the block entity data; an empty sign checked in game, text values only in unit tests (`data merge block` does not fill signs)
+- ✅ Sign Text — `line 2 of`, `1st line of`, `lines of` a sign, with `the front|back side`: read, set, delete one line with colours; the text is in the block data on the server, checked in game
 - 🟡 Simulation Distance — `simulation distance`, read only
 - ✅ Size — `size of {list::*}`
 - ✅ Size of World Border — `world border size [of world]`, `set world border size to 500 over 30 seconds`, `add 10 to world border size`, `remove 30 from world border size`
-- 🟡 Skull Owner — `skull owner of <skull block>` reads the profile name from the block entity data; empty skull checked in game, filled profiles only in unit tests
-- 🟡 Skull Texture — `skull texture of <skull block>` reads the textures value from the block entity data; empty skull checked in game, filled profiles only in unit tests
+- ✅ Skull Owner — of a placed head or a head item: read and set (a player or a name); checked in game
+- ✅ Skull Texture — of a placed head or a head item: read, set, reset; checked in game
 - ✅ Slot Index — `[raw|unique] index of <slot>` for `clicked slot` and `slot N of <inventory>`
 - ✅ Sorted List ⭐ — `sorted {x::*}`, `sorted {x::*} by <expression with input>`
 - ✅ Source Block — `source block` in `on spread`
 - 🟡 Spawn ⭐ — `spawn of world "x"` (a location), `teleport player to spawn`; `set spawn of world "x" to <location>` runs `setworldspawn`, which only reaches the main world
 - ✅ Spawn Egg Entity — `spawn egg entity of <item>`; set it to turn the item into another spawn egg
 - ✅ Spawn Reason — `spawn[ing] reason` in `on spawn`; Pumpkin only fires the event for spawn eggs, dispensers and buckets
-- 🟡 Spawner Type — `spawner type of <spawner block>` reads the spawned entity id from the block entity data; an empty spawner checked in game, `data merge block` cannot fill spawners
+- ✅ Spawner Type — `spawner type of <spawner block>`: read, set, reset (to pig); checked in game
 - ✅ Special Number — `pi`, `infinity`, `negative infinity`, `NaN`
 - ✅ Spectator Target — `spectator target of <player>`; set (any game mode) and reset
 - ✅ Speed — `walk speed` and `fly speed`, -1 to 1 (normal 0.2 and 0.1)
@@ -1121,8 +1121,8 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - 🟡 View Distance — `view distance of server`, `view distance of player`; read only
 - ✅ View Distance of Client — `client view distance of player`
 - ✅ Viewers — `viewers of <bossbar|inventory>`; add or remove players to show or open, hide or close
-- 🟡 Villager Level/Experience — `villager level of <villager>`, `villager experience of <villager>` read from the villager data; read only here (the API has set-mob-data, not wired up yet)
-- 🟡 Villager Profession — `villager profession of <villager>` (text like `librarian`) reads the villager data; read only here
+- ✅ Villager Level/Experience — `villager level|experience of`: read, set, add, remove, reset; the level stays 1 to 5; checked in game
+- 🟡 Villager Profession — `villager profession of <villager>` as text like `librarian`: read, set, delete, checked in game; not zombie villagers (no mob data for them in the API)
 - ⛔ Villager Type — the villager data has only profession, level and experience (no biome type), and the API cannot read entity NBT
 - ⛔ Warden Anger Level — `warden-anger-change-event` is never fired by Pumpkin, the warden keeps no anger table and no call reads it
 - ⛔ Warden Most Angered At — `warden-anger-change-event` is never fired by Pumpkin, the warden keeps no anger table and no call reads it

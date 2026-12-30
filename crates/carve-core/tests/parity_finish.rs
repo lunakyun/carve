@@ -4,10 +4,10 @@ use std::collections::HashMap;
 
 use carve_core::block_ops::BlockPos;
 use carve_core::compile::EventKind;
-use carve_core::finish::FinOp;
+use carve_core::finish::{FinOp, MobPart};
 use carve_core::parity::HostOp;
 use carve_core::potions_particles_queues::{Obj, PotionVal, Q};
-use carve_core::quaternions_protocol::Get;
+use carve_core::quaternions_protocol::{Get, Vf};
 use carve_core::recheck::Call;
 use carve_core::server_things::SrvOp;
 use carve_core::skbee_nbt::Compound;
@@ -29,6 +29,10 @@ struct Mock {
     data: Option<String>,
     effects: Vec<PotionVal>,
     spawned: u32,
+    /// Villager level, experience, profession and dye of the mob.
+    mob: HashMap<&'static str, Value>,
+    /// Inventory slot -> item, for the mob and the player.
+    gear: HashMap<i64, Value>,
 }
 
 fn cow() -> EntityRef {
@@ -110,7 +114,18 @@ impl Host for Mock {
         })
     }
     fn protocol_get(&mut self, q: Get<'_>) -> Option<Value> {
-        matches!(q, Get::Passengers(_)).then(|| Value::List(self.riding.clone()))
+        match q {
+            Get::Passengers(_) => Some(Value::List(self.riding.clone())),
+            Get::Villager(_, f) => {
+                let key = match f {
+                    Vf::Level => "level",
+                    Vf::Experience => "xp",
+                    Vf::Profession => "job",
+                };
+                self.mob.get(key).cloned()
+            }
+            _ => None,
+        }
     }
     fn recheck(&mut self, call: Call<'_>) -> Value {
         match call {
@@ -136,6 +151,15 @@ impl Host for Mock {
             }
             _ => Value::None,
         }
+    }
+    fn inv_item(&mut self, _p: &PlayerRef, _c: bool, slot: i64) -> Option<Value> {
+        self.gear.get(&slot).cloned()
+    }
+    fn inv_set_item(&mut self, _p: &PlayerRef, _c: bool, slot: i64, item: &Value) {
+        self.gear.insert(slot, item.clone());
+    }
+    fn set_block(&mut self, at: &BlockPos, id: &str) {
+        self.blocks.insert(at.x, (id.into(), Compound::default()));
     }
     fn clear_effects(&mut self, _p: &PlayerRef, effect: Option<&str>) {
         self.effects.retain(|p| effect.is_some_and(|e| e != p.effect));
@@ -169,6 +193,29 @@ impl Host for Mock {
                     self.data = Some(t.into());
                 }
                 self.data.clone().map(Value::Text)
+            }
+            FinOp::Gear(_, slot, new) => {
+                if let Some(v) = new {
+                    self.gear.insert(slot, v.clone());
+                }
+                let air = Value::Item {
+                    id: "air".into(),
+                    count: 1,
+                    meta: None,
+                };
+                Some(self.gear.get(&slot).cloned().unwrap_or(air))
+            }
+            FinOp::Mob(_, part, new) => {
+                let key = match part {
+                    MobPart::Level => "level",
+                    MobPart::Experience => "xp",
+                    MobPart::Profession => "job",
+                    MobPart::Color => "color",
+                };
+                if let Some(v) = new {
+                    self.mob.insert(key, v.clone());
+                }
+                self.mob.get(key).cloned()
             }
             FinOp::WorldUuid(w) => Some(Value::Text(format!("id-{w}"))),
             FinOp::WorldOfUuid(id) => id.strip_prefix("id-").map(|w| Value::World(w.into())),
@@ -567,5 +614,118 @@ send "%skull texture of {_h}%""#,
     assert_eq!(
         out,
         ["1 strength", "15 seconds 2", "1", "Steve", "abc <none>", "<none>"]
+    );
+}
+
+fn block(id: &str) -> (String, Compound) {
+    (id.into(), Compound::default())
+}
+
+#[test]
+fn villager_parts_change() {
+    let mut m = Mock::default();
+    m.mob.insert("level", Value::Num(2.0));
+    m.mob.insert("xp", Value::Num(10.0));
+    let out = run(
+        r#"add 9 to villager level of {_e}
+send "%villager level of {_e}%"
+reset {_e}'s villager level
+remove 4 from villager experience of {_e}
+send "%{_e}'s villager level% %{_e}'s villager experience%"
+set villager profession of {_e} to librarian
+send "%villager profession of {_e}%"
+delete {_e}'s villager profession
+send "%{_e}'s villager profession%""#,
+        &mut m,
+    );
+    assert_eq!(out, ["5", "1 6", "librarian", "none"]);
+}
+
+#[test]
+fn signs_spawners_and_heads_change() {
+    let mut m = Mock::default();
+    m.blocks.insert(1, block("oak_sign"));
+    m.blocks.insert(2, block("spawner"));
+    m.blocks.insert(3, block("player_head"));
+    let out = run(
+        r#"set {_s} to block at location(1, 0, 0)
+set line 1 of {_s} to "&aHello &lthere"
+set 2nd line of the back side of {_s} to "behind"
+set line 4 of front of {_s} to "&llast"
+send "%line 1 of {_s}%|%1st line of {_s}%|%line 2 of the back side of {_s}%|%line 2 of {_s}%"
+send "%size of lines of the back side of {_s}%"
+delete first line of {_s}
+send "%line 1 of {_s}%|%line 4 of {_s}%"
+set spawner type of block at location(2, 0, 0) to zombie
+send "%spawner type of block at location(2, 0, 0)%"
+set {_b} to block at location(2, 0, 0)
+reset {_b}'s spawner type
+send "%{_b}'s spawner type%"
+set {_h} to block at location(3, 0, 0)
+set head owner of {_h} to player
+send "%skull owner of {_h}%"
+set {_h}'s skull texture to "abc"
+send "%{_h}'s skull texture%""#,
+        &mut m,
+    );
+    assert_eq!(
+        out,
+        [
+            "Hello there|Hello there|behind|",
+            "4",
+            "|last",
+            "zombie",
+            "pig",
+            "Steve",
+            "abc"
+        ]
+    );
+    let sign = m.blocks[&1].1.to_snbt();
+    assert!(sign.contains("bold:1b"), "{sign}");
+}
+
+#[test]
+fn colours_of_mobs_and_blocks() {
+    let mut m = Mock::default();
+    m.mob.insert("color", Value::Text("light_blue".into()));
+    m.blocks.insert(1, block("light_gray_wool"));
+    m.blocks.insert(2, block("red_sand"));
+    let out = run(
+        r#"send "%colour of {_e}%"
+set {_e}'s color to red
+send "%{_e}'s colour%"
+set {_b} to block at location(1, 0, 0)
+send "%colour of {_b}%"
+set colour of block at location(1, 0, 0) to blue
+send "%colour of block at location(1, 0, 0)% %colour of block at location(2, 0, 0)%""#,
+        &mut m,
+    );
+    assert_eq!(out, ["#3ab3da", "#b02e26", "#9d9d97", "#3c44aa <none>"]);
+    assert_eq!(m.blocks[&1].0, "blue_wool");
+}
+
+#[test]
+fn armour_of_players_and_mobs() {
+    let mut m = Mock::default();
+    let out = run(
+        r#"set helmet of {_e} to iron helmet
+set {_e}'s boots to golden boots
+set item flags of {_e}'s helmet to hide enchants
+send "%{_e}'s helmet% %helmet of {_e}% %armour of {_e}%"
+send "%item flags of {_e}'s helmet%"
+clear armour of {_e}
+send "%{_e}'s armor%"
+set player's leggings to iron leggings
+send "%size of armour of player% %leggings of player%""#,
+        &mut m,
+    );
+    assert_eq!(
+        out,
+        [
+            "iron helmet iron helmet iron helmet, air, air and golden boots",
+            "hide enchants",
+            "air, air, air and air",
+            "4 iron leggings",
+        ]
     );
 }

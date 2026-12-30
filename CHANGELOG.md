@@ -38,6 +38,11 @@ custom items, vehicle damage and the `player_health` placeholder.
   Item flags, item model, max durability, rarity, colour, tooltip, potion
   effects, head owner and texture, and custom model data with its floats,
   flags, strings and colours. `make <item> [un]breakable`, `breakable <item>`.
+- Villager level, experience and profession, spawner type, head owner and
+  texture of placed heads, and single lines of a sign (front or back) can be
+  set. `colour of` works on dyed blocks, sheep, shulkers and text displays.
+- `armour of` and `helmet of` work on mobs too. `drops of` takes several
+  blocks, and there is `<block>'s drops`.
 - Drops of a block, scoreboard tags, display width and height, charged creepers,
   sleeping and waking players, chat completions, held input keys, breeding parents,
   the thrown egg, the unleash reason, the sent command list and `on player pick item`.

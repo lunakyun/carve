@@ -86,3 +86,35 @@ command /cap:
 | `skull owner of <item>`, `skull texture of <item>` | set; the texture also reset | owner is a player or a name, texture is base64 text |
 | `make <item> [un]breakable` | | `unbreakable <item>` and `breakable <item>` give a changed copy |
 | `hide\|show [entire\|additional] tooltip of <item>` | | |
+
+## Signs, spawners, colours and villagers
+
+```
+command /shop:
+    trigger:
+        set {_b} to target block
+        set line 1 of {_b} to "&aShop"
+        set 2nd line of the back side of {_b} to "come in"
+        delete 4th line of {_b}
+
+command /trader:
+    trigger:
+        spawn a villager at player
+        set {_v} to last spawned entity
+        set villager profession of {_v} to librarian
+        set villager level of {_v} to 3
+        set helmet of {_v} to iron helmet
+```
+
+| Syntax | Changes | Limits |
+|---|---|---|
+| `line 2 of [the back side of] <sign>`, `1st line of`, `lines of` | set, delete (one line) | the front without a side |
+| `spawner type of <block>` | set, reset | reset gives a pig |
+| `skull owner of <block>`, `skull texture of <block>` | set; the texture also reset | |
+| `colour of <block>` | set | dyed blocks; beds and shulker boxes are read only |
+| `colour of <entity>` | set; displays also reset | sheep, shulkers, text displays (background) |
+| `villager level of <entity>` | set, add, remove, reset | 1 to 5 |
+| `villager experience of <entity>` | set, add, remove, reset | |
+| `villager profession of <entity>` | set, delete | text; villagers only |
+| `armour of <entity>`, `helmet of <entity>` and the other pieces | set, clear | players and mobs |
+| `drops of <blocks> [using <item>]`, `<block>'s drops` | none | |

@@ -7,7 +7,7 @@ editLink: false
 
 # Expressions
 
-Expressions are values you put into effects and conditions. 260 entries. Search all of them on the [reference home](./index.md).
+Expressions are values you put into effects and conditions. 265 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -196,6 +196,23 @@ set {_half} to (5 + 3) / 2
 ```
 
 Since **0.1.0** · Guide: [expressions](../syntax/expressions.md)
+
+## Armour of players and mobs {#armour-of}
+
+```carve
+[the] armo[u]r[s] of %entity%
+(helmet|chestplate|leggings|boots) of %entity%
+%entity%'s (armo[u]r|helmet|chestplate|leggings|boots)
+```
+
+The four pieces from helmet to boots, air when empty. Set or clear them all, or one of them.
+
+```carve
+set player's helmet to iron helmet
+clear armour of target entity
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Balance {#balance}
 
@@ -712,6 +729,21 @@ set {_plain} to uncolored "<red>Hello"
 ```
 
 Since **unreleased** · Guide: [colors](../syntax/colors.md)
+
+## Colour of blocks and mobs {#colour-of-things}
+
+```carve
+[the] colo[u]r of %block/entity%
+%block/entity%'s colo[u]r
+```
+
+Dyed blocks, sheep, shulkers and the background of text displays. Set it; reset works on text displays. Beds and shulker boxes can be read but not changed.
+
+```carve
+set colour of target block to blue
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Command Block Command {#command-block-command}
 
@@ -3283,6 +3315,22 @@ set spawn of world "world" to location(7, 100, 7)
 
 Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
+## Sign lines {#sign-lines}
+
+```carve
+line %number% [of [the] (front|back) [side]] of %block%
+[the] (1st|2nd|3rd|4th|first|second|third|fourth) line [of [the] (front|back) [side]] of %block%
+[[all [of]] the] lines of [the] (front|back) [side] of %block%
+```
+
+The text on a sign. Set or delete one line; colour codes work. Without a side it is the front.
+
+```carve
+set line 1 of target block to "&aHello"
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+
 ## Sign text, skull owner and texture, spawner type, loot table seed {#z6_block_entity}
 
 ```carve
@@ -3458,6 +3506,21 @@ set spawn egg entity of {_e} to "cow"
 ```
 
 Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+
+## Spawner type {#spawner-type-change}
+
+```carve
+[the] spawner type of %block%
+%block%'s spawner type
+```
+
+The mob a spawner makes. Set it, or reset it to a pig.
+
+```carve
+set spawner type of target block to zombie
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Spectator target {#c6_spectator_target}
 
@@ -3934,6 +3997,21 @@ set {_v} to vehicle of player
 ```
 
 Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+
+## Villager level, experience and profession {#villager-parts}
+
+```carve
+[the] villager (level|experience|xp|profession) of %entity%
+%entity%'s villager (level|experience|xp|profession)
+```
+
+Level (1 to 5) and experience can be set, added to, removed from and reset. The profession is a text like `librarian`; set or delete it.
+
+```carve
+set villager profession of target entity to librarian
+```
+
+Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Villager level, experience and profession {#z6_villager}
 

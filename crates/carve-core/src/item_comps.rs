@@ -77,6 +77,24 @@ fn dye_of(text: &str) -> Option<u8> {
         .and_then(|i| u8::try_from(i).ok())
 }
 
+/// The index of the dye a value names; a colour must be a dye's own.
+fn dye_index(color: &Value) -> Result<u8, String> {
+    match color {
+        Value::Color { r, g, b } => DYES
+            .iter()
+            .position(|d| parse_color(d) == Some((*r, *g, *b)))
+            .and_then(|i| u8::try_from(i).ok()),
+        v => dye_of(&v.to_string()),
+    }
+    .ok_or_else(|| format!("{color} is not a dye colour"))
+}
+
+/// The name of the dye a value names.
+pub(crate) fn dye_value(color: &Value) -> Result<&'static str, String> {
+    let i = dye_index(color)?;
+    Ok(DYES.get(usize::from(i)).copied().unwrap_or("white"))
+}
+
 fn varint(mut v: u32, out: &mut Vec<u8>) {
     loop {
         let b = (v & 0x7f) as u8;
@@ -697,6 +715,11 @@ fn rgb_of(v: &Value) -> Result<(u8, u8, u8), String> {
     .ok_or_else(|| format!("{v} is not a colour"))
 }
 
+pub(crate) fn rgb_value(v: &Value) -> Result<Value, String> {
+    let (r, g, b) = rgb_of(v)?;
+    Ok(Value::Color { r, g, b })
+}
+
 /// The banner patterns an item's meta holds.
 pub(crate) fn patterns_of(meta: Option<&ItemMeta>) -> Vec<Pattern> {
     comp(meta, PATTERN_KEY)
@@ -818,6 +841,7 @@ impl Engine {
                         crate::server_things::SrvExpr::Get(crate::server_things::Prop::Patterns, of.clone());
                     self.things_eval(&get, ex, host)?
                 }
+                v if *part == Part::Color => self.fin_color(&v, ex, host),
                 _ => Value::None,
             },
             CompExpr::Fire(of, on) => match self.eval(of, ex, host)? {
@@ -850,17 +874,7 @@ impl Engine {
             }
             CompExpr::NewPattern(kind, color) => {
                 let color = self.eval(color, ex, host)?;
-                let color = match &color {
-                    Value::Color { r, g, b } => (0..DYES.len())
-                        .find(|&i| {
-                            DYES.get(i)
-                                .and_then(|d| parse_color(d))
-                                .is_some_and(|c| c == (*r, *g, *b))
-                        })
-                        .and_then(|i| u8::try_from(i).ok()),
-                    v => dye_of(&v.to_string()),
-                }
-                .ok_or_else(|| format!("{color} is not a dye colour"))?;
+                let color = dye_index(&color)?;
                 pattern_value(Pattern { kind: *kind, color })
             }
         })
@@ -888,6 +902,11 @@ impl Engine {
                                 value: f.value.clone(),
                             }));
                         return self.things_effect(&fx, ex, host);
+                    }
+                    v if f.part == Part::Color && f.change == CompChange::Set
+                        || matches!(v, Value::Entity(_)) && f.part == Part::Color =>
+                    {
+                        return self.fin_paint(&v, values.first(), ex, host);
                     }
                     _ => return Ok(()),
                 };

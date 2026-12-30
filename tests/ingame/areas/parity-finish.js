@@ -94,4 +94,19 @@ t.run(async () => {
   await expect('parts of the held item', cmd('iheld'), ['t:hide attributes|300|', 't1:yes|', 't2:yes|', 't3:yes|', 't4:0|'])
   await expect('potion effects of an item', cmd('ipotion'), ['p:2|2|', 'p1:1|'])
   await expect('owner and texture of a head', cmd('iskull'), [`k:${NAME}|`, 'k1:abc123|<none>|'])
+
+  // ---- block data and mob data ----
+  for (const [x, b] of [[6, 'oak_sign'], [7, 'spawner'], [8, 'player_head'], [9, 'white_banner'], [10, 'red_wool'], [11, 'blue_candle[candles=3]']]) {
+    srv.console(`setblock ${x} 150 6 ${b}`)
+  }
+  await sleep(1000)
+  await expect('the lines of a sign', cmd('bsign'), ['g:Hello there||last|', 'g1:behind|4|', 'g2:|last|'])
+  await logged('the server holds the sign text', 'data get block 6 150 6', /behind/)
+  await expect('what a spawner spawns', cmd('bspawner'), ['n:zombie|', 'n1:pig|'])
+  await expect('owner and texture of a placed head', cmd('bskull'), [`o:${NAME}|`, 'o1:abc123|'])
+  await expect('colours of blocks', cmd('bcolour'), ['c:#b02e26|#f9fffe|', 'c1:blue wool|yellow banner|yellow candle|'])
+  await expect('drops of several blocks', cmd('bdrops'), ['r:2|', 'r1:blue wool|'])
+  await expect('colours of a sheep, a shulker and a text display', cmd('mcolour'), ['q:#f9fffe|#3c44aa|', 'q1:#80c71f|', 'q2:#102030|', 'q3:#000000|'])
+  await expect('what a mob wears', cmd('mgear'), ['z:iron helmet|golden boots|hide enchants|', 'z1:air, air, air and air|'])
+  await expect('level, experience and profession of a villager', cmd('mvillager'), ['v:3|25|', 'v1:librarian|', 'v2:none|'])
 })

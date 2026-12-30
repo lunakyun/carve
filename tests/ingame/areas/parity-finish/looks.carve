@@ -1,0 +1,107 @@
+# Signs, spawners, heads, dyed blocks and mobs.
+
+command /bsign:
+    trigger:
+        set {_s} to block at location(6, 150, 6)
+        set line 1 of {_s} to "&aHello &lthere"
+        set line 4 of {_s} to "last"
+        set 2nd line of the back side of {_s} to "behind"
+        wait 5 ticks
+        send "g:%line 1 of {_s}%|%line 2 of {_s}%|%4th line of {_s}%|"
+        send "g1:%line 2 of the back side of {_s}%|%size of lines of {_s}%|"
+        delete 1st line of {_s}
+        wait 5 ticks
+        send "g2:%line 1 of {_s}%|%line 4 of {_s}%|"
+
+command /bspawner:
+    trigger:
+        set {_s} to block at location(7, 150, 6)
+        set spawner type of {_s} to zombie
+        wait 5 ticks
+        send "n:%spawner type of {_s}%|"
+        reset {_s}'s spawner type
+        wait 5 ticks
+        send "n1:%{_s}'s spawner type%|"
+
+command /bskull:
+    trigger:
+        set {_h} to block at location(8, 150, 6)
+        set skull owner of {_h} to player
+        wait 5 ticks
+        send "o:%{_h}'s skull owner%|"
+        set {_h}'s skull texture to "abc123"
+        wait 5 ticks
+        send "o1:%skull texture of {_h}%|"
+
+command /bcolour:
+    trigger:
+        set {_w} to block at location(10, 150, 6)
+        set {_b} to block at location(9, 150, 6)
+        send "c:%colour of {_w}%|%colour of {_b}%|"
+        set colour of {_w} to blue
+        set colour of {_b} to yellow
+        set colour of block at location(11, 150, 6) to yellow
+        wait 5 ticks
+        send "c1:%type of {_w}%|%type of {_b}%|%type of block at location(11, 150, 6)%|"
+
+command /bdrops:
+    trigger:
+        set {_l::1} to block at location(9, 150, 6)
+        set {_l::2} to block at location(10, 150, 6)
+        send "r:%size of drops of {_l::*}%|"
+        set {_w} to block at location(10, 150, 6)
+        loop {_w}'s drops:
+            send "r1:%loop-value%|"
+
+command /mcolour:
+    trigger:
+        spawn a sheep at location(-3, 150, 3)
+        set {sheep} to last spawned entity
+        spawn a shulker at location(-5, 150, 3)
+        set {shulker} to last spawned entity
+        wait 5 ticks
+        set {sheep}'s colour to white
+        set colour of {shulker} to blue
+        wait 2 ticks
+        send "q:%colour of {sheep}%|%{shulker}'s colour%|"
+        set colour of {sheep} to lime
+        wait 2 ticks
+        send "q1:%colour of {sheep}%|"
+        spawn a text display at location(-3, 152, 3)
+        set {_d} to last spawned entity
+        wait 5 ticks
+        set colour of {_d} to rgb(16, 32, 48)
+        send "q2:%colour of {_d}%|"
+        reset colour of {_d}
+        send "q3:%colour of {_d}%|"
+        delete entity {sheep}
+
+command /mvillager:
+    trigger:
+        spawn a villager at location(-4, 150, -4)
+        set {_v} to last spawned entity
+        wait 5 ticks
+        set villager profession of {_v} to librarian
+        set villager level of {_v} to 2
+        add 1 to villager level of {_v}
+        set {_v}'s villager experience to 25
+        send "v:%villager level of {_v}%|%villager experience of {_v}%|"
+        send "v1:%villager profession of {_v}%|"
+        delete villager profession of {_v}
+        send "v2:%{_v}'s villager profession%|"
+
+command /mgear:
+    trigger:
+        spawn a husk at location(-6, 150, 6)
+        set {_z} to last spawned entity
+        wait 5 ticks
+        set helmet of {_z} to iron helmet
+        set {_z}'s boots to golden boots
+        wait 5 ticks
+        add hide enchants to item flags of {_z}'s helmet
+        wait 5 ticks
+        send "z:%{_z}'s helmet%|%boots of {_z}%|%item flags of {_z}'s helmet%|"
+        clear armour of {_z}
+        wait 5 ticks
+        send "z1:%armour of {_z}%|"
+        kill {_z}

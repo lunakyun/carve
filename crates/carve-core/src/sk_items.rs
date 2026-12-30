@@ -308,7 +308,7 @@ fn prop_words(t: &[Tok]) -> Option<(ItemProp, usize)> {
 }
 
 /// `1st line`, `line 2`, `first line`.
-fn line_words(t: &[Tok], env: &Env) -> Option<(Expr, usize)> {
+pub(crate) fn line_words(t: &[Tok], env: &Env) -> Option<(Expr, usize)> {
     let ordinal = |w: &str| {
         ["first", "second", "third", "fourth", "fifth"]
             .iter()

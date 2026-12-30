@@ -29,6 +29,28 @@ pub enum ArmorSlot {
     Boots,
 }
 
+impl ArmorSlot {
+    pub fn from_word(w: &str) -> Option<Self> {
+        Some(match w {
+            "helmet" => ArmorSlot::Helmet,
+            "chestplate" => ArmorSlot::Chestplate,
+            "leggings" => ArmorSlot::Leggings,
+            "boots" => ArmorSlot::Boots,
+            _ => return None,
+        })
+    }
+
+    /// The slot in a player's inventory.
+    pub fn index(self) -> i64 {
+        match self {
+            ArmorSlot::Boots => 36,
+            ArmorSlot::Leggings => 37,
+            ArmorSlot::Chestplate => 38,
+            ArmorSlot::Helmet => 39,
+        }
+    }
+}
+
 /// What to read from a block entity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BeField {

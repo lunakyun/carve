@@ -2,11 +2,13 @@
 //! of owners (last damage, time lived, passengers, potion effects, `from uuid`).
 //! Reading stays with the module that had it; this one adds the rest.
 
+use crate::block_looks::{Lines, lines_at};
 use crate::block_ops::BlockPos;
 use crate::compile::Effect;
 use crate::engine::{Engine, Exec};
 use crate::expr::{Env, Expr, P, Part, Ty, parse_expr};
 use crate::expr_item_damage_facts::{Fact, FactOp};
+use crate::expr_item_world_facts::{ArmorSlot, WorldFact};
 use crate::host::Host;
 use crate::item_parts::{Part as ItemPart, Profile};
 use crate::lexer::Tok;
@@ -16,6 +18,24 @@ use crate::skbee_nbt::{Compound, Tag};
 use crate::vals::{VExpr, VFx};
 use crate::value::{EntityRef, PlayerRef, Value};
 use crate::world_effects::FxPos;
+
+const PROFESSIONS: [&str; 15] = [
+    "none",
+    "armorer",
+    "butcher",
+    "cartographer",
+    "cleric",
+    "farmer",
+    "fisherman",
+    "fletcher",
+    "leatherworker",
+    "librarian",
+    "mason",
+    "nitwit",
+    "shepherd",
+    "toolsmith",
+    "weaponsmith",
+];
 
 /// Game work of this module, sent as `SrvOp::Fin`.
 #[derive(Debug, Clone, Copy)]
@@ -32,8 +52,23 @@ pub enum FinOp<'a> {
     Passenger(&'a Value, &'a Value, bool),
     /// The data scripts stored on an entity, one JSON object: read or replace.
     Data(&'a Value, Option<&'a str>),
+    /// What a mob wears in a player inventory slot (36 boots to 39 helmet, 40
+    /// off hand): read or set, air to empty it.
+    Gear(&'a Value, i64, Option<&'a Value>),
+    /// Read, or change, a part of a mob's own data.
+    Mob(&'a Value, MobPart, Option<&'a Value>),
     WorldUuid(&'a str),
     WorldOfUuid(&'a str),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MobPart {
+    Level,
+    Experience,
+    /// Text like `librarian`.
+    Profession,
+    /// The dye of a sheep or shulker as text, or a text display's background.
+    Color,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -51,6 +86,13 @@ pub enum Prop {
     LootSeed,
     SkullOwner,
     SkullTexture,
+    Villager(MobPart),
+    Spawner,
+    /// All four pieces of armour.
+    Armor,
+    Color,
+    /// One line of a sign (true: of its back); the first value is its number.
+    SignLine(bool),
 }
 
 const NAMES: &[(&str, Prop)] = &[
@@ -70,6 +112,17 @@ const NAMES: &[(&str, Prop)] = &[
     ("loot table", Prop::LootTable),
     ("loot table seed", Prop::LootSeed),
     ("seed of loot table", Prop::LootSeed),
+    ("villager level", Prop::Villager(MobPart::Level)),
+    ("villager experience", Prop::Villager(MobPart::Experience)),
+    ("villager xp", Prop::Villager(MobPart::Experience)),
+    ("villager profession", Prop::Villager(MobPart::Profession)),
+    ("spawner type", Prop::Spawner),
+    ("armor", Prop::Armor),
+    ("armour", Prop::Armor),
+    ("armors", Prop::Armor),
+    ("armours", Prop::Armor),
+    ("color", Prop::Color),
+    ("colour", Prop::Color),
     ("skull owner", Prop::SkullOwner),
     ("head owner", Prop::SkullOwner),
     ("skull texture", Prop::SkullTexture),
@@ -86,13 +139,22 @@ pub enum FinExpr {
     WorldOfUuid(Expr),
     /// `offline player from uuid x`
     Offline(Expr),
+    /// `colour of` a mob or a block.
+    Color(Expr),
+    /// `armour of x`
+    Armor(Expr),
+    /// Lines of a sign.
+    Lines(Lines, Expr),
 }
 
 impl FinExpr {
     pub fn ty(&self) -> Ty {
         match self {
             FinExpr::Lived(_) => Ty::Timespan,
-            FinExpr::LootTable(_) => Ty::Object,
+            FinExpr::LootTable(_) | FinExpr::Color(_) => Ty::Object,
+            FinExpr::Armor(_) => Ty::List,
+            FinExpr::Lines(l, _) if l.line.is_none() => Ty::List,
+            FinExpr::Lines(..) => Ty::Text,
             FinExpr::WorldOfUuid(_) => Ty::World,
             FinExpr::Offline(_) => Ty::Player,
         }
@@ -140,6 +202,12 @@ fn read(prop: Prop, of: Expr) -> Expr {
         Prop::LootSeed => crate::quaternions_protocol::loot_seed_of(of),
         Prop::SkullOwner => crate::quaternions_protocol::skull_of(of, true),
         Prop::SkullTexture => crate::quaternions_protocol::skull_of(of, false),
+        Prop::Villager(p) => crate::quaternions_protocol::villager_of(p, of),
+        Prop::Spawner => crate::quaternions_protocol::spawner_of(of),
+        Prop::Color => node(FinExpr::Color(of)),
+        Prop::Armor => node(FinExpr::Armor(of)),
+        // Lines are read by `lines_head`.
+        Prop::SignLine(_) => of,
     }
 }
 
@@ -176,7 +244,14 @@ pub(crate) fn item_part_at(toks: &[Tok], at: usize) -> Option<(ItemPart, usize)>
 fn fits(prop: Prop, of: &Expr, env: &Env) -> bool {
     let ty = of.ty(env);
     match prop {
-        Prop::LootTable | Prop::LootSeed => matches!(ty, Ty::Object | Ty::Location),
+        Prop::LootTable | Prop::LootSeed | Prop::Spawner | Prop::SignLine(_) => {
+            matches!(ty, Ty::Object | Ty::Location)
+        }
+        // Variables may hold items: `item_comps` has them.
+        Prop::Color => {
+            ty == Ty::Location
+                || ty == Ty::Object && !matches!(of, Expr::Var(_) | Expr::Sb(_) | Expr::Vals(_))
+        }
         Prop::SkullOwner | Prop::SkullTexture => matches!(ty, Ty::Object | Ty::Location | Ty::Item),
         // Items have potion effects too.
         Prop::Effects | Prop::Effect(_) => !matches!(ty, Ty::Location | Ty::World),
@@ -249,6 +324,9 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
     let Some((change, head, value)) = split_change(toks) else {
         return Ok(None);
     };
+    if let Some(f) = line_effect(change, head, value, env)? {
+        return Ok(Some(fx(f)));
+    }
     let Some((prop, of)) = target(head, env)? else {
         return Ok(None);
     };
@@ -258,7 +336,8 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
             Some(e) => vec![e],
             None => vec![parse_expr(v, env)?],
         },
-        (Prop::Passengers, Some(v)) => entities(v, env)?,
+        (Prop::Passengers | Prop::Spawner, Some(v)) => entities(v, env)?,
+        (Prop::Villager(MobPart::Profession), Some([Tok::Word(w)])) => vec![text(&w.to_ascii_lowercase())],
         (_, Some(v)) => match crate::list_literals::split_items(v, env) {
             Some(items) => items,
             None => vec![parse_expr(v, env)?],
@@ -274,6 +353,10 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
             matches!(change, Change::Set | Change::Reset)
         }
         Prop::Effect(_) => change != Change::Set,
+        Prop::Spawner | Prop::Armor | Prop::Color | Prop::Villager(MobPart::Profession) => {
+            matches!(change, Change::Set | Change::Reset)
+        }
+        Prop::SignLine(_) | Prop::Villager(_) => true,
         Prop::Lived | Prop::Passengers | Prop::Effects => true,
     };
     if !ok {
@@ -282,12 +365,56 @@ pub fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
     if prop == Prop::Cause {
         HITS.store(true, std::sync::atomic::Ordering::Relaxed);
     }
-    Ok(Some(Effect::Vals(Box::new(VFx::Fin(Box::new(FinFx {
+    Ok(Some(fx(FinFx {
         prop,
         of,
         change,
         value,
-    }))))))
+    })))
+}
+
+fn fx(f: FinFx) -> Effect {
+    Effect::Vals(Box::new(VFx::Fin(Box::new(f))))
+}
+
+/// Changes of one line of a sign.
+fn line_effect(
+    change: Change,
+    head: &[Tok],
+    value: Option<&[Tok]>,
+    env: &Env,
+) -> Result<Option<FinFx>, String> {
+    let Some((lines, at)) = lines_at(head, 0, env) else {
+        return Ok(None);
+    };
+    let of = match parse_expr(head.get(at..).unwrap_or_default(), env) {
+        Ok(of) if line_fits(&lines, &of, env) => of,
+        _ => return Ok(None),
+    };
+    let Some(line) = lines.line else {
+        return Err("change one line of a sign at a time, like 'line 1 of {_sign}'".into());
+    };
+    if !matches!(change, Change::Set | Change::Reset) {
+        return Err("a sign line can only be set or cleared".into());
+    }
+    let mut values = vec![line];
+    if let Some(v) = value {
+        values.push(parse_expr(v, env)?);
+    }
+    Ok(Some(FinFx {
+        prop: Prop::SignLine(lines.back),
+        of,
+        change,
+        value: values,
+    }))
+}
+
+/// Is this a sign's block? `line 1 of` other things stays theirs.
+fn line_fits(lines: &Lines, of: &Expr, env: &Env) -> bool {
+    let ty = of.ty(env);
+    ty == Ty::Location
+        || matches!(of, Expr::Blk(_) | Expr::ClickedBlock)
+        || ty == Ty::Object && (lines.side || lines.line.is_some() && matches!(of, Expr::Var(v) if !v.list))
 }
 
 impl P<'_> {
@@ -300,6 +427,17 @@ impl P<'_> {
         let start = self.pos - 1;
         if let Some(e) = self.from_uuid(start, lw)? {
             return Ok(Some(e));
+        }
+        if matches!(
+            lw,
+            "line" | "lines" | "all" | "the" | "first" | "second" | "third" | "fourth"
+        ) {
+            if self.pos + 8 > self.toks.len() {
+                self.hit_end.set(true);
+            }
+            if let Some(e) = self.sign_lines(start) {
+                return Ok(Some(e));
+            }
         }
         // Without `active` the potion module reads `speed effect of x`.
         if !NAMES.iter().any(|(w, _)| w.starts_with(lw)) {
@@ -364,8 +502,51 @@ impl P<'_> {
         }))
     }
 
+    /// `line 2 of the back side of x` starting at `start`.
+    fn sign_lines(&mut self, start: usize) -> Option<Expr> {
+        let (lines, at) = lines_at(self.toks, start, self.env)?;
+        // The plain front lines have their own expression.
+        if lines.line.is_none() && !lines.back {
+            return None;
+        }
+        let save = self.pos;
+        self.pos = at;
+        match self.primary() {
+            Ok(of) if line_fits(&lines, &of, self.env) => Some(node(FinExpr::Lines(lines, of))),
+            _ => {
+                self.pos = save;
+                None
+            }
+        }
+    }
+
+    /// `1st line of x` with the number read. `true`: consumed.
+    pub(crate) fn sign_ordinal(&mut self, e: &mut Expr) -> bool {
+        if !matches!(e, Expr::Num(_))
+            || !["st", "nd", "rd", "th"]
+                .iter()
+                .any(|w| self.fin_word(self.pos, w))
+        {
+            return false;
+        }
+        match self.sign_lines(self.pos.saturating_sub(1)) {
+            Some(new) => {
+                *e = new;
+                true
+            }
+            None => false,
+        }
+    }
+
     /// `x's <name>` with the position on `'s`.
     pub(crate) fn fin_poss(&mut self, e: &Expr) -> Option<Expr> {
+        if let Some(Tok::Word(w)) = self.toks.get(self.pos + 1)
+            && let Some(slot) = ArmorSlot::from_word(&w.to_ascii_lowercase())
+            && matches!(e.ty(self.env), Ty::Player | Ty::Object)
+        {
+            self.pos += 2;
+            return Some(Expr::ItemWorldFacts(Box::new(WorldFact::Armor(slot, e.clone()))));
+        }
         let (prop, n) = name_at(self.toks, self.pos + 1)?;
         if !fits(prop, e, self.env) {
             return None;
@@ -516,6 +697,26 @@ fn body(v: &Value) -> Option<PlayerRef> {
     }
 }
 
+/// Helmet to boots, as slots of a player's inventory.
+const ARMOR: [i64; 4] = [39, 38, 37, 36];
+
+fn air() -> Value {
+    Value::Item {
+        id: "air".into(),
+        count: 1,
+        meta: None,
+    }
+}
+
+/// What a player or a mob wears in a slot, air when empty.
+fn gear(v: &Value, slot: i64, host: &mut dyn Host) -> Option<Value> {
+    match v {
+        Value::Player(p) => Some(host.inv_item(p, false, slot).unwrap_or_else(air)),
+        Value::Entity(_) => host.server_op(SrvOp::Fin(FinOp::Gear(v, slot, None))),
+        _ => None,
+    }
+}
+
 fn number(v: Option<&Value>) -> Result<f64, String> {
     let v = v.unwrap_or(&Value::None);
     v.as_num()
@@ -548,6 +749,40 @@ impl Engine {
                     .and_then(|(_, n)| n.get("LootTable").cloned())
                 {
                     Some(Tag::Str(key)) => crate::parsing_loot_components::table(&Value::Text(key)),
+                    _ => Value::None,
+                }
+            }
+            FinExpr::Armor(of) => {
+                let v = self.eval(of, ex, host)?;
+                let mut all = Vec::new();
+                for slot in ARMOR {
+                    match gear(&v, slot, host) {
+                        Some(item) => all.push(item),
+                        None => return Ok(Value::None),
+                    }
+                }
+                Value::List(all)
+            }
+            FinExpr::Color(of) => {
+                let v = self.eval(of, ex, host)?;
+                self.fin_color(&v, ex, host)
+            }
+            FinExpr::Lines(l, of) => {
+                let v = self.eval(of, ex, host)?;
+                let line = match &l.line {
+                    Some(n) => Some(self.num(n, ex, host)?),
+                    None => None,
+                };
+                let all = self
+                    .fin_block(&v, ex, host)
+                    .and_then(|(_, n)| crate::block_looks::sign_lines(&n, l.back));
+                match (all, line) {
+                    (None, _) => Value::None,
+                    (Some(all), None) => Value::List(all.into_iter().map(Value::Text).collect()),
+                    (Some(all), Some(n)) if n >= 1.0 => all
+                        .into_iter()
+                        .nth(n as usize - 1)
+                        .map_or(Value::None, Value::Text),
                     _ => Value::None,
                 }
             }
@@ -709,9 +944,134 @@ impl Engine {
                 }
                 host.parity(HostOp::BlockNbt(at, nbt.to_bytes()?))?;
             }
+            Prop::Villager(part) => {
+                let new = match (part, values.first()) {
+                    (MobPart::Profession, p) => {
+                        let name = p.map_or_else(|| "none".into(), |p| p.to_string());
+                        let name = name.trim().to_ascii_lowercase().replace(' ', "_");
+                        if !PROFESSIONS.contains(&name.as_str()) {
+                            return Err(format!("'{name}' is not a villager profession"));
+                        }
+                        Value::Text(name)
+                    }
+                    (_, n) => {
+                        let (min, max) = if part == MobPart::Level {
+                            (1.0, 5.0)
+                        } else {
+                            (0.0, f64::from(i32::MAX))
+                        };
+                        let Some(old) = host
+                            .server_op(SrvOp::Fin(FinOp::Mob(v, part, None)))
+                            .and_then(|v| v.as_num())
+                        else {
+                            return Ok(());
+                        };
+                        let new = match change {
+                            Change::Add => old + number(n)?,
+                            Change::Remove => old - number(n)?,
+                            Change::Set => number(n)?,
+                            Change::Reset => min,
+                        };
+                        Value::Num(new.floor().clamp(min, max))
+                    }
+                };
+                host.server_op(SrvOp::Fin(FinOp::Mob(v, part, Some(&new))));
+            }
+            Prop::Color => self.fin_paint(v, values.first(), ex, host)?,
+            Prop::Armor => {
+                let item = match values.first() {
+                    Some(i) => self.as_item(i.clone(), ex, host),
+                    None => air(),
+                };
+                if !matches!(item, Value::Item { .. }) {
+                    return Err(format!("{item} is not an item"));
+                }
+                for slot in ARMOR {
+                    match v {
+                        Value::Player(p) => host.inv_set_item(p, false, slot, &item),
+                        v => {
+                            host.server_op(SrvOp::Fin(FinOp::Gear(v, slot, Some(&item))));
+                        }
+                    }
+                }
+            }
+            Prop::Spawner | Prop::SignLine(_) => {
+                let Some((at, mut nbt)) = self.fin_block(v, ex, host) else {
+                    return Ok(());
+                };
+                if let Prop::SignLine(back) = prop {
+                    let line = number(values.first())?;
+                    let text = values.get(1).map(ToString::to_string).unwrap_or_default();
+                    crate::block_looks::set_line(&mut nbt, back, line, &text)?;
+                } else {
+                    let kind = match values.first() {
+                        Some(Value::Entity(e)) => e.kind.clone(),
+                        Some(k) => crate::entities::kind_of(&k.to_string().trim().replace(' ', "_"))
+                            .ok_or_else(|| format!("'{k}' is not an entity type"))?
+                            .to_string(),
+                        None => "pig".into(),
+                    };
+                    crate::block_looks::set_spawner(&mut nbt, &kind);
+                }
+                host.parity(HostOp::BlockNbt(at, nbt.to_bytes()?))?;
+            }
             Prop::Attacker | Prop::MaxFreeze => {}
         }
         Ok(())
+    }
+
+    /// The mob whose equipment `slot` of a player inventory means.
+    pub(crate) fn mob_slot(
+        &mut self,
+        who: &Expr,
+        slot: i64,
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<Option<Value>, String> {
+        if !(36..=40).contains(&slot) || !matches!(who, Expr::Var(_)) {
+            return Ok(None);
+        }
+        let v = self.eval(who, ex, host)?;
+        Ok(matches!(v, Value::Entity(_)).then_some(v))
+    }
+
+    /// The colour of a mob, a text display or a dyed block.
+    pub(crate) fn fin_color(&mut self, v: &Value, ex: &mut Exec, host: &mut dyn Host) -> Value {
+        if matches!(v, Value::Entity(_)) {
+            return match host.server_op(SrvOp::Fin(FinOp::Mob(v, MobPart::Color, None))) {
+                Some(Value::Text(dye)) => crate::block_looks::dye_color(&dye),
+                Some(c) => c,
+                None => Value::None,
+            };
+        }
+        match self.par_block(v, ex, host) {
+            Some(at) => crate::block_looks::block_color(&at, host),
+            None => Value::None,
+        }
+    }
+
+    /// Change it; `None` resets a text display.
+    pub(crate) fn fin_paint(
+        &mut self,
+        v: &Value,
+        color: Option<&Value>,
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<(), String> {
+        if let Value::Entity(e) = v {
+            let new = match color {
+                // A text display takes any colour.
+                Some(c) if e.kind == "text_display" => crate::item_comps::rgb_value(c)?,
+                Some(c) => Value::Text(crate::item_comps::dye_value(c)?.into()),
+                None => Value::None,
+            };
+            host.server_op(SrvOp::Fin(FinOp::Mob(v, MobPart::Color, Some(&new))));
+            return Ok(());
+        }
+        match (self.par_block(v, ex, host), color) {
+            (Some(at), Some(c)) => crate::block_looks::paint_block(&at, c, host),
+            _ => Ok(()),
+        }
     }
 
     /// The data of a block that has some, ready to change and write back.

@@ -1591,3 +1591,21 @@ fn change(
     }
     Ok(())
 }
+
+/// Put another block with the same properties in a block's place.
+pub(crate) fn swap_block(at: &BlockPos, to: &str, host: &mut dyn Host) -> Result<(), String> {
+    let Some((id, state, first)) = host.block_state_prop(at) else {
+        host.set_block(at, to);
+        return Ok(());
+    };
+    let (_, props) = parse_data(&format_data(&id, state, first))?;
+    host.set_block(at, to);
+    let Some((_, state, first)) = host.block_state_prop(at).filter(|c| c.0 == to) else {
+        return Ok(());
+    };
+    if !props.is_empty() {
+        let s = encode_state(to, first, state, &props)?;
+        host.property_set(Set::BlockState(at, s));
+    }
+    Ok(())
+}

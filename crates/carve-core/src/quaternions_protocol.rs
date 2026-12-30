@@ -81,6 +81,19 @@ pub(crate) fn skull_of(e: Expr, owner: bool) -> Expr {
     node(op, vec![e], Ty::Text)
 }
 
+pub(crate) fn villager_of(part: crate::finish::MobPart, e: Expr) -> Expr {
+    use crate::finish::MobPart;
+    match part {
+        MobPart::Level => node(Op::Villager(Vf::Level), vec![e], Ty::Number),
+        MobPart::Experience => node(Op::Villager(Vf::Experience), vec![e], Ty::Number),
+        MobPart::Profession | MobPart::Color => node(Op::Villager(Vf::Profession), vec![e], Ty::Text),
+    }
+}
+
+pub(crate) fn spawner_of(e: Expr) -> Expr {
+    node(Op::SpawnerType, vec![e], Ty::Text)
+}
+
 pub(crate) fn loot_seed_of(e: Expr) -> Expr {
     node(Op::LootSeed, vec![e], Ty::Number)
 }

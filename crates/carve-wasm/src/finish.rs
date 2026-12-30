@@ -1,11 +1,13 @@
 //! The plugin side of `carve_core::finish`.
 
-use carve_core::finish::{FinOp, hits_used};
+use carve_core::finish::{FinOp, MobPart, hits_used};
 use carve_core::{PlayerRef, Value};
 use pumpkin_plugin_api::DamageType;
 use pumpkin_plugin_api::common::{NbtTag, NbtTree};
 use pumpkin_plugin_api::deferred::defer;
+use pumpkin_plugin_api::display::TextDisplayEntity;
 use pumpkin_plugin_api::uuid;
+use pumpkin_plugin_api::world::{DyeColor, EquipmentSlot, MobData, VillagerProfession};
 
 use super::expr_item_damage_facts::{FactState, damage_name};
 use super::{WasmHost, world_name};
@@ -140,6 +142,37 @@ impl WasmHost<'_> {
                     _ => None,
                 }
             }
+            FinOp::Gear(v, slot, new) => {
+                let slot = match slot {
+                    36 => EquipmentSlot::Feet,
+                    37 => EquipmentSlot::Legs,
+                    38 => EquipmentSlot::Chest,
+                    39 => EquipmentSlot::Head,
+                    40 => EquipmentSlot::OffHand,
+                    _ => return None,
+                };
+                let e = self.thing_entity(v)?;
+                let living = e.as_living()?;
+                match new {
+                    Some(item) => {
+                        let stack = match item {
+                            Value::Item { id, .. } if id == "air" => None,
+                            v => Some(super::gaps::stack_of(v)?),
+                        };
+                        defer(move || async move { living.set_equipment(slot, stack).await });
+                        Some(Value::Bool(true))
+                    }
+                    None => Some(match living.get_equipment(slot) {
+                        Some(s) => super::gaps::value_of(&s),
+                        None => Value::Item {
+                            id: "air".into(),
+                            count: 1,
+                            meta: None,
+                        },
+                    }),
+                }
+            }
+            FinOp::Mob(v, part, new) => self.mob_part(v, part, new),
             FinOp::WorldUuid(name) => {
                 let w = self.server.get_world_by_name(name)?;
                 Some(Value::Text(uuid::to_string(w.get_uuid())))
@@ -154,4 +187,125 @@ impl WasmHost<'_> {
             }
         }
     }
+
+    fn mob_part(&mut self, v: &Value, part: MobPart, new: Option<&Value>) -> Option<Value> {
+        let e = self.thing_entity(v)?;
+        if let Some(d) = TextDisplayEntity::from_entity(&e) {
+            if part != MobPart::Color {
+                return None;
+            }
+            match new {
+                Some(Value::Color { r, g, b }) => {
+                    d.set_default_background(false);
+                    d.set_background(i32::from_be_bytes([255, *r, *g, *b]));
+                }
+                Some(_) => d.set_default_background(true),
+                None => {}
+            }
+            // The game's own background is black.
+            let argb = if d.get_default_background() {
+                0
+            } else {
+                d.get_background()
+            };
+            let [_, r, g, b] = argb.to_be_bytes();
+            return Some(Value::Color { r, g, b });
+        }
+        let mob = e.as_mob()?;
+        let data = mob.get_mob_data();
+        let Some(new) = new else {
+            return Some(match (part, data) {
+                (MobPart::Color, MobData::Sheep(d)) => Value::Text(name(&d.color)),
+                (MobPart::Color, MobData::Shulker(d)) => Value::Text(name(&d.color?)),
+                (MobPart::Level, MobData::Villager(d)) => Value::Num(f64::from(d.level)),
+                (MobPart::Experience, MobData::Villager(d)) => Value::Num(f64::from(d.experience)),
+                (MobPart::Profession, MobData::Villager(d)) => Value::Text(name(&d.profession)),
+                _ => return None,
+            });
+        };
+        let data = match (part, new, data) {
+            (MobPart::Color, Value::Text(t), MobData::Sheep(mut d)) => {
+                d.color = dye(t)?;
+                MobData::Sheep(d)
+            }
+            (MobPart::Color, Value::Text(t), MobData::Shulker(mut d)) => {
+                d.color = Some(dye(t)?);
+                MobData::Shulker(d)
+            }
+            (MobPart::Level, Value::Num(n), MobData::Villager(mut d)) => {
+                d.level = *n as u8;
+                MobData::Villager(d)
+            }
+            (MobPart::Experience, Value::Num(n), MobData::Villager(mut d)) => {
+                d.experience = *n as u32;
+                MobData::Villager(d)
+            }
+            (MobPart::Profession, Value::Text(t), MobData::Villager(mut d)) => {
+                d.profession = profession(t)?;
+                MobData::Villager(d)
+            }
+            _ => return None,
+        };
+        Some(Value::Bool(mob.set_mob_data(data)))
+    }
+}
+
+/// `DyeColor::LightBlue` as `light_blue`.
+fn name(v: &impl std::fmt::Debug) -> String {
+    let s = format!("{v:?}");
+    let mut out = String::new();
+    for c in s.rsplit("::").next().unwrap_or(&s).chars() {
+        if c.is_ascii_uppercase() && !out.is_empty() {
+            out.push('_');
+        }
+        out.push(c.to_ascii_lowercase());
+    }
+    out
+}
+
+fn dye(id: &str) -> Option<DyeColor> {
+    use DyeColor as D;
+    [
+        D::White,
+        D::Orange,
+        D::Magenta,
+        D::LightBlue,
+        D::Yellow,
+        D::Lime,
+        D::Pink,
+        D::Gray,
+        D::LightGray,
+        D::Cyan,
+        D::Purple,
+        D::Blue,
+        D::Brown,
+        D::Green,
+        D::Red,
+        D::Black,
+    ]
+    .into_iter()
+    .find(|d| name(d) == id)
+}
+
+fn profession(id: &str) -> Option<VillagerProfession> {
+    use VillagerProfession as V;
+    [
+        V::None,
+        V::Armorer,
+        V::Butcher,
+        V::Cartographer,
+        V::Cleric,
+        V::Farmer,
+        V::Fisherman,
+        V::Fletcher,
+        V::Leatherworker,
+        V::Librarian,
+        V::Mason,
+        V::Nitwit,
+        V::Shepherd,
+        V::Toolsmith,
+        V::Weaponsmith,
+    ]
+    .into_iter()
+    .find(|p| name(p) == id)
 }
