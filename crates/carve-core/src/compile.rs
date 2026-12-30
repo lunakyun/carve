@@ -314,6 +314,8 @@ pub enum Cond {
     Gap(Box<crate::gaps::GapCond>),
     /// Scoreboard tags (see `recheck`).
     Recheck(Box<crate::recheck::RcCond>),
+    /// What another plugin knows (see `plugins`).
+    Plugin(Box<crate::plugins::PCond>),
     HasPerm {
         player: Expr,
         node: Expr,
@@ -442,6 +444,8 @@ pub enum Effect {
     Compat(Box<crate::skript_compat::Fx>),
     /// `set player's prefix to ...` (see `affixes`).
     Affix(Box<crate::affixes::AffixFx>),
+    /// Something another plugin does (see `plugins`).
+    Plugin(Box<crate::plugins::PEff>),
     /// Changes of `entity_block_properties` expressions (scale, target, sea pickles, ...).
     EntityBlockProps(Box<crate::entity_block_properties::PropertyEffect>),
     /// Changes of `block_state_lists` block properties.
@@ -1864,6 +1868,9 @@ impl Cx<'_> {
         if let Some(c) = crate::expr_vectors_server::parse_cond(toks, &self.env) {
             return Some(c);
         }
+        if let Some(c) = crate::plugins::parse_cond(toks, &self.env) {
+            return Some(c);
+        }
         if let Some(c) = crate::pvault::parse_cond(toks, &self.env) {
             return Some(c);
         }
@@ -2175,6 +2182,17 @@ impl Cx<'_> {
     }
 
     fn effect_line(&mut self, num: usize, text: &str, toks: Vec<Tok>) {
+        match crate::plugins::parse_effect(&toks, &self.env) {
+            Ok(Some(eff)) => {
+                self.emit(Instr::Eff(eff), num);
+                return;
+            }
+            Ok(None) => {}
+            Err(msg) => {
+                self.err(num, msg);
+                return;
+            }
+        }
         match crate::recheck::parse_effect(&toks, &self.env) {
             Ok(Some(eff)) => {
                 self.emit(Instr::Eff(eff), num);

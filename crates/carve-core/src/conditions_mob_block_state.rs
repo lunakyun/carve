@@ -354,15 +354,23 @@ pub const CONDITION_PATTERNS: &[(&str, Kind, bool)] = &[
         Kind::Holding(Hand::Off),
         true,
     ),
-    ("[the] plugin %object% (is|are) enabled", Kind::Plugin, false),
     (
-        "[the] plugin %object% (isn't|is not|aren't|are not) enabled",
+        "[the] plugin %object% (is|are) (enabled|loaded|installed)",
+        Kind::Plugin,
+        false,
+    ),
+    (
+        "[the] plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed)",
         Kind::Plugin,
         true,
     ),
-    ("plugin %object% (is|are) enabled", Kind::Plugin, false),
     (
-        "plugin %object% (isn't|is not|aren't|are not) enabled",
+        "plugin %object% (is|are) (enabled|loaded|installed)",
+        Kind::Plugin,
+        false,
+    ),
+    (
+        "plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed)",
         Kind::Plugin,
         true,
     ),

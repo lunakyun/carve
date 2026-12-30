@@ -449,6 +449,12 @@ pub(crate) struct Exec {
 }
 
 impl Exec {
+    /// File and line of the instruction that is running.
+    pub(crate) fn at(&self) -> (Arc<str>, usize) {
+        let line = self.code.lines.get(self.pc.wrapping_sub(1)).copied();
+        (self.code.file.clone(), line.unwrap_or(self.code.line))
+    }
+
     fn new(trig: &Trigger, ctx: EventCtx) -> Self {
         // The event's own player counts as online until the first wait, even if
         // the server already dropped them (`on quit` runs after the player left).
@@ -681,6 +687,8 @@ pub struct Engine {
     pub(crate) bedrock_warned: std::collections::HashSet<&'static str>,
     /// GUIs made by scripts (see `gui`).
     pub(crate) guis: crate::gui::Guis,
+    /// What is known of other plugins (see `plugins`).
+    pub(crate) plugins: crate::plugins::State,
     /// The `economy:` setting and what is known of PVault (see `pvault`).
     pub(crate) pvault: crate::pvault::State,
     /// Links, waypoints and mannequins (see `modern`).
@@ -816,6 +824,7 @@ impl Engine {
             boards: Default::default(),
             guis: Default::default(),
             bedrock_warned: Default::default(),
+            plugins: Default::default(),
             pvault: Default::default(),
             dialogs: Default::default(),
             modern: Default::default(),
@@ -960,6 +969,7 @@ impl Engine {
         self.pending_defaults = !table.var_defaults.is_empty();
         self.table = Arc::new(table);
         self.loads += 1;
+        self.plugins.loaded();
         // Open dialogs belong to the code that opened them.
         self.dialogs.clear();
         self.guis.clear();
@@ -2055,6 +2065,7 @@ impl Engine {
             Cond::Gap(g) => self.gap_cond(g, ex, host),
             Cond::Recheck(c) => self.recheck_cond(c, ex, host),
             Cond::Gui(g) => self.gui_cond(g, ex, host),
+            Cond::Plugin(c) => self.plugin_check(c, ex, host),
             Cond::MobsItems(c) => self.cond_mobs_items(c, ex, host),
             Cond::MobBlockState(c) => self.cond_mob_block_state(c, ex, host),
             Cond::Rtw(r) => {
@@ -2941,6 +2952,7 @@ impl Engine {
             Expr::Ext(f, args) => self.eval_ext(*f, args, ex, host)?,
             Expr::NumbersMetadata(w) => self.eval_numbers_metadata(w, ex, host)?,
             Expr::Ph(p) => self.eval_ph(p, ex, host)?,
+            Expr::Plugin(p) => self.plugin_value(p, ex, host)?,
             Expr::RandomTernary(w) => self.eval_random_ternary(w, ex, host)?,
             Expr::Builtin(n) => self.eval_builtin(n, ex, host)?,
             Expr::ListAgg(a, s) => self.eval_agg(*a, s, ex, host)?,
@@ -3449,6 +3461,7 @@ impl Engine {
             Effect::MobsItems(w) => self.run_mobs_items(w, ex, host)?,
             Effect::Compat(f) => self.compat_effect(f, ex, host)?,
             Effect::Affix(f) => self.affix_effect(f, ex, host)?,
+            Effect::Plugin(f) => self.plugin_effect(f, ex, host)?,
             Effect::Rtw(w) => {
                 let name = self.eval(&w.name, ex, host)?;
                 crate::skbee_raytrace_world::run_effect(w, &name, host)?;
@@ -4008,6 +4021,9 @@ impl Engine {
         })
     }
 }
+
+/// Instructions one request to another plugin costs.
+pub(crate) const PLUGIN_COST: usize = 20;
 
 /// Placeholders (see `placeholders`).
 impl Engine {

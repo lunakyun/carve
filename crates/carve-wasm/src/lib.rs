@@ -109,6 +109,7 @@ mod expr_player_state;
 mod functions_aliases;
 mod live;
 mod parsing_loot_components;
+mod plugins;
 mod potions_particles_queues;
 mod pvault;
 mod quaternions_protocol;
@@ -2562,6 +2563,14 @@ impl Host for TickHost<'_, '_> {
         self.inner.show_bedrock_form_impl(player, form)
     }
 
+    fn plugin_message(&mut self, plugin: &str, message: &[u8]) -> Result<Vec<u8>, carve_core::PluginError> {
+        self.inner.plugin_message_now(plugin, message)
+    }
+
+    fn plugin_send(&mut self, plugin: &str, message: Vec<u8>) {
+        self.inner.plugin_message_later(plugin, message);
+    }
+
     fn pvault_call(&mut self, request: &[u8]) -> Result<Vec<u8>, String> {
         pvault::call(request)
     }
@@ -4182,6 +4191,7 @@ fn tick(server: Server) {
 
 /// Run `on load` triggers (after the first load and after each good reload).
 fn fire_load(server: &Server) {
+    plugins::forget_warnings();
     with_state(server, None, |st, host| {
         if st.engine.table().has_event(EventKind::Load) {
             let mut th = TickHost {

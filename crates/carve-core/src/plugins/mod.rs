@@ -1,0 +1,246 @@
+//! Other Pumpkin plugins, reached over plugin IPC: one file per plugin.
+//!
+//! A line that needs an answer waits for it, which is safe only for requests
+//! the other plugin answers from its own data. Anything that may change the
+//! world or fire events is queued ([`Host::plugin_send`]) and runs after the
+//! script code has returned. A plugin that is not there is asked once and then
+//! left alone for a few seconds.
+
+mod general;
+
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+use serde_json::Value as Json;
+
+use crate::compile::{Cond, Effect};
+use crate::engine::{Engine, Exec};
+use crate::expr::{Env, Expr, Ty, parse_sum_at};
+use crate::host::{Host, LogLevel};
+use crate::lexer::Tok;
+use crate::value::Value;
+
+/// Largest message to or from a plugin, in bytes.
+pub const MAX_MESSAGE: usize = 64 * 1024;
+/// How long a plugin that did not answer at all is not asked again.
+const MISSING_MS: u64 = 5_000;
+/// Most missing plugin names remembered (a script can make names up).
+const MAX_MISSING: usize = 256;
+
+/// Why a plugin gave no answer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PluginError {
+    /// No plugin of that name is loaded.
+    NotLoaded,
+    /// The plugin, or Carve, refused; the text says why.
+    Refused(String),
+}
+
+#[derive(Debug, Default)]
+pub(crate) struct State {
+    /// Plugin name -> do not ask before this time.
+    missing: HashMap<String, u64>,
+    /// Script lines that already logged a warning.
+    warned: HashSet<(Arc<str>, usize)>,
+}
+
+impl State {
+    /// The scripts were loaded again.
+    pub(crate) fn loaded(&mut self) {
+        self.warned.clear();
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum PExpr {
+    /// `reply of plugin %text% to %text%`
+    Reply(Expr, Expr),
+}
+
+impl PExpr {
+    pub fn ty(&self) -> Ty {
+        match self {
+            PExpr::Reply(..) => Ty::Text,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum PCond {}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum PEff {
+    /// `send plugin message %text% to %text%`
+    Send(Expr, Expr),
+}
+
+fn lit(toks: &[Tok], i: usize, w: &str) -> bool {
+    toks.get(i).is_some_and(|t| t.is_lit(w))
+}
+
+/// Words that start one of these expressions. `pos` is the index after the
+/// word `lw` (already lowercase). `None` when the words are not ours.
+pub(crate) fn parse_word(
+    toks: &[Tok],
+    pos: usize,
+    env: &Env,
+    lw: &str,
+) -> Result<Option<(Expr, usize)>, String> {
+    general::parse_word(toks, pos, env, lw)
+}
+
+pub(crate) fn parse_cond(_toks: &[Tok], _env: &Env) -> Option<Cond> {
+    None
+}
+
+pub(crate) fn parse_effect(toks: &[Tok], env: &Env) -> Result<Option<Effect>, String> {
+    let found = general::parse_effect(toks, env)?;
+    Ok(found.map(|f| Effect::Plugin(Box::new(f))))
+}
+
+/// An expression of `ty` starting at `pos`.
+fn typed(toks: &[Tok], pos: usize, env: &Env, ty: Ty, what: &str) -> Result<(Expr, usize), String> {
+    let (e, end) = parse_sum_at(toks, pos, env)?;
+    if !ty.accepts(e.ty(env)) {
+        return Err(format!("{what} must be {}, got {}", ty.name(), e.ty(env).name()));
+    }
+    Ok((e, end))
+}
+
+/// A reply as a JSON object. `ok: false` and unreadable replies are errors.
+pub(crate) fn json_reply(bytes: &[u8]) -> Result<Json, String> {
+    let v: Json = serde_json::from_slice(bytes).map_err(|_| "unreadable reply".to_string())?;
+    if !v.is_object() {
+        return Err("unreadable reply".into());
+    }
+    if v.get("ok").and_then(Json::as_bool) == Some(false) {
+        let why = v.get("error").and_then(Json::as_str).unwrap_or("refused");
+        return Err(why.chars().take(200).collect());
+    }
+    Ok(v)
+}
+
+/// The error text of a `{"ok":false,"error":...}` reply.
+pub fn refusal(bytes: &[u8]) -> Option<String> {
+    let v: Json = serde_json::from_slice(bytes).ok()?;
+    if v.get("ok").and_then(Json::as_bool) != Some(false) {
+        return None;
+    }
+    let why = v.get("error").and_then(Json::as_str).unwrap_or("refused");
+    Some(why.chars().filter(|c| !c.is_control()).take(200).collect())
+}
+
+impl Engine {
+    /// Send `message` to `plugin` and wait for the answer.
+    pub(crate) fn plugin_ask(
+        &mut self,
+        plugin: &str,
+        message: &[u8],
+        host: &mut dyn Host,
+    ) -> Result<Vec<u8>, PluginError> {
+        self.plugin_allowed(plugin, message)?;
+        let now = host.wall_clock_millis().max(0) as u64;
+        if self.plugins.missing.get(plugin).is_some_and(|until| now < *until) {
+            return Err(PluginError::NotLoaded);
+        }
+        let reply = host.plugin_message(plugin, message);
+        match &reply {
+            Err(PluginError::NotLoaded) => {
+                if self.plugins.missing.len() >= MAX_MISSING {
+                    self.plugins.missing.clear();
+                }
+                self.plugins.missing.insert(plugin.to_string(), now + MISSING_MS);
+            }
+            _ => {
+                self.plugins.missing.remove(plugin);
+            }
+        }
+        match reply {
+            Ok(r) if r.len() > MAX_MESSAGE => {
+                Err(PluginError::Refused("the reply is larger than 64 KiB".into()))
+            }
+            other => other,
+        }
+    }
+
+    /// What may not be sent at all.
+    fn plugin_allowed(&self, plugin: &str, message: &[u8]) -> Result<(), PluginError> {
+        if plugin.eq_ignore_ascii_case("carve") {
+            return Err(PluginError::Refused("Carve can't send messages to itself".into()));
+        }
+        if message.len() > MAX_MESSAGE {
+            return Err(PluginError::Refused("the message is larger than 64 KiB".into()));
+        }
+        Ok(())
+    }
+
+    /// Log `text` once for the script line that is running.
+    pub(crate) fn plugin_warn(&mut self, text: &str, ex: &Exec, host: &mut dyn Host) {
+        let (file, line) = ex.at();
+        if self.plugins.warned.len() < 4096 && self.plugins.warned.insert((file.clone(), line)) {
+            host.log(LogLevel::Warn, &format!("{file}:{line}: {text}"));
+        }
+    }
+
+    /// The warning for a request to `plugin` that failed.
+    pub(crate) fn plugin_failed(&mut self, plugin: &str, e: &PluginError, ex: &Exec, host: &mut dyn Host) {
+        let text = match e {
+            PluginError::NotLoaded => format!("the plugin {plugin} is not loaded"),
+            PluginError::Refused(why) => format!("{plugin}: {why}"),
+        };
+        self.plugin_warn(&text, ex, host);
+    }
+
+    /// Ask with a JSON request. `None` when the plugin is missing (quietly) or
+    /// refuses (warned once per line).
+    pub(crate) fn plugin_json(
+        &mut self,
+        plugin: &str,
+        request: &Json,
+        ex: &Exec,
+        host: &mut dyn Host,
+    ) -> Option<Json> {
+        let reply = self.plugin_ask(plugin, request.to_string().as_bytes(), host);
+        match reply.and_then(|r| json_reply(&r).map_err(PluginError::Refused)) {
+            Ok(v) => Some(v),
+            Err(PluginError::NotLoaded) => None,
+            Err(e) => {
+                self.plugin_failed(plugin, &e, ex, host);
+                None
+            }
+        }
+    }
+
+    pub(crate) fn plugin_value(
+        &mut self,
+        e: &PExpr,
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<Value, String> {
+        self.charge(crate::engine::PLUGIN_COST)?;
+        match e {
+            PExpr::Reply(plugin, text) => self.general_reply(plugin, text, ex, host),
+        }
+    }
+
+    pub(crate) fn plugin_check(
+        &mut self,
+        c: &PCond,
+        _ex: &mut Exec,
+        _host: &mut dyn Host,
+    ) -> Result<bool, String> {
+        match *c {}
+    }
+
+    pub(crate) fn plugin_effect(
+        &mut self,
+        f: &PEff,
+        ex: &mut Exec,
+        host: &mut dyn Host,
+    ) -> Result<(), String> {
+        self.charge(crate::engine::PLUGIN_COST)?;
+        match f {
+            PEff::Send(message, plugin) => self.general_send(message, plugin, ex, host),
+        }
+    }
+}

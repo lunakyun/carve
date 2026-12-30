@@ -69,6 +69,17 @@ pub trait Host {
     fn set_tick_rate(&mut self, _rate: f32) {}
     fn set_tick_frozen(&mut self, _frozen: bool) {}
 
+    /// Send a message to another plugin and wait for the reply (see `plugins`).
+    fn plugin_message(&mut self, _plugin: &str, _message: &[u8]) -> Result<Vec<u8>, crate::PluginError> {
+        Err(crate::PluginError::NotLoaded)
+    }
+
+    /// Send a message after the script code has returned; nobody waits for the
+    /// reply. A host logs a failure once per script line.
+    fn plugin_send(&mut self, plugin: &str, message: Vec<u8>) {
+        let _ = self.plugin_message(plugin, &message);
+    }
+
     /// Send an encoded request to PVault and wait for the reply (see `pvault`).
     /// `Err` with [`crate::pvault::NOT_LOADED`] when it isn't there.
     fn pvault_call(&mut self, _request: &[u8]) -> Result<Vec<u8>, String> {

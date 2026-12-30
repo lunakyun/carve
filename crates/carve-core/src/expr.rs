@@ -238,6 +238,8 @@ pub enum Expr {
     NumbersMetadata(Box<crate::expr_numbers_metadata::NumberFact>),
     /// `placeholder "x" for player` and `parse placeholders in ...`.
     Ph(Box<crate::placeholders::Ph>),
+    /// What another plugin knows (see `plugins`).
+    Plugin(Box<crate::plugins::PExpr>),
     /// Random, ternary and reduce expressions (see `expr_random_ternary.rs`).
     RandomTernary(Box<crate::expr_random_ternary::RandomExpr>),
     /// Vectors, server facts and other rare expressions (see `expr_vectors_server`).
@@ -547,6 +549,7 @@ impl Expr {
             Expr::ItemDamageFacts(w) => w.ty(),
             Expr::NumbersMetadata(w) => w.ty(),
             Expr::Ph(p) => p.ty(),
+            Expr::Plugin(p) => p.ty(),
             Expr::RandomTernary(w) => w.ty(env),
             Expr::ListAgg(Agg::Size | Agg::Sum, _) => Ty::Number,
             Expr::ListAgg(..) => Ty::Object,
@@ -2419,6 +2422,17 @@ impl P<'_> {
                 }
                 if let Some(e) = self.util_prefix(&lw)? {
                     return Ok(e);
+                }
+                match crate::plugins::parse_word(self.toks, self.pos, self.env, &lw) {
+                    Ok(Some((e, end))) => {
+                        self.pos = end;
+                        return Ok(e);
+                    }
+                    Ok(None) => {}
+                    Err(m) => {
+                        self.hit_end.set(true);
+                        return Err(m);
+                    }
                 }
                 match crate::placeholders::parse_word(self.toks, self.pos, self.env, &lw) {
                     Ok(Some((e, end))) => {
