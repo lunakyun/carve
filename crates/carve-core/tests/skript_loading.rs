@@ -1,7 +1,7 @@
 //! Skript-style loading: broken lines, sections and triggers are reported and
 //! left out, everything else loads; reload replaces the old version.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use carve_core::admin::{AdminEnv, ScriptStore, admin, load_report};
 use carve_core::*;
