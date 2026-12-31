@@ -225,6 +225,7 @@ impl Host for Mock {
                 };
                 2
             ])),
+            FinOp::InWorld(_) => None,
             FinOp::WorldUuid(w) => Some(Value::Text(format!("id-{w}"))),
             FinOp::WorldOfUuid(id) => id.strip_prefix("id-").map(|w| Value::World(w.into())),
         }

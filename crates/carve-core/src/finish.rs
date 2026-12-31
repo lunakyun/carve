@@ -37,6 +37,14 @@ const PROFESSIONS: [&str; 15] = [
     "weaponsmith",
 ];
 
+/// Whether an entity is alive and in a world. A host that cannot tell says yes.
+pub fn in_world(v: &Value, host: &mut dyn Host) -> bool {
+    !matches!(
+        host.server_op(SrvOp::Fin(FinOp::InWorld(v))),
+        Some(Value::Bool(false))
+    )
+}
+
 /// Game work of this module, sent as `SrvOp::Fin`.
 #[derive(Debug, Clone, Copy)]
 pub enum FinOp<'a> {
@@ -46,6 +54,8 @@ pub enum FinOp<'a> {
     SetCause(&'a Value, Option<&'a str>),
     /// Read or set the ticks an entity has lived.
     Lived(&'a Value, Option<i32>),
+    /// Whether an entity is still in a world and alive.
+    InWorld(&'a Value),
     /// Ticks until an entity freezes.
     MaxFreeze(&'a Value),
     /// Put the second on the first, or take it off (false).

@@ -133,6 +133,7 @@ t.run(async () => {
   t.check('hidden particles are seen as hidden', !potions.some((x) => x.includes('p-par:speed')))
   srv.console(`effect clear ${NAME}`)
   await expect('riding anything, a type and one entity', cmd('cride'), ['r-any|', 'r-pig|', 'r-that|', 'r-nocow|', 'r-bare|', 'r-saddled|'])
+  await expect('a removed or dead mob is not valid', cmd('avalid'), ['v-there|', 'v-removed|', 'v-dead|'], 8000)
   await expect('remove, delete and kill something that is ridden', cmd('cgone'), [1, 2, 3].flatMap((n) => [`gone-on${n}|`, `gone-${n}|`, `gone-rider${n}|`]), 12000)
   await expect('what can have loot, and a chest that has a table', cmd('cloot'), ['l-chest|', 'l-none|', 'l-table|', 'l-stone|', 'l-pig|', 'l-player|'])
   await expect('blocks powered by their neighbours', cmd('cpower'), ['w-off|', 'w-on|', 'w-top|', 'w-through|', 'w-through-off|'])

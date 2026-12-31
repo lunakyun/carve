@@ -197,7 +197,7 @@ fn auto(cat: Cat, pattern: &str, source: &'static str) -> Entry {
         patterns: vec![pattern.to_string()],
         desc: String::new(),
         example: String::new(),
-        since: "unreleased".into(),
+        since: String::new(),
         page: String::new(),
         source,
     }
@@ -369,7 +369,10 @@ fn render_page(cat: Cat, list: &[&Entry]) -> String {
             s.push_str(&e.example);
             s.push_str("\n```\n\n");
         }
-        let mut meta = vec![format!("Since **{}**", e.since)];
+        let mut meta = Vec::new();
+        if !e.since.is_empty() {
+            meta.push(format!("Since **{}**", e.since));
+        }
         if !e.page.is_empty() {
             meta.push(format!(
                 "Guide: [{}](../{}.md)",

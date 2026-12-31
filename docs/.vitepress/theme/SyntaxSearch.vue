@@ -119,7 +119,7 @@ function inline(text: string) {
           <pre class="carve-example"><code>{{ e.example }}</code></pre>
         </details>
         <footer>
-          <span>Since {{ e.since }}</span>
+          <span v-if="e.since">Since {{ e.since }}</span>
           <a v-if="e.page" :href="withBase(`/${e.page}`)">Guide →</a>
         </footer>
       </article>

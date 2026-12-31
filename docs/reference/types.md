@@ -19,7 +19,7 @@ boolean
 
 `true` or `false` (also `yes` and `no`).
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## Chunk {#chunk}
 
@@ -34,7 +34,7 @@ A chunk by its chunk coordinates, or the chunk a location is in. Can be stored a
 send "%chunk of location(17, 64, -1)%"
 ```
 
-Since **unreleased** · Guide: [named-types](../syntax/named-types.md)
+Since **0.2.0** · Guide: [named-types](../syntax/named-types.md)
 
 ## Color {#color}
 
@@ -53,7 +53,7 @@ send "%hex of rgb(255, 128, 0)%"
 send "%red value of lime%"
 ```
 
-Since **unreleased** · Guide: [named-types](../syntax/named-types.md)
+Since **0.2.0** · Guide: [named-types](../syntax/named-types.md)
 
 ## Date {#date}
 
@@ -63,7 +63,7 @@ date
 
 A moment in time, in UTC.
 
-Since **unreleased** · Guide: [time-dates](../syntax/time-dates.md)
+Since **0.2.0** · Guide: [time-dates](../syntax/time-dates.md)
 
 ## Item {#item}
 
@@ -73,7 +73,7 @@ item
 
 An item type with an amount. Compares by type, not amount.
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## List {#list}
 
@@ -91,7 +91,7 @@ objects
 
 A list parameter or result in a function. The element type is not checked.
 
-Since **unreleased** · Guide: [list-ops](../syntax/list-ops.md)
+Since **0.2.0** · Guide: [list-ops](../syntax/list-ops.md)
 
 ## Location {#location}
 
@@ -101,7 +101,7 @@ location
 
 A point with x, y, z and an optional world. Blocks are locations with whole numbers.
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## Named values {#named_values}
 
@@ -128,7 +128,7 @@ on join:
     send "%{_m}%"
 ```
 
-Since **unreleased** · Guide: [named-types](../syntax/named-types.md)
+Since **0.2.0** · Guide: [named-types](../syntax/named-types.md)
 
 ## Number {#number}
 
@@ -149,7 +149,7 @@ object
 
 Any value. Checked when the line runs.
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## Player {#player}
 
@@ -175,7 +175,7 @@ set {q} to quaternion(1, 0, 0, 0)
 send "%{q}%"
 ```
 
-Since **unreleased** · Guide: [named-types](../syntax/named-types.md)
+Since **0.2.0** · Guide: [named-types](../syntax/named-types.md)
 
 ## Queue {#queue}
 
@@ -189,7 +189,7 @@ A first-in-first-out collection made from values. Prints its items; not saved.
 send "%queue(1, 2, 3)%"
 ```
 
-Since **unreleased** · Guide: [named-types](../syntax/named-types.md)
+Since **0.2.0** · Guide: [named-types](../syntax/named-types.md)
 
 ## Text {#text}
 
@@ -215,7 +215,7 @@ A stretch of the day between two times, in ticks (0 is 6:00, 12000 is 18:00).
 send "%timeperiod(0, 12000)%"
 ```
 
-Since **unreleased** · Guide: [named-types](../syntax/named-types.md)
+Since **0.2.0** · Guide: [named-types](../syntax/named-types.md)
 
 ## Timespan {#timespan}
 
@@ -225,7 +225,7 @@ timespan
 
 A length of time in milliseconds. One tick is 50 ms.
 
-Since **unreleased** · Guide: [timespans](../syntax/timespans.md)
+Since **0.2.0** · Guide: [timespans](../syntax/timespans.md)
 
 ## Vector {#vector}
 
@@ -235,7 +235,7 @@ vector
 
 A 3D direction or offset with x, y and z, like `vector(0, 1, 0)`.
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## World {#world}
 
@@ -245,7 +245,7 @@ world
 
 A world. Equals text with its name.
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## World border {#world_border}
 
@@ -259,5 +259,5 @@ The world border of a world, as a value you can keep in a variable. Size is read
 set {b} to world border of world of player
 ```
 
-Since **unreleased** · Guide: [named-types](../syntax/named-types.md)
+Since **0.2.0** · Guide: [named-types](../syntax/named-types.md)
 

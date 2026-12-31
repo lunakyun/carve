@@ -73,6 +73,24 @@ command /auntame:
         untame nearest horse to player
         send "t1:ok|"
 
+command /avalid:
+    trigger:
+        spawn a cow at location(3.5, 150, 3.5)
+        set {_c} to last spawned entity
+        spawn a pig at location(5.5, 150, 3.5)
+        set {_p} to last spawned entity
+        wait 5 ticks
+        if {_c} is valid:
+            if {_p} is valid:
+                send "v-there|"
+        remove entity {_c}
+        kill {_p}
+        wait 2 seconds
+        if {_c} is not valid:
+            send "v-removed|"
+        if {_p} is not valid:
+            send "v-dead|"
+
 command /asound:
     trigger:
         play sound "block.note_block.pling" in jukebox category with volume 0.5 at player's location

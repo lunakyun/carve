@@ -10,7 +10,7 @@ if player is valid:
 if {_x} is not valid:
 ```
 
-A player is valid while online. An unset variable is not valid. Anything else that has a value is valid.
+A player is valid while online, any other entity until it dies or is removed. An unset variable is not valid. Anything else that has a value is valid.
 
 ## Script loaded
 

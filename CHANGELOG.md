@@ -7,6 +7,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
 ### Breaking: health and damage are in hearts
 
 **Halve the health and damage numbers in your scripts.** Carve counted a full
@@ -67,7 +69,6 @@ custom items, vehicle damage and the `player_health` placeholder.
 - Block entity data: `banner patterns of` placed banners (also `1st banner
   pattern of`), `command block command of`, `target flower of` a beehive,
   `stored entity count of` it and `buried item of` suspicious sand and gravel.
-
 - Item colour, item rarity, banner patterns and fire resistance on item
   values and `player's tool`.
 - `text of` a text display, `<type>s within` a list and
@@ -92,50 +93,10 @@ custom items, vehicle damage and the `player_health` placeholder.
   potions `without particles`, items removed from a variable's player,
   `is in {list::*}`, `enough space for`, and more trigger lines
   (`on player eat`, `every ... in "world"`, `at ... in real time`).
-
-### Changed
-
-- `break block` drops items, like in Skript, and takes `naturally` and
-  `using <tool>`. Use `set block at x to air` to remove a block without drops.
-
-### Fixed
-
-- The server no longer hangs when a script removes, deletes or kills an entity
-  that has a passenger.
-- An empty `if` directly followed by `else` no longer stops the script.
-
-- `set chat format to` reached nobody when the chat came from a Java player
-  (Pumpkin gives no recipient list, which means everyone).
-
-- `isn't`, `aren't` and `are` work in comparisons.
-- A default before a parameter without one no longer stops a function from loading.
-- `a if <condition>, else b`, `1 of {_item}`, `loop entities`, `loop player's inventory`, `number of players in {_world}` and the old name `zombie pigman` load.
-- `random element of`, `first element of`, `element N of`, `size of` and `join`
-  take any list, such as `all players in radius 5 around event-location`.
-- A list variable set from an entity or player list keeps one item per entity
-  (it kept the whole list as one item).
-- `all online players`, `online players` and `all players` work everywhere a
-  list works.
-- `set target of all wolves to player` (and other changes to a list of
-  entities) changes every entity in the list.
-- `make player say` shows as normal chat instead of a `say` message.
-- `running minecraft` asks the server for its version.
-- Changed `barter drops` now change what the piglin throws.
-- A broken `if` or an unknown section gives one error, not a second one for
-  its `else`.
-- `set {_i}'s name to "x"` renames an item kept in a variable (it did nothing).
-- `send` and `action bar` accept a list of players.
-- An item read from an inventory slot keeps its name, lore and enchantments.
-- `set {_x} to string tag "a" of nbt of player's tool` (and the other typed
-  tags) loads.
-
-### Added
-
 - Blocks as values: `set {_b} to block at x` (and `event-block` stored in a
   variable or passed to a `: block` parameter) keeps the place and reads as the
   block there now. In messages a block is its type, not its coordinates; use
   `location of` for those.
-
 - Player prefix and suffix: `set player's prefix to "..."`, `suffix`, `reset`
   and `delete`, saved in `carve.redb`, shown in chat. `player's prefix` no longer
   loads with a warning.
@@ -146,7 +107,6 @@ custom items, vehicle damage and the `player_health` placeholder.
 - `use player UUIDs in variable names` in `config.sk` (off by default), and
   `/carve uuids [confirm]` to move variables saved under player names, after a
   backup of `carve.redb`.
-
 - `/carve reload` adds new commands at once, with aliases, permissions and tab
   completion. Events and conditions a script uses for the first time also work
   without a restart (`on move`, `on jump`, `player is pressing ...` and others).
@@ -183,7 +143,6 @@ custom items, vehicle damage and the `player_health` placeholder.
 - `custom model data of` any item, lore lines from variables and functions,
   `custom nbt of`, `displayname`, `complete command`, `break event-block`,
   `delete all dropped items` and `set the spawn point of world`.
-
 - `config.sk` settings `send errors to ops` (on by default: players with
   `carve:admin` get script errors in chat), `number accuracy` and `date format`
   (page: `admin`).
@@ -224,6 +183,43 @@ custom items, vehicle damage and the `player_health` placeholder.
 - PVault as the economy: `economy: carve | pvault | auto` in
   `config.sk` (page: `syntax/economy`).
 - `player has [at least] 50 money`.
+
+### Changed
+
+- `player's head` alone is the place of the head, not the item. Use `player's
+  skull` for the item. In `give`, `set slot` and with `named` it is still the item.
+- `break block` drops items, like in Skript, and takes `naturally` and
+  `using <tool>`. Use `set block at x to air` to remove a block without drops.
+
+### Fixed
+
+- The server no longer hangs when a script removes, deletes or kills an entity
+  that has a passenger.
+- An empty `if` directly followed by `else` no longer stops the script.
+- `set chat format to` reached nobody when the chat came from a Java player
+  (Pumpkin gives no recipient list, which means everyone).
+- `isn't`, `aren't` and `are` work in comparisons.
+- A default before a parameter without one no longer stops a function from loading.
+- `a if <condition>, else b`, `1 of {_item}`, `loop entities`, `loop player's inventory`, `number of players in {_world}` and the old name `zombie pigman` load.
+- `random element of`, `first element of`, `element N of`, `size of` and `join`
+  take any list, such as `all players in radius 5 around event-location`.
+- A list variable set from an entity or player list keeps one item per entity
+  (it kept the whole list as one item).
+- `all online players`, `online players` and `all players` work everywhere a
+  list works.
+- `set target of all wolves to player` (and other changes to a list of
+  entities) changes every entity in the list.
+- `make player say` shows as normal chat instead of a `say` message.
+- `running minecraft` asks the server for its version.
+- Changed `barter drops` now change what the piglin throws.
+- A broken `if` or an unknown section gives one error, not a second one for
+  its `else`.
+- `set {_i}'s name to "x"` renames an item kept in a variable (it did nothing).
+- `send` and `action bar` accept a list of players.
+- An item read from an inventory slot keeps its name, lore and enchantments.
+- `set {_x} to string tag "a" of nbt of player's tool` (and the other typed
+  tags) loads.
+- `is valid` is false for a mob that died or was removed.
 
 ## [0.4.2] - 2026-12-28
 
@@ -716,7 +712,8 @@ custom items, vehicle damage and the `player_health` placeholder.
 - Faster pattern matching at load time.
 - The release build uses `opt-level = 3`.
 
-[Unreleased]: https://github.com/lunakyun/carve/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/lunakyun/carve/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/lunakyun/carve/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/lunakyun/carve/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/lunakyun/carve/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/lunakyun/carve/compare/v0.3.3...v0.4.0

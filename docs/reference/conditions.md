@@ -19,7 +19,7 @@ In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of 
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %number% (isn't|is not|aren't|are not) (less|smaller|fewer|lower) than %number% {#number_isn_t_is_not_aren_t_are_not_less_smaller_fewer_lower_than_number}
 
@@ -29,7 +29,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %number% (is|are) (greater|more|larger|bigger|higher) than %number% {#number_is_are_greater_more_larger_bigger_higher_than_number}
 
@@ -39,7 +39,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %number% (is|are) (greater|more|larger|bigger|higher) than or equal to %number% {#number_is_are_greater_more_larger_bigger_higher_than_or_equal_to_number}
 
@@ -49,7 +49,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %number% (is|are) (less|smaller|fewer|lower) than %number% {#number_is_are_less_smaller_fewer_lower_than_number}
 
@@ -59,7 +59,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %number% (is|are) (less|smaller|fewer|lower) than or equal to %number% {#number_is_are_less_smaller_fewer_lower_than_or_equal_to_number}
 
@@ -69,7 +69,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %number% (is|are) at least %number% {#number_is_are_at_least_number}
 
@@ -79,7 +79,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %number% (is|are) at most %number% {#number_is_are_at_most_number}
 
@@ -89,7 +89,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (doesn't|does not|don't|do not) have [a] [custom] model data {#object_doesn_t_does_not_don_t_do_not_have_a_custom_model_data}
 
@@ -99,7 +99,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (doesn't|does not|don't|do not) have [an] (enchantment glint (overridden|override)|overridden enchantment glint) {#object_doesn_t_does_not_don_t_do_not_have_an_enchantment_glint_overridden_override_overridden_enchantment_glint}
 
@@ -109,7 +109,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (doesn't|does not|don't|do not) have [an] (icon|icons) {#object_doesn_t_does_not_don_t_do_not_have_an_icon_icons}
 
@@ -119,7 +119,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (doesn't|does not|don't|do not) have [custom] model data (colors|colours) {#object_doesn_t_does_not_don_t_do_not_have_custom_model_data_colors_colours}
 
@@ -129,7 +129,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (doesn't|does not|don't|do not) have [custom] model data flags {#object_doesn_t_does_not_don_t_do_not_have_custom_model_data_flags}
 
@@ -139,7 +139,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (doesn't|does not|don't|do not) have [custom] model data floats {#object_doesn_t_does_not_don_t_do_not_have_custom_model_data_floats}
 
@@ -149,7 +149,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (doesn't|does not|don't|do not) have [custom] model data strings {#object_doesn_t_does_not_don_t_do_not_have_custom_model_data_strings}
 
@@ -159,7 +159,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (doesn't|does not|don't|do not) have particles {#object_doesn_t_does_not_don_t_do_not_have_particles}
 
@@ -169,7 +169,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (has|have) [a] [custom] model data {#object_has_have_a_custom_model_data}
 
@@ -179,7 +179,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (has|have) [an] (enchantment glint (overridden|override)|overridden enchantment glint) {#object_has_have_an_enchantment_glint_overridden_override_overridden_enchantment_glint}
 
@@ -189,7 +189,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (has|have) [an] (icon|icons) {#object_has_have_an_icon_icons}
 
@@ -199,7 +199,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (has|have) [custom] model data (colors|colours) {#object_has_have_custom_model_data_colors_colours}
 
@@ -209,7 +209,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (has|have) [custom] model data flags {#object_has_have_custom_model_data_flags}
 
@@ -219,7 +219,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (has|have) [custom] model data floats {#object_has_have_custom_model_data_floats}
 
@@ -229,7 +229,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (has|have) [custom] model data strings {#object_has_have_custom_model_data_strings}
 
@@ -239,7 +239,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (has|have) particles {#object_has_have_particles}
 
@@ -249,7 +249,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (is not|isn't) passable {#object_is_not_isn_t_passable}
 
@@ -259,7 +259,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (is not|isn't) solid {#object_is_not_isn_t_solid}
 
@@ -269,7 +269,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (is not|isn't) transparent {#object_is_not_isn_t_transparent}
 
@@ -279,7 +279,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (is not|isn't) within %object% {#object_is_not_isn_t_within_object}
 
@@ -289,7 +289,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) ambient {#object_isn_t_is_not_aren_t_are_not_ambient}
 
@@ -299,7 +299,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) holding %object% in [the] main hand {#object_isn_t_is_not_aren_t_are_not_holding_object_in_the_main_hand}
 
@@ -309,7 +309,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) holding %object% in [the] off hand {#object_isn_t_is_not_aren_t_are_not_holding_object_in_the_off_hand}
 
@@ -319,7 +319,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) infinite {#object_isn_t_is_not_aren_t_are_not_infinite}
 
@@ -329,7 +329,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) jumping {#object_isn_t_is_not_aren_t_are_not_jumping}
 
@@ -339,7 +339,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) pressing [the] backward [key] {#object_isn_t_is_not_aren_t_are_not_pressing_the_backward_key}
 
@@ -349,7 +349,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) pressing [the] forward [key] {#object_isn_t_is_not_aren_t_are_not_pressing_the_forward_key}
 
@@ -359,7 +359,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) pressing [the] jump [key] {#object_isn_t_is_not_aren_t_are_not_pressing_the_jump_key}
 
@@ -369,7 +369,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) pressing [the] left [key] {#object_isn_t_is_not_aren_t_are_not_pressing_the_left_key}
 
@@ -379,7 +379,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) pressing [the] right [key] {#object_isn_t_is_not_aren_t_are_not_pressing_the_right_key}
 
@@ -389,7 +389,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) pressing [the] sneak [key] {#object_isn_t_is_not_aren_t_are_not_pressing_the_sneak_key}
 
@@ -399,7 +399,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) pressing [the] sprint [key] {#object_isn_t_is_not_aren_t_are_not_pressing_the_sprint_key}
 
@@ -409,7 +409,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) riding %object% {#object_isn_t_is_not_aren_t_are_not_riding_object}
 
@@ -419,7 +419,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) unbreakable {#object_isn_t_is_not_aren_t_are_not_unbreakable}
 
@@ -429,7 +429,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (isn't|is not|aren't|are not) using [the] [experimental] feature %object% {#object_isn_t_is_not_aren_t_are_not_using_the_experimental_feature_object}
 
@@ -439,7 +439,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (is|are) ambient {#object_is_are_ambient}
 
@@ -449,7 +449,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (is|are) jumping {#object_is_are_jumping}
 
@@ -459,7 +459,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% (is|are) unbreakable {#object_is_are_unbreakable}
 
@@ -469,7 +469,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% is passable {#object_is_passable}
 
@@ -479,7 +479,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% is solid {#object_is_solid}
 
@@ -489,7 +489,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% is transparent {#object_is_transparent}
 
@@ -499,7 +499,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %object% is within %object% {#object_is_within_object}
 
@@ -509,7 +509,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %player% (is not|isn't) [a] bedrock player {#player_is_not_isn_t_a_bedrock_player}
 
@@ -519,7 +519,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %player% (is not|isn't) on bedrock {#player_is_not_isn_t_on_bedrock}
 
@@ -529,7 +529,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %player% is [a] bedrock player {#player_is_a_bedrock_player}
 
@@ -539,7 +539,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %player% is on bedrock {#player_is_on_bedrock}
 
@@ -549,7 +549,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %player%'s %object% [potion] effect (isn't|is not|aren't|are not) infinite {#player_s_object_potion_effect_isn_t_is_not_aren_t_are_not_infinite}
 
@@ -559,7 +559,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## %player%'s (tool|held item) (isn't|is not|aren't|are not) unbreakable {#player_s_tool_held_item_isn_t_is_not_aren_t_are_not_unbreakable}
 
@@ -569,7 +569,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## (isn't|is not|not) running (above|newer than|later than) [(minecraft|mc)] [version] %object% {#isn_t_is_not_not_running_above_newer_than_later_than_minecraft_mc_version_object}
 
@@ -579,7 +579,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## (isn't|is not|not) running (below|older than|earlier than) [(minecraft|mc)] [version] %object% {#isn_t_is_not_not_running_below_older_than_earlier_than_minecraft_mc_version_object}
 
@@ -589,7 +589,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## [the] (tool|held item) of %player% (isn't|is not|aren't|are not) unbreakable {#the_tool_held_item_of_player_isn_t_is_not_aren_t_are_not_unbreakable}
 
@@ -599,7 +599,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## [the] plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed) {#the_plugin_object_isn_t_is_not_aren_t_are_not_enabled_loaded_installed}
 
@@ -609,7 +609,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## [the] plugin %object% (is|are) (enabled|loaded|installed) {#the_plugin_object_is_are_enabled_loaded_installed}
 
@@ -619,7 +619,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## And / or {#and_or}
 
@@ -636,7 +636,7 @@ if player is sneaking and player is on the ground:
     send "crouched" to player
 ```
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Block is type {#block_is}
 
@@ -651,7 +651,7 @@ if block below player is grass block or dirt:
     send "soft ground" to player
 ```
 
-Since **unreleased** · Guide: [blocks](../syntax/blocks.md)
+Since **0.2.0** · Guide: [blocks](../syntax/blocks.md)
 
 ## Can age {#can_age}
 
@@ -668,7 +668,7 @@ if last spawned entity can age:
     send "yes"
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Can be dispensed {#equip_can_be_dispensed}
 
@@ -684,7 +684,7 @@ if diamond helmet can be dispensed:
     send "yes"
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Can be equipped on entities {#equip_on_entities}
 
@@ -702,7 +702,7 @@ if saddle can be equipped on entities:
     send "yes"
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Can be sheared off {#equip_can_be_sheared_off}
 
@@ -718,7 +718,7 @@ if saddle can be sheared off:
     send "yes"
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Can breed {#can_breed}
 
@@ -729,7 +729,7 @@ Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-
 
 Whether an animal is old enough and ready to breed.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Can build {#can_build}
 
@@ -740,7 +740,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a player is allowed to build at a location.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Can fly {#can_fly}
 
@@ -756,7 +756,7 @@ if player can fly:
     send "you can fly" to player
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.2.0** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Can hold {#can_hold}
 
@@ -769,7 +769,7 @@ Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
 
 Whether a player's inventory has room for an item.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Can pick up items {#can_pick_up_items}
 
@@ -780,7 +780,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a player picks up items from the ground.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Can see {#can_see}
 
@@ -791,7 +791,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a player can see another player, i.e. they are not hidden from them.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Can see chat {#can_see_chat}
 
@@ -804,7 +804,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a player's chat settings show messages, or chat colours.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Can swap equipment {#equip_can_swap}
 
@@ -822,7 +822,7 @@ if carved pumpkin can't swap equipment:
     send "no swapping"
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Chance {#chance}
 
@@ -837,7 +837,7 @@ if chance of 10%:
     give diamond to player
 ```
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Compare in words {#number_words}
 
@@ -859,7 +859,7 @@ if player count is greater than 3:
     broadcast "busy"
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Compare numbers {#compare}
 
@@ -888,7 +888,7 @@ Since **0.1.0** · Guide: [conditions](../syntax/conditions.md)
 
 Whether an entity's name tag is shown.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Damage was caused by {#damage_was_caused_by}
 
@@ -905,7 +905,7 @@ on damage:
         cancel event
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Date in future or past {#date_future_past}
 
@@ -918,7 +918,7 @@ Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-
 
 Whether a date is later or earlier than now.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Do not contain / not set {#do_not_contain}
 
@@ -936,7 +936,7 @@ if {_x} not set:
     send "unset"
 ```
 
-Since **unreleased** · Guide: [popular-syntax](../syntax/popular-syntax.md)
+Since **0.3.3** · Guide: [popular-syntax](../syntax/popular-syntax.md)
 
 ## Egg will hatch {#egg_will_hatch}
 
@@ -953,7 +953,7 @@ on throwing of an egg:
         send "A chick!" to player
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Ends with {#ends_with}
 
@@ -970,7 +970,7 @@ on chat:
         send "good question" to player
 ```
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Entity storage is full {#entity_storage_full}
 
@@ -988,7 +988,7 @@ if entity storage of block at location(1, 64, 1) is full:
     send "The hive is full"
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Event is cancelled {#event_cancelled}
 
@@ -999,7 +999,7 @@ Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-
 
 Whether the current event has been cancelled.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## GUI conditions {#gui_cond}
 
@@ -1015,7 +1015,7 @@ if player has a gui:
     close gui of player
 ```
 
-Since **unreleased** · Guide: [gui](../syntax/gui.md)
+Since **0.5.0** · Guide: [gui](../syntax/gui.md)
 
 ## Has AI {#has_ai}
 
@@ -1026,7 +1026,7 @@ Since **unreleased** · Guide: [gui](../syntax/gui.md)
 
 Whether a mob has its AI turned on.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Has been stared at {#stared_at}
 
@@ -1037,7 +1037,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether an enderman has been looked at by a player.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Has boss bar flag {#has_bossbar_flag}
 
@@ -1059,7 +1059,7 @@ if bossbar "raid" has darken sky flag:
     send "dark"
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Has chat filtering {#chat_filtering}
 
@@ -1070,7 +1070,7 @@ Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-
 
 Whether a player has text filtering turned on in their client.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Has client weather {#client_weather}
 
@@ -1081,7 +1081,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a player sees their own weather instead of the world's.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Has custom model data {#has_custom_model_data}
 
@@ -1092,7 +1092,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether an item has custom model data.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Has glowing text {#glowing_text}
 
@@ -1103,7 +1103,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether the sign at a location has glowing text.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Has item {#has_item}
 
@@ -1119,7 +1119,7 @@ if player has 3 diamonds:
     send "rich" to player
 ```
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Has item cooldown {#has_cooldown}
 
@@ -1130,7 +1130,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether an item type is on cooldown for a player.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Has line of sight {#line_of_sight}
 
@@ -1141,7 +1141,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether an entity can see another entity with nothing in between.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Has loot table {#has_loot_table}
 
@@ -1159,7 +1159,7 @@ if block at location(1, 64, 1) has a loot table:
     send "Not opened yet"
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Has metadata {#has_metadata}
 
@@ -1175,7 +1175,7 @@ if player has metadata "frozen":
     cancel event
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Has money {#has_money}
 
@@ -1190,7 +1190,7 @@ if player has at least 50 money:
     remove 50 from player's balance
 ```
 
-Since **unreleased** · Guide: [economy](../syntax/economy.md)
+Since **0.5.0** · Guide: [economy](../syntax/economy.md)
 
 ## Has permission {#permission}
 
@@ -1224,7 +1224,7 @@ if player has persistent data tag "kit":
     send "Kit already claimed"
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Has played before {#has_played_before}
 
@@ -1241,7 +1241,7 @@ on join:
         send "Welcome, new player!" to player
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Has potion effect {#potion}
 
@@ -1257,7 +1257,7 @@ if player has potion effect speed:
     send "zoom" to player
 ```
 
-Since **unreleased** · Guide: [world-effects](../syntax/world-effects.md)
+Since **0.2.0** · Guide: [world-effects](../syntax/world-effects.md)
 
 ## Has resource pack {#has_resource_pack}
 
@@ -1268,7 +1268,7 @@ Since **unreleased** · Guide: [world-effects](../syntax/world-effects.md)
 
 Whether a player has a server resource pack loaded.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Has scoreboard tag {#scoreboard_tags}
 
@@ -1284,7 +1284,7 @@ if player has the scoreboard tag "vip":
     send "hi" to player
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Hologram exists {#hologram_exists}
 
@@ -1299,7 +1299,7 @@ if hologram "shop" exists:
     delete hologram "shop"
 ```
 
-Since **unreleased** · Guide: [plugins](../plugins.md)
+Since **0.5.0** · Guide: [plugins](../plugins.md)
 
 ## Inventory contains {#inventory_contains}
 
@@ -1316,7 +1316,7 @@ if player's inventory contains 2 diamonds:
     send "ok" to player
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Inventory value contains {#inventory_value_contains}
 
@@ -1333,7 +1333,7 @@ if {_gui} contains 2 diamonds:
     send "yes" to player
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Is a player {#is_player}
 
@@ -1350,7 +1350,7 @@ if sender is a player:
     send "hi" to sender
 ```
 
-Since **unreleased** · Guide: [senders](../syntax/senders.md)
+Since **0.2.0** · Guide: [senders](../syntax/senders.md)
 
 ## Is adult / Is baby {#mobstate_age}
 
@@ -1368,7 +1368,7 @@ if {_cow} is a baby:
     send "cute"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is alive {#alive}
 
@@ -1381,7 +1381,7 @@ Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions
 
 Whether a player is alive or dead.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is alphanumeric {#alphanumeric}
 
@@ -1392,7 +1392,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a text has only letters and digits.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is any of {#mobitem_any_of}
 
@@ -1410,7 +1410,7 @@ if player is any of all operators:
     send "op"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Is banned {#banned}
 
@@ -1426,7 +1426,7 @@ if "Alex" is banned:
     send "banned"
 ```
 
-Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+Since **0.2.0** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
 ## Is bed spawn / anchor spawn {#mobstate_spawn_point}
 
@@ -1445,7 +1445,7 @@ on respawn:
         send "welcome back"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is between {#between}
 
@@ -1461,7 +1461,7 @@ if level of player is between 10 and 20:
     send "mid level" to player
 ```
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is blocking {#blocking}
 
@@ -1477,7 +1477,7 @@ if player is blocking:
     send "blocked" to player
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.2.0** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Is burning {#burning}
 
@@ -1488,7 +1488,7 @@ Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
 
 Whether a player is on fire.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is charged {#mobstate_charged}
 
@@ -1504,7 +1504,7 @@ if {_creeper} is charged:
     send "boom"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is climbing {#mobstate_climbing}
 
@@ -1520,7 +1520,7 @@ if player is climbing:
     send "up"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is conditional {#mobstate_conditional}
 
@@ -1536,7 +1536,7 @@ if location(1, 64, 1) is conditional:
     send "conditional"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is divisible {#divisible}
 
@@ -1547,7 +1547,7 @@ Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions
 
 Whether a number divides evenly by another.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is edible {#edible}
 
@@ -1558,7 +1558,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether an item can be eaten.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is empty {#is_empty}
 
@@ -1569,7 +1569,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a text, list or inventory has nothing in it.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is enchanted {#enchanted}
 
@@ -1582,7 +1582,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether an item has any enchantment, or a given one.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is equal {#equal}
 
@@ -1611,7 +1611,7 @@ Since **0.1.0** · Guide: [conditions](../syntax/conditions.md)
 
 Whether an item survives fire and lava, like netherite.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is flammable {#flammable}
 
@@ -1622,7 +1622,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a block type can catch fire.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is flying {#flying}
 
@@ -1638,7 +1638,7 @@ if player is flying:
     send "up there" to player
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.2.0** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Is from a spawner {#mobstate_spawner}
 
@@ -1654,7 +1654,7 @@ if {_mob} is from a spawner:
     send "spawner mob"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is frozen {#frozen}
 
@@ -1665,7 +1665,7 @@ Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions
 
 Whether a player is fully frozen in powder snow.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is fuel {#is_fuel}
 
@@ -1676,7 +1676,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether an item can be burned in a furnace.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is gliding {#gliding}
 
@@ -1689,7 +1689,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a player is flying with an elytra.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is glowing {#glowing}
 
@@ -1700,7 +1700,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a player has a glowing outline.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is holding {#mobstate_holding}
 
@@ -1718,7 +1718,7 @@ if player is holding diamond sword in the off hand:
     send "dual"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is igniting {#mobstate_igniting}
 
@@ -1734,7 +1734,7 @@ if {_creeper} is igniting:
     send "run"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is in gamemode {#in_gamemode}
 
@@ -1750,7 +1750,7 @@ if player is in creative:
     send "creative!" to player
 ```
 
-Since **unreleased** · Guide: [gamemode](../syntax/gamemode.md)
+Since **0.2.0** · Guide: [gamemode](../syntax/gamemode.md)
 
 ## Is in group {#player_in_group}
 
@@ -1765,7 +1765,7 @@ if player is in group "vip":
     send "hi"
 ```
 
-Since **unreleased** · Guide: [plugins](../plugins.md)
+Since **0.5.0** · Guide: [plugins](../plugins.md)
 
 ## Is in liquid {#in_liquid}
 
@@ -1776,7 +1776,7 @@ Since **unreleased** · Guide: [plugins](../plugins.md)
 
 Whether an entity is in water or lava.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is in world {#in_world}
 
@@ -1789,7 +1789,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether an entity or location is in a given world.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is infinite {#mobstate_infinite}
 
@@ -1806,7 +1806,7 @@ if {_e} is infinite:
     send "forever"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is instant {#instant}
 
@@ -1817,7 +1817,7 @@ Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions
 
 Whether a potion effect type is instant, like instant health.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is invisible {#invisible}
 
@@ -1828,7 +1828,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a player is invisible.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is invulnerable {#invulnerable}
 
@@ -1839,7 +1839,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a player takes no damage.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is left handed / right handed {#mobstate_handed}
 
@@ -1857,7 +1857,7 @@ if player is left handed:
     send "lefty"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is loaded {#loaded}
 
@@ -1869,7 +1869,7 @@ Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions
 
 Whether a chunk or world is loaded.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is logged in {#logged_in}
 
@@ -1884,7 +1884,7 @@ if player is not logged in:
     stop
 ```
 
-Since **unreleased** · Guide: [plugins](../plugins.md)
+Since **0.5.0** · Guide: [plugins](../plugins.md)
 
 ## Is lootable {#mobstate_lootable}
 
@@ -1900,7 +1900,7 @@ if location(1, 64, 1) is lootable:
     send "unopened"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is normalized {#mobstate_normalized}
 
@@ -1916,7 +1916,7 @@ if vector(1, 0, 0) is normalized:
     send "unit"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is occluding {#mobstate_occluding}
 
@@ -1932,7 +1932,7 @@ if location(1, 64, 1) is occluding:
     send "stone-like"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is of type {#mobstate_of_type}
 
@@ -1948,7 +1948,7 @@ if {_e} is of type pig:
     send "oink"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is of type {#of_type}
 
@@ -1959,7 +1959,7 @@ Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions
 
 Whether a value is of a given type, like `entity type`.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is on ground {#on_ground}
 
@@ -1975,7 +1975,7 @@ if player is not on the ground:
     send "in the air" to player
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.2.0** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Is online {#online}
 
@@ -1988,7 +1988,7 @@ Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
 
 Whether a player is online.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is op {#op}
 
@@ -2004,7 +2004,7 @@ if player is op:
     send "hi admin" to player
 ```
 
-Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+Since **0.2.0** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
 ## Is passable {#item_passable}
 
@@ -2015,7 +2015,7 @@ Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
 Whether a block type can be walked through, like tall grass.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is pathfinding {#mobstate_pathfinding}
 
@@ -2031,7 +2031,7 @@ if {_cow} is pathfinding:
     send "walking"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is persistent {#mobstate_persistent}
 
@@ -2047,7 +2047,7 @@ if location(1, 64, 1) is persistent:
     send "player placed"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is plugin enabled {#mobstate_plugin}
 
@@ -2063,7 +2063,7 @@ if plugin "carve" is enabled:
     send "yes"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is poisoned {#poisoned}
 
@@ -2074,7 +2074,7 @@ Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions
 
 Whether a player has the poison effect.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is powered {#mobstate_powered}
 
@@ -2092,7 +2092,7 @@ if location(1, 64, 1) is powered:
     send "on"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is preferred tool {#is_preferred_tool}
 
@@ -2110,7 +2110,7 @@ if diamond pickaxe is the preferred tool for obsidian:
     send "yes"
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Is pressing key {#mobstate_key}
 
@@ -2131,7 +2131,7 @@ if player is pressing the jump key:
     send "jumping"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is responsive {#is_responsive}
 
@@ -2148,7 +2148,7 @@ if last spawned entity is responsive:
     send "yes"
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Is riding {#riding}
 
@@ -2159,7 +2159,7 @@ Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-
 
 Whether a player is riding an entity or vehicle.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is ringing {#bell_ringing}
 
@@ -2170,7 +2170,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether the bell at a location is ringing.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is riptiding {#mobitem_riptiding}
 
@@ -2186,7 +2186,7 @@ if player is riptiding:
     send "whee"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Is running Minecraft {#mobstate_version}
 
@@ -2204,7 +2204,7 @@ if running above minecraft "1.21":
     send "new"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is saddled {#mobitem_saddled}
 
@@ -2222,7 +2222,7 @@ command /sad:
             send "saddled"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Is screaming {#mobitem_screaming}
 
@@ -2233,7 +2233,7 @@ Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs
 
 Whether an enderman is screaming. Goats have no data in the plugin API.
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Is script command {#script_command}
 
@@ -2244,7 +2244,7 @@ Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs
 
 Whether a command was defined by a script.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is sedated {#sedated}
 
@@ -2255,7 +2255,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether the beehive at a location is calmed by a campfire below it.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is set {#is_set}
 
@@ -2285,7 +2285,7 @@ Since **0.1.0** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a sheep or snow golem has been sheared.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is silent {#silent}
 
@@ -2296,7 +2296,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether an entity makes no sounds.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is silent / Is riding {#mobstate_silent_riding}
 
@@ -2315,7 +2315,7 @@ if player is riding a horse:
     send "giddy up"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is sleeping {#sleeping}
 
@@ -2331,7 +2331,7 @@ if player is sleeping:
     send "zzz" to player
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.2.0** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Is sneaking {#sneaking}
 
@@ -2347,7 +2347,7 @@ if player is sneaking:
     send "sneaky" to player
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.2.0** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Is solid {#item_solid}
 
@@ -2358,7 +2358,7 @@ Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
 
 Whether a block type is solid.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is spawnable {#mobitem_spawnable}
 
@@ -2374,7 +2374,7 @@ if "zombie" is spawnable in player's world:
     send "yes"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Is sprinting {#sprinting}
 
@@ -2390,7 +2390,7 @@ if player is sprinting:
     send "fast" to player
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.2.0** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Is stackable {#mobitem_stackable}
 
@@ -2406,7 +2406,7 @@ if diamond sword is not stackable:
     send "one per slot"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Is swimming {#swimming}
 
@@ -2422,7 +2422,7 @@ if player is swimming:
     send "splash" to player
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.2.0** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Is tagged {#is_tagged}
 
@@ -2438,7 +2438,7 @@ on join:
         send "stone"
 ```
 
-Since **unreleased** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
+Since **0.2.0** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
 
 ## Is tagged {#tagged}
 
@@ -2451,7 +2451,7 @@ Since **unreleased** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-w
 
 Whether a block or item is in a Minecraft tag, like `minecraft:logs`.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is tameable {#mobitem_tameable}
 
@@ -2467,7 +2467,7 @@ if "wolf" is tameable:
     send "yes"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Is tamed {#mobitem_tamed}
 
@@ -2486,7 +2486,7 @@ command /tamed:
             send "tamed"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Is the console {#is_console}
 
@@ -2502,7 +2502,7 @@ if sender is console:
     stop
 ```
 
-Since **unreleased** · Guide: [senders](../syntax/senders.md)
+Since **0.2.0** · Guide: [senders](../syntax/senders.md)
 
 ## Is transparent {#item_transparent}
 
@@ -2513,7 +2513,7 @@ Since **unreleased** · Guide: [senders](../syntax/senders.md)
 
 Whether a block type lets light through.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is unbreakable {#mobstate_unbreakable}
 
@@ -2529,7 +2529,7 @@ if player's tool is unbreakable:
     send "forever"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is using experimental feature {#mobstate_feature}
 
@@ -2546,7 +2546,7 @@ if feature "bundle" is enabled:
     send "bundles"
 ```
 
-Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
+Since **0.3.2** · Guide: [conditions-mob-block-state](../syntax/conditions-mob-block-state.md)
 
 ## Is valid {#valid}
 
@@ -2557,7 +2557,7 @@ Since **unreleased** · Guide: [conditions-mob-block-state](../syntax/conditions
 
 Whether an entity still exists in the world.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is wearing {#mobitem_wearing}
 
@@ -2573,7 +2573,7 @@ if player is wearing diamond helmet:
     send "shiny"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Is wet {#wet}
 
@@ -2584,7 +2584,7 @@ Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs
 
 Whether an entity is in water or rain.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is within area {#within_area}
 
@@ -2595,7 +2595,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a location lies in the box between two corners.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Is within radius {#within_radius}
 
@@ -2606,7 +2606,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Whether a location or entity is within a distance of another.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Item has enchantment glint override {#mobitem_glint}
 
@@ -2624,7 +2624,7 @@ if player's tool has enchantment glint overridden:
     send "glint"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Item tooltip is shown {#item_tooltip_shown}
 
@@ -2644,7 +2644,7 @@ if tooltip of diamond sword is shown:
     send "yes"
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Jukebox is playing {#jukebox_playing}
 
@@ -2660,7 +2660,7 @@ if jukebox at targeted block of player is playing:
     send "music!" to player
 ```
 
-Since **unreleased** · Guide: [jukebox](../syntax/jukebox.md)
+Since **0.4.2** · Guide: [jukebox](../syntax/jukebox.md)
 
 ## Lid is open/closed {#mobitem_lid}
 
@@ -2682,7 +2682,7 @@ if lid of location(0, 64, 0, world "world") is open:
     send "someone is looking"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Matches regex {#regex}
 
@@ -2695,7 +2695,7 @@ Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs
 
 Whether a text contains or fully matches a regular expression.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Plays on Bedrock {#is_bedrock}
 
@@ -2711,7 +2711,7 @@ if player is on bedrock:
     send "Hi!"
 ```
 
-Since **unreleased** · Guide: [dialogs](../syntax/dialogs.md)
+Since **0.5.0** · Guide: [dialogs](../syntax/dialogs.md)
 
 ## plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed) {#plugin_object_isn_t_is_not_aren_t_are_not_enabled_loaded_installed}
 
@@ -2721,7 +2721,7 @@ plugin %object% (isn't|is not|aren't|are not) (enabled|loaded|installed)
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## plugin %object% (is|are) (enabled|loaded|installed) {#plugin_object_is_are_enabled_loaded_installed}
 
@@ -2731,7 +2731,7 @@ plugin %object% (is|are) (enabled|loaded|installed)
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## Potion effect has an icon or particles {#potion-value-flags}
 
@@ -2748,7 +2748,7 @@ if potion effects of player have particles:
     send "you glitter"
 ```
 
-Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+Since **0.5.0** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Potion effect has icon / particles / is ambient {#mobitem_effect_flags}
 
@@ -2774,7 +2774,7 @@ if player's speed effect doesn't have particles:
     send "hidden speed"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## PvP enabled {#pvp}
 
@@ -2787,7 +2787,7 @@ pvp is (disabled|not enabled) in %world%
 
 Whether players can hurt each other, server-wide or in a world.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Resource pack state {#mobitem_resource_pack}
 
@@ -2804,7 +2804,7 @@ on resource pack response:
         send "Please accept the pack" to player
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Respawn anchors work {#respawn_anchors}
 
@@ -2815,7 +2815,7 @@ respawn anchors (don't|do not|doesn't|does not) work in %world%
 
 Whether respawn anchors can be used in a world.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Scales With Difficulty {#damage-source-scales}
 
@@ -2831,7 +2831,7 @@ on damage:
         cancel event
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Script is loaded {#script_loaded}
 
@@ -2842,7 +2842,7 @@ script %text% (is not|isn't) loaded
 
 Whether a script file is loaded.
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Server is frozen or sprinting {#server_tick_state}
 
@@ -2857,7 +2857,7 @@ if server is frozen:
     send "Time stands still" to player
 ```
 
-Since **unreleased** · Guide: [server-misc](../syntax/server-misc.md)
+Since **0.4.2** · Guide: [server-misc](../syntax/server-misc.md)
 
 ## Slime chunk {#slime_chunk}
 
@@ -2873,7 +2873,7 @@ on join:
         send "slimes" to player
 ```
 
-Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
+Since **0.4.2** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
 ## Starts with {#starts_with}
 
@@ -2890,7 +2890,7 @@ on chat:
         cancel event
 ```
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Text display has drop shadow / is visible through blocks {#mobitem_text_display}
 
@@ -2907,7 +2907,7 @@ Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
 
 Flags of a text display entity.
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Text or list contains {#contains}
 
@@ -2925,7 +2925,7 @@ on chat:
         send "hi!" to player
 ```
 
-Since **unreleased** · Guide: [conditions](../syntax/conditions.md)
+Since **0.2.0** · Guide: [conditions](../syntax/conditions.md)
 
 ## Was Indirectly Caused {#damage-source-indirect}
 
@@ -2941,7 +2941,7 @@ on damage:
         cancel event
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Will lose durability {#equip_loses_durability}
 
@@ -2957,7 +2957,7 @@ if elytra won't lose durability:
     send "tough"
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.2.0** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## World or chunk is loaded {#world_loaded}
 
@@ -2974,5 +2974,5 @@ on join:
         send "loaded"
 ```
 
-Since **unreleased** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
+Since **0.2.0** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
 

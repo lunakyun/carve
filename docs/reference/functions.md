@@ -23,7 +23,7 @@ The number without its minus sign.
 send "%abs(-3)%" to player
 ```
 
-Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+Since **0.2.0** · Guide: [expressions](../syntax/expressions.md)
 
 ## clamp, median, product {#builtin_clamp}
 
@@ -39,7 +39,7 @@ Keeps a number between two bounds; median and product take numbers or a list.
 send "%clamp(15, 0, 10)%" to player
 ```
 
-Since **unreleased** · Guide: [functions-sections](../syntax/functions-sections.md)
+Since **0.3.2** · Guide: [functions-sections](../syntax/functions-sections.md)
 
 ## concat, formatNumber, toBase, fromBase, rgb, uuid {#builtin_text}
 
@@ -56,7 +56,7 @@ Text helpers: join values, format a number with a pattern, convert between bases
 send "%toBase(255, 16)%" to player
 ```
 
-Since **unreleased** · Guide: [functions-sections](../syntax/functions-sections.md)
+Since **0.3.2** · Guide: [functions-sections](../syntax/functions-sections.md)
 
 ## exp, ln, log, root, factorial, combinations, permutations, isNaN {#builtin_math}
 
@@ -72,7 +72,7 @@ Exponent, logarithms, roots and counting functions. `log` is base 10 unless a ba
 send "%combinations(5, 2)%" to player
 ```
 
-Since **unreleased** · Guide: [functions-sections](../syntax/functions-sections.md)
+Since **0.3.2** · Guide: [functions-sections](../syntax/functions-sections.md)
 
 ## floor / ceil / round {#floor}
 
@@ -90,7 +90,7 @@ Rounds down, up, or to the nearest whole number. `round(n, places)` keeps that m
 send "%round(2.6)% %round(3.14159, 2)%" to player
 ```
 
-Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+Since **0.2.0** · Guide: [expressions](../syntax/expressions.md)
 
 ## location {#location}
 
@@ -104,7 +104,7 @@ Makes a location, optionally in a world.
 teleport player to location(0, 64, 0)
 ```
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## min / max {#min_max}
 
@@ -119,7 +119,7 @@ The smallest or biggest of two or more numbers.
 send "%max(3, 7, 5)%" to player
 ```
 
-Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+Since **0.2.0** · Guide: [expressions](../syntax/expressions.md)
 
 ## mod {#mod}
 
@@ -133,7 +133,7 @@ Remainder, always 0 or more: `mod(-1, 5)` is 4.
 send "%mod(7, 3)%" to player
 ```
 
-Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+Since **0.2.0** · Guide: [expressions](../syntax/expressions.md)
 
 ## player, offlinePlayer, calcExperience {#builtin_player}
 
@@ -149,7 +149,7 @@ Looks a player up by name or UUID, and gives the experience points a level needs
 send "%calcExperience(10)%" to player
 ```
 
-Since **unreleased** · Guide: [functions-sections](../syntax/functions-sections.md)
+Since **0.3.2** · Guide: [functions-sections](../syntax/functions-sections.md)
 
 ## Script functions {#script_function}
 
@@ -166,7 +166,7 @@ on join:
     send "%coins(player)% coins" to player
 ```
 
-Since **unreleased** · Guide: [functions](../syntax/functions.md)
+Since **0.2.0** · Guide: [functions](../syntax/functions.md)
 
 ## sin, cos, tan, asin, acos, atan, atan2 {#builtin_trig}
 
@@ -181,7 +181,7 @@ Trigonometry in degrees. The inverse functions return degrees.
 send "%sin(30)%" to player
 ```
 
-Since **unreleased** · Guide: [functions-sections](../syntax/functions-sections.md)
+Since **0.3.2** · Guide: [functions-sections](../syntax/functions-sections.md)
 
 ## sqrt {#sqrt}
 
@@ -195,5 +195,5 @@ Square root. A negative number is an error.
 send "%sqrt(16)%" to player
 ```
 
-Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+Since **0.2.0** · Guide: [expressions](../syntax/expressions.md)
 

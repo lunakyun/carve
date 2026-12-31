@@ -21,13 +21,13 @@ lastUpdated: false
 <ClientOnly><TryCarve /><template #fallback><div class="carve-wait"></div></template></ClientOnly>
 </div>
 
-## New in 0.4
+## New in 0.5
 
-- Runs on Pumpkin 0.3.1 (Minecraft 26.4.1). It no longer loads on Pumpkin 0.2.2. [Getting started](/getting-started)
-- Money is built in: `add 50 to player's balance`, saved for offline players too. [Economy](/syntax/economy)
-- [Dialogs](/syntax/dialogs), [custom items](/syntax/custom-items) and [addons](/addons), new in 0.4.2.
-- New installs start with example scripts, turned off until you want them.
-- Scripts can end in `.sk` as well as `.carve`.
+- Health and damage count in hearts, like in Skript. Halve those numbers in older scripts. [Health and food](/syntax/health-food)
+- Carve talks to [other plugins](/plugins): groups, placeholders, holograms, skins, logins and money.
+- GUIs with the syntax of skript-gui: layouts, pages and click code. [GUIs](/syntax/gui)
+- Much more Skript syntax works now. [What's covered](/skript-parity)
+- Runs on Pumpkin 0.3.1 (Minecraft 26.4.1). [Getting started](/getting-started)
 
 [Full changelog](/changelog)
 

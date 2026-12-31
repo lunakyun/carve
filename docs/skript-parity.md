@@ -564,7 +564,7 @@ tables, vectors and quaternions, equippable components, and experimental Skript 
 - ✅ Is Transparent — block or item types (opacity 0), and placed blocks by their own state
 - ✅ Is Unbreakable — any item value; slot and held items checked in game
 - 🟡 Is Using Experimental Feature — `feature "bundle" is enabled` reads the enabled datapacks (Pumpkin's feature flags come from them); `vanilla` and a disabled feature are checked in game, an enabled one is not
-- 🟡 Is Valid — `x is valid`: an online player or any set value; an entity that died or was removed still counts as valid (found in game), and scripts are not checked
+- 🟡 Is Valid — `x is valid`: an online player, an entity that is alive and in a world, or any other set value; checked in game for a dead and a removed mob; scripts are not checked
 - ✅ Is Wearing — `player is wearing diamond helmet`; armor, body and saddle slots of players and mobs
 - ✅ Is Whitelisted — `player is whitelisted`, `"Name" is not on the whitelist`
 - ✅ Is Within — two corners, a world, a chunk (`within chunk at player`) or a world border (`within world border of world`)

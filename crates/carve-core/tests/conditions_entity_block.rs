@@ -12,9 +12,19 @@ struct Mock {
     solid: Vec<&'static str>,
     held: Option<String>,
     logs: Vec<(LogLevel, String)>,
+    /// The answer to whether an entity is in the world.
+    there: Option<bool>,
 }
 
 impl Host for Mock {
+    fn server_op(&mut self, op: carve_core::server_things::SrvOp<'_>) -> Option<Value> {
+        use carve_core::finish::FinOp;
+        use carve_core::server_things::SrvOp;
+        match op {
+            SrvOp::Fin(FinOp::InWorld(Value::Entity(_))) => self.there.map(Value::Bool),
+            _ => None,
+        }
+    }
     fn send_message(&mut self, to: &Recipient, text: &str) {
         let who = match to {
             Recipient::Player(p) => p.name.clone(),
@@ -132,6 +142,21 @@ fn is_valid() {
     assert!(check("{_nothing} is not valid"));
     assert!(check("(\"abc\") is valid"));
     assert!(check("location(1, 2, 3) is valid"));
+}
+
+#[test]
+fn an_entity_is_valid_while_it_is_in_the_world() {
+    let cow = Value::Entity(EntityRef {
+        uuid: "u".into(),
+        kind: "cow".into(),
+    });
+    for (there, want) in [(Some(true), true), (Some(false), false), (None, true)] {
+        let mut h = Mock {
+            there,
+            ..Mock::default()
+        };
+        assert_eq!(carve_core::finish::in_world(&cow, &mut h), want);
+    }
 }
 
 #[test]

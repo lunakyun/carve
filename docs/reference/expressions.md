@@ -25,7 +25,7 @@ add 10 to world border size
 remove 30 from world border size
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## Age of a block {#statelist_age}
 
@@ -39,7 +39,7 @@ The age of a block that has one (crops, nether wart, ...), and its maximum. Can 
 add 1 to age of block at location(0, 64, 0)
 ```
 
-Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
+Since **0.3.2** · Guide: [block-state-lists](../syntax/block-state-lists.md)
 
 ## Ago / later {#ago}
 
@@ -57,7 +57,7 @@ if time since {last::%uuid of player%} < 30 seconds:
     send "slow down" to player
 ```
 
-Since **unreleased** · Guide: [timespans](../syntax/timespans.md)
+Since **0.2.0** · Guide: [timespans](../syntax/timespans.md)
 
 ## All banned players/IPs {#mobitem_banned}
 
@@ -72,7 +72,7 @@ loop all banned players:
     send "%loop-value%"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## All custom items {#all-custom-items}
 
@@ -87,7 +87,7 @@ loop all custom items:
     give loop-value to player
 ```
 
-Since **unreleased** · Guide: [custom-items](../syntax/custom-items.md)
+Since **0.4.2** · Guide: [custom-items](../syntax/custom-items.md)
 
 ## All operators {#mobitem_operators}
 
@@ -101,7 +101,7 @@ Every operator in `ops.json`, online or not.
 send "%all operators%"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## All values of a type {#c6_sets}
 
@@ -116,7 +116,7 @@ loop all difficulties:
     send "%loop-value%"
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Anvil text input / repair cost {#mobitem_anvil}
 
@@ -132,7 +132,7 @@ on anvil prepare:
     send "%anvil text input%" to player
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Any of {#mobitem_any_of_expr}
 
@@ -147,7 +147,7 @@ set {_l::*} to 1, 2 and 3
 send "%any of {_l::*}%"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Applied enchantments {#mobitem_applied}
 
@@ -162,7 +162,7 @@ on enchant:
     send "%applied enchantments%" to player
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Argument {#arg}
 
@@ -212,7 +212,7 @@ set player's helmet to iron helmet
 clear armour of target entity
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Balance {#balance}
 
@@ -230,7 +230,7 @@ if player's balance is greater than 100:
     send "You can buy this."
 ```
 
-Since **unreleased** · Guide: [economy](../syntax/economy.md)
+Since **0.4.0** · Guide: [economy](../syntax/economy.md)
 
 ## Banner Pattern {#new-banner-pattern}
 
@@ -245,7 +245,7 @@ on join:
     set {_p} to a creeper banner pattern colored red
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Banner pattern item {#statelist_banner_item}
 
@@ -259,7 +259,7 @@ The loom item for a banner pattern type such as `creeper`, `flower`, `globe`, `m
 give 1 of banner pattern item of "creeper" to player
 ```
 
-Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
+Since **0.3.2** · Guide: [block-state-lists](../syntax/block-state-lists.md)
 
 ## Banner Patterns {#banner-patterns}
 
@@ -276,7 +276,7 @@ on join:
     add a creeper banner pattern colored red to banner patterns of {_b}
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Banner Patterns Of A Block {#block-banner-patterns}
 
@@ -291,7 +291,7 @@ The patterns of a placed banner: read, set, add, remove, reset, also by number.
 add a creeper banner pattern colored red to banner patterns of block at location(0, 64, 0)
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Barter input / drops {#mobitem_barter}
 
@@ -307,7 +307,7 @@ on piglin barter:
     broadcast "%barter drops%"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Beacon effects {#mobitem_beacon}
 
@@ -322,7 +322,7 @@ The effect a beacon gives (`speed`), or `<none>`. Read only; Pumpkin 0.2.2 has n
 send "%primary beacon effect of location(0, 64, 0, world "world")%"
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Bed location {#mobitem_bed}
 
@@ -337,7 +337,7 @@ Where the player respawns, the same as `respawn location`. Can be set.
 set player's bed location to location(0, 70, 0)
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Beehive honey level {#statelist_honey}
 
@@ -351,7 +351,7 @@ The honey level (0 to 5) of a beehive or bee nest block; `max` gives 5. Can be s
 set honey level of block at location(0, 64, 0) to 5
 ```
 
-Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
+Since **0.3.2** · Guide: [block-state-lists](../syntax/block-state-lists.md)
 
 ## Beehive Target Flower {#beehive-flower}
 
@@ -365,7 +365,7 @@ The flower a beehive remembers: get, set, delete.
 set target flower of block at location(0, 64, 0) to location(2, 64, 0)
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Block {#block}
 
@@ -383,7 +383,7 @@ A block: it keeps the place and reads as the block there now (`location of` give
 set {_b} to block below player
 ```
 
-Since **unreleased** · Guide: [blocks](../syntax/blocks.md)
+Since **0.2.0** · Guide: [blocks](../syntax/blocks.md)
 
 ## Block data {#c6_block_data}
 
@@ -398,7 +398,7 @@ The block id and its state properties as a text like `oak_log[axis=y]`. Setting 
 set block data of block at location(0, 64, 0) to "oak_log[axis=x]"
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Block hardness {#block_hardness}
 
@@ -413,7 +413,7 @@ on join:
     send "%hardness of stone%" to player
 ```
 
-Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
+Since **0.4.2** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
 ## Block sphere {#block_sphere}
 
@@ -430,7 +430,7 @@ loop blocks in radius 3 of player:
         set block at loop-value to glass
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Block type {#block_type}
 
@@ -444,7 +444,7 @@ The block type as an item, like `stone`.
 send "You stand on %type of block below player%." to player
 ```
 
-Since **unreleased** · Guide: [blocks](../syntax/blocks.md)
+Since **0.2.0** · Guide: [blocks](../syntax/blocks.md)
 
 ## Blocks {#blocks}
 
@@ -461,7 +461,7 @@ loop blocks from player to location(0, 64, 0):
     set block at loop-value to glass
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Blocks and items of a type {#items-of-type}
 
@@ -478,7 +478,7 @@ loop items of type sword:
     give loop-value to player
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Book author, title and pages {#book_values}
 
@@ -497,7 +497,7 @@ set book title of player's tool to "Rules"
 set page 1 of player's tool to "Be nice"
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Boolean {#boolean}
 
@@ -511,7 +511,7 @@ A true or false value.
 set {_on} to true
 ```
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## Boss bar from key {#bossbar_by_id}
 
@@ -527,7 +527,7 @@ if {_b} is set:
     show bossbar {_b} to player
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Boss bar key and progress {#bossbar_key}
 
@@ -543,7 +543,7 @@ create bossbar "raid" with progress 40
 send "%progress of bossbar "raid"%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Break speed {#break_speed}
 
@@ -558,7 +558,7 @@ on break:
     send "%break speed of event-block%" to player
 ```
 
-Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
+Since **0.4.2** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
 ## Breeding Family {#breeding-family}
 
@@ -574,7 +574,7 @@ on entity breed:
     broadcast "%breeding mother%"
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Brewing stand slot {#brewing_slot}
 
@@ -589,7 +589,7 @@ An item in a brewing stand, read from and written to the block entity data. Can 
 set ingredient slot of block at {_stand} to nether wart
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Broadcast message {#broadcast_message}
 
@@ -604,7 +604,7 @@ on broadcast:
     send "[log] %broadcast message%" to console
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Brushing stage {#statelist_brushing}
 
@@ -618,7 +618,7 @@ How far a suspicious sand or gravel block has been brushed (0 to 3); `max` gives
 send "%brushing stage of block at location(0, 64, 0)%"
 ```
 
-Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
+Since **0.3.2** · Guide: [block-state-lists](../syntax/block-state-lists.md)
 
 ## Buried Item {#buried-item}
 
@@ -632,7 +632,7 @@ The item in suspicious sand or gravel: get, set, delete. Only type and amount ar
 set buried item of block at location(0, 64, 0) to emerald
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Chat message {#message}
 
@@ -663,7 +663,7 @@ set slot 4 of {_gui} to diamond named "&bBuy"
 open {_gui} to player
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Chunk {#chunk_at}
 
@@ -681,7 +681,7 @@ on join:
     send "%size of {_c::*}%"
 ```
 
-Since **unreleased** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
+Since **0.2.0** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
 
 ## Chunks {#chunks-of}
 
@@ -698,7 +698,7 @@ loop loaded chunks of player's world:
     broadcast "%loop-value%"
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Clicked block {#clicked_block}
 
@@ -715,7 +715,7 @@ on right click:
         send "a chest" to player
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Client weather {#client_weather}
 
@@ -730,7 +730,7 @@ set client weather of player to rain
 send "%client weather of player%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Color of Item {#item-colour}
 
@@ -747,7 +747,7 @@ on join:
     set colour of {_i} to red
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Colored / uncolored {#colored}
 
@@ -762,7 +762,7 @@ Turns color codes and tags into `§` codes, or strips them all.
 set {_plain} to uncolored "<red>Hello"
 ```
 
-Since **unreleased** · Guide: [colors](../syntax/colors.md)
+Since **0.2.0** · Guide: [colors](../syntax/colors.md)
 
 ## Colour of blocks and mobs {#colour-of-things}
 
@@ -777,7 +777,7 @@ Dyed blocks, sheep, shulkers and the background of text displays. Set it; reset 
 set colour of target block to blue
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Command Block Command {#command-block-command}
 
@@ -791,7 +791,7 @@ The command of a command block: get, set, reset. Command block minecarts have no
 set command of block at location(0, 64, 0) to "say hi"
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Config Nodes {#config-nodes}
 
@@ -809,7 +809,7 @@ on join:
     send "%name of {_n}%"
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Consumed item {#consumed_item}
 
@@ -824,7 +824,7 @@ on consume:
     send "you ate %consumed item%"
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Coordinates {#coordinates}
 
@@ -838,7 +838,7 @@ One coordinate of a location or player.
 send "You are at y %y of player%" to player
 ```
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## Creature / entity / typed event entity {#event_entity_typed}
 
@@ -856,7 +856,7 @@ on death:
         broadcast "a zombie fell"
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Cursor slot {#cursor_slot}
 
@@ -871,7 +871,7 @@ on inventory click:
     send "holding %cursor slot of player%"
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Custom item {#custom-item}
 
@@ -889,7 +889,7 @@ custom item "ruby_sword":
     item: diamond sword named "&cRuby Sword"
 ```
 
-Since **unreleased** · Guide: [custom-items](../syntax/custom-items.md)
+Since **0.4.2** · Guide: [custom-items](../syntax/custom-items.md)
 
 ## Custom item id {#custom-item-id}
 
@@ -905,7 +905,7 @@ if custom item id of player's tool is set:
     send "%custom id of player's tool%" to player
 ```
 
-Since **unreleased** · Guide: [custom-items](../syntax/custom-items.md)
+Since **0.4.2** · Guide: [custom-items](../syntax/custom-items.md)
 
 ## Custom model data lists {#model-data-parts}
 
@@ -921,7 +921,7 @@ The model data of an item, in a variable, a slot or worn. Set, add, remove or re
 set custom model data strings of player's tool to "blade"
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Damage Source {#damage-source}
 
@@ -937,7 +937,7 @@ on damage:
     set {_s} to damage source
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Damage Source Parts {#damage-source-parts}
 
@@ -955,7 +955,7 @@ on damage:
     send "%damage type of damage source% %food exhaustion of damage source%" to console
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Damage value and durability {#item_damage_value}
 
@@ -970,7 +970,7 @@ set damage of player's tool to 0
 send "%durability of player's tool% uses left"
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Damage values {#damage_values}
 
@@ -988,7 +988,7 @@ on damage:
         send "%attacker% hit you for %damage%" to victim
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Damaged item {#damaged_item}
 
@@ -1003,7 +1003,7 @@ An item with that much durability used up.
 give diamond sword with damage 500 to player
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## De-queue {#statelist_dequeue}
 
@@ -1017,7 +1017,7 @@ Removes the first value (or the first N values) from a queue variable and gives 
 set {_next} to dequeue {_queue}
 ```
 
-Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
+Since **0.3.2** · Guide: [block-state-lists](../syntax/block-state-lists.md)
 
 ## Default value {#default}
 
@@ -1031,7 +1031,7 @@ The first value, or the second when the first is not set.
 send "Coins: %{coins::%uuid of player%} ? 0%" to player
 ```
 
-Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+Since **0.2.0** · Guide: [expressions](../syntax/expressions.md)
 
 ## Dialog answer, button and click id {#dialog_values}
 
@@ -1050,7 +1050,7 @@ on dialog click:
         send "%dialog button%" to player
 ```
 
-Since **unreleased** · Guide: [dialogs](../syntax/dialogs.md)
+Since **0.4.2** · Guide: [dialogs](../syntax/dialogs.md)
 
 ## Disc in a jukebox {#jukebox_disc}
 
@@ -1064,7 +1064,7 @@ The disc inside a jukebox, or nothing.
 send "%disc in targeted block of player%" to player
 ```
 
-Since **unreleased** · Guide: [jukebox](../syntax/jukebox.md)
+Since **0.4.2** · Guide: [jukebox](../syntax/jukebox.md)
 
 ## Display and tab list name {#display_name}
 
@@ -1081,7 +1081,7 @@ The display or tab list name, falling back to the account name.
 send "Hi %display name of player%" to player
 ```
 
-Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+Since **0.2.0** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
 ## Display Height/Width {#display-size}
 
@@ -1095,7 +1095,7 @@ The culling size of a display entity: get, set, add, remove, reset.
 set display width of target entity to 3
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Display rotation {#display_rotation}
 
@@ -1109,7 +1109,7 @@ The rotation of a display entity, as a quaternion.
 send "%left rotation of {_display}%" to player
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Display values {#display_values}
 
@@ -1126,7 +1126,7 @@ set {_d} to last spawned entity
 set billboard of {_d} to center
 ```
 
-Since **unreleased** · Guide: [entity-values](../syntax/entity-values.md)
+Since **0.4.2** · Guide: [entity-values](../syntax/entity-values.md)
 
 ## Distance {#distance}
 
@@ -1140,7 +1140,7 @@ The distance between two locations or players.
 set {_d} to distance between player and location(0, 64, 0)
 ```
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## Drops Of Block {#drops-of-block}
 
@@ -1154,7 +1154,7 @@ What breaking the block would drop.
 send "%drops of block at location(0, 64, 0) using iron pickaxe%"
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Enchant item, cost, bonus and hint {#enchant_event_values}
 
@@ -1172,7 +1172,7 @@ on enchant:
     send "%enchant item% for %exp cost% levels: %enchantment hint%"
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Enchantment level {#enchantment_level}
 
@@ -1186,7 +1186,7 @@ The level of an enchantment written like `sharpness 5` or `sharpness V` (1 when 
 send "%enchantment level of "sharpness 5"%"
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Enchantment offer {#enchantment_offers}
 
@@ -1203,7 +1203,7 @@ on enchant prepare:
     send "%enchantment offer 1%"
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Enchantment offer cost {#enchantment_offer_cost}
 
@@ -1218,7 +1218,7 @@ on enchant prepare:
     send "%cost of enchantment offer 1% levels"
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Ender chest {#ender_chest}
 
@@ -1235,7 +1235,7 @@ set slot 0 of ender chest of player to diamond
 open player's ender chest to player
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Enderman carrying block data {#carried_block}
 
@@ -1251,7 +1251,7 @@ spawn an enderman at player
 set carried block of last spawned entity to "tnt"
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Entity AI {#entity_ai}
 
@@ -1267,7 +1267,7 @@ spawn a zombie at player
 set ai of last spawned entity to false
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Entity attribute {#entity_attribute}
 
@@ -1282,7 +1282,7 @@ set movement speed attribute of player to 0.2
 reset scale attribute of player
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Entity Storage Entity Count {#entity-storage-count}
 
@@ -1296,7 +1296,7 @@ How many bees are in a beehive. Read only: the maximum is always 3.
 send "%stored entity count of block at location(0, 64, 0)%"
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Entity values {#entity_values}
 
@@ -1313,7 +1313,7 @@ set {_e} to last spawned entity
 set entity size of {_e} to 3
 ```
 
-Since **unreleased** · Guide: [entity-values](../syntax/entity-values.md)
+Since **0.4.2** · Guide: [entity-values](../syntax/entity-values.md)
 
 ## Entity, player or world from a UUID {#from-uuid}
 
@@ -1327,7 +1327,7 @@ Looks one up by its UUID text. Nothing when there is none.
 set {_e} to entity from uuid (uuid of target entity)
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Equippable Component {#equippable-component}
 
@@ -1346,7 +1346,7 @@ on join:
         set the equipment slot to chest
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Equippable Component Parts {#equippable-parts}
 
@@ -1367,7 +1367,7 @@ on join:
     set the equipment slot of {_i} to head
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Event entity {#event_entity}
 
@@ -1384,7 +1384,7 @@ on mob spawn:
         cancel event
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Event inventory {#event_inventory}
 
@@ -1402,7 +1402,7 @@ on inventory click:
         cancel event
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Event item {#event_item}
 
@@ -1417,7 +1417,7 @@ on drop:
     send "dropped %event-item%" to player
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Event location {#event_location}
 
@@ -1432,7 +1432,7 @@ on projectile hit:
     strike lightning effect at event-location
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Event recipe {#event_recipe}
 
@@ -1448,7 +1448,7 @@ on craft:
     send "%event-recipe%" to player
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Exploded blocks {#exploded_blocks}
 
@@ -1464,7 +1464,7 @@ on explode:
     broadcast "%size of {_b::*}%"
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.4.2** · Guide: [triggers](../syntax/triggers.md)
 
 ## Filtered list {#where}
 
@@ -1479,7 +1479,7 @@ set {_n::*} to 1, 5 and 9
 set {_big::*} to {_n::*} where [input > 2]
 ```
 
-Since **unreleased** · Guide: [list-ops](../syntax/list-ops.md)
+Since **0.2.0** · Guide: [list-ops](../syntax/list-ops.md)
 
 ## Firework effect {#firework_effect}
 
@@ -1493,7 +1493,7 @@ A firework explosion to put on a rocket.
 set {_boom} to trailing star firework colored red and blue
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## First and last login {#login_time}
 
@@ -1508,7 +1508,7 @@ When a player first and last joined, while a script tracked it.
 send "%first login of player%" to player
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## First, last and ranges of elements {#statelist_elements}
 
@@ -1524,7 +1524,7 @@ Part of a list variable: the first or last N values, or the values from position
 send "%first 3 elements of {top::*}%"
 ```
 
-Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
+Since **0.3.2** · Guide: [block-state-lists](../syntax/block-state-lists.md)
 
 ## Flight mode {#flight_mode}
 
@@ -1539,7 +1539,7 @@ Whether the player is allowed to fly. It does not make them fly. `set` and `rese
 set flight mode of player to true
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.4.2** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Food and saturation {#food}
 
@@ -1557,7 +1557,7 @@ if food level of player < 6:
     send "You are hungry." to player
 ```
 
-Since **unreleased** · Guide: [health-food](../syntax/health-food.md)
+Since **0.2.0** · Guide: [health-food](../syntax/health-food.md)
 
 ## Formatted date {#formatted_date}
 
@@ -1572,7 +1572,7 @@ A date as text, Java-style format letters. Default `yyyy-MM-dd HH:mm:ss`.
 send "It is %now formatted as "yyyy-MM-dd HH:mm"%" to player
 ```
 
-Since **unreleased** · Guide: [time-dates](../syntax/time-dates.md)
+Since **0.2.0** · Guide: [time-dates](../syntax/time-dates.md)
 
 ## Formatted text {#formatted}
 
@@ -1586,7 +1586,7 @@ The same as `colored`: turns `&` codes into colors.
 send formatted "&aHello" to player
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Former and future state {#former_state}
 
@@ -1598,7 +1598,7 @@ event-block (before|after) [the event]
 
 What a block was and becomes in grow, fade, form and entity change block events.
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Furnace slot {#furnace_slot}
 
@@ -1613,7 +1613,7 @@ The item in a furnace, blast furnace or smoker. Can be set and deleted.
 set fuel slot of {_furnace} to coal
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Furnace times {#furnace_time}
 
@@ -1628,7 +1628,7 @@ How far a furnace is, how long an item takes and how long the fuel lasts.
 send "%cook time of {_furnace}%" to player
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Gamemode {#gamemode}
 
@@ -1643,7 +1643,7 @@ The player's game mode as text.
 send "%gamemode of player%" to player
 ```
 
-Since **unreleased** · Guide: [gamemode](../syntax/gamemode.md)
+Since **0.2.0** · Guide: [gamemode](../syntax/gamemode.md)
 
 ## Group of a player {#player_group}
 
@@ -1660,7 +1660,7 @@ The groups PumboPerms gives the player; `<none>` without PumboPerms.
 send "%player's group%: %groups of player%"
 ```
 
-Since **unreleased** · Guide: [plugins](../plugins.md)
+Since **0.5.0** · Guide: [plugins](../plugins.md)
 
 ## GUI values {#gui_value}
 
@@ -1681,7 +1681,7 @@ create a gui with virtual chest inventory with 1 row:
 open the last created gui to player
 ```
 
-Since **unreleased** · Guide: [gui](../syntax/gui.md)
+Since **0.5.0** · Guide: [gui](../syntax/gui.md)
 
 ## Head and feet {#head-and-feet}
 
@@ -1697,7 +1697,7 @@ The eye position of a player or entity, or the position of its feet.
 set {_below} to block at player's feet
 ```
 
-Since **unreleased** · Guide: [expr-player-state](../syntax/expr-player-state.md)
+Since **0.5.0** · Guide: [expr-player-state](../syntax/expr-player-state.md)
 
 ## Health {#health}
 
@@ -1714,7 +1714,7 @@ Current or max health, in hearts (a full bar is 10).
 send "%health of player% / %max health of player%" to player
 ```
 
-Since **unreleased** · Guide: [health-food](../syntax/health-food.md)
+Since **0.2.0** · Guide: [health-food](../syntax/health-food.md)
 
 ## Hit player {#hit_player}
 
@@ -1730,7 +1730,7 @@ on projectile hit:
         send "ouch" to hit player
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Humidity {#humidity}
 
@@ -1745,7 +1745,7 @@ The downfall of the biome, 0 to 1.
 send "%humidity of player's location%" to player
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Idle time {#idle_time}
 
@@ -1761,7 +1761,7 @@ if idle time of player > 1 minute:
     kick player due to "AFK"
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## In front of {#in_front_of}
 
@@ -1776,7 +1776,7 @@ A place that many blocks ahead of a player (the way they look), or of a location
 set {_at} to location 3 meters in front of player
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Index of {#index_of}
 
@@ -1790,7 +1790,7 @@ Where a text appears, from 1. 0 when not found. Case sensitive.
 send "%index of "l" in "hello"%" to player
 ```
 
-Since **unreleased** · Guide: [text-case-substring](../syntax/text-case-substring.md)
+Since **0.2.0** · Guide: [text-case-substring](../syntax/text-case-substring.md)
 
 ## Initiator inventory {#initiator_inventory}
 
@@ -1800,7 +1800,7 @@ Since **unreleased** · Guide: [text-case-substring](../syntax/text-case-substri
 
 In on inventory item move: where the hopper that moved the item is.
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Input and its index {#input-index}
 
@@ -1816,7 +1816,7 @@ In `transformed using [..]`, `where [..]`, `sorted by` and `transform`: the elem
 set {_names::*} to {_scores::*} transformed using ["%input index%: %input%"]
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Interaction height and width {#interaction_size}
 
@@ -1831,7 +1831,7 @@ The size of an interaction entity. Can be set.
 set interaction width of {_box} to 2
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Inventory action {#inventory_action}
 
@@ -1847,7 +1847,7 @@ on inventory click:
         cancel event
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## Inventory click values {#click_values}
 
@@ -1865,7 +1865,7 @@ on inventory click:
     send "%click type% on %clicked slot%" to player
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Inventory name {#inventory-name}
 
@@ -1880,7 +1880,7 @@ The title of an inventory, a GUI or the menu a player has open.
 send "%name of player's inventory%" to player
 ```
 
-Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
+Since **0.5.0** · Guide: [skript-wordings](../syntax/skript-wordings.md)
 
 ## Inventory rows, slots, holder and viewers {#inventory_rows}
 
@@ -1898,7 +1898,7 @@ set {_g} to chest inventory with 3 rows named "Shop"
 send "%rows of {_g}%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Inventory slot {#slot}
 
@@ -1913,7 +1913,7 @@ The item in a slot, unset when empty. Slots count from 0.
 set {_item} to slot 3 of player's current inventory
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Item {#item}
 
@@ -1927,7 +1927,7 @@ A Minecraft item id with spaces, optionally with an amount. Checked at load.
 give 16 oak logs to player
 ```
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## Item display transform {#display_transform}
 
@@ -1942,7 +1942,7 @@ How an item display shows its item: none, first or third person left or right ha
 set item display transform of {_display} to "fixed"
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Item flags {#item-flags}
 
@@ -1957,7 +1957,7 @@ Which tooltip lines an item hides, like `hide enchants` or `hide dye`. Set, add,
 add hide enchants to item flags of player's tool
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Item Rarity of Item {#item-rarity-values}
 
@@ -1973,7 +1973,7 @@ on join:
     send "%item rarity of nether star%"
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Item tooltips and item flags {#item_tooltip}
 
@@ -1992,7 +1992,7 @@ hide tooltip of {_a}
 give player {_a}
 ```
 
-Since **unreleased** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
+Since **0.4.2** · Guide: [conditions-flags-metadata](../syntax/conditions-flags-metadata.md)
 
 ## Item with component {#parse_item_with}
 
@@ -2008,7 +2008,7 @@ An item value with a component set, for `give`.
 give diamond sword with custom model data 7 to player
 ```
 
-Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+Since **0.3.2** · Guide: [expressions](../syntax/expressions.md)
 
 ## Items in {#items_in}
 
@@ -2025,7 +2025,7 @@ loop items in player's inventory:
     send "%loop-value%" to player
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Join list {#join}
 
@@ -2040,7 +2040,7 @@ set {_l::*} to "a" and "b"
 send join {_l::*} with ", " to player
 ```
 
-Since **unreleased** · Guide: [text-join-split](../syntax/text-join-split.md)
+Since **0.2.0** · Guide: [text-join-split](../syntax/text-join-split.md)
 
 ## Last attacker and last damage cause {#hits-of-entity}
 
@@ -2056,7 +2056,7 @@ Who hit an entity last and how, since the plugin loaded. The cause is text like 
 send "%last attacker of target entity% %last damage cause of target entity%"
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Last interaction date {#last_click}
 
@@ -2070,7 +2070,7 @@ When an entity was last clicked, since the server started.
 send "%last date target of player was attacked%" to player
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Last player to interact {#last_clicker}
 
@@ -2085,7 +2085,7 @@ The last player to attack or right click an interaction entity. `click` takes th
 send "%last player to interact with {_box}%" to player
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Leash holder {#leash_holder}
 
@@ -2100,7 +2100,7 @@ Who or what holds the leash of an entity.
 send "%leash holder of target of player%" to player
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Length {#length}
 
@@ -2115,7 +2115,7 @@ The number of characters.
 send "%length of "hello"%" to player
 ```
 
-Since **unreleased** · Guide: [text-join-split](../syntax/text-join-split.md)
+Since **0.2.0** · Guide: [text-join-split](../syntax/text-join-split.md)
 
 ## Level and experience {#level}
 
@@ -2133,7 +2133,7 @@ Whole levels, total experience points, or progress to the next level (0 to 1).
 send "You are level %level of player%" to player
 ```
 
-Since **unreleased** · Guide: [xp-level](../syntax/xp-level.md)
+Since **0.2.0** · Guide: [xp-level](../syntax/xp-level.md)
 
 ## Lines of a hologram {#hologram_lines}
 
@@ -2147,7 +2147,7 @@ The lines of a SimpleHolograms hologram.
 send "%lines of hologram "shop"%"
 ```
 
-Since **unreleased** · Guide: [plugins](../plugins.md)
+Since **0.5.0** · Guide: [plugins](../plugins.md)
 
 ## List elements {#elements}
 
@@ -2165,7 +2165,7 @@ Items of a list by position, at random, or its indices.
 send "%random element of {_l::*}%" to player
 ```
 
-Since **unreleased** · Guide: [list-literals](../syntax/list-literals.md)
+Since **0.2.0** · Guide: [list-literals](../syntax/list-literals.md)
 
 ## List literal {#list_literal}
 
@@ -2179,7 +2179,7 @@ Several values in a row. Used with `set`, `add`, `remove` and `loop`.
 set {_colors::*} to "red", "green" and "blue"
 ```
 
-Since **unreleased** · Guide: [list-literals](../syntax/list-literals.md)
+Since **0.2.0** · Guide: [list-literals](../syntax/list-literals.md)
 
 ## Location {#location}
 
@@ -2196,7 +2196,7 @@ A point in a world. Without a world, a teleport keeps the player in theirs.
 set {spawn} to location of player
 ```
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## Location at coordinates {#location-at}
 
@@ -2211,7 +2211,7 @@ A location from three numbers, or one moved by a vector.
 set {_l} to location at (0, 64, 0) in world "world"
 ```
 
-Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
+Since **0.5.0** · Guide: [skript-wordings](../syntax/skript-wordings.md)
 
 ## Location in a direction {#directed-location}
 
@@ -2227,7 +2227,7 @@ A location or block next to another one.
 set {_l} to location 2 above player
 ```
 
-Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
+Since **0.5.0** · Guide: [skript-wordings](../syntax/skript-wordings.md)
 
 ## Location with yaw and pitch {#facing_location}
 
@@ -2242,7 +2242,7 @@ A location that also turns whoever is teleported there.
 teleport player to location(0, 70, 0) with yaw 90
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Loop values {#loop_value}
 
@@ -2261,7 +2261,7 @@ loop 3 times:
     send "%loop-number%" to player
 ```
 
-Since **unreleased** · Guide: [loops](../syntax/loops.md)
+Since **0.2.0** · Guide: [loops](../syntax/loops.md)
 
 ## Loot table of a block {#loot-table-block}
 
@@ -2277,7 +2277,7 @@ The loot table a chest, barrel, dispenser, shulker box, pot or suspicious block 
 set loot table of target block to "chests/simple_dungeon"
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Loot tables and loot contexts {#parse_loot}
 
@@ -2297,7 +2297,7 @@ Plain records for loot data. Carve can't roll a loot table, so these only carry 
 set {_c} to loot context at player's location with luck 2
 ```
 
-Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+Since **0.3.2** · Guide: [expressions](../syntax/expressions.md)
 
 ## Max durability of an item {#max-durability-item}
 
@@ -2312,7 +2312,7 @@ How much durability an item has when new. Set, add, remove or reset it on one it
 set max durability of player's tool to 500
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Minecraft tag {#minecraft_tag}
 
@@ -2329,7 +2329,7 @@ on join:
     send "%size of {_l::*}%"
 ```
 
-Since **unreleased** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
+Since **0.2.0** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
 
 ## Minimum and maximum enchantment level {#enchant_level_bounds}
 
@@ -2343,7 +2343,7 @@ The lowest (always 1) and highest vanilla level of an enchantment.
 send "%max enchantment level of sharpness%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Moved blocks {#moved_blocks}
 
@@ -2353,7 +2353,7 @@ Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-part
 
 In piston events: the blocks the piston moves.
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## N times {#z6_times}
 
@@ -2367,7 +2367,7 @@ The list 1, 2, ... N.
 set {_l::*} to 3 times
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## Name {#name}
 
@@ -2398,7 +2398,7 @@ set {_e} to potion effect of speed of tier 2 for 30 seconds
 apply {_e} to player
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Newline, trimmed, reversed {#text_misc}
 
@@ -2414,7 +2414,7 @@ A line break, text without outer spaces, or text backwards.
 send "line one%nl%line two" to player
 ```
 
-Since **unreleased** · Guide: [text-case-substring](../syntax/text-case-substring.md)
+Since **0.2.0** · Guide: [text-case-substring](../syntax/text-case-substring.md)
 
 ## No damage ticks {#no_damage_ticks}
 
@@ -2430,7 +2430,7 @@ How long a living entity can't be hurt again. Ticks are a number, time is a time
 set no damage ticks of player to 100
 ```
 
-Since **unreleased** · Guide: [conditions-values](../syntax/conditions-values.md)
+Since **0.4.2** · Guide: [conditions-values](../syntax/conditions-values.md)
 
 ## Node Value {#config-node-value}
 
@@ -2446,7 +2446,7 @@ on join:
     send "%text value at "economy" from the skript config%"
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Now and unix dates {#now}
 
@@ -2463,7 +2463,7 @@ The current date (UTC), a date from a unix timestamp in seconds, or the timestam
 set {last::%uuid of player%} to now
 ```
 
-Since **unreleased** · Guide: [time-dates](../syntax/time-dates.md)
+Since **0.2.0** · Guide: [time-dates](../syntax/time-dates.md)
 
 ## Number {#number}
 
@@ -2493,7 +2493,7 @@ if player's offhand tool is tnt:
     broadcast "tnt in the off hand"
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Old and new gamemode {#gamemode_values}
 
@@ -2509,7 +2509,7 @@ on gamemode change:
     send "%old gamemode% to %new gamemode%" to player
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Old and new level {#level_values}
 
@@ -2525,7 +2525,7 @@ on level change:
     send "now level %new level%" to player
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## On-screen kick message {#on_screen_kick_message}
 
@@ -2540,7 +2540,7 @@ on kick:
     broadcast "%player% was kicked: %on-screen kick message%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Option {#option}
 
@@ -2557,7 +2557,7 @@ on join:
     send "That costs {@price} coins." to player
 ```
 
-Since **unreleased** · Guide: [functions](../syntax/functions.md)
+Since **0.2.0** · Guide: [functions](../syntax/functions.md)
 
 ## Parse placeholders {#parse_placeholders}
 
@@ -2571,7 +2571,7 @@ Replaces every `%name%` placeholder in the text. Write `%%name%%` in a script st
 send parse placeholders in "Hi %%player_name%%, %%server_online%% online" for player
 ```
 
-Since **unreleased** · Guide: [placeholders](../syntax/placeholders.md)
+Since **0.2.0** · Guide: [placeholders](../syntax/placeholders.md)
 
 ## Parsed as integer, boolean or player {#parse_parsed}
 
@@ -2587,7 +2587,7 @@ A whole number, true or false (`yes` and `on` count), or an online player from t
 set {_b} to "yes" parsed as boolean
 ```
 
-Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+Since **0.3.2** · Guide: [expressions](../syntax/expressions.md)
 
 ## Parsed as number {#parsed_number}
 
@@ -2601,7 +2601,7 @@ The number in a text, or `<none>` if it isn't one.
 set {_n} to "42" parsed as number
 ```
 
-Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+Since **0.2.0** · Guide: [expressions](../syntax/expressions.md)
 
 ## Particle count, offset and speed {#particle_parts}
 
@@ -2619,7 +2619,7 @@ set particle count of {_p} to 5
 send "%particle count of {_p}%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Particle value {#particle_value}
 
@@ -2638,7 +2638,7 @@ set {_p} to flame particle with offset vector(1, 0, 1) with particle speed 0.1
 draw {_p} at player
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Passengers {#passengers-change}
 
@@ -2653,7 +2653,7 @@ Who rides an entity. Set, add, remove or clear them; `add a chicken to passenger
 add a chicken to passengers of target entity
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Permissions {#permissions}
 
@@ -2668,7 +2668,7 @@ on join:
     set {_p::*} to all permissions of player
 ```
 
-Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
+Since **0.4.2** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
 ## Persistent data keys {#statelist_data_keys}
 
@@ -2682,7 +2682,7 @@ The keys of the persistent data Carve scripts stored on a player, entity, block 
 send "%persistent data keys of player%"
 ```
 
-Since **unreleased** · Guide: [block-state-lists](../syntax/block-state-lists.md)
+Since **0.3.2** · Guide: [block-state-lists](../syntax/block-state-lists.md)
 
 ## Picked Item/Block/Entity {#picked-item}
 
@@ -2697,7 +2697,7 @@ on player picking a block:
     send "%picked block%"
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Ping and IP {#ping}
 
@@ -2713,7 +2713,7 @@ The player's ping in milliseconds, or their IP address.
 send "Ping: %ping of player% ms" to player
 ```
 
-Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+Since **0.2.0** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
 ## Placeholder {#placeholder}
 
@@ -2727,7 +2727,7 @@ Value of one placeholder (no percent signs), like `"player_name"`, `"server_onli
 send placeholder "player_health" for player
 ```
 
-Since **unreleased** · Guide: [placeholders](../syntax/placeholders.md)
+Since **0.2.0** · Guide: [placeholders](../syntax/placeholders.md)
 
 ## Placeholder request values {#placeholder_request_values}
 
@@ -2744,7 +2744,7 @@ on placeholder request for prefix "x":
     set the result to "you asked for %the identifier%"
 ```
 
-Since **unreleased** · Guide: [placeholders](../syntax/placeholders.md)
+Since **0.2.0** · Guide: [placeholders](../syntax/placeholders.md)
 
 ## Plain item {#z6_plain_item}
 
@@ -2759,7 +2759,7 @@ set {_i} to diamond sword
 set {_p} to plain {_i}
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## Player {#player}
 
@@ -2787,7 +2787,7 @@ Words the client offers while typing chat: add, set, remove, delete. They can't 
 add "Carve" to chat completions of player
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Player head in text {#head_in_text}
 
@@ -2805,7 +2805,7 @@ A player's face, or a block or item texture, inside a text. Sprites work in chat
 send "%head of player% %player% <sprite:item/diamond>" to player
 ```
 
-Since **unreleased** · Guide: [skbee-text](../syntax/skbee-text.md)
+Since **0.4.2** · Guide: [skbee-text](../syntax/skbee-text.md)
 
 ## Player Input Keys {#input-keys}
 
@@ -2819,7 +2819,7 @@ The movement keys a player is holding.
 send "%input keys of player%"
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Player inventory {#player_inventory_value}
 
@@ -2836,7 +2836,7 @@ on inventory click:
         cancel event
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.5.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Player skull {#player_skull}
 
@@ -2850,7 +2850,7 @@ A player head with that player's skin, for `give`.
 give skull of player to player
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Portal cooldown {#z6_portal_cooldown}
 
@@ -2865,7 +2865,7 @@ set portal cooldown of player to 7 seconds
 send "%portal cooldown of player%" to player
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## Potion effect amplifier, tier and duration {#potion_effect_parts}
 
@@ -2882,7 +2882,7 @@ set {_e} to potion effect of speed 2
 send "%potion tier of {_e}% for %potion duration of {_e}%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Potion effect type category {#potion_category}
 
@@ -2896,7 +2896,7 @@ Whether an effect type is `beneficial`, `harmful` or `neutral`.
 send "%potion category of poison%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Potion effects of a player {#potion_effects_of}
 
@@ -2913,7 +2913,7 @@ send "%potion effects of player%"
 send "%tier of speed of player%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Potion effects of an entity {#potion-effects-entity}
 
@@ -2928,7 +2928,7 @@ The potion effects of any entity. Set, add, remove or reset them.
 add speed to potion effects of target entity
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Potion effects of an item {#potion-effects-item}
 
@@ -2944,7 +2944,7 @@ set {_p} to potion of strength
 add speed to potion effects of {_p}
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Potion item {#potion_item}
 
@@ -2959,7 +2959,7 @@ A potion, splash potion or lingering potion item with that effect, for `give`.
 give splash potion of poison to player
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Prefix and suffix {#prefix}
 
@@ -2974,7 +2974,7 @@ The player's prefix or suffix, built in and saved; empty text when there is none
 send "%player's prefix%%player%"
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Projectile force {#projectile_force}
 
@@ -2989,7 +2989,7 @@ on entity shoot bow:
     broadcast "force %projectile force%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Protocol version {#z6_protocol_version}
 
@@ -3003,7 +3003,7 @@ The protocol number of a Java player's client, or of the server when no player i
 send "%protocol version of player% / %protocol version%" to player
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## Queue and its start and end {#new_queue}
 
@@ -3019,7 +3019,7 @@ set {_q} to a new queue of 1, 2 and 3
 send "%start of {_q}%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Random element out of {#random_element_out_of}
 
@@ -3033,7 +3033,7 @@ One random item of a list written out, like `"finn" and "soviet"`, or of a list 
 set {_t} to random element out of "finn" and "soviet"
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Random number {#random_number}
 
@@ -3048,7 +3048,7 @@ A random whole number (both ends included) or decimal number.
 set {_roll} to random integer between 1 and 6
 ```
 
-Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+Since **0.2.0** · Guide: [expressions](../syntax/expressions.md)
 
 ## Raw name {#raw_name}
 
@@ -3062,7 +3062,7 @@ The namespaced id of an item, like `minecraft:diamond_sword`.
 send "%raw name of player's tool%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Ray trace {#ray_trace}
 
@@ -3079,7 +3079,7 @@ on join:
     send "you look at %hit block of {_r}%"
 ```
 
-Since **unreleased** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
+Since **0.2.0** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
 
 ## Redstone power {#redstone_power}
 
@@ -3093,7 +3093,7 @@ The power level read from a block's state: wire, weighted plates, targets and da
 send "%redstone power of targeted block of player%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Regex replaced text {#regex_replaced}
 
@@ -3107,7 +3107,7 @@ The text with the matches of a regular expression replaced.
 send "x1y2" with all regex "[0-9]" replaced with "_" to player
 ```
 
-Since **unreleased** · Guide: [text-join-split](../syntax/text-join-split.md)
+Since **0.2.0** · Guide: [text-join-split](../syntax/text-join-split.md)
 
 ## Region at {#region_at}
 
@@ -3122,7 +3122,7 @@ if "%region at player%" contains "spawn":
     broadcast "in spawn"
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Replaced text {#replaced}
 
@@ -3136,7 +3136,7 @@ A new text with matches replaced.
 set {_t} to "a-b" with all "-" replaced with " "
 ```
 
-Since **unreleased** · Guide: [text-join-split](../syntax/text-join-split.md)
+Since **0.2.0** · Guide: [text-join-split](../syntax/text-join-split.md)
 
 ## Reply of a plugin {#reply_of_plugin}
 
@@ -3150,7 +3150,7 @@ Sends text to another plugin and waits for its answer; `<none>` when it is not l
 set {_a} to reply of plugin "SomePlugin" to "hello"
 ```
 
-Since **unreleased** · Guide: [plugins](../plugins.md)
+Since **0.5.0** · Guide: [plugins](../plugins.md)
 
 ## Respawn anchor charges {#anchor_charges}
 
@@ -3164,7 +3164,7 @@ Charges of a respawn anchor (0 to 4), or 4 for the maximum. Set with `set charge
 send "%charges of targeted block of player%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Respawn reason {#respawn_reason}
 
@@ -3179,7 +3179,7 @@ on respawn:
     send "%respawn reason%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Result of a function {#result_of_function}
 
@@ -3197,7 +3197,7 @@ on join:
     send "%result of function "double" with arguments 21%"
 ```
 
-Since **unreleased** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
+Since **0.2.0** · Guide: [potions-particles-queues](../syntax/potions-particles-queues.md)
 
 ## Ringing time {#z6_ringing_time}
 
@@ -3211,7 +3211,7 @@ How long a bell block has been ringing, as a timespan.
 set {_t} to ringing time of block at player
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## Rotation angle, axis and rotated {#z6_rotation}
 
@@ -3227,7 +3227,7 @@ The angle (degrees) and unit axis of a quaternion, and a vector or quaternion tu
 set {_v} to vector(1, 0, 0) rotated around z by 90
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## Safe location {#safe-location}
 
@@ -3241,7 +3241,7 @@ The first standing spot at or above a location, or nothing.
 teleport player to safe location at {_spot}
 ```
 
-Since **unreleased** · Guide: [expr-player-state](../syntax/expr-player-state.md)
+Since **0.5.0** · Guide: [expr-player-state](../syntax/expr-player-state.md)
 
 ## Scale {#c6_scale}
 
@@ -3257,7 +3257,7 @@ set scale of player to 2
 reset scale of player
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Scoreboard Tags {#scoreboard-tags}
 
@@ -3272,7 +3272,7 @@ The scoreboard tags of an entity: get, add, remove, set, delete.
 add "vip" to scoreboard tags of player
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Sea pickles {#c6_sea_pickles}
 
@@ -3286,7 +3286,7 @@ The pickle count of a sea pickle block (1 to 4); `min` and `max` are 1 and 4. Th
 add 1 to sea pickles of block at location(0, 64, 0)
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Sender {#sender}
 
@@ -3304,7 +3304,7 @@ Who started the trigger (a player or the console), the console itself, or the pl
 send "hello" to sender
 ```
 
-Since **unreleased** · Guide: [senders](../syntax/senders.md)
+Since **0.2.0** · Guide: [senders](../syntax/senders.md)
 
 ## Sent Command List {#sent-command-list}
 
@@ -3319,7 +3319,7 @@ on send command list:
     remove "plugins" from command list
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Server frozen state {#tick_rate}
 
@@ -3334,7 +3334,7 @@ on load:
     broadcast "%server frozen state%"
 ```
 
-Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
+Since **0.4.2** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 
 ## Server tick rate {#server_tick_rate}
 
@@ -3349,7 +3349,7 @@ Ticks the server runs each second.
 send "%server tick rate%" to player
 ```
 
-Since **unreleased** · Guide: [server-misc](../syntax/server-misc.md)
+Since **0.4.2** · Guide: [server-misc](../syntax/server-misc.md)
 
 ## Set world spawn {#z6_set_spawn}
 
@@ -3363,7 +3363,7 @@ Moves the world spawn with `setworldspawn`; only the main world can be set.
 set spawn of world "world" to location(7, 100, 7)
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## Sign lines {#sign-lines}
 
@@ -3379,7 +3379,7 @@ The text on a sign. Set or delete one line; colour codes work. Without a side it
 set line 1 of target block to "&aHello"
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Sign text, skull owner and texture, spawner type, loot table seed {#z6_block_entity}
 
@@ -3398,7 +3398,7 @@ set {_lines::*} to sign text of block at player
 set {_type} to spawner type of block at player
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## Size of list {#size}
 
@@ -3412,7 +3412,7 @@ The number of direct items of a list.
 send "%size of {warps::*}% warps" to player
 ```
 
-Since **unreleased** · Guide: [list-literals](../syntax/list-literals.md)
+Since **0.2.0** · Guide: [list-literals](../syntax/list-literals.md)
 
 ## Skin of a player {#player_skin}
 
@@ -3427,7 +3427,7 @@ The skin PumpkinSkins has stored for the player: a UUID, a web address or a cust
 send "%player's skin%"
 ```
 
-Since **unreleased** · Guide: [plugins](../plugins.md)
+Since **0.5.0** · Guide: [plugins](../plugins.md)
 
 ## Skript item forms {#skript-item-forms}
 
@@ -3444,7 +3444,7 @@ A count of an item, a kind of item, a water bottle or an unbreakable item.
 set {_i} to 3 of stone
 ```
 
-Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
+Since **0.5.0** · Guide: [skript-wordings](../syntax/skript-wordings.md)
 
 ## Skull owner and texture {#skull-owner-item}
 
@@ -3460,7 +3460,7 @@ set {_h} to player head
 set skull owner of {_h} to player
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Slot index {#c6_slot_index}
 
@@ -3474,7 +3474,7 @@ The number of `clicked slot` or `slot N of <inventory>`.
 send "%index of slot 5 of player's inventory%"
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Slot of an inventory value {#inventory_slot_value}
 
@@ -3489,7 +3489,7 @@ set {_gui} to chest inventory
 send "%slot 0 of {_gui}%" to player
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Sorted by {#sorted_by}
 
@@ -3504,7 +3504,7 @@ set {_l::*} to "ccc", "a" and "bb"
 send "%sorted {_l::*} by length of input%" to player
 ```
 
-Since **unreleased** · Guide: [list-ops](../syntax/list-ops.md)
+Since **0.2.0** · Guide: [list-ops](../syntax/list-ops.md)
 
 ## Sorted, reversed, shuffled {#list_order}
 
@@ -3521,7 +3521,7 @@ set {_n::*} to 3, 1 and 2
 set {_s::*} to sorted {_n::*}
 ```
 
-Since **unreleased** · Guide: [list-ops](../syntax/list-ops.md)
+Since **0.2.0** · Guide: [list-ops](../syntax/list-ops.md)
 
 ## Source block, tamer, shooter, spawning reason {#c6_event_names}
 
@@ -3539,7 +3539,7 @@ on tame:
     broadcast "%tamer% tamed a pet"
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Spawn egg entity {#c6_spawn_egg_entity}
 
@@ -3555,7 +3555,7 @@ set {_e} to 1 zombie spawn egg
 set spawn egg entity of {_e} to "cow"
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Spawner type {#spawner-type-change}
 
@@ -3570,7 +3570,7 @@ The mob a spawner makes. Set it, or reset it to a pig.
 set spawner type of target block to zombie
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Spectator target {#c6_spectator_target}
 
@@ -3586,7 +3586,7 @@ spawn a pig at player
 set spectator target of player to last spawned entity
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Split text {#split}
 
@@ -3600,7 +3600,7 @@ A list from a text. Works in `set {x::*} to` and `loop`.
 set {_parts::*} to split "a,b,c" at ","
 ```
 
-Since **unreleased** · Guide: [text-join-split](../syntax/text-join-split.md)
+Since **0.2.0** · Guide: [text-join-split](../syntax/text-join-split.md)
 
 ## Split text {#text_split_postfix}
 
@@ -3614,7 +3614,7 @@ Cuts text at a separator, like `split "a,b" at ","`.
 set {_w::*} to "a b c" split at " "
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Stored enchantments {#c6_stored_enchantments}
 
@@ -3628,7 +3628,7 @@ The enchantments kept in an enchanted book in the main hand, as texts like `shar
 set stored enchantments of player's tool to "sharpness 5"
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Substring {#substring}
 
@@ -3644,7 +3644,7 @@ Pieces of a text. Positions count from 1.
 send "%first 3 characters of "hello"%" to player
 ```
 
-Since **unreleased** · Guide: [text-case-substring](../syntax/text-case-substring.md)
+Since **0.2.0** · Guide: [text-case-substring](../syntax/text-case-substring.md)
 
 ## Sum, average, min, max {#aggregate}
 
@@ -3659,7 +3659,7 @@ set {_n::*} to 1, 5 and 9
 send "%sum of {_n::*}%" to player
 ```
 
-Since **unreleased** · Guide: [list-ops](../syntax/list-ops.md)
+Since **0.2.0** · Guide: [list-ops](../syntax/list-ops.md)
 
 ## Supported and preferred enchantments {#supported-enchantments}
 
@@ -3674,7 +3674,7 @@ The enchantments that can go on an item, and the ones the enchanting table offer
 send "%supported enchantments of player's tool%" to player
 ```
 
-Since **unreleased** · Guide: [item-meta](../syntax/item-meta.md)
+Since **0.5.0** · Guide: [item-meta](../syntax/item-meta.md)
 
 ## Target {#c6_target}
 
@@ -3689,7 +3689,7 @@ What a mob attacks, or the entity a player looks at (up to 100 blocks). Set it o
 send "you look at %target of player%"
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Teleport cause {#teleport_cause}
 
@@ -3704,7 +3704,7 @@ on teleport:
     send "%teleport cause%"
 ```
 
-Since **unreleased** · Guide: [events-movement](../syntax/events-movement.md)
+Since **0.4.0** · Guide: [events-movement](../syntax/events-movement.md)
 
 ## Temperature {#c6_temperature}
 
@@ -3719,7 +3719,7 @@ The temperature at a block: the biome's base temperature, lower above y 80 as in
 send "%temperature of block below player%"
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Text {#text}
 
@@ -3749,7 +3749,7 @@ Changes letter case.
 send "%capitalized "steve"%" to player
 ```
 
-Since **unreleased** · Guide: [text-case-substring](../syntax/text-case-substring.md)
+Since **0.2.0** · Guide: [text-case-substring](../syntax/text-case-substring.md)
 
 ## Text display alignment, line width, opacity {#c6_text_display}
 
@@ -3766,7 +3766,7 @@ spawn text display at player with text "hi"
 set text alignment of last spawned entity to left
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Text Of {#text-of}
 
@@ -3782,7 +3782,7 @@ on join:
     set text of {_d} to "hello"
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## The Egg {#the-egg}
 
@@ -3797,7 +3797,7 @@ on egg throw:
     send "%thrown egg%"
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Time lived and max freeze time {#time-lived-entity}
 
@@ -3812,7 +3812,7 @@ How long an entity has been alive; it can be set, added to, removed from and res
 send "%time lived of target entity%"
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Timespan {#timespan}
 
@@ -3826,7 +3826,7 @@ A length of time, like `1 hour and 30 seconds`.
 set {delay} to 1 minute and 30 seconds
 ```
 
-Since **unreleased** · Guide: [timespans](../syntax/timespans.md)
+Since **0.2.0** · Guide: [timespans](../syntax/timespans.md)
 
 ## Timespan part ('s form) {#timespan_possessive}
 
@@ -3841,7 +3841,7 @@ set {_t} to 2 minutes and 30 seconds
 send "%{_t}'s minutes%:%{_t}'s seconds%" to player
 ```
 
-Since **unreleased** · Guide: [timespans](../syntax/timespans.md)
+Since **0.2.0** · Guide: [timespans](../syntax/timespans.md)
 
 ## Timespan parts {#timespan_parts}
 
@@ -3856,7 +3856,7 @@ set {_t} to 1 hour and 30 minutes
 send "%total minutes of {_t}%" to player
 ```
 
-Since **unreleased** · Guide: [timespans](../syntax/timespans.md)
+Since **0.2.0** · Guide: [timespans](../syntax/timespans.md)
 
 ## Timespan, human readable {#parse_human_time}
 
@@ -3870,7 +3870,7 @@ A timespan as words, like `1 hour and 5 minutes`. Plain `formatted` gives `1:05:
 send "%{_t} formatted human-readable%"
 ```
 
-Since **unreleased** · Guide: [expressions](../syntax/expressions.md)
+Since **0.3.2** · Guide: [expressions](../syntax/expressions.md)
 
 ## Title, style, viewers {#c6_title_style_viewers}
 
@@ -3888,7 +3888,7 @@ add player to viewers of {_i}
 send "%viewers of {_i}%"
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Tool {#tool}
 
@@ -3905,7 +3905,7 @@ if tool of player is diamond sword:
     send "nice sword" to player
 ```
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## Transformed List {#transformed-list}
 
@@ -3921,7 +3921,7 @@ on join:
     set {_b::*} to {_a::*} transformed using [input * 2]
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Type of an inventory {#inventory_type_of}
 
@@ -3937,7 +3937,7 @@ on inventory open:
         cancel event
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.5.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Unknown command message {#unknown_command_message}
 
@@ -3951,7 +3951,7 @@ In `on unknown command`: what the player is told. Can be set.
 set the unknown command message to "what?"
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Unleash Reason {#unleash-reason}
 
@@ -3966,7 +3966,7 @@ on unleash:
     broadcast "%unleash reason%"
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## UUID {#uuid}
 
@@ -3981,7 +3981,7 @@ The player's UUID as text. Good for variable names.
 add 1 to {joins::%uuid of player%}
 ```
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## Value Within {#value-within}
 
@@ -3996,7 +3996,7 @@ on join:
     send "%strings within {list::*}%"
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Values of a type in a list {#typed-within}
 
@@ -4011,7 +4011,7 @@ The elements of a list that are of a type: players, entities, items, blocks, loc
 send "%players within {_list::*}%"
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Variable {#variable}
 
@@ -4046,7 +4046,7 @@ set x of {_v} to 5
 add 2 to y of {_v}
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## Vehicle and passengers {#z6_vehicle}
 
@@ -4061,7 +4061,7 @@ The entity something rides, and the list of entities riding it. Read only.
 set {_v} to vehicle of player
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## Villager level, experience and profession {#villager-parts}
 
@@ -4076,7 +4076,7 @@ Level (1 to 5) and experience can be set, added to, removed from and reset. The 
 set villager profession of target entity to librarian
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Villager level, experience and profession {#z6_villager}
 
@@ -4092,7 +4092,7 @@ Villager data: level and experience as numbers, the profession as text like `lib
 set {_lvl} to villager level of last spawned entity
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## Walk and fly speed {#move_speed}
 
@@ -4107,7 +4107,7 @@ From -1 to 1. Walking is normally 0.2 and flying 0.1. `set`, `add`, `remove` and
 set walk speed of player to 0.4
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.4.2** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Whether {#whether-condition}
 
@@ -4121,7 +4121,7 @@ True or false: any condition that works after `if`.
 send "flying: %whether player is flying%"
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Whitelist state and players {#z6_whitelist}
 
@@ -4138,7 +4138,7 @@ set whitelist to true
 set {_w::*} to whitelisted players
 ```
 
-Since **unreleased** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
+Since **0.3.0** · Guide: [quaternions-protocol](../syntax/quaternions-protocol.md)
 
 ## With Fire Resistance {#with-fire-resistance}
 
@@ -4154,7 +4154,7 @@ on join:
     set {_i} to diamond sword with fire resistance
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## World {#world}
 
@@ -4171,7 +4171,7 @@ if world of player is "world":
     send "overworld" to player
 ```
 
-Since **unreleased** · Guide: [types](../syntax/types.md)
+Since **0.2.0** · Guide: [types](../syntax/types.md)
 
 ## World border {#c6_world_border}
 
@@ -4188,7 +4188,7 @@ set world border warning distance to 10
 add 30 seconds to world border warning time
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## World border center and damage {#border_settings}
 
@@ -4205,7 +4205,7 @@ set world border center of world border of world of player to location(0, 0, 0)
 set world border damage amount of world of player to 1
 ```
 
-Since **unreleased** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
+Since **0.2.0** · Guide: [block-shapes-ai](../syntax/block-shapes-ai.md)
 
 ## World seed {#world_seed}
 
@@ -4220,5 +4220,5 @@ on join:
     send "%seed of player's world%" to player
 ```
 
-Since **unreleased** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
+Since **0.4.2** · Guide: [expr-vectors-server](../syntax/expr-vectors-server.md)
 

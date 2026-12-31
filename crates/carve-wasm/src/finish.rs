@@ -106,6 +106,10 @@ impl WasmHost<'_> {
                 }
                 Some(Value::Num(f64::from(e.get_ticks_lived())))
             }
+            FinOp::InWorld(v) => {
+                let there = self.thing_entity(v).is_some_and(|e| e.is_valid() && !e.is_dead());
+                Some(Value::Bool(there))
+            }
             FinOp::MaxFreeze(v) => {
                 let ticks = self.thing_entity(v)?.get_max_freeze_ticks();
                 Some(Value::Num(f64::from(ticks)))

@@ -19,7 +19,7 @@ In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of 
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## [(force|forcibly)] teleport %player% to %number%, %number%, %number% {#force_forcibly_teleport_player_to_number_number_number}
 
@@ -29,7 +29,7 @@ Since **unreleased**
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## Add {#add}
 
@@ -59,7 +59,7 @@ Changes some enchantments of the held item or of an item in a variable and keeps
 remove sharpness from enchantments of player's tool
 ```
 
-Since **unreleased** · Guide: [item-meta](../syntax/item-meta.md)
+Since **0.5.0** · Guide: [item-meta](../syntax/item-meta.md)
 
 ## Add firework effects {#add_firework}
 
@@ -73,7 +73,7 @@ Adds an explosion to the rocket a player holds.
 add star firework colored red to firework effects of player's tool
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Add or remove items {#inventory_items}
 
@@ -88,7 +88,7 @@ Adds items to, or takes up to that many items from, a player's inventory.
 remove 2 diamonds from player
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Allow flight {#allow_flight}
 
@@ -103,7 +103,7 @@ Lets a player fly (double-tap jump) or takes it away. Only the permission change
 allow flight for player
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## apply %object% to %player% {#apply_object_to_player}
 
@@ -113,7 +113,7 @@ apply %object% to %player%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## Apply potion effect {#apply_potion}
 
@@ -127,7 +127,7 @@ Gives a potion effect. The number is the tier (default 1); the time defaults to 
 apply potion of speed 2 to player for 10 seconds
 ```
 
-Since **unreleased** · Guide: [world-effects](../syntax/world-effects.md)
+Since **0.2.0** · Guide: [world-effects](../syntax/world-effects.md)
 
 ## Ban {#ban}
 
@@ -143,7 +143,7 @@ Bans a player or name, or their IP, with an optional reason.
 ban "Alex" because of "cheating"
 ```
 
-Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+Since **0.2.0** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
 ## Ban for a time {#ban_for}
 
@@ -158,7 +158,7 @@ A ban that ends by itself. The player has to be online; Pumpkin's ban list needs
 ban player because of "spam" for 2 hours
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Break block {#break_block}
 
@@ -172,7 +172,7 @@ Breaks a block and drops what it gives when mined. `using` picks the tool: a sti
 break targeted block of player using diamond pickaxe
 ```
 
-Since **unreleased** · Guide: [blocks](../syntax/blocks.md)
+Since **0.2.0** · Guide: [blocks](../syntax/blocks.md)
 
 ## Broadcast {#broadcast}
 
@@ -196,7 +196,7 @@ Since **0.1.0** · Guide: [effects](../syntax/effects.md)
 
 Sets how long an entity stays on fire, used as `set burn time of player to 5 seconds`.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Cancel command cooldown {#cancel_cooldown}
 
@@ -216,7 +216,7 @@ command /heal:
         cancel the cooldown
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Cancel drops {#cancel_drops}
 
@@ -233,7 +233,7 @@ on break:
     cancel the drops
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Cancel event {#cancel}
 
@@ -264,7 +264,7 @@ set {_l} to location of player
 add 2 to y-coord of {_l}
 ```
 
-Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
+Since **0.5.0** · Guide: [skript-wordings](../syntax/skript-wordings.md)
 
 ## Change a coordinate {#coordinate_effects}
 
@@ -281,7 +281,7 @@ set {_l} to location of player
 add 1 to y-coordinate of {_l}
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Change a hologram {#hologram}
 
@@ -298,7 +298,7 @@ Holograms of SimpleHolograms. The change happens after the trigger has run.
 create hologram "shop" at player with lines "&aShop" and "Right click"
 ```
 
-Since **unreleased** · Guide: [plugins](../plugins.md)
+Since **0.5.0** · Guide: [plugins](../plugins.md)
 
 ## Change a mannequin {#change_mannequin}
 
@@ -321,7 +321,7 @@ set skin of last spawned entity to "jeb_"
 set pose of last spawned entity to sleeping
 ```
 
-Since **unreleased** · Guide: [mannequins](../syntax/mannequins.md)
+Since **0.4.2** · Guide: [mannequins](../syntax/mannequins.md)
 
 ## Change an inventory value {#inventory_value_effects}
 
@@ -340,7 +340,7 @@ open {_gui} to player
 clear {_gui}
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Change balance {#balance_change}
 
@@ -361,7 +361,7 @@ Changes a player's balance in Carve's built-in economy. Works for offline player
 add 50 to player's balance
 ```
 
-Since **unreleased** · Guide: [economy](../syntax/economy.md)
+Since **0.4.0** · Guide: [economy](../syntax/economy.md)
 
 ## Change barter drops {#mobitem_barter_drops}
 
@@ -379,7 +379,7 @@ on piglin barter:
     set barter drops to 3 diamonds
 ```
 
-Since **unreleased** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
+Since **0.3.2** · Guide: [conditions-mobs-items](../syntax/conditions-mobs-items.md)
 
 ## Change damage {#damage_change}
 
@@ -397,7 +397,7 @@ on damage of player:
         set damage to 3
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Change experience {#xp}
 
@@ -420,7 +420,7 @@ Changes total experience points. Never below 0.
 give player 10 xp
 ```
 
-Since **unreleased** · Guide: [xp-level](../syntax/xp-level.md)
+Since **0.2.0** · Guide: [xp-level](../syntax/xp-level.md)
 
 ## Change food level {#food}
 
@@ -439,7 +439,7 @@ Changes the food level, 0 to 20.
 remove 2 from food level of player
 ```
 
-Since **unreleased** · Guide: [health-food](../syntax/health-food.md)
+Since **0.2.0** · Guide: [health-food](../syntax/health-food.md)
 
 ## Change furnace times {#furnace_time_set}
 
@@ -454,7 +454,7 @@ Changes how far a furnace is, how long an item takes or how long the fuel lasts.
 set fuel burn time of {_furnace} to 30 seconds
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Change health {#health}
 
@@ -496,7 +496,7 @@ Sets, adds or removes whole levels. Never below 0.
 give player 3 levels
 ```
 
-Since **unreleased** · Guide: [xp-level](../syntax/xp-level.md)
+Since **0.2.0** · Guide: [xp-level](../syntax/xp-level.md)
 
 ## Change level progress {#level_progress}
 
@@ -515,7 +515,7 @@ Changes progress to the next level, kept between 0 and 1.
 set level progress of player to 0.5
 ```
 
-Since **unreleased** · Guide: [xp-level](../syntax/xp-level.md)
+Since **0.2.0** · Guide: [xp-level](../syntax/xp-level.md)
 
 ## Change max health {#max_health}
 
@@ -534,7 +534,7 @@ Changes max health, in hearts. Lowering it also lowers current health when neede
 set max health of player to 20
 ```
 
-Since **unreleased** · Guide: [health-food](../syntax/health-food.md)
+Since **0.2.0** · Guide: [health-food](../syntax/health-food.md)
 
 ## Change saturation {#saturation}
 
@@ -553,7 +553,7 @@ Changes saturation, 0 to 20.
 set saturation of player to 5
 ```
 
-Since **unreleased** · Guide: [health-food](../syntax/health-food.md)
+Since **0.2.0** · Guide: [health-food](../syntax/health-food.md)
 
 ## Charge Entity {#charge-entity}
 
@@ -568,7 +568,7 @@ Charges a creeper. Wither skulls can't be charged.
 make target entity charged
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Clear inventory {#clear_inventory}
 
@@ -582,7 +582,7 @@ Empties the player's inventory, armor and off hand included, or the open menu.
 clear player's inventory
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Clear variable {#clear_variable}
 
@@ -596,7 +596,7 @@ Deletes a variable or a whole list variable, like `delete`. On a menu variable i
 clear {homes::%uuid of player%::*}
 ```
 
-Since **unreleased** · Guide: [popular-syntax](../syntax/popular-syntax.md)
+Since **0.3.3** · Guide: [popular-syntax](../syntax/popular-syntax.md)
 
 ## Close a dialog {#close_dialog}
 
@@ -611,7 +611,7 @@ Closes the dialog the player has open. Its buttons no longer count.
 close dialog of player
 ```
 
-Since **unreleased** · Guide: [dialogs](../syntax/dialogs.md)
+Since **0.4.2** · Guide: [dialogs](../syntax/dialogs.md)
 
 ## Close inventory {#close_inventory}
 
@@ -625,7 +625,7 @@ Closes the window the player has open.
 close player's inventory
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Command suggestions {#suggestions}
 
@@ -646,7 +646,7 @@ command /bots [<text>]:
         send "ok"
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Compass target {#compass_target}
 
@@ -659,7 +659,7 @@ reset compass target of %player%
 
 Sets or resets where a player's compass points.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Conditional command block {#command_block_conditional}
 
@@ -673,7 +673,7 @@ Sets a command block to conditional or unconditional.
 make command block at {_loc} conditional
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Connect to server {#connect_server}
 
@@ -683,7 +683,7 @@ connect %player% to [the] [server] %text% [on port %number%]
 
 Transfers a player to another server, on port 25565 unless one is given.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Cookies {#cookies}
 
@@ -699,7 +699,7 @@ set cookie "rank" of player to "vip"
 request cookie "rank" from player
 ```
 
-Since **unreleased** · Guide: [server-links](../syntax/server-links.md)
+Since **0.4.2** · Guide: [server-links](../syntax/server-links.md)
 
 ## Copy a list with its indices {#set-keyed}
 
@@ -713,7 +713,7 @@ Keeps the indices of the list, also when each value is transformed. Without `key
 set {_double::*} to keyed {_scores::*} transformed using [input * 2]
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Copy variable {#copy_variable}
 
@@ -723,7 +723,7 @@ copy %variable% (into|to) %variable%
 
 Copies a variable, including every item of a list, into another variable.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Create explosion {#explosion}
 
@@ -737,7 +737,7 @@ Makes an explosion that breaks blocks like TNT. Default force 3, max 100.
 create explosion of force 3 at player
 ```
 
-Since **unreleased** · Guide: [world-effects](../syntax/world-effects.md)
+Since **0.2.0** · Guide: [world-effects](../syntax/world-effects.md)
 
 ## Create or change a GUI {#create_gui}
 
@@ -754,7 +754,7 @@ create a gui with virtual chest inventory with 1 row named "Menu":
 open the last created gui for the player
 ```
 
-Since **unreleased** · Guide: [gui](../syntax/gui.md)
+Since **0.5.0** · Guide: [gui](../syntax/gui.md)
 
 ## Create, load or unload a world {#create_world}
 
@@ -777,7 +777,7 @@ on join:
     create world "arena" with environment nether
 ```
 
-Since **unreleased** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
+Since **0.2.0** · Guide: [skbee-raytrace-world](../syntax/skbee-raytrace-world.md)
 
 ## Cure a zombie villager {#cure-zombie-villager}
 
@@ -791,7 +791,7 @@ Starts the cure of the game. The villager keeps its name and job.
 unzombify last spawned entity in 30 seconds
 ```
 
-Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+Since **0.5.0** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Cure poison {#cure_poison}
 
@@ -801,7 +801,7 @@ Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
 
 Removes poison from a player.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Custom name visibility {#custom_name_visibility}
 
@@ -814,7 +814,7 @@ hide [the] custom name of %player%
 
 Shows or hides the name tag of an entity.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Damage {#damage}
 
@@ -828,7 +828,7 @@ Hurts the player with generic damage, in hearts.
 damage player by 1
 ```
 
-Since **unreleased** · Guide: [health-food](../syntax/health-food.md)
+Since **0.2.0** · Guide: [health-food](../syntax/health-food.md)
 
 ## Damage Using A Source {#damage-using}
 
@@ -843,7 +843,7 @@ on damage of zombie:
     damage attacker by 1 using a custom damage source with damage type magic
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Death message {#death_message_set}
 
@@ -859,7 +859,7 @@ on death:
         set death message to "&c%player% was eaten"
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Delete {#delete}
 
@@ -883,7 +883,7 @@ Since **0.1.0** · Guide: [effects](../syntax/effects.md)
 
 Removes a metadata value from an entity or block. Metadata is lost on restart.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Delete persistent data {#delete_persistent_data}
 
@@ -893,7 +893,7 @@ Since **unreleased** · Guide: [effects](../syntax/effects.md)
 
 Removes a persistent data value from an entity, block or item.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Detonate entities {#detonate}
 
@@ -908,7 +908,7 @@ spawn a tnt at location(0, 70, 0)
 detonate last spawned entity
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Dismount {#dismount}
 
@@ -921,7 +921,7 @@ eject [all] passengers of %player%
 
 Makes a player get off whatever they are riding, or throws off their passengers.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Display name {#display_name}
 
@@ -938,7 +938,7 @@ Sets or resets a player's display name. Color codes work.
 set display name of player to "&6Boss"
 ```
 
-Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+Since **0.2.0** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
 ## draw %object% at %object% {#draw_object_at_object}
 
@@ -948,7 +948,7 @@ draw %object% at %object%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## Drop {#drop_item}
 
@@ -962,7 +962,7 @@ Drops items as item entities, at a location or at the player of the event.
 drop 3 diamonds at location(0, 70, 0)
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Dye item {#dye_item}
 
@@ -976,7 +976,7 @@ Sets the dye color of the item a player holds (leather armor and other dyeable i
 dye player's tool red
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Edit the held item {#held_item_meta}
 
@@ -999,7 +999,7 @@ add "&8Line 3" to lore of player's tool
 enchant player's tool with sharpness 5 and unbreaking 3
 ```
 
-Since **unreleased** · Guide: [item-meta](../syntax/item-meta.md)
+Since **0.2.0** · Guide: [item-meta](../syntax/item-meta.md)
 
 ## Eject a music disc {#jukebox_eject}
 
@@ -1013,7 +1013,7 @@ Takes the disc out of a jukebox and drops it on top.
 eject disc from targeted block of player
 ```
 
-Since **unreleased** · Guide: [jukebox](../syntax/jukebox.md)
+Since **0.4.2** · Guide: [jukebox](../syntax/jukebox.md)
 
 ## Eject passengers {#eject-passengers}
 
@@ -1027,7 +1027,7 @@ Makes everything that rides an entity get off.
 eject passengers of last spawned entity
 ```
 
-Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+Since **0.5.0** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Enable, disable and reload script {#script_switch}
 
@@ -1043,7 +1043,7 @@ Runs `/carve enable`, `/carve reload` or `/carve disable` for a script file. `un
 reload script "homes"
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Enforce whitelist {#enforce_whitelist}
 
@@ -1058,7 +1058,7 @@ When the whitelist is on, kicks every online player who is neither whitelisted n
 enforce the whitelist
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Equip {#equip}
 
@@ -1068,7 +1068,7 @@ equip %player% with %item%
 
 Puts an item into the matching armour or hand slot of a player.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Equip {#equip_items}
 
@@ -1085,7 +1085,7 @@ spawn a zombie at player
 equip last spawned entity with diamond helmet and iron boots
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Equippable Component Flags {#equippable-flags}
 
@@ -1103,7 +1103,7 @@ on join:
     make {_i} not lose durability when injured
 ```
 
-Since **unreleased** · Guide: [parity-values](../syntax/parity-values.md)
+Since **0.5.0** · Guide: [parity-values](../syntax/parity-values.md)
 
 ## Execute console command {#console_command}
 
@@ -1127,7 +1127,7 @@ exhaustion
 
 Sets a player's exhaustion, used as `set exhaustion of player to 2`.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Exit loop / continue {#exit_loop}
 
@@ -1145,7 +1145,7 @@ loop 10 times:
         exit loop
 ```
 
-Since **unreleased** · Guide: [loops](../syntax/loops.md)
+Since **0.2.0** · Guide: [loops](../syntax/loops.md)
 
 ## Expand/shrink world border {#border_resize}
 
@@ -1160,7 +1160,7 @@ Grows or shrinks the world border, at once or over a time.
 shrink the world border by 100 over 2 seconds
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Explode creeper {#creeper_ignite}
 
@@ -1177,7 +1177,7 @@ spawn a creeper at location(0, 70, 0)
 ignite creeper last spawned entity
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Explosive yield {#explosive_yield}
 
@@ -1191,7 +1191,7 @@ Does nothing on this server (Pumpkin has no explosion power setting for entities
 set explosive yield of last spawned entity to 15
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Extinguish {#extinguish}
 
@@ -1201,7 +1201,7 @@ Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 Puts out a burning player.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Fail command execution {#fail_command}
 
@@ -1218,7 +1218,7 @@ command /pay <number>:
             fail the command execution with the error message "Pay at least 1."
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Fall distance {#fall_distance}
 
@@ -1228,7 +1228,7 @@ fall distance
 
 Sets how far a player has fallen, used as `set fall distance of player to 0`.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Feed {#feed}
 
@@ -1242,7 +1242,7 @@ Fills food level and saturation to 20, or adds to the food level.
 feed player
 ```
 
-Since **unreleased** · Guide: [health-food](../syntax/health-food.md)
+Since **0.2.0** · Guide: [health-food](../syntax/health-food.md)
 
 ## Filter section {#builtin_filter}
 
@@ -1258,7 +1258,7 @@ filter {_l::*} to match:
     input > 2
 ```
 
-Since **unreleased** · Guide: [functions-sections](../syntax/functions-sections.md)
+Since **0.3.2** · Guide: [functions-sections](../syntax/functions-sections.md)
 
 ## Fire resistant {#fire_resistant}
 
@@ -1273,7 +1273,7 @@ Makes an item survive fire and lava, or burn (netherite too).
 make player's tool fire resistant
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Flight {#flight}
 
@@ -1284,7 +1284,7 @@ make %player% (stop flying|not fly|stop fly|unable to fly)
 
 Lets a player fly or takes flying away.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## force %player% to say %text% {#force_player_to_say_text}
 
@@ -1294,7 +1294,7 @@ force %player% to say %text%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## force %player% to send [the] (message|messages) %text% {#force_player_to_send_the_message_messages_text}
 
@@ -1304,7 +1304,7 @@ force %player% to send [the] (message|messages) %text%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## Force enchantment glint {#force_glint}
 
@@ -1320,7 +1320,7 @@ Makes the held item shine like an enchanted item, never shine, or follow its enc
 force player's tool to glint
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Force respawn {#force_respawn}
 
@@ -1331,7 +1331,7 @@ force [the] respawn of %player%
 
 Respawns a dead player without them clicking the button.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Format a slot {#format-slot}
 
@@ -1348,7 +1348,7 @@ open chest with 1 row named "Kit" to player
 format slot 0 of player with diamond to close then run [send "Picked" to player]
 ```
 
-Since **unreleased** · Guide: [gui](../syntax/gui.md)
+Since **0.5.0** · Guide: [gui](../syntax/gui.md)
 
 ## Freeze time {#freeze_time}
 
@@ -1358,7 +1358,7 @@ freeze (duration|time)
 
 Sets how long a player has been freezing in powder snow.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Game effect {#game_effect}
 
@@ -1374,7 +1374,7 @@ play bone meal at location of player
 show love hearts on player
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Game effects with data {#game_effect_data}
 
@@ -1393,7 +1393,7 @@ Sounds and particles the client makes for a world event. Seen by Java players wi
 play stone break effect at player
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Generate loot {#generate_loot}
 
@@ -1407,7 +1407,7 @@ Fills a container, or a player, from a loot table (with the /loot command).
 generate loot of loot table "chests/simple_dungeon" in {_chest}
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Give item {#give}
 
@@ -1423,7 +1423,7 @@ Gives items to a player. Item names are checked when the script loads.
 give 2 diamonds to player
 ```
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Glowing state {#glowing_state}
 
@@ -1433,7 +1433,7 @@ glowing [state]
 
 Turns the glowing outline of an entity on or off.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Goat horns {#goat_horns}
 
@@ -1453,7 +1453,7 @@ remove the left horn of last spawned entity
 regrow both horns of last spawned entity
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Gravity state {#gravity_state}
 
@@ -1463,7 +1463,7 @@ gravity [state]
 
 Turns gravity for an entity on or off.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Grow tree {#grow_tree}
 
@@ -1477,7 +1477,7 @@ Grows a tree at a location with Pumpkin's `place feature` command. Types: oak, t
 grow oak at location(10, 64, 10)
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## GUI slots {#make_gui_slot}
 
@@ -1496,7 +1496,7 @@ create a gui with virtual chest inventory with 1 row:
 open the last created gui to player
 ```
 
-Since **unreleased** · Guide: [gui](../syntax/gui.md)
+Since **0.5.0** · Guide: [gui](../syntax/gui.md)
 
 ## Handedness {#handedness}
 
@@ -1510,7 +1510,7 @@ Makes mobs left or right handed. Players choose their own main hand.
 make {_zombie} left handed
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Heal {#heal}
 
@@ -1536,7 +1536,7 @@ hide %player%'s info[rmation] (in|on|from) [the] server list
 
 In on server list ping: lowers the online count by the players hidden.
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Hide player {#hide_player}
 
@@ -1547,7 +1547,7 @@ hide %player% from %player%
 
 Hides a player from everyone or from one player.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## If / else {#if}
 
@@ -1582,7 +1582,7 @@ Sets a player on fire (default 5 seconds) or puts the fire out.
 ignite player for 5 seconds
 ```
 
-Since **unreleased** · Guide: [world-effects](../syntax/world-effects.md)
+Since **0.2.0** · Guide: [world-effects](../syntax/world-effects.md)
 
 ## Invisibility {#invisibility}
 
@@ -1593,7 +1593,7 @@ make %player% (visible|not invisible)
 
 Makes a player invisible or visible again.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Invulnerability {#invulnerability}
 
@@ -1604,7 +1604,7 @@ make %player% (vulnerable|not invulnerable)
 
 Makes a player immune to damage or vulnerable again.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Item cooldown {#item_cooldown}
 
@@ -1615,7 +1615,7 @@ reset [the] [item] cooldown of %item% for %player%
 
 Sets or resets the cooldown of an item type for a player.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Item despawning {#item_despawning}
 
@@ -1631,7 +1631,7 @@ Stops or allows a dropped item disappearing after five minutes.
 prevent {_item} from naturally despawning
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Join message {#join_message}
 
@@ -1641,7 +1641,7 @@ set [the] join message to %text%
 
 Changes the message shown when a player joins. Use in `on join`.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Keep inventory / experience {#keep_inventory}
 
@@ -1657,7 +1657,7 @@ on death:
     keep the inventory and experience
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Kick {#kick}
 
@@ -1671,7 +1671,7 @@ Kicks a player, with an optional reason.
 kick player due to "bad vibes"
 ```
 
-Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+Since **0.2.0** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
 ## Kill {#kill}
 
@@ -1696,7 +1696,7 @@ knock %player% (toward|towards|to) %location% [with (strength|force) %number%]
 
 Pushes a player away from or toward a location, with an optional strength.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Launch firework {#launch_firework}
 
@@ -1711,7 +1711,7 @@ Sends up a firework rocket that bursts after about a second. Pumpkin ignores fir
 launch a firework at location(0, 70, 0)
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Leash entities {#leash}
 
@@ -1728,7 +1728,7 @@ spawn a cow at location(0, 70, 0)
 leash last spawned entity to player
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Load server icon {#load_server_icon}
 
@@ -1744,7 +1744,7 @@ on server list ping:
     set the server icon to the last loaded server icon
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Locator bar waypoints {#waypoints}
 
@@ -1760,7 +1760,7 @@ A marker on one player's locator bar.
 show waypoint "home" at location(0, 64, 0) to player coloured red with icon "bowtie"
 ```
 
-Since **unreleased** · Guide: [locator-bar](../syntax/locator-bar.md)
+Since **0.4.2** · Guide: [locator-bar](../syntax/locator-bar.md)
 
 ## Log {#log}
 
@@ -1771,7 +1771,7 @@ log %text% to [file] %text%
 
 Writes a line to the server log, or to a log file in the plugin folder.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Look at {#look_at}
 
@@ -1781,7 +1781,7 @@ make %player% (look|face) at %location%
 
 Turns a player to face a location.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Loop list {#loop_list}
 
@@ -1800,7 +1800,7 @@ loop all players:
     send "Restart in 1 minute" to loop-player
 ```
 
-Since **unreleased** · Guide: [loops](../syntax/loops.md)
+Since **0.2.0** · Guide: [loops](../syntax/loops.md)
 
 ## Loop times {#loop_times}
 
@@ -1815,7 +1815,7 @@ loop 3 times:
     send "Round %loop-number%" to player
 ```
 
-Since **unreleased** · Guide: [loops](../syntax/loops.md)
+Since **0.2.0** · Guide: [loops](../syntax/loops.md)
 
 ## make %player% send [the] (message|messages) %text% {#make_player_send_the_message_messages_text}
 
@@ -1825,7 +1825,7 @@ make %player% send [the] (message|messages) %text%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## Make adult/baby {#make_baby}
 
@@ -1841,7 +1841,7 @@ spawn a cow at location(0, 70, 0)
 make last spawned entity a baby
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Make allay duplicate {#allay_duplicate}
 
@@ -1856,7 +1856,7 @@ spawn an allay at player
 make last spawned entity duplicate
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Make an item unbreakable {#make-unbreakable}
 
@@ -1870,7 +1870,7 @@ Changes an item in a variable, a slot, worn or held. `unbreakable %item%` and `b
 make player's tool unbreakable
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Make breedable {#make_breedable}
 
@@ -1886,7 +1886,7 @@ spawn a cow at location(0, 70, 0)
 make last spawned entity breedable
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Make console execute {#make_console_execute}
 
@@ -1900,7 +1900,7 @@ Runs a command as the console, like `execute console command`.
 make console execute "say hi"
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Make entity scream {#make_scream}
 
@@ -1918,7 +1918,7 @@ spawn a goat at player
 make last spawned entity scream
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Make execute command {#make_execute}
 
@@ -1936,7 +1936,7 @@ Runs a command as a player (their permissions apply) or the console. A leading `
 make player execute command "/spawn"
 ```
 
-Since **unreleased** · Guide: [senders](../syntax/senders.md)
+Since **0.2.0** · Guide: [senders](../syntax/senders.md)
 
 ## Make interaction responsive {#interaction_responsive}
 
@@ -1952,7 +1952,7 @@ spawn an interaction at player
 make last spawned entity responsive
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Make player see a block {#fake_block}
 
@@ -1968,7 +1968,7 @@ make player see location(5, 101, 5) as diamond_block
 make player see location(5, 101, 5) as original block
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Make say {#make_say}
 
@@ -1978,7 +1978,7 @@ make %player% say %text%
 
 Makes a player send a chat message, or run a command when the text starts with `/`.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Make sign glow {#sign_glow}
 
@@ -1993,7 +1993,7 @@ Turns glowing text on or off for the front of the sign at a location.
 make block at location(2, 70, 2) have glowing text
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Make the egg hatch {#egg_hatch}
 
@@ -2003,7 +2003,7 @@ make [the] egg [not] hatch
 
 In on egg throw: a chicken comes out, or none does.
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Message {#message}
 
@@ -2021,7 +2021,7 @@ message "&aWelcome!"
 send "Server restart soon" to all players
 ```
 
-Since **unreleased** · Guide: [popular-syntax](../syntax/popular-syntax.md)
+Since **0.3.3** · Guide: [popular-syntax](../syntax/popular-syntax.md)
 
 ## Op / deop {#op}
 
@@ -2036,7 +2036,7 @@ Gives or takes operator status, through the server's own command. Works for offl
 op player
 ```
 
-Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+Since **0.2.0** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
 ## Open a book for a player {#open_book_to}
 
@@ -2051,7 +2051,7 @@ Shows a book. A held book keeps its title and pages.
 open book of player's tool to player
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Open a dialog {#open_dialog}
 
@@ -2078,7 +2078,7 @@ command /ask:
                 send "%dialog answer "name"%"
 ```
 
-Since **unreleased** · Guide: [dialogs](../syntax/dialogs.md)
+Since **0.4.2** · Guide: [dialogs](../syntax/dialogs.md)
 
 ## Open book {#open_book}
 
@@ -2089,7 +2089,7 @@ open [the] book in [the] off hand to %player%
 
 Opens the book a player holds in their main or off hand.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Open chest menu {#open_chest}
 
@@ -2103,7 +2103,7 @@ Opens an empty chest menu with 1 to 6 rows. Fill it with `set slot`.
 open chest with 3 rows named "Shop" to player
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Open or close a lid {#container_lid}
 
@@ -2118,7 +2118,7 @@ Shows a chest, barrel or shulker box open or shut.
 open lid of {_chest}
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Open, close and lock a GUI {#open_gui_fx}
 
@@ -2137,7 +2137,7 @@ Shows a GUI to players and changes it.
 open gui with id "shop" to player
 ```
 
-Since **unreleased** · Guide: [gui](../syntax/gui.md)
+Since **0.5.0** · Guide: [gui](../syntax/gui.md)
 
 ## Particles {#particles}
 
@@ -2152,7 +2152,7 @@ Shows particles. The name is the Minecraft particle id with spaces and is checke
 show 20 happy villager particles at player with spread 0.5
 ```
 
-Since **unreleased** · Guide: [world-effects](../syntax/world-effects.md)
+Since **0.2.0** · Guide: [world-effects](../syntax/world-effects.md)
 
 ## Pathfind {#pathfind}
 
@@ -2168,7 +2168,7 @@ spawn a zombie at location(0, 70, 0)
 make last spawned entity pathfind to player at speed 1.5
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Persistent {#persistent}
 
@@ -2185,7 +2185,7 @@ spawn a cow at location(0, 70, 0)
 make last spawned entity persistent
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## play %object% at %object% {#play_object_at_object}
 
@@ -2195,7 +2195,7 @@ play %object% at %object%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## play [the] (sound|sounds) %text% [(at|with) volume %number%] [(and|and at|and with|at|with) pitch %number%] [(to|for) %object%] [at %location%] {#play_the_sound_sounds_text_at_with_volume_number_and_and_at_and_with_at_with_pitch_number_to_for_object_at_location}
 
@@ -2205,7 +2205,7 @@ play [the] (sound|sounds) %text% [(at|with) volume %number%] [(and|and at|and wi
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## play [the] (sound|sounds) %text% [(at|with) volume %number%] [(and|and at|and with|at|with) pitch %number%] at %location% (to|for) %object% {#play_the_sound_sounds_text_at_with_volume_number_and_and_at_and_with_at_with_pitch_number_at_location_to_for_object}
 
@@ -2215,7 +2215,7 @@ play [the] (sound|sounds) %text% [(at|with) volume %number%] [(and|and at|and wi
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## Play a music disc {#jukebox_play}
 
@@ -2229,7 +2229,7 @@ Puts a disc into the jukebox at a block and plays it. A disc already inside drop
 play music disc "cat" at targeted block of player
 ```
 
-Since **unreleased** · Guide: [jukebox](../syntax/jukebox.md)
+Since **0.4.2** · Guide: [jukebox](../syntax/jukebox.md)
 
 ## Play dead {#play_dead}
 
@@ -2244,7 +2244,7 @@ Shows an axolotl playing dead.
 make {_axolotl} start playing dead
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Play sound {#play_sound}
 
@@ -2258,7 +2258,7 @@ Plays a sound id to a player, or at a location for everyone. Volume 0 or more, p
 play sound "block.note_block.pling" with volume 0.5 and pitch 2 to player
 ```
 
-Since **unreleased** · Guide: [sounds](../syntax/sounds.md)
+Since **0.2.0** · Guide: [sounds](../syntax/sounds.md)
 
 ## Player command {#player_command}
 
@@ -2274,7 +2274,7 @@ player command "/home"
 console command "/say hello"
 ```
 
-Since **unreleased** · Guide: [popular-syntax](../syntax/popular-syntax.md)
+Since **0.3.3** · Guide: [popular-syntax](../syntax/popular-syntax.md)
 
 ## Poison {#poison}
 
@@ -2284,7 +2284,7 @@ poison %player% [for %timespan%]
 
 Poisons a player, for 15 seconds unless a duration is given.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Poison or cure an entity {#poison_entity}
 
@@ -2299,7 +2299,7 @@ Poisons a mob (15 seconds when no time is given) or cures it.
 poison {_zombie} for 10 seconds
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Potion effect flags {#potion_flags}
 
@@ -2315,7 +2315,7 @@ make player's potion effects ambient
 hide the particles of player's potion effects
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Push forward, backward, away from {#push_facing}
 
@@ -2331,7 +2331,7 @@ push player forward with speed 2
 push player away from location(0, 64, 0)
 ```
 
-Since **unreleased** · Guide: [entities](../syntax/entities.md)
+Since **0.2.0** · Guide: [entities](../syntax/entities.md)
 
 ## Put a bee in a hive {#entity_storage_add}
 
@@ -2345,7 +2345,7 @@ Moves a bee into a beehive or bee nest.
 add {_bee} into the entity storage of {_hive}
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## PvP {#pvp}
 
@@ -2360,7 +2360,7 @@ Turns player versus player on or off (the `pvp` game rule).
 disable pvp
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Refresh custom items {#refresh-custom-items}
 
@@ -2374,7 +2374,7 @@ Put the look and stats of the loaded definitions on the custom items a player ca
 refresh custom items of player
 ```
 
-Since **unreleased** · Guide: [custom-items](../syntax/custom-items.md)
+Since **0.4.2** · Guide: [custom-items](../syntax/custom-items.md)
 
 ## Regex replace {#regex_replace}
 
@@ -2391,7 +2391,7 @@ set {_x} to "a1b22"
 replace all regex "[0-9]+" in {_x} with "#"
 ```
 
-Since **unreleased** · Guide: [text-join-split](../syntax/text-join-split.md)
+Since **0.2.0** · Guide: [text-join-split](../syntax/text-join-split.md)
 
 ## Register a custom tag {#register_tag}
 
@@ -2405,7 +2405,7 @@ Makes a tag that is tagged and minecraft tag can read.
 register a custom item tag named "weapons" using diamond sword and bow
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Release bees {#entity_storage_release}
 
@@ -2420,7 +2420,7 @@ Lets the bees of a hive out as new bees, or removes them.
 release the stored entities of {_hive}
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Remaining air {#remaining_air}
 
@@ -2435,7 +2435,7 @@ remove %timespan% from remaining air of %player%
 
 Changes how long a player can stay underwater before drowning.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Remove {#remove}
 
@@ -2464,7 +2464,7 @@ Removes one potion effect or all of them.
 remove all potion effects from player
 ```
 
-Since **unreleased** · Guide: [world-effects](../syntax/world-effects.md)
+Since **0.2.0** · Guide: [world-effects](../syntax/world-effects.md)
 
 ## Repair {#repair}
 
@@ -2480,7 +2480,7 @@ repair player's tool
 repair player's helmet by 20
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Replace text {#replace}
 
@@ -2498,7 +2498,7 @@ set {_t} to "a-b-c"
 replace all "-" with " " in {_t}
 ```
 
-Since **unreleased** · Guide: [text-join-split](../syntax/text-join-split.md)
+Since **0.2.0** · Guide: [text-join-split](../syntax/text-join-split.md)
 
 ## reset [the] [(client|custom)] weather of %player% {#reset_the_client_custom_weather_of_player}
 
@@ -2508,7 +2508,7 @@ reset [the] [(client|custom)] weather of %player%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## Reset and remove all {#reset_variable}
 
@@ -2526,7 +2526,7 @@ set {l::*} to 1, 2, 1 and 3
 remove all 1 from {l::*}
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Reset title {#reset_title}
 
@@ -2541,7 +2541,7 @@ reset [the] title of %player%
 
 Clears the title a player is seeing.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Respawn location {#respawn_location}
 
@@ -2552,7 +2552,7 @@ set [the] (respawn|bed) location of %player% to %location%
 
 Sets where a player respawns after death.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Return {#return}
 
@@ -2567,7 +2567,7 @@ function double(n: number) :: number:
     return {_n} * 2
 ```
 
-Since **unreleased** · Guide: [functions](../syntax/functions.md)
+Since **0.2.0** · Guide: [functions](../syntax/functions.md)
 
 ## Reveal player {#reveal_player}
 
@@ -2578,7 +2578,7 @@ reveal %player% to %player%
 
 Shows a hidden player again to everyone or to one player.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Ride {#ride}
 
@@ -2588,7 +2588,7 @@ make %player% (ride|mount) %player%
 
 Makes a player ride another player.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Ride a new entity {#ride-new}
 
@@ -2602,7 +2602,7 @@ Spawns the entity where the rider stands and puts the rider on it.
 make player ride a saddled pig
 ```
 
-Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+Since **0.5.0** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Ride and dismount any entity {#ride_any}
 
@@ -2619,7 +2619,7 @@ make player ride last spawned entity
 make player dismount
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Ring bell {#ring_bell}
 
@@ -2634,7 +2634,7 @@ Swings and sounds a bell. Java players see the swing.
 ring {_bell} from the north
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Rotate quaternions and displays {#rotate_values}
 
@@ -2650,7 +2650,7 @@ Turns a quaternion, or the left rotation of a display entity, by degrees. `local
 rotate {_q} around the local y axis by 90
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Rotate vector {#rotate_vector}
 
@@ -2667,7 +2667,7 @@ rotate {v} around the z-axis by 90
 rotate {v} around vector(0, 1, 0) by 45
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Run a function by name {#run_function}
 
@@ -2681,7 +2681,7 @@ Runs a function whose name is only known while the script runs.
 run function {_name} with arguments player and 5
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Save worlds {#save_worlds}
 
@@ -2692,7 +2692,7 @@ save all worlds
 
 Saves all worlds to disk.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Send a plugin message {#send_plugin_message}
 
@@ -2706,7 +2706,7 @@ Sends text to another plugin after the trigger has run. No answer comes back.
 send plugin message "ping" to "SomePlugin"
 ```
 
-Since **unreleased** · Guide: [plugins](../plugins.md)
+Since **0.5.0** · Guide: [plugins](../plugins.md)
 
 ## Send action bar {#action_bar}
 
@@ -2732,7 +2732,7 @@ send action bar [text] (component|components) %text% to %player%
 
 Sends a text component (with hover and click parts) to players or the whole server.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Send message {#send}
 
@@ -2756,7 +2756,7 @@ send [the] resource pack %text% [with hash %text%] to %player%
 
 Asks a player to download a resource pack, optionally checked against a SHA-1 hash.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Send title {#title}
 
@@ -2787,7 +2787,7 @@ The links in the pause menu of Java Edition players. http and https only.
 add server link "Discord" to "https://discord.gg/example"
 ```
 
-Since **unreleased** · Guide: [server-links](../syntax/server-links.md)
+Since **0.4.2** · Guide: [server-links](../syntax/server-links.md)
 
 ## Set {#set}
 
@@ -2811,7 +2811,7 @@ set [the] (client|custom) weather of %player% to %object%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] (client|custom) weather of %player% to (clear|sun|sunny) {#set_the_client_custom_weather_of_player_to_clear_sun_sunny}
 
@@ -2821,7 +2821,7 @@ set [the] (client|custom) weather of %player% to (clear|sun|sunny)
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] (client|custom) weather of %player% to (rain|rainy|thunder|storm) {#set_the_client_custom_weather_of_player_to_rain_rainy_thunder_storm}
 
@@ -2831,7 +2831,7 @@ set [the] (client|custom) weather of %player% to (rain|rainy|thunder|storm)
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] [potion] amplifier of %variable% to %number% {#set_the_potion_amplifier_of_variable_to_number}
 
@@ -2841,7 +2841,7 @@ set [the] [potion] amplifier of %variable% to %number%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] charge of %object% to %number% {#set_the_charge_of_object_to_number}
 
@@ -2851,7 +2851,7 @@ set [the] charge of %object% to %number%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] charges of %object% to %number% {#set_the_charges_of_object_to_number}
 
@@ -2861,7 +2861,7 @@ set [the] charges of %object% to %number%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] extra value of %variable% to %number% {#set_the_extra_value_of_variable_to_number}
 
@@ -2871,7 +2871,7 @@ set [the] extra value of %variable% to %number%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] particle count of %variable% to %number% {#set_the_particle_count_of_variable_to_number}
 
@@ -2881,7 +2881,7 @@ set [the] particle count of %variable% to %number%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] particle distribution of %variable% to %object% {#set_the_particle_distribution_of_variable_to_object}
 
@@ -2891,7 +2891,7 @@ set [the] particle distribution of %variable% to %object%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] particle offset of %variable% to %object% {#set_the_particle_offset_of_variable_to_object}
 
@@ -2901,7 +2901,7 @@ set [the] particle offset of %variable% to %object%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] particle speed [value] of %variable% to %number% {#set_the_particle_speed_value_of_variable_to_number}
 
@@ -2911,7 +2911,7 @@ set [the] particle speed [value] of %variable% to %number%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] particle velocity of %variable% to %object% {#set_the_particle_velocity_of_variable_to_object}
 
@@ -2921,7 +2921,7 @@ set [the] particle velocity of %variable% to %object%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] potion (duration|length) of %variable% to %timespan% {#set_the_potion_duration_length_of_variable_to_timespan}
 
@@ -2931,7 +2931,7 @@ set [the] potion (duration|length) of %variable% to %timespan%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## set [the] potion (tier|level) of %variable% to %number% {#set_the_potion_tier_level_of_variable_to_number}
 
@@ -2941,7 +2941,7 @@ set [the] potion (tier|level) of %variable% to %number%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## Set a prefix or suffix {#set_prefix}
 
@@ -2957,7 +2957,7 @@ Sets or removes a player's prefix or suffix. Shown in the default chat when no s
 set player's prefix to "&c[Admin] "
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.5.0** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Set a skin {#set_skin}
 
@@ -2972,7 +2972,7 @@ Sets or resets the skin through PumpkinSkins: a web address, a UUID, the name of
 set player's skin to "https://example.com/skin.png"
 ```
 
-Since **unreleased** · Guide: [plugins](../plugins.md)
+Since **0.5.0** · Guide: [plugins](../plugins.md)
 
 ## Set block {#set_block}
 
@@ -2986,7 +2986,7 @@ Places a block of that type. Any block form works on the left.
 set block below player to diamond block
 ```
 
-Since **unreleased** · Guide: [blocks](../syntax/blocks.md)
+Since **0.2.0** · Guide: [blocks](../syntax/blocks.md)
 
 ## Set display rotation {#display_rotation_set}
 
@@ -3001,7 +3001,7 @@ Turns a display entity.
 set left rotation of {_display} to quaternion(0, 0, 1, 0)
 ```
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Set gamemode {#gamemode}
 
@@ -3018,7 +3018,7 @@ Changes the game mode. The mode can be a word, text, a number 0 to 3 or a short 
 set gamemode of player to creative
 ```
 
-Since **unreleased** · Guide: [gamemode](../syntax/gamemode.md)
+Since **0.2.0** · Guide: [gamemode](../syntax/gamemode.md)
 
 ## Set metadata {#set_metadata}
 
@@ -3028,7 +3028,7 @@ set metadata value %text% of %object% to %object%
 
 Stores a metadata value on an entity or block. Metadata is lost on restart.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Set persistent data {#set_persistent_data}
 
@@ -3038,7 +3038,7 @@ set persistent data value %text% of %object% to %object%
 
 Stores a value on an entity, block or item that survives restarts.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Set quit message {#set_quit_message}
 
@@ -3053,7 +3053,7 @@ on quit:
     set quit message to "&e%player% left"
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Set slot {#set_slot}
 
@@ -3067,7 +3067,7 @@ Puts an item in a slot (counted from 0). `air` empties it. `player's current inv
 set slot 4 of player's current inventory to diamond
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Set the chat format {#set_chat_format}
 
@@ -3082,7 +3082,7 @@ on chat:
     set chat format to "&7%player%&8: &f%message%"
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Set the chat message {#set_message}
 
@@ -3099,7 +3099,7 @@ on chat:
     set message to formatted message
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Set velocity {#set_velocity}
 
@@ -3113,7 +3113,7 @@ Sets the whole velocity of players or entities. Each part is cut to -20 to 20.
 set velocity of player to vector(0, 1, 0)
 ```
 
-Since **unreleased** · Guide: [entities](../syntax/entities.md)
+Since **0.2.0** · Guide: [entities](../syntax/entities.md)
 
 ## Several targets in one line {#several-targets}
 
@@ -3129,7 +3129,7 @@ Changes several variables at once.
 set {_a}, {_b} and {_c} to 0
 ```
 
-Since **unreleased** · Guide: [skript-wordings](../syntax/skript-wordings.md)
+Since **0.5.0** · Guide: [skript-wordings](../syntax/skript-wordings.md)
 
 ## Shear and unshear {#shear}
 
@@ -3145,7 +3145,7 @@ spawn a sheep at player
 shear last spawned entity
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Shoot (section) {#c6_shoot}
 
@@ -3160,7 +3160,7 @@ shoot an arrow from player at speed 2:
     send "%type of event-entity%"
 ```
 
-Since **unreleased** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
+Since **0.2.0** · Guide: [entity-block-properties](../syntax/entity-block-properties.md)
 
 ## Shoot with a direction {#shoot-direction}
 
@@ -3175,7 +3175,7 @@ Shoots from the event entity or the player when `from` is left out. The shooter 
 shoot an arrow from player at speed 2 upwards
 ```
 
-Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+Since **0.5.0** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## show %object% at %object% {#show_object_at_object}
 
@@ -3185,7 +3185,7 @@ show %object% at %object%
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## Show or hide a tooltip {#tooltip-of-item}
 
@@ -3200,7 +3200,7 @@ The tooltip of an item in a variable, a slot, worn or held; `additional` is only
 hide tooltip of player's helmet
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Silence entity {#silence_entity}
 
@@ -3218,7 +3218,7 @@ spawn a cow at player
 silence last spawned entity
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Sort a list by something {#sort-by}
 
@@ -3232,7 +3232,7 @@ sort %list variable% [in (ascending|descending) order] (by|based on) <expression
 sort {_names::*} based on length of input
 ```
 
-Since **unreleased** · Guide: [parity-finish](../syntax/parity-finish.md)
+Since **0.5.0** · Guide: [parity-finish](../syntax/parity-finish.md)
 
 ## Sort list {#sort}
 
@@ -3247,7 +3247,7 @@ set {_n::*} to 3, 1 and 2
 sort {_n::*}
 ```
 
-Since **unreleased** · Guide: [list-ops](../syntax/list-ops.md)
+Since **0.2.0** · Guide: [list-ops](../syntax/list-ops.md)
 
 ## Sound with a category, seed or entity {#sound-category}
 
@@ -3261,7 +3261,7 @@ Plays sounds in a volume category. A seed always picks the same variant. On an e
 play sound "block.note_block.pling" in jukebox category to player
 ```
 
-Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+Since **0.5.0** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Spawn {#spawn_named}
 
@@ -3275,7 +3275,7 @@ Spawns mobs at a place (the event player when no place is given). `named` sets t
 spawn a zombie named "&cBob" at player
 ```
 
-Since **unreleased** · Guide: [entities](../syntax/entities.md)
+Since **0.2.0** · Guide: [entities](../syntax/entities.md)
 
 ## Spawn a mannequin {#spawn_mannequin}
 
@@ -3289,7 +3289,7 @@ Spawns an entity that looks like a player.
 spawn mannequin named "Shop" with skin of "Notch" at player
 ```
 
-Since **unreleased** · Guide: [mannequins](../syntax/mannequins.md)
+Since **0.4.2** · Guide: [mannequins](../syntax/mannequins.md)
 
 ## Spawn section {#builtin_spawn_section}
 
@@ -3304,7 +3304,7 @@ spawn a zombie at player:
     set name of event-entity to "Bob"
 ```
 
-Since **unreleased** · Guide: [functions-sections](../syntax/functions-sections.md)
+Since **0.3.2** · Guide: [functions-sections](../syntax/functions-sections.md)
 
 ## Sprint {#sprint}
 
@@ -3316,7 +3316,7 @@ make %player% stop sprinting
 
 Makes a player start or stop sprinting.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Stop {#stop}
 
@@ -3331,7 +3331,7 @@ if player does not have permission "vip":
     stop
 ```
 
-Since **unreleased** · Guide: [loops](../syntax/loops.md)
+Since **0.2.0** · Guide: [loops](../syntax/loops.md)
 
 ## Stop server {#stop_server}
 
@@ -3343,7 +3343,7 @@ shutdown [the] server
 
 Shuts the server down.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Stop sound {#stop_sound}
 
@@ -3358,7 +3358,7 @@ Stops one sound or all sounds for a player.
 stop all sounds for player
 ```
 
-Since **unreleased** · Guide: [sounds](../syntax/sounds.md)
+Since **0.2.0** · Guide: [sounds](../syntax/sounds.md)
 
 ## Stop sound in a category {#stop_sound_category}
 
@@ -3374,7 +3374,7 @@ stop sound "entity.cow.ambient" in music for player
 stop all sounds in master for player
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Strike lightning {#lightning}
 
@@ -3389,7 +3389,7 @@ Strikes a real bolt. With `effect` it is only the flash and sound.
 strike lightning effect at player
 ```
 
-Since **unreleased** · Guide: [world-effects](../syntax/world-effects.md)
+Since **0.2.0** · Guide: [world-effects](../syntax/world-effects.md)
 
 ## Subtract {#subtract}
 
@@ -3405,7 +3405,7 @@ subtract 3 from {_x}
 subtract 1 minute from {_t}
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Suppress warnings {#suppress_warnings}
 
@@ -3415,7 +3415,7 @@ Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 Turns off a kind of compiler warning for the script, or for the next lines with `locally`.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Swing hand {#swing_any}
 
@@ -3431,7 +3431,7 @@ spawn a zombie at player
 make last spawned entity swing main hand
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Swing hand {#swing_hand}
 
@@ -3443,7 +3443,7 @@ make %player% swing [their] off hand
 
 Plays the hand swing animation of a player.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Tab completion filtering {#suggestion_filtering}
 
@@ -3454,7 +3454,7 @@ disable filtering (for|with) %suggestions%
 
 Chooses how suggestions are matched against what the player types.
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Tab list name {#tab_list_name}
 
@@ -3475,7 +3475,7 @@ Sets or resets the name shown in the tab list.
 set tab list name of player to "&a[VIP] %player%"
 ```
 
-Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+Since **0.2.0** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
 ## Tab list priority {#tab_list_priority}
 
@@ -3486,7 +3486,7 @@ set (player|tab) list priority of %player% to %number%
 
 Sets where a player is sorted in the tab list.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Tame and untame {#tame}
 
@@ -3503,7 +3503,7 @@ spawn a wolf at player
 tame last spawned entity
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Teleport {#teleport}
 
@@ -3531,7 +3531,7 @@ Same as `teleport %player% to %location%`.
 teleport player at {spawn}
 ```
 
-Since **unreleased** · Guide: [popular-syntax](../syntax/popular-syntax.md)
+Since **0.3.3** · Guide: [popular-syntax](../syntax/popular-syntax.md)
 
 ## Teleport safely {#teleport-safely}
 
@@ -3545,7 +3545,7 @@ Teleports to the safe location at a place. Does nothing when there is none.
 teleport player safely to {home}
 ```
 
-Since **unreleased** · Guide: [expr-player-state](../syntax/expr-player-state.md)
+Since **0.5.0** · Guide: [expr-player-state](../syntax/expr-player-state.md)
 
 ## Teleport to location {#teleport_location}
 
@@ -3559,7 +3559,7 @@ Teleports the player to a location. A location without a world keeps the player 
 teleport player to location(0, 64, 0, world "world")
 ```
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Text display drop shadow and see through {#text_display_flags}
 
@@ -3578,7 +3578,7 @@ apply drop shadow to last spawned entity
 make last spawned entity visible through blocks
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 
 ## Tick rate and freeze {#tick_rate}
 
@@ -3596,7 +3596,7 @@ set server tick rate to 40
 reset server tick rate
 ```
 
-Since **unreleased** · Guide: [server-misc](../syntax/server-misc.md)
+Since **0.4.2** · Guide: [server-misc](../syntax/server-misc.md)
 
 ## Toggle {#toggle}
 
@@ -3606,7 +3606,7 @@ Since **unreleased** · Guide: [server-misc](../syntax/server-misc.md)
 
 Flips a boolean variable between true and false.
 
-Since **unreleased** · Guide: [effects](../syntax/effects.md)
+Since **0.2.0** · Guide: [effects](../syntax/effects.md)
 
 ## Toggle picking up items {#toggle_pickup}
 
@@ -3621,7 +3621,7 @@ Stops or lets players and mobs pick up items. Experience orbs and arrows are not
 forbid player from picking up items
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## transfer %player% to [the] [server] %text% [on port %number%] {#transfer_player_to_the_server_text_on_port_number}
 
@@ -3631,7 +3631,7 @@ transfer %player% to [the] [server] %text% [on port %number%]
 
 _No description yet._
 
-Since **unreleased**
+
 
 ## Unban {#unban}
 
@@ -3646,7 +3646,7 @@ Lifts a ban or an IP ban.
 unban "Alex"
 ```
 
-Since **unreleased** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
+Since **0.2.0** · Guide: [op-kick-ban](../syntax/op-kick-ban.md)
 
 ## Unequip {#unequip}
 
@@ -3661,7 +3661,7 @@ Takes worn items off players and mobs. With items only the pieces of that type c
 unequip diamond helmet from player
 ```
 
-Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+Since **0.5.0** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Update block {#update_block}
 
@@ -3675,7 +3675,7 @@ Sets a block to the given block data again, updating its neighbours unless told 
 update {_door} as "oak_door[open=true]" without physics updates
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Wait {#wait}
 
@@ -3708,7 +3708,7 @@ Puts players to bed or wakes them. Pumpkin may wake them again at once when it d
 make player sleep at location(0, 64, 0)
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## While loop {#while}
 
@@ -3724,7 +3724,7 @@ while {_i} < 5:
     add 1 to {_i}
 ```
 
-Since **unreleased** · Guide: [loops](../syntax/loops.md)
+Since **0.2.0** · Guide: [loops](../syntax/loops.md)
 
 ## Zombify villager {#zombify}
 
@@ -3740,5 +3740,5 @@ spawn a villager at player
 zombify last spawned entity
 ```
 
-Since **unreleased** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
+Since **0.3.0** · Guide: [effects-entity-commands](../syntax/effects-entity-commands.md)
 

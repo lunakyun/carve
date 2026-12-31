@@ -3891,6 +3891,7 @@ impl Engine {
                 let ok = match &v {
                     Value::None => false,
                     Value::Player(_) => online(&v, &mut ex.seen, host).is_some(),
+                    Value::Entity(_) => crate::finish::in_world(&v, host),
                     _ => true,
                 };
                 ok != *negate

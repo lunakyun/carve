@@ -7,7 +7,7 @@ editLink: false
 
 # Events
 
-Events and other top-level lines: what starts a trigger. 189 entries. Search all of them on the [reference home](./index.md).
+Events and other top-level lines: what starts a trigger. 188 entries. Search all of them on the [reference home](./index.md).
 
 In a pattern, `%type%` is a value, `[...]` is optional and `(a|b)` means one of the words.
 
@@ -19,7 +19,7 @@ on advancement done
 
 A player completes an advancement. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Anvil prepare {#anvil_prepare}
 
@@ -29,7 +29,7 @@ on anvil prepare
 
 An item is placed in an anvil and the result slot is being prepared. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Area effect cloud {#area_cloud_effect}
 
@@ -48,7 +48,7 @@ on aoe cloud effect:
     broadcast "%size of {_e::*}%"
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.4.2** · Guide: [triggers](../syntax/triggers.md)
 
 ## Arm swing {#arm_swing}
 
@@ -58,7 +58,7 @@ on arm swing
 
 A player swings their arm, for example when hitting air. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Armor change {#armor_change}
 
@@ -73,7 +73,7 @@ on armor change:
     send "%event-slot% changed" to player
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## At a time in a world {#at-time-in-world}
 
@@ -83,7 +83,7 @@ at <time> in world %text%
 
 Runs when the clock of that world reaches the time. Has `event-world`.
 
-Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+Since **0.5.0** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Bed enter {#bed_enter}
 
@@ -93,7 +93,7 @@ on bed enter
 
 A player gets into a bed. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Bed leave {#bed_leave}
 
@@ -103,7 +103,7 @@ on bed leave
 
 A player gets out of a bed. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Bell resonate {#bell_resonate}
 
@@ -119,7 +119,7 @@ on bell resonate:
     broadcast "raiders!"
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.4.2** · Guide: [triggers](../syntax/triggers.md)
 
 ## Bell ring {#bell_ring}
 
@@ -129,7 +129,7 @@ on bell ring
 
 A bell is rung. Has `player` when a player rang it.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Block break {#break}
 
@@ -157,7 +157,7 @@ on burn
 
 A block is destroyed by fire. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Block damage {#block_damage}
 
@@ -167,7 +167,7 @@ on block damage
 
 A player starts hitting a block. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Block drop {#block_drop}
 
@@ -177,7 +177,7 @@ on block drop
 
 A broken block drops its items. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Block fertilize {#block_fertilize}
 
@@ -187,7 +187,7 @@ on block fertilize
 
 A block is fertilized with bone meal. Has `player` when a player did it. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Block growth {#block_growth}
 
@@ -197,7 +197,7 @@ on block growth
 
 A crop or plant grows a stage. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Block physics {#block_physics}
 
@@ -208,7 +208,7 @@ on block physics
 
 A block is told that a neighbour changed. Has event-location. Can be cancelled.
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Block place {#place}
 
@@ -235,7 +235,7 @@ on book edit
 
 A player edits a book and quill. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Book sign {#book_sign}
 
@@ -245,7 +245,7 @@ on book sign
 
 A player signs a book and quill. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Bound enter {#bound_enter}
 
@@ -255,7 +255,7 @@ on bound enter
 
 A player walks into a SkBee bound. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Bound exit {#bound_exit}
 
@@ -265,7 +265,7 @@ on bound exit
 
 A player walks out of a SkBee bound. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Brewing complete {#brewing_complete}
 
@@ -275,7 +275,7 @@ on brewing complete
 
 A brewing stand finishes brewing.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Brewing fuel {#brewing_fuel}
 
@@ -285,7 +285,7 @@ on brewing fuel
 
 A brewing stand uses blaze powder as fuel. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Brewing start {#brewing_start}
 
@@ -295,7 +295,7 @@ on brewing start
 
 A brewing stand starts brewing.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Broadcast {#broadcast}
 
@@ -305,7 +305,7 @@ on broadcast
 
 A message is broadcast to the whole server. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Bucket catch entity {#bucket_catch_entity}
 
@@ -315,7 +315,7 @@ on bucket catch entity
 
 A player catches a fish or axolotl in a bucket. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Bucket empty {#bucket_empty}
 
@@ -325,7 +325,7 @@ on bucket empty
 
 A player empties a bucket. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Bucket fill {#bucket_fill}
 
@@ -335,7 +335,7 @@ on bucket fill
 
 A player fills a bucket. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Can build check {#can_build_check}
 
@@ -345,7 +345,7 @@ on can build check
 
 The server checks whether a block can be placed at a spot. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Chat {#chat}
 
@@ -372,7 +372,7 @@ on chunk generate
 
 A new chunk is generated.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Chunk unload {#chunk_unload}
 
@@ -382,7 +382,7 @@ on chunk unload
 
 A chunk is unloaded.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Click {#click}
 
@@ -399,7 +399,7 @@ on right click with blaze rod:
     send "Whoosh!" to player
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Click on an entity {#entity_click}
 
@@ -419,7 +419,7 @@ on left click on zombie:
     cancel event
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.4.2** · Guide: [events-items](../syntax/events-items.md)
 
 ## Combust {#combust}
 
@@ -429,7 +429,7 @@ on combust
 
 An entity catches fire. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Command {#command}
 
@@ -465,7 +465,7 @@ on command:
         send "No." to player
 ```
 
-Since **unreleased** · Guide: [events-movement](../syntax/events-movement.md)
+Since **0.2.0** · Guide: [events-movement](../syntax/events-movement.md)
 
 ## Connect {#connect}
 
@@ -475,7 +475,7 @@ on connect
 
 A player connects, before they are fully logged in. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Consume {#consume}
 
@@ -494,7 +494,7 @@ on eat:
     send "yum" to player
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Cookie receive {#cookie_receive}
 
@@ -511,7 +511,7 @@ on cookie receive:
     send "%cookie key%: %cookie value%" to player
 ```
 
-Since **unreleased** · Guide: [server-links](../syntax/server-links.md)
+Since **0.4.2** · Guide: [server-links](../syntax/server-links.md)
 
 ## Craft {#craft}
 
@@ -529,7 +529,7 @@ on craft:
     send "crafted %event-item%" to player
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Creeper power {#creeper_power}
 
@@ -544,7 +544,7 @@ on creeper power:
     broadcast "%event-cause%"
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.4.2** · Guide: [triggers](../syntax/triggers.md)
 
 ## Damage {#damage}
 
@@ -562,7 +562,7 @@ on damage of zombie:
         add 1 to damage
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Death {#death}
 
@@ -579,7 +579,7 @@ on death of player:
     broadcast "%player% died"
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Death of a mob {#mob_death}
 
@@ -594,7 +594,7 @@ on death of zombie:
     broadcast "%victim% died"
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Deep sleep {#deep_sleep}
 
@@ -605,7 +605,7 @@ on player deep sleep
 
 A player has been in bed for five seconds.
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Dialog click {#dialog_click}
 
@@ -620,7 +620,7 @@ on dialog click:
     send "%dialog button%" to player
 ```
 
-Since **unreleased** · Guide: [dialogs](../syntax/dialogs.md)
+Since **0.4.2** · Guide: [dialogs](../syntax/dialogs.md)
 
 ## Dispense {#dispense}
 
@@ -630,7 +630,7 @@ on dispense
 
 A dispenser or dropper shoots out an item. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Drop {#drop}
 
@@ -650,7 +650,7 @@ on drop:
         cancel event
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Egg throw {#egg_throw}
 
@@ -661,7 +661,7 @@ on throwing of an egg
 
 A thrown egg lands. Has `player` (the thrower).
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Elytra boost {#elytra_boost}
 
@@ -671,7 +671,7 @@ on elytra boost
 
 A player boosts their elytra flight with a firework. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Enchant {#enchant}
 
@@ -681,7 +681,7 @@ on enchant
 
 A player enchants an item at an enchanting table. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Enchant prepare {#enchant_prepare}
 
@@ -691,7 +691,7 @@ on enchant prepare
 
 An item is placed in an enchanting table and the offers are shown. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Enderman enrage {#enderman_enrage}
 
@@ -701,7 +701,7 @@ on enderman enrage
 
 An enderman turns on a player. Has player; event-entity is the enderman. Can be cancelled.
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Entity break door {#entity_break_door}
 
@@ -716,7 +716,7 @@ on entity break door:
     cancel event
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## Entity breed {#entity_breed}
 
@@ -726,7 +726,7 @@ on entity breed
 
 Two animals breed. Has `player` when a player fed them.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Entity change block {#entity_change_block}
 
@@ -736,7 +736,7 @@ on enderman/sheep/silverfish/falling block
 
 An enderman, sheep, silverfish or falling block changes a block. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Entity dismount {#entity_dismount}
 
@@ -746,7 +746,7 @@ on entity dismount
 
 An entity gets off another entity.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Entity mount {#entity_mount}
 
@@ -756,7 +756,7 @@ on entity mount
 
 An entity gets on another entity. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Entity potion effect {#entity_potion_effect}
 
@@ -766,7 +766,7 @@ on entity potion effect
 
 A potion effect is added to, changed on or removed from an entity.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Entity shoot bow {#entity_shoot_bow}
 
@@ -776,7 +776,7 @@ on entity shoot bow
 
 An entity shoots a bow or crossbow. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Entity transform {#entity_transform}
 
@@ -786,7 +786,7 @@ on entity transform
 
 An entity turns into another, for example a villager struck by lightning. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Events with a type {#typed-events}
 
@@ -807,7 +807,7 @@ on dispense of a diamond:
     cancel event
 ```
 
-Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+Since **0.5.0** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Experience change {#experience_change}
 
@@ -817,7 +817,7 @@ on experience change
 
 A player's experience changes. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Experience cooldown change {#experience_cooldown_change}
 
@@ -827,7 +827,7 @@ on experience cooldown change
 
 A player's experience pickup cooldown changes. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Experience spawn {#experience_spawn}
 
@@ -842,7 +842,7 @@ on experience spawn:
     broadcast "orb at %event-location%"
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## Explode {#explode}
 
@@ -852,7 +852,7 @@ on explode
 
 An entity explodes, like a creeper or TNT. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Explosion prime {#explosion_prime}
 
@@ -862,7 +862,7 @@ on explosion prime
 
 An explosive is about to explode, like a lit creeper. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Fade {#fade}
 
@@ -872,7 +872,7 @@ on fade
 
 A block fades away, like melting ice or snow. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Firework explode {#firework_explode}
 
@@ -882,7 +882,7 @@ on firework explode
 
 A firework rocket explodes. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## First join {#first-join}
 
@@ -899,7 +899,7 @@ on first join:
     broadcast "Welcome %player% to the server!"
 ```
 
-Since **unreleased** · Guide: [events-movement](../syntax/events-movement.md)
+Since **0.2.0** · Guide: [events-movement](../syntax/events-movement.md)
 
 ## Fishing {#fishing}
 
@@ -909,7 +909,7 @@ on fishing
 
 A player casts, reels in or catches something with a fishing rod. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Flight toggle {#flight_toggle}
 
@@ -926,7 +926,7 @@ on flight toggle:
     send "wheee" to player
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.2.0** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Flow {#flow}
 
@@ -936,7 +936,7 @@ on flow
 
 Water or lava flows into a block. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Form {#form}
 
@@ -946,7 +946,7 @@ on form
 
 A block forms naturally, like snow or concrete. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Fuel burn {#fuel_burn}
 
@@ -956,7 +956,7 @@ on fuel burn
 
 A furnace starts burning a fuel item. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Furnace item extract {#furnace_item_extract}
 
@@ -966,7 +966,7 @@ on furnace item extract
 
 A player takes smelted items out of a furnace. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Gamemode change {#gamemode_change}
 
@@ -984,7 +984,7 @@ on gamemode change to creative:
     send "creative on" to player
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Gliding state change {#gliding_state_change}
 
@@ -994,7 +994,7 @@ on gliding state change
 
 An entity starts or stops gliding with an elytra. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Grow {#grow}
 
@@ -1004,7 +1004,7 @@ on grow
 
 A tree or big mushroom grows from a sapling. Has `player` when bone meal was used. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Harvest block {#harvest_block}
 
@@ -1014,7 +1014,7 @@ on harvest block
 
 A player harvests a block like sweet berries without breaking it. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Heal {#heal}
 
@@ -1024,7 +1024,7 @@ on heal
 
 An entity regains health. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Horse jump {#horse_jump}
 
@@ -1034,7 +1034,7 @@ on horse jump
 
 A player makes a horse jump. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Hunger meter change {#hunger_meter_change}
 
@@ -1044,7 +1044,7 @@ on hunger meter change
 
 A player's food level changes. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Ignition {#ignition}
 
@@ -1054,7 +1054,7 @@ on ignition
 
 A block catches fire. Has `player` when a player lit it. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Inventory click {#inventory_click}
 
@@ -1072,7 +1072,7 @@ on inventory click:
         cancel event
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Inventory close {#inventory_close}
 
@@ -1089,7 +1089,7 @@ on inventory close:
     send "Bye." to player
 ```
 
-Since **unreleased** · Guide: [inventories](../syntax/inventories.md)
+Since **0.2.0** · Guide: [inventories](../syntax/inventories.md)
 
 ## Inventory drag {#inventory_drag}
 
@@ -1099,7 +1099,7 @@ on inventory drag
 
 A player drags items across inventory slots. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Inventory item move {#inventory_item_move}
 
@@ -1109,7 +1109,7 @@ on inventory item move
 
 A hopper or similar block moves an item between inventories. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Inventory open {#inventory_open}
 
@@ -1119,7 +1119,7 @@ on inventory open
 
 A player opens an inventory. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Inventory pickup {#inventory_pickup}
 
@@ -1129,7 +1129,7 @@ on inventory pickup
 
 A hopper picks up an item from the ground. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Item break {#item_break}
 
@@ -1139,7 +1139,7 @@ on item break
 
 A player's tool or armour breaks from wear. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Item damage {#item_damage}
 
@@ -1149,7 +1149,7 @@ on item damage
 
 A player's tool or armour loses durability. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Item despawn {#item_despawn}
 
@@ -1159,7 +1159,7 @@ on item despawn
 
 A dropped item despawns after lying on the ground. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Item mend {#item_mend}
 
@@ -1169,7 +1169,7 @@ on item mend
 
 An item is repaired by the Mending enchantment. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Item merge {#item_merge}
 
@@ -1179,7 +1179,7 @@ on item merge
 
 Two dropped items merge into one stack. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Item spawn {#item_spawn}
 
@@ -1189,7 +1189,7 @@ on item spawn
 
 A dropped item appears in the world. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Join {#join}
 
@@ -1221,7 +1221,7 @@ on jump:
     send "Boing" to player
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## Kick {#kick}
 
@@ -1231,7 +1231,7 @@ on kick
 
 A player is kicked from the server. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Language change {#language_change}
 
@@ -1241,7 +1241,7 @@ on language change
 
 A player changes their client language. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Leash {#leash}
 
@@ -1251,7 +1251,7 @@ on leash
 
 A player leashes an entity. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Leaves decay {#leaves_decay}
 
@@ -1261,7 +1261,7 @@ on leaves decay
 
 Leaves decay away from a tree. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Level change {#level_change}
 
@@ -1278,7 +1278,7 @@ on level change:
         send "level up!" to player
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Lightning strike {#lightning_strike}
 
@@ -1288,7 +1288,7 @@ on lightning strike
 
 Lightning strikes. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Load {#load}
 
@@ -1307,7 +1307,7 @@ on load:
         set {spawn} to location(0, 64, 0)
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Loot generate {#loot_generate}
 
@@ -1317,7 +1317,7 @@ on loot generate
 
 Loot is generated for a chest or a killed entity. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Love mode enter {#love_mode_enter}
 
@@ -1327,7 +1327,7 @@ on love mode enter
 
 An animal enters love mode after being fed. Has `player` when a player fed it. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Mob spawn {#mob_spawn}
 
@@ -1345,7 +1345,7 @@ on spawn of zombie:
     broadcast "a zombie spawned"
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Move {#move}
 
@@ -1363,7 +1363,7 @@ on move:
         teleport player to spawn of world "world"
 ```
 
-Since **unreleased** · Guide: [events-movement](../syntax/events-movement.md)
+Since **0.2.0** · Guide: [events-movement](../syntax/events-movement.md)
 
 ## on at time {#on_at_time}
 
@@ -1373,27 +1373,7 @@ on at time
 
 _No description yet._
 
-Since **unreleased**
 
-## on move or rotate {#on_move_or_rotate}
-
-```carve
-on move or rotate
-```
-
-_No description yet._
-
-Since **unreleased**
-
-## on player pick item {#on_player_pick_item}
-
-```carve
-on player pick item
-```
-
-_No description yet._
-
-Since **unreleased**
 
 ## Options {#options}
 
@@ -1410,7 +1390,7 @@ on join:
     send "{@prefix} Welcome" to player
 ```
 
-Since **unreleased** · Guide: [functions](../syntax/functions.md)
+Since **0.2.0** · Guide: [functions](../syntax/functions.md)
 
 ## Periodic (every) {#every}
 
@@ -1425,7 +1405,7 @@ every 5 minutes:
     broadcast "&eDon't forget to vote!"
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Pick up {#pick_up}
 
@@ -1446,7 +1426,7 @@ on pick up:
     send "you got %event-item%" to player
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Piglin barter {#piglin_barter}
 
@@ -1456,7 +1436,7 @@ on piglin barter
 
 A piglin finishes bartering for gold. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Piston extend {#piston_extend}
 
@@ -1466,7 +1446,7 @@ on piston extend
 
 A piston pushes out. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Piston retract {#piston_retract}
 
@@ -1476,7 +1456,7 @@ on piston retract
 
 A piston pulls back. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Placeholder request {#placeholder_request}
 
@@ -1493,7 +1473,7 @@ on placeholder request for prefix "shop":
         set the result to "%{coins::%player%} ? 0%"
 ```
 
-Since **unreleased** · Guide: [placeholders](../syntax/placeholders.md)
+Since **0.2.0** · Guide: [placeholders](../syntax/placeholders.md)
 
 ## Player chunk enter {#player_chunk_enter}
 
@@ -1509,7 +1489,7 @@ on player chunk enter:
     send "chunk %event-chunk-x% %event-chunk-z%" to player
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## Player input {#player_input}
 
@@ -1519,7 +1499,7 @@ on player input
 
 A player presses or releases a movement key. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Player Pick Item {#player-pick-item}
 
@@ -1534,7 +1514,24 @@ on player picking a block:
     send "%picked block%" to player
 ```
 
-Since **unreleased** · Guide: [parity-server](../syntax/parity-server.md)
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
+
+## Player pick item {#player_pick_item}
+
+```carve
+on player pick item
+on player pick block
+on player pick entity
+```
+
+A player uses the pick block key. Has `player`, `picked block` and `picked entity`. Can be cancelled.
+
+```carve
+on player pick item:
+    send "%picked block%" to player
+```
+
+Since **0.5.0** · Guide: [parity-server](../syntax/parity-server.md)
 
 ## Player pickup arrow {#player_pickup_arrow}
 
@@ -1549,7 +1546,7 @@ on player pickup arrow:
     send "Got it" to player
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## Player trade {#player_trade}
 
@@ -1559,7 +1556,7 @@ on player trade
 
 A player takes the result of a villager trade. event-item is what was bought. Can be cancelled.
 
-Since **unreleased** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
+Since **0.5.0** · Guide: [blocks-items-effects](../syntax/blocks-items-effects.md)
 
 ## Player transfer {#player_transfer}
 
@@ -1576,7 +1573,7 @@ on player transfer:
     send "%transfer host%:%transfer port%" to player
 ```
 
-Since **unreleased** · Guide: [server-links](../syntax/server-links.md)
+Since **0.4.2** · Guide: [server-links](../syntax/server-links.md)
 
 ## Portal {#portal}
 
@@ -1586,7 +1583,7 @@ on portal
 
 A player is teleported by a portal. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Portal create {#portal_create}
 
@@ -1596,7 +1593,7 @@ on portal create
 
 A nether or end portal is created. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Portal enter {#portal_enter}
 
@@ -1606,7 +1603,7 @@ on portal enter
 
 An entity walks into a portal block.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Prepare craft {#prepare_craft}
 
@@ -1623,7 +1620,7 @@ on preparing craft:
     send "You can make %event-item%"
 ```
 
-Since **unreleased** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
+Since **0.2.0** · Guide: [drops-border-leashes](../syntax/drops-border-leashes.md)
 
 ## Pressure plate {#pressure_plate}
 
@@ -1639,7 +1636,7 @@ on pressure plate:
     broadcast "pressed at %event-location%"
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## Projectile collide {#projectile_collide}
 
@@ -1654,7 +1651,7 @@ on projectile collide:
     broadcast "hit a %type of event-hit-entity%"
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## Projectile hit {#projectile_hit}
 
@@ -1670,7 +1667,7 @@ on projectile hit:
     strike lightning effect at event-location
 ```
 
-Since **unreleased** · Guide: [events-items](../syntax/events-items.md)
+Since **0.2.0** · Guide: [events-items](../syntax/events-items.md)
 
 ## Quit {#quit}
 
@@ -1698,7 +1695,7 @@ on recipe discover
 
 A player unlocks a recipe. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Redstone {#redstone}
 
@@ -1708,7 +1705,7 @@ on redstone
 
 A block's redstone power changes.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Resource pack response {#resource_pack_response}
 
@@ -1718,7 +1715,7 @@ on resource pack response
 
 A player accepts, declines or finishes loading a resource pack. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Respawn {#respawn}
 
@@ -1734,7 +1731,7 @@ on respawn:
     send "Welcome back" to player
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Resurrect attempt {#resurrect_attempt}
 
@@ -1744,7 +1741,7 @@ on resurrect attempt
 
 An entity would die and a totem of undying may save it. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Riptide {#riptide}
 
@@ -1759,7 +1756,7 @@ on riptide:
     send "Wheee" to player
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## Script unload {#script_unload}
 
@@ -1775,7 +1772,7 @@ on unload:
     send "bye" to console
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## Send command list {#send_command_list}
 
@@ -1785,7 +1782,7 @@ on send command list
 
 The server sends a player the list of commands for tab completion. Has `player`.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Server list ping {#server_list_ping}
 
@@ -1795,7 +1792,7 @@ on server list ping
 
 A client pings the server from its server list.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Server stop {#server_stop}
 
@@ -1810,7 +1807,7 @@ on server stop:
     send "stopping" to console
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## Sheep regrow wool {#sheep_regrow_wool}
 
@@ -1820,7 +1817,7 @@ on sheep regrow wool
 
 A sheared sheep grows its wool back. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Shoot {#shoot}
 
@@ -1830,7 +1827,7 @@ on shoot
 
 An entity launches a projectile. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Sign change {#sign_change}
 
@@ -1840,7 +1837,7 @@ on sign change
 
 A player writes on a sign. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Slime split {#slime_split}
 
@@ -1850,7 +1847,7 @@ on slime split
 
 A slime or magma cube splits into smaller ones. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Smelt {#smelt}
 
@@ -1860,7 +1857,7 @@ on smelt
 
 A furnace finishes smelting an item. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Sneak toggle {#sneak_toggle}
 
@@ -1878,7 +1875,7 @@ on sneak toggle:
         send "standing up" to player
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.2.0** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Spawn change {#spawn_change}
 
@@ -1888,7 +1885,7 @@ on spawn change
 
 A world's spawn point changes.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Spectate {#spectate}
 
@@ -1903,7 +1900,7 @@ on spectate:
     send "Watching a %type of event-entity%" to player
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## Sponge absorb {#sponge_absorb}
 
@@ -1913,7 +1910,7 @@ on sponge absorb
 
 A sponge soaks up water. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Spread {#spread}
 
@@ -1923,7 +1920,7 @@ on spread
 
 A block spreads, like grass, mycelium or fire. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Sprint toggle {#sprint_toggle}
 
@@ -1940,7 +1937,7 @@ on sprint toggle:
     send "zoom" to player
 ```
 
-Since **unreleased** · Guide: [player-flags](../syntax/player-flags.md)
+Since **0.2.0** · Guide: [player-flags](../syntax/player-flags.md)
 
 ## Start smelt {#start_smelt}
 
@@ -1950,7 +1947,7 @@ on start smelt
 
 A furnace starts smelting an item.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Step on {#step_on}
 
@@ -1966,7 +1963,7 @@ on step on stone:
     send "Stone!" to player
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## Stonecutting {#stonecutting}
 
@@ -1981,7 +1978,7 @@ on stonecutting:
     cancel event
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Stop using item {#stop_using_item}
 
@@ -1997,7 +1994,7 @@ on stop using item:
     send "%event-item% after %event-timespan%" to player
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Swap hand items {#swap-hand-items}
 
@@ -2014,7 +2011,7 @@ on swap hand items:
     cancel event
 ```
 
-Since **unreleased** · Guide: [events-movement](../syntax/events-movement.md)
+Since **0.2.0** · Guide: [events-movement](../syntax/events-movement.md)
 
 ## Swim toggle {#swim_toggle}
 
@@ -2024,7 +2021,7 @@ on swim toggle
 
 An entity starts or stops swimming. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Tab complete {#tab_complete}
 
@@ -2039,7 +2036,7 @@ on tab complete of "/warp":
     set tab completions for position 1 to "home" and "shop"
 ```
 
-Since **unreleased** · Guide: [skript-compat](../syntax/skript-compat.md)
+Since **0.3.2** · Guide: [skript-compat](../syntax/skript-compat.md)
 
 ## Tame {#tame}
 
@@ -2049,7 +2046,7 @@ on tame
 
 A player tames an animal. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Target {#target}
 
@@ -2059,7 +2056,7 @@ on target
 
 A mob picks or drops a target. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Teleport {#teleport}
 
@@ -2075,7 +2072,7 @@ on teleport:
     send "Zoom!" to player
 ```
 
-Since **unreleased** · Guide: [events-movement](../syntax/events-movement.md)
+Since **0.2.0** · Guide: [events-movement](../syntax/events-movement.md)
 
 ## Tool change {#tool_change}
 
@@ -2085,7 +2082,7 @@ on tool change
 
 A player switches their held hotbar slot. Has `player`. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Tree grow {#structure_grow}
 
@@ -2103,7 +2100,7 @@ on tree grow:
     broadcast "%event-species%"
 ```
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.4.2** · Guide: [triggers](../syntax/triggers.md)
 
 ## Turning around {#turn-around}
 
@@ -2111,6 +2108,7 @@ Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
 on [player] turning around
 on rotate
 on [player] move or turn around
+on move or rotate
 ```
 
 A player looks another way. `event-location` has the new view, `past event-location` the old one. Can be cancelled.
@@ -2120,7 +2118,7 @@ on player turning around:
     send action bar "%yaw of player%" to player
 ```
 
-Since **unreleased** · Guide: [parity-events](../syntax/parity-events.md)
+Since **0.5.0** · Guide: [parity-events](../syntax/parity-events.md)
 
 ## Unknown command {#unknown_command}
 
@@ -2136,7 +2134,7 @@ on unknown command:
     set the unknown command message to "no such command: /%event-text%"
 ```
 
-Since **unreleased** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
+Since **0.5.0** · Guide: [pumpkin-031](../syntax/pumpkin-031.md)
 
 ## Unleash {#unleash}
 
@@ -2146,7 +2144,7 @@ on unleash
 
 A leash comes off an entity. Has `player` when a player removed it.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Vault display item {#vault_display_item}
 
@@ -2156,7 +2154,7 @@ on vault display item
 
 A vault block picks the item it shows. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Vehicle collision {#vehicle_collision}
 
@@ -2166,7 +2164,7 @@ on vehicle collision
 
 A vehicle bumps into a block or entity.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Vehicle create {#vehicle_create}
 
@@ -2176,7 +2174,7 @@ on vehicle create
 
 A boat or minecart is placed. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Vehicle damage {#vehicle_damage}
 
@@ -2186,7 +2184,7 @@ on vehicle damage
 
 A boat or minecart takes damage. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Vehicle destroy {#vehicle_destroy}
 
@@ -2196,7 +2194,7 @@ on vehicle destroy
 
 A boat or minecart is destroyed. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Vehicle enter {#vehicle_enter}
 
@@ -2206,7 +2204,7 @@ on vehicle enter
 
 An entity gets into a vehicle. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Vehicle exit {#vehicle_exit}
 
@@ -2216,7 +2214,7 @@ on vehicle exit
 
 An entity gets out of a vehicle. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Vehicle move {#vehicle_move}
 
@@ -2226,7 +2224,7 @@ on vehicle move
 
 A vehicle moves.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Villager career change {#villager_career_change}
 
@@ -2236,7 +2234,7 @@ on villager career change
 
 A villager gains or loses a profession. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Weather change {#weather_change}
 
@@ -2248,7 +2246,7 @@ on weather change to rain
 
 The weather in a world changes. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## World border bounds change {#world_border_bounds_change}
 
@@ -2263,7 +2261,7 @@ on world border bounds change:
     broadcast "%event-old-size% to %event-new-size%"
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## World border center change {#world_border_center_change}
 
@@ -2278,7 +2276,7 @@ on world border center change:
     broadcast "now at %event-new-x% %event-new-z%"
 ```
 
-Since **unreleased** · Guide: [events-step-jump](../syntax/events-step-jump.md)
+Since **0.3.0** · Guide: [events-step-jump](../syntax/events-step-jump.md)
 
 ## World change {#world-change}
 
@@ -2295,7 +2293,7 @@ on world change:
     send "Now in %event-world%" to player
 ```
 
-Since **unreleased** · Guide: [events-movement](../syntax/events-movement.md)
+Since **0.2.0** · Guide: [events-movement](../syntax/events-movement.md)
 
 ## World init {#world_init}
 
@@ -2305,7 +2303,7 @@ on world init
 
 A world is initialized, before it loads.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## World load {#world_load}
 
@@ -2315,7 +2313,7 @@ on world load
 
 A world is loaded.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## World save {#world_save}
 
@@ -2325,7 +2323,7 @@ on world save
 
 A world is saved.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## World unload {#world_unload}
 
@@ -2335,7 +2333,7 @@ on world unload
 
 A world is unloaded. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
 ## Zombie break door {#zombie_break_door}
 
@@ -2345,5 +2343,5 @@ on zombie break door
 
 A zombie breaks down a door. Can be cancelled.
 
-Since **unreleased** · Guide: [triggers](../syntax/triggers.md)
+Since **0.2.0** · Guide: [triggers](../syntax/triggers.md)
 
